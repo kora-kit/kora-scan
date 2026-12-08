@@ -284,13 +284,13 @@ Recorded 2026-12-08, from the approved plan.
 | App lock | Not in the MVP |
 | Imported PDFs and search | Text already in an imported PDF is searchable at once. The user can also ask for recognition of its rendered pages, through the same pipeline as scans |
 | Deleting documents | Removed at once after confirmation (W3.3). There is no recently-deleted area. Recorded 2026-12-09 |
+| Migrations 0002 to 0007 | The entity list in section 7 is approved. The exact SQL is drafted from it and reviewed by the owner, who adds each migration file and its `schema.lock` line. Recorded 2026-12-09 |
 | Data archive encryption | Plain, not encrypted, with a clear warning before export (`brick-scan-data-export.md`). Recorded 2026-12-09 |
 | Languages | English and French first. Other Latin-script languages that the chosen model covers follow without a data change; Cyrillic comes later as a second model. The model's exact language list is still to be verified |
 
 ## 10. Open questions for the owner
 
-1. Approve migrations 0002 to 0007 in section 7, or say what to change.
-
+None in this spec. The companion specs keep their own.
 
 ## 11. Sources
 
