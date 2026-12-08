@@ -1,8 +1,8 @@
-use std::time::{SystemTime, UNIX_EPOCH};
-
 use brick_engine::sql::{ErrorCode, params};
-use brick_engine::{Command, CommandBus, CommandError, SharedStore, StorageError};
+use brick_engine::{Command, CommandError, SharedStore, StorageError};
 use uuid::Uuid;
+
+use super::now;
 
 pub const MAX_FOLDER_NAME_CHARS: usize = 80;
 
@@ -29,15 +29,7 @@ impl Command for ListFolders {
     type Output = Vec<Folder>;
 }
 
-pub fn register(bus: &mut CommandBus, store: &SharedStore) -> Result<(), CommandError> {
-    let s = store.clone();
-    bus.register(move |command: CreateFolder| create_folder(&s, command))?;
-    let s = store.clone();
-    bus.register(move |_: ListFolders| list_folders(&s))?;
-    Ok(())
-}
-
-fn create_folder(store: &SharedStore, command: CreateFolder) -> Result<Folder, CommandError> {
+pub(super) fn create_folder(store: &SharedStore, command: CreateFolder) -> Result<Folder, CommandError> {
     let name = command.name.trim().to_owned();
     if name.is_empty() {
         return Err(CommandError::invalid::<CreateFolder>("a folder needs a name"));
@@ -71,7 +63,7 @@ fn create_folder(store: &SharedStore, command: CreateFolder) -> Result<Folder, C
     }
 }
 
-fn list_folders(store: &SharedStore) -> Result<Vec<Folder>, CommandError> {
+pub(super) fn list_folders(store: &SharedStore) -> Result<Vec<Folder>, CommandError> {
     store.command::<ListFolders, _>(|store| {
         let mut statement = store
             .connection()
@@ -87,10 +79,4 @@ fn list_folders(store: &SharedStore) -> Result<Vec<Folder>, CommandError> {
             .collect::<Result<Vec<_>, _>>()?;
         Ok(rows)
     })
-}
-
-fn now() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
 }
