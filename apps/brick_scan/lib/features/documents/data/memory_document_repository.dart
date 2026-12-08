@@ -1,0 +1,243 @@
+import 'dart:typed_data';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/domain/document_detail.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/document_repository.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
+
+class MemoryDocumentRepository implements DocumentRepository {
+  new({this.loadFailure, this.unreadablePaths = const {}});
+
+  static const maxTitleLength = 80;
+  static final Uint8List blankPage = Uint8List.fromList(const [
+    0x89,
+    0x50,
+    0x4E,
+    0x47,
+    0x0D,
+    0x0A,
+    0x1A,
+    0x0A,
+    0x00,
+    0x00,
+    0x00,
+    0x0D,
+    0x49,
+    0x48,
+    0x44,
+    0x52,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x08,
+    0x02,
+    0x00,
+    0x00,
+    0x00,
+    0x90,
+    0x77,
+    0x53,
+    0xDE,
+    0x00,
+    0x00,
+    0x00,
+    0x0C,
+    0x49,
+    0x44,
+    0x41,
+    0x54,
+    0x78,
+    0x9C,
+    0x63,
+    0xF8,
+    0xFF,
+    0xFF,
+    0x3F,
+    0x00,
+    0x05,
+    0xFE,
+    0x02,
+    0xFE,
+    0x0D,
+    0xEF,
+    0x46,
+    0xB8,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x49,
+    0x45,
+    0x4E,
+    0x44,
+    0xAE,
+    0x42,
+    0x60,
+    0x82,
+  ]);
+
+  DocumentFailure? loadFailure;
+  final Set<String> unreadablePaths;
+  final Map<String, ScanDocument> _documents = {};
+  final Map<String, List<ScanPage>> _pages = {};
+  int _nextId = 0;
+
+  String _id() => 'memory-${_nextId++}';
+
+  @override
+  Future<Result<List<ScanDocument>, DocumentFailure>> listDocuments(
+    String? folderId,
+  ) async {
+    final failure = loadFailure;
+    if (failure != null) return Err(failure);
+    return Ok([
+      for (final document in _documents.values.toList().reversed)
+        if (document.folderId == folderId) document,
+    ]);
+  }
+
+  @override
+  Future<Result<ScanDocument, DocumentFailure>> createFromImages({
+    required String? folderId,
+    required String title,
+    required List<String> imagePaths,
+  }) async {
+    if (imagePaths.any(unreadablePaths.contains)) {
+      return const Err(DocumentImageUnreadable());
+    }
+    final trimmed = title.trim();
+    if (trimmed.isEmpty || trimmed.length > maxTitleLength) {
+      return const Err(DocumentInvalidTitle());
+    }
+    final document = ScanDocument(
+      id: _id(),
+      folderId: folderId,
+      title: trimmed,
+      pageCount: imagePaths.length,
+      changedAt: DateTime.utc(2026),
+    );
+    _documents[document.id] = document;
+    _pages[document.id] = [
+      for (var i = 0; i < imagePaths.length; i++)
+        ScanPage(
+          id: _id(),
+          position: i,
+          look: PageLook.cleanColour,
+          quarterTurns: 0,
+        ),
+    ];
+    return Ok(document);
+  }
+
+  @override
+  Future<Result<DocumentDetail, DocumentFailure>> getDocument(String id) async {
+    final failure = loadFailure;
+    if (failure != null) return Err(failure);
+    final document = _documents[id];
+    if (document == null) return const Err(DocumentNotFound());
+    return Ok(DocumentDetail(document: document, pages: [..._pages[id]!]));
+  }
+
+  @override
+  Future<Result<ScanDocument, DocumentFailure>> renameDocument(
+    String id,
+    String title,
+  ) async {
+    final document = _documents[id];
+    if (document == null) return const Err(DocumentNotFound());
+    final trimmed = title.trim();
+    if (trimmed.isEmpty || trimmed.length > maxTitleLength) {
+      return const Err(DocumentInvalidTitle());
+    }
+    return Ok(_documents[id] = document.copyWith(title: trimmed));
+  }
+
+  @override
+  Future<Result<void, DocumentFailure>> deleteDocument(String id) async {
+    if (_documents.remove(id) == null) return const Err(DocumentNotFound());
+    _pages.remove(id);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setLook(
+    String pageId,
+    PageLook look,
+  ) async => _changePage(pageId, (page) => page.copyWith(look: look));
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId) async =>
+      _changePage(
+        pageId,
+        (page) => page.copyWith(quarterTurns: (page.quarterTurns + 1) % 4),
+      );
+
+  Result<ScanPage, DocumentFailure> _changePage(
+    String pageId,
+    ScanPage Function(ScanPage page) change,
+  ) {
+    for (final pages in _pages.values) {
+      final index = pages.indexWhere((page) => page.id == pageId);
+      if (index >= 0) return Ok(pages[index] = change(pages[index]));
+    }
+    return const Err(DocumentPageNotFound());
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> reorderPages(
+    String documentId,
+    List<String> pageIds,
+  ) async {
+    final pages = _pages[documentId];
+    if (pages == null) return const Err(DocumentNotFound());
+    final byId = {for (final page in pages) page.id: page};
+    final reordered = [
+      for (final (index, id) in pageIds.indexed)
+        byId[id]!.copyWith(position: index),
+    ];
+    _pages[documentId] = reordered;
+    return Ok([...reordered]);
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> deletePage(
+    String documentId,
+    String pageId,
+  ) async {
+    final pages = _pages[documentId];
+    if (pages == null) return const Err(DocumentNotFound());
+    if (!pages.any((page) => page.id == pageId)) {
+      return const Err(DocumentPageNotFound());
+    }
+    if (pages.length == 1) return const Err(DocumentLastPage());
+    final left = [
+      for (final (index, page)
+          in pages.where((page) => page.id != pageId).indexed)
+        page.copyWith(position: index),
+    ];
+    _pages[documentId] = left;
+    _documents[documentId] = _documents[documentId]!.copyWith(
+      pageCount: left.length,
+    );
+    return Ok([...left]);
+  }
+
+  @override
+  Future<Result<Uint8List, DocumentFailure>> renderPage(
+    String pageId,
+    int maxSide,
+  ) async {
+    final known = _pages.values.any(
+      (pages) => pages.any((page) => page.id == pageId),
+    );
+    return known ? Ok(blankPage) : const Err(DocumentPageNotFound());
+  }
+}

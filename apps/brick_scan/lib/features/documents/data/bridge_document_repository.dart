@@ -1,0 +1,204 @@
+import 'dart:typed_data';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/domain/document_detail.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/document_repository.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
+import 'package:brick_scan/src/rust/api/engine.dart' as rust;
+import 'package:brick_scan/src/rust/api/types.dart' as rust;
+
+class BridgeDocumentRepository implements DocumentRepository {
+  const new(this._engine);
+
+  final Future<rust.ScanEngine> Function() _engine;
+
+  @override
+  Future<Result<List<ScanDocument>, DocumentFailure>> listDocuments(
+    String? folderId,
+  ) {
+    return _guard(() async {
+      final documents = await (await _engine()).listDocuments(
+        folderId: folderId,
+      );
+      return documents.map(_document).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<ScanDocument, DocumentFailure>> createFromImages({
+    required String? folderId,
+    required String title,
+    required List<String> imagePaths,
+  }) {
+    return _guard(() async {
+      final engine = await _engine();
+      final pages = <rust.ScanNewPage>[];
+      for (final path in imagePaths) {
+        final image = await engine.importImage(path: path);
+        pages.add(
+          rust.ScanNewPage(
+            fileId: image.fileId,
+            corners: image.detected,
+            look: _lookCode(PageLook.cleanColour),
+            quarterTurns: 0,
+          ),
+        );
+      }
+      return _document(
+        await engine.createDocument(
+          folderId: folderId,
+          title: title,
+          pages: pages,
+        ),
+      );
+    });
+  }
+
+  @override
+  Future<Result<DocumentDetail, DocumentFailure>> getDocument(String id) {
+    return _guard(() async {
+      final detail = await (await _engine()).getDocument(id: id);
+      return DocumentDetail(
+        document: _document(detail.document),
+        pages: detail.pages.map(_page).toList(growable: false),
+      );
+    });
+  }
+
+  @override
+  Future<Result<ScanDocument, DocumentFailure>> renameDocument(
+    String id,
+    String title,
+  ) {
+    return _guard(() async {
+      return _document(
+        await (await _engine()).renameDocument(id: id, title: title),
+      );
+    });
+  }
+
+  @override
+  Future<Result<void, DocumentFailure>> deleteDocument(String id) {
+    return _guard(() async => await (await _engine()).deleteDocument(id: id));
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setLook(
+    String pageId,
+    PageLook look,
+  ) {
+    return _guard(() async {
+      return _page(
+        await (await _engine()).setLook(pageId: pageId, look: _lookCode(look)),
+      );
+    });
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId) {
+    return _guard(() async {
+      return _page(
+        await (await _engine()).rotatePage(pageId: pageId, quarterTurns: 1),
+      );
+    });
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> reorderPages(
+    String documentId,
+    List<String> pageIds,
+  ) {
+    return _guard(() async {
+      final pages = await (await _engine()).reorderPages(
+        documentId: documentId,
+        pageIds: pageIds,
+      );
+      return pages.map(_page).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> deletePage(
+    String documentId,
+    String pageId,
+  ) {
+    return _guard(() async {
+      final pages = await (await _engine()).deletePage(
+        documentId: documentId,
+        pageId: pageId,
+      );
+      return pages.map(_page).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<Uint8List, DocumentFailure>> renderPage(
+    String pageId,
+    int maxSide,
+  ) {
+    return _guard(
+      () async =>
+          await (await _engine()).renderPage(pageId: pageId, maxSide: maxSide),
+    );
+  }
+
+  Future<Result<T, DocumentFailure>> _guard<T>(
+    Future<T> Function() call,
+  ) async {
+    try {
+      return Ok(await call());
+    } on rust.ScanFailure catch (failure) {
+      return Err(_failure(failure.code));
+    }
+  }
+
+  static ScanDocument _document(rust.ScanDocument document) => ScanDocument(
+    id: document.id,
+    folderId: document.folderId,
+    title: document.title,
+    pageCount: document.pageCount,
+    changedAt: DateTime.fromMillisecondsSinceEpoch(
+      document.changedAt * Duration.millisecondsPerSecond,
+      isUtc: true,
+    ),
+  );
+
+  static ScanPage _page(rust.ScanPage page) => ScanPage(
+    id: page.id,
+    position: page.position,
+    look: _look(page.look),
+    quarterTurns: page.quarterTurns,
+  );
+
+  static PageLook _look(String code) => switch (code) {
+    'clean_colour' => PageLook.cleanColour,
+    'greyscale' => PageLook.greyscale,
+    'black_white' => PageLook.blackWhite,
+    _ => PageLook.original,
+  };
+
+  static String _lookCode(PageLook look) => switch (look) {
+    PageLook.original => 'original',
+    PageLook.cleanColour => 'clean_colour',
+    PageLook.greyscale => 'greyscale',
+    PageLook.blackWhite => 'black_white',
+  };
+
+  static DocumentFailure _failure(String code) => switch (code) {
+    'scan.document.not_found' => const DocumentNotFound(),
+    'scan.folder.not_found' => const DocumentFolderNotFound(),
+    'scan.page.not_found' => const DocumentPageNotFound(),
+    'scan.document.invalid_title' => const DocumentInvalidTitle(),
+    'scan.document.too_many_pages' => const DocumentTooManyPages(),
+    'scan.page.last_page' => const DocumentLastPage(),
+    'scan.image.file_too_large' ||
+    'scan.image.too_many_pixels' => const DocumentImageTooLarge(),
+    'scan.image.not_found' ||
+    'scan.image.unsupported' ||
+    'scan.image.damaged' => const DocumentImageUnreadable(),
+    _ => DocumentUnexpected(code),
+  };
+}

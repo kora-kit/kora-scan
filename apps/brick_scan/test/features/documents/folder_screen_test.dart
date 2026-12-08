@@ -1,0 +1,94 @@
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_image_source.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'harness.dart';
+
+final String _taxes = AppRoutes.folderLocation(id: 'folder-1', name: 'Taxes');
+
+Future<List<ScanDocument>> _listed(
+  MemoryDocumentRepository repository,
+  String? folderId,
+) async => switch (await repository.listDocuments(folderId)) {
+  Ok(:final value) => value,
+  Err() => const [],
+};
+
+void main() {
+  testWidgets('a folder without scans shows the empty state', (tester) async {
+    await pumpAt(tester, MemoryDocumentRepository(), _taxes);
+    expect(find.text(l10n.documentsEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets(
+    'imported images become one scan here and the picks are discarded',
+    (tester) async {
+      final repository = MemoryDocumentRepository();
+      final source = FakeImageSource()
+        ..picks.add(const ImagesChosen(['/tmp/a.jpg', '/tmp/b.jpg']));
+      await pumpAt(tester, repository, _taxes, source: source);
+      await tester.tap(find.text(l10n.documentsImport));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.documentsDefaultTitle), findsOneWidget);
+      expect(find.text(l10n.documentsPageCount(2)), findsOneWidget);
+      expect((await _listed(repository, 'folder-1')).single.pageCount, 2);
+      expect(await _listed(repository, null), isEmpty);
+      expect(source.discarded, 1);
+    },
+  );
+
+  testWidgets('a cancelled pick changes nothing', (tester) async {
+    final repository = MemoryDocumentRepository();
+    await pumpAt(tester, repository, _taxes);
+    await tester.tap(find.text(l10n.documentsImport));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.documentsEmptyTitle), findsOneWidget);
+    expect(await _listed(repository, 'folder-1'), isEmpty);
+  });
+
+  testWidgets('an unreadable image is explained and nothing is stored', (
+    tester,
+  ) async {
+    final repository = MemoryDocumentRepository(
+      unreadablePaths: {'/tmp/notes.heic'},
+    );
+    final source = FakeImageSource()
+      ..picks.add(const ImagesChosen(['/tmp/a.jpg', '/tmp/notes.heic']));
+    await pumpAt(tester, repository, _taxes, source: source);
+    await tester.tap(find.text(l10n.documentsImport));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.documentFailureImageUnreadable), findsOneWidget);
+    expect(find.text(l10n.documentsEmptyTitle), findsOneWidget);
+    expect(source.discarded, 1);
+  });
+
+  testWidgets('a load failure is explained and retry recovers', (tester) async {
+    final repository = MemoryDocumentRepository(
+      loadFailure: const DocumentUnexpected('storage.io'),
+    );
+    await pumpAt(tester, repository, _taxes);
+    expect(find.text(l10n.documentFailureUnexpected('storage.io')), findsOne);
+    repository.loadFailure = null;
+    await tester.tap(find.text(l10n.vaultRetry));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.documentsEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets('a listed scan fits in dark, right-to-left, doubled text', (
+    tester,
+  ) async {
+    final repository = MemoryDocumentRepository();
+    await repository.createFromImages(
+      folderId: 'folder-1',
+      title: 'A rather long title for a scanned lease agreement',
+      imagePaths: const ['/tmp/a.jpg'],
+    );
+    await pumpAt(tester, repository, _taxes, stressed: true);
+    expect(find.text(l10n.documentsPageCount(1)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -1,0 +1,95 @@
+import 'dart:io';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
+import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/document_detail.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
+import 'package:brick_scan/src/rust/frb_generated.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _libraryPath() {
+  final name = Platform.isMacOS
+      ? 'libbrick_scan_domain.dylib'
+      : Platform.isWindows
+      ? 'brick_scan_domain.dll'
+      : 'libbrick_scan_domain.so';
+  return '../../target/debug/$name';
+}
+
+T _ok<T>(Result<T, DocumentFailure> result) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => throw StateError('$failure'),
+};
+
+void main() {
+  late Directory directory;
+  late BridgeDocumentRepository repository;
+
+  setUpAll(() async {
+    await RustLib.init(externalLibrary: ExternalLibrary.open(_libraryPath()));
+  });
+
+  setUp(() {
+    directory = Directory.systemTemp.createTempSync('brick_scan_documents');
+    final engine = ScanEngine.open(
+      databasePath: '${directory.path}/scan.db',
+      key: List.filled(32, 7),
+    );
+    repository = BridgeDocumentRepository(() => engine);
+  });
+
+  tearDown(() => directory.deleteSync(recursive: true));
+
+  String image(String name) {
+    final file = File('${directory.path}/$name.png')
+      ..writeAsBytesSync(MemoryDocumentRepository.blankPage);
+    return file.path;
+  }
+
+  test('imported images become a scan whose pages can be edited', () async {
+    final scan = _ok<ScanDocument>(
+      await repository.createFromImages(
+        folderId: null,
+        title: 'Lease',
+        imagePaths: [image('a'), image('b')],
+      ),
+    );
+    final pages = _ok<DocumentDetail>(await repository.getDocument(scan.id))
+        .pages;
+    expect(pages.map((p) => p.look), everyElement(PageLook.cleanColour));
+    final page = pages.first.id;
+    expect(
+      _ok(await repository.setLook(page, PageLook.greyscale)).look,
+      PageLook.greyscale,
+    );
+    expect(_ok(await repository.rotatePage(page)).quarterTurns, 1);
+    final reordered = _ok(
+      await repository.reorderPages(scan.id, [pages[1].id, pages[0].id]),
+    );
+    expect(reordered.map((p) => p.id), [pages[1].id, pages[0].id]);
+    final preview = _ok(await repository.renderPage(page, 256));
+    expect(preview.take(2), [0xFF, 0xD8]);
+    expect(_ok(await repository.listDocuments(null)).single.pageCount, 2);
+  });
+
+  test('a file that is not an image is refused and nothing is kept', () async {
+    final text = File('${directory.path}/notes.txt')
+      ..writeAsStringSync('only words');
+    final result = await repository.createFromImages(
+      folderId: null,
+      title: 'Notes',
+      imagePaths: [image('a'), text.path],
+    );
+    expect(result, isA<Err<ScanDocument, DocumentFailure>>());
+    expect(
+      (result as Err<ScanDocument, DocumentFailure>).failure,
+      isA<DocumentImageUnreadable>(),
+    );
+    expect(_ok(await repository.listDocuments(null)), isEmpty);
+  });
+}

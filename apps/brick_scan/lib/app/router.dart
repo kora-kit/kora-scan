@@ -1,3 +1,5 @@
+import 'package:brick_scan/features/documents/presentation/document_screen.dart';
+import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -6,6 +8,19 @@ part 'router.g.dart';
 
 abstract final class AppRoutes {
   static const vault = '/';
+  static const folder = '/folder';
+  static const document = '/document/:$documentIdParameter';
+  static const documentIdParameter = 'id';
+  static const folderIdParameter = 'id';
+  static const folderNameParameter = 'name';
+
+  static String folderLocation({required String? id, required String name}) =>
+      Uri(
+        path: folder,
+        queryParameters: {folderNameParameter: name, folderIdParameter: ?id},
+      ).toString();
+
+  static String documentPath(String id) => '/document/$id';
 }
 
 @Riverpod(keepAlive: true)
@@ -14,6 +29,19 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.vault,
       builder: (context, state) => const VaultScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.folder,
+      builder: (context, state) => FolderScreen(
+        folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
+        title: state.uri.queryParameters[AppRoutes.folderNameParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.document,
+      builder: (context, state) => DocumentScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
     ),
   ],
 );

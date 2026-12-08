@@ -34,5 +34,85 @@
         "type": "String"
       }
     }
+  },
+  "vaultOpen": "Open",
+  "vaultUnfiled": "Unfiled scans",
+  "documentsEmptyTitle": "No scans here yet",
+  "documentsEmptyMessage": "Import photos of documents to keep them encrypted on this device.",
+  "documentsImport": "Import images",
+  "documentsDefaultTitle": "New scan",
+  "documentsPageCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@documentsPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentTitleFallback": "Scan",
+  "documentOptions": "Options",
+  "documentRenameTitle": "Rename scan",
+  "documentTitleLabel": "Title",
+  "documentDelete": "Delete scan",
+  "documentDeleteTitle": "Delete this scan?",
+  "documentDeleteMessage": "“{title}” and all its pages will be removed from this device. This can’t be undone.",
+  "@documentDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentKeep": "Keep scan",
+  "pageLabel": "Page {number}",
+  "@pageLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pageLookAction": "Look: {look}",
+  "@pageLookAction": {
+    "placeholders": {
+      "look": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLookTitle": "Choose a look",
+  "pageRotate": "Rotate a quarter turn",
+  "pageMoveEarlier": "Move earlier",
+  "pageMoveLater": "Move later",
+  "pageDelete": "Delete page",
+  "pageDeleteTitle": "Delete this page?",
+  "pageDeleteMessage": "Page {number} will be removed from this device. This can’t be undone.",
+  "@pageDeleteMessage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pageKeep": "Keep page",
+  "lookOriginal": "Original",
+  "lookCleanColour": "Clean colour",
+  "lookGreyscale": "Greyscale",
+  "lookBlackWhite": "Black and white",
+  "documentFailureNotFound": "This scan no longer exists.",
+  "documentFailureFolderNotFound": "This folder no longer exists.",
+  "documentFailurePageNotFound": "This page no longer exists.",
+  "documentFailureInvalidTitle": "Use a title of 1 to 80 characters.",
+  "documentFailureImageUnreadable": "One of the images could not be read. Use JPEG or PNG photos.",
+  "documentFailureImageTooLarge": "One of the images is too large to import.",
+  "documentFailureTooManyPages": "A scan can hold up to 200 pages.",
+  "documentFailureLastPage": "A scan needs at least one page. Delete the scan instead.",
+  "documentFailureUnexpected": "Something went wrong ({code}).",
+  "@documentFailureUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

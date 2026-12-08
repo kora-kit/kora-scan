@@ -1,0 +1,51 @@
+import 'dart:typed_data';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/domain/document_detail.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
+
+abstract interface class DocumentRepository {
+  Future<Result<List<ScanDocument>, DocumentFailure>> listDocuments(
+    String? folderId,
+  );
+
+  Future<Result<ScanDocument, DocumentFailure>> createFromImages({
+    required String? folderId,
+    required String title,
+    required List<String> imagePaths,
+  });
+
+  Future<Result<DocumentDetail, DocumentFailure>> getDocument(String id);
+
+  Future<Result<ScanDocument, DocumentFailure>> renameDocument(
+    String id,
+    String title,
+  );
+
+  Future<Result<void, DocumentFailure>> deleteDocument(String id);
+
+  Future<Result<ScanPage, DocumentFailure>> setLook(
+    String pageId,
+    PageLook look,
+  );
+
+  Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId);
+
+  Future<Result<List<ScanPage>, DocumentFailure>> reorderPages(
+    String documentId,
+    List<String> pageIds,
+  );
+
+  Future<Result<List<ScanPage>, DocumentFailure>> deletePage(
+    String documentId,
+    String pageId,
+  );
+
+  Future<Result<Uint8List, DocumentFailure>> renderPage(
+    String pageId,
+    int maxSide,
+  );
+}

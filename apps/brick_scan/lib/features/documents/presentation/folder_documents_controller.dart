@@ -1,0 +1,44 @@
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/data/document_providers.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_image_source.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'folder_documents_controller.g.dart';
+
+@riverpod
+class FolderDocumentsController extends _$FolderDocumentsController {
+  @override
+  Future<Result<List<ScanDocument>, DocumentFailure>> build(String? folderId) {
+    return ref.watch(documentRepositoryProvider).listDocuments(folderId);
+  }
+
+  Future<DocumentFailure?> importImages(String title) async {
+    final source = ref.read(pageImageSourceProvider);
+    final picked = await source.pickImages();
+    if (picked is! ImagesChosen) return null;
+    try {
+      final result = await ref
+          .read(documentRepositoryProvider)
+          .createFromImages(
+            folderId: folderId,
+            title: title,
+            imagePaths: picked.paths,
+          );
+      ref.invalidateSelf();
+      await future;
+      return switch (result) {
+        Ok() => null,
+        Err(:final failure) => failure,
+      };
+    } finally {
+      await source.discardPicked();
+    }
+  }
+
+  Future<void> reload() async {
+    ref.invalidateSelf();
+    await future;
+  }
+}

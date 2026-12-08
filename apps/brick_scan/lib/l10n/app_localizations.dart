@@ -219,6 +219,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong ({code}).'**
   String vaultFailureUnexpected(String code);
+
+  /// No description provided for @vaultOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get vaultOpen;
+
+  /// No description provided for @vaultUnfiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfiled scans'**
+  String get vaultUnfiled;
+
+  /// No description provided for @documentsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No scans here yet'**
+  String get documentsEmptyTitle;
+
+  /// No description provided for @documentsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import photos of documents to keep them encrypted on this device.'**
+  String get documentsEmptyMessage;
+
+  /// No description provided for @documentsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import images'**
+  String get documentsImport;
+
+  /// No description provided for @documentsDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New scan'**
+  String get documentsDefaultTitle;
+
+  /// No description provided for @documentsPageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String documentsPageCount(int count);
+
+  /// No description provided for @documentTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get documentTitleFallback;
+
+  /// No description provided for @documentOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get documentOptions;
+
+  /// No description provided for @documentRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename scan'**
+  String get documentRenameTitle;
+
+  /// No description provided for @documentTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get documentTitleLabel;
+
+  /// No description provided for @documentDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete scan'**
+  String get documentDelete;
+
+  /// No description provided for @documentDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this scan?'**
+  String get documentDeleteTitle;
+
+  /// No description provided for @documentDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” and all its pages will be removed from this device. This can’t be undone.'**
+  String documentDeleteMessage(String title);
+
+  /// No description provided for @documentKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep scan'**
+  String get documentKeep;
+
+  /// No description provided for @pageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String pageLabel(int number);
+
+  /// No description provided for @pageLookAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Look: {look}'**
+  String pageLookAction(String look);
+
+  /// No description provided for @pageLookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a look'**
+  String get pageLookTitle;
+
+  /// No description provided for @pageRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate a quarter turn'**
+  String get pageRotate;
+
+  /// No description provided for @pageMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get pageMoveEarlier;
+
+  /// No description provided for @pageMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get pageMoveLater;
+
+  /// No description provided for @pageDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete page'**
+  String get pageDelete;
+
+  /// No description provided for @pageDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this page?'**
+  String get pageDeleteTitle;
+
+  /// No description provided for @pageDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} will be removed from this device. This can’t be undone.'**
+  String pageDeleteMessage(int number);
+
+  /// No description provided for @pageKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep page'**
+  String get pageKeep;
+
+  /// No description provided for @lookOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get lookOriginal;
+
+  /// No description provided for @lookCleanColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean colour'**
+  String get lookCleanColour;
+
+  /// No description provided for @lookGreyscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Greyscale'**
+  String get lookGreyscale;
+
+  /// No description provided for @lookBlackWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white'**
+  String get lookBlackWhite;
+
+  /// No description provided for @documentFailureNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan no longer exists.'**
+  String get documentFailureNotFound;
+
+  /// No description provided for @documentFailureFolderNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder no longer exists.'**
+  String get documentFailureFolderNotFound;
+
+  /// No description provided for @documentFailurePageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This page no longer exists.'**
+  String get documentFailurePageNotFound;
+
+  /// No description provided for @documentFailureInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a title of 1 to 80 characters.'**
+  String get documentFailureInvalidTitle;
+
+  /// No description provided for @documentFailureImageUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the images could not be read. Use JPEG or PNG photos.'**
+  String get documentFailureImageUnreadable;
+
+  /// No description provided for @documentFailureImageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the images is too large to import.'**
+  String get documentFailureImageTooLarge;
+
+  /// No description provided for @documentFailureTooManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'A scan can hold up to 200 pages.'**
+  String get documentFailureTooManyPages;
+
+  /// No description provided for @documentFailureLastPage.
+  ///
+  /// In en, this message translates to:
+  /// **'A scan needs at least one page. Delete the scan instead.'**
+  String get documentFailureLastPage;
+
+  /// No description provided for @documentFailureUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String documentFailureUnexpected(String code);
 }
 
 class _AppLocalizationsDelegate
