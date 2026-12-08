@@ -38,6 +38,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required bool deleteDocuments,
   });
 
+  Future<List<ScanPage>> deletePage({
+    required String documentId,
+    required String pageId,
+  });
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportedImage> importImage({required String path});
@@ -62,4 +67,20 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<ScanFolder> renameFolder({required String id, required String name});
+
+  Future<Uint8List> renderPage({required String pageId, required int maxSide});
+
+  Future<List<ScanPage>> reorderPages({
+    required String documentId,
+    required List<String> pageIds,
+  });
+
+  Future<ScanPage> rotatePage({
+    required String pageId,
+    required int quarterTurns,
+  });
+
+  Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});
+
+  Future<ScanPage> setLook({required String pageId, required String look});
 }

@@ -17,7 +17,7 @@ fn page_png(dir: &Path, name: &str, shade: u8) -> PathBuf {
     path
 }
 
-fn import(engine: &ScanEngine, dir: &Path, name: &str) -> ScanNewPage {
+pub fn import(engine: &ScanEngine, dir: &Path, name: &str) -> ScanNewPage {
     let imported = engine
         .import_image(page_png(dir, name, 70).to_string_lossy().into_owned())
         .unwrap();
@@ -29,14 +29,14 @@ fn import(engine: &ScanEngine, dir: &Path, name: &str) -> ScanNewPage {
     }
 }
 
-fn stored_files(dir: &tempfile::TempDir) -> Vec<Vec<u8>> {
+pub fn stored_files(dir: &tempfile::TempDir) -> Vec<Vec<u8>> {
     fs::read_dir(dir.path().join("scan-files"))
         .unwrap()
         .map(|entry| fs::read(entry.unwrap().path()).unwrap())
         .collect()
 }
 
-fn failure_code<T>(result: Result<T, brick_scan_domain::api::types::ScanFailure>) -> String {
+pub fn failure_code<T>(result: Result<T, brick_scan_domain::api::types::ScanFailure>) -> String {
     result.err().unwrap().code
 }
 

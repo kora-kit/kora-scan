@@ -13,6 +13,8 @@ pub enum ImagingError {
     Damaged,
     #[error("the corners are invalid: {0}")]
     InvalidCorners(CornerProblem),
+    #[error("the image could not be encoded")]
+    Encoding,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]

@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 822856871;
+  int get rustContentHash => 1878388249;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -108,6 +108,12 @@ abstract class RustLibApi extends BaseApi {
     required ScanEngine that,
     required String id,
     required bool deleteDocuments,
+  });
+
+  Future<List<ScanPage>> crateApiEngineScanEngineDeletePage({
+    required ScanEngine that,
+    required String documentId,
+    required String pageId,
   });
 
   Future<ScanDocumentDetail> crateApiEngineScanEngineGetDocument({
@@ -150,6 +156,36 @@ abstract class RustLibApi extends BaseApi {
     required ScanEngine that,
     required String id,
     required String name,
+  });
+
+  Future<Uint8List> crateApiEngineScanEngineRenderPage({
+    required ScanEngine that,
+    required String pageId,
+    required int maxSide,
+  });
+
+  Future<List<ScanPage>> crateApiEngineScanEngineReorderPages({
+    required ScanEngine that,
+    required String documentId,
+    required List<String> pageIds,
+  });
+
+  Future<ScanPage> crateApiEngineScanEngineRotatePage({
+    required ScanEngine that,
+    required String pageId,
+    required int quarterTurns,
+  });
+
+  Future<ScanPage> crateApiEngineScanEngineSetCorners({
+    required ScanEngine that,
+    required String pageId,
+    ScanCorners? corners,
+  });
+
+  Future<ScanPage> crateApiEngineScanEngineSetLook({
+    required ScanEngine that,
+    required String pageId,
+    required String look,
   });
 
   RustArcIncrementStrongCountFnType
@@ -389,6 +425,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<ScanPage>> crateApiEngineScanEngineDeletePage({
+    required ScanEngine that,
+    required String documentId,
+    required String pageId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(documentId, serializer);
+          sse_encode_String(pageId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineDeletePageConstMeta,
+        argValues: [that, documentId, pageId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineDeletePageConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_delete_page",
+        argNames: ["that", "documentId", "pageId"],
+      );
+
+  @override
   Future<ScanDocumentDetail> crateApiEngineScanEngineGetDocument({
     required ScanEngine that,
     required String id,
@@ -405,7 +481,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -443,7 +519,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -481,7 +557,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 10,
             port: port_,
           );
         },
@@ -517,7 +593,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -557,7 +633,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -592,7 +668,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 13,
             port: port_,
           );
         },
@@ -633,7 +709,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 14,
             port: port_,
           );
         },
@@ -673,7 +749,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 15,
             port: port_,
           );
         },
@@ -692,6 +768,206 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "ScanEngine_rename_folder",
         argNames: ["that", "id", "name"],
+      );
+
+  @override
+  Future<Uint8List> crateApiEngineScanEngineRenderPage({
+    required ScanEngine that,
+    required String pageId,
+    required int maxSide,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_u_32(maxSide, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineRenderPageConstMeta,
+        argValues: [that, pageId, maxSide],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineRenderPageConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_render_page",
+        argNames: ["that", "pageId", "maxSide"],
+      );
+
+  @override
+  Future<List<ScanPage>> crateApiEngineScanEngineReorderPages({
+    required ScanEngine that,
+    required String documentId,
+    required List<String> pageIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(documentId, serializer);
+          sse_encode_list_String(pageIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 17,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineReorderPagesConstMeta,
+        argValues: [that, documentId, pageIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineReorderPagesConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_reorder_pages",
+        argNames: ["that", "documentId", "pageIds"],
+      );
+
+  @override
+  Future<ScanPage> crateApiEngineScanEngineRotatePage({
+    required ScanEngine that,
+    required String pageId,
+    required int quarterTurns,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_u_8(quarterTurns, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 18,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineRotatePageConstMeta,
+        argValues: [that, pageId, quarterTurns],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineRotatePageConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_rotate_page",
+        argNames: ["that", "pageId", "quarterTurns"],
+      );
+
+  @override
+  Future<ScanPage> crateApiEngineScanEngineSetCorners({
+    required ScanEngine that,
+    required String pageId,
+    ScanCorners? corners,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_opt_box_autoadd_scan_corners(corners, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineSetCornersConstMeta,
+        argValues: [that, pageId, corners],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineSetCornersConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_set_corners",
+        argNames: ["that", "pageId", "corners"],
+      );
+
+  @override
+  Future<ScanPage> crateApiEngineScanEngineSetLook({
+    required ScanEngine that,
+    required String pageId,
+    required String look,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_String(look, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineSetLookConstMeta,
+        argValues: [that, pageId, look],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineSetLookConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_set_look",
+        argNames: ["that", "pageId", "look"],
       );
 
   RustArcIncrementStrongCountFnType
@@ -1615,6 +1891,15 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
     deleteDocuments: deleteDocuments,
   );
 
+  Future<List<ScanPage>> deletePage({
+    required String documentId,
+    required String pageId,
+  }) => RustLib.instance.api.crateApiEngineScanEngineDeletePage(
+    that: this,
+    documentId: documentId,
+    pageId: pageId,
+  );
+
   Future<ScanDocumentDetail> getDocument({required String id}) => RustLib
       .instance
       .api
@@ -1654,5 +1939,46 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
         that: this,
         id: id,
         name: name,
+      );
+
+  Future<Uint8List> renderPage({
+    required String pageId,
+    required int maxSide,
+  }) => RustLib.instance.api.crateApiEngineScanEngineRenderPage(
+    that: this,
+    pageId: pageId,
+    maxSide: maxSide,
+  );
+
+  Future<List<ScanPage>> reorderPages({
+    required String documentId,
+    required List<String> pageIds,
+  }) => RustLib.instance.api.crateApiEngineScanEngineReorderPages(
+    that: this,
+    documentId: documentId,
+    pageIds: pageIds,
+  );
+
+  Future<ScanPage> rotatePage({
+    required String pageId,
+    required int quarterTurns,
+  }) => RustLib.instance.api.crateApiEngineScanEngineRotatePage(
+    that: this,
+    pageId: pageId,
+    quarterTurns: quarterTurns,
+  );
+
+  Future<ScanPage> setCorners({required String pageId, ScanCorners? corners}) =>
+      RustLib.instance.api.crateApiEngineScanEngineSetCorners(
+        that: this,
+        pageId: pageId,
+        corners: corners,
+      );
+
+  Future<ScanPage> setLook({required String pageId, required String look}) =>
+      RustLib.instance.api.crateApiEngineScanEngineSetLook(
+        that: this,
+        pageId: pageId,
+        look: look,
       );
 }

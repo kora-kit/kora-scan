@@ -5,12 +5,13 @@ use brick_engine::{Command, Engine, EngineError, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::types::{
-    ScanCorners, ScanDocument, ScanDocumentDetail, ScanFailure, ScanFolder, ScanImportedImage, ScanNewPage,
+    ScanCorners, ScanDocument, ScanDocumentDetail, ScanFailure, ScanFolder, ScanImportedImage, ScanNewPage, ScanPage,
+    look_from_code,
 };
 use crate::commands::{
-    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, FolderDocuments, GetDocument, ImportImage,
-    ListDocuments, ListFolders, MoveDocument, NewPage, Outcome, RenameDocument, RenameFolder, ScanContext, SweepFiles,
-    register,
+    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, FolderDocuments, GetDocument, ImportImage,
+    ListDocuments, ListFolders, MoveDocument, NewPage, Outcome, RenameDocument, RenameFolder, RenderPage, ReorderPages,
+    RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
 };
 use crate::schema::SCAN_SCHEMA;
 
@@ -110,6 +111,34 @@ impl ScanEngine {
 
     pub fn delete_document(&self, id: String) -> Result<(), ScanFailure> {
         self.outcome(DeleteDocument { id })
+    }
+
+    pub fn set_corners(&self, page_id: String, corners: Option<ScanCorners>) -> Result<ScanPage, ScanFailure> {
+        let corners = corners.map(brick_scan_imaging::Quad::from);
+        Ok(self.outcome(SetCorners { page_id, corners })?.into())
+    }
+
+    pub fn set_look(&self, page_id: String, look: String) -> Result<ScanPage, ScanFailure> {
+        let look = look_from_code(&look)?;
+        Ok(self.outcome(SetLook { page_id, look })?.into())
+    }
+
+    pub fn rotate_page(&self, page_id: String, quarter_turns: u8) -> Result<ScanPage, ScanFailure> {
+        Ok(self.outcome(RotatePage { page_id, quarter_turns })?.into())
+    }
+
+    pub fn reorder_pages(&self, document_id: String, page_ids: Vec<String>) -> Result<Vec<ScanPage>, ScanFailure> {
+        let pages = self.outcome(ReorderPages { document_id, page_ids })?;
+        Ok(pages.into_iter().map(ScanPage::from).collect())
+    }
+
+    pub fn delete_page(&self, document_id: String, page_id: String) -> Result<Vec<ScanPage>, ScanFailure> {
+        let pages = self.outcome(DeletePage { document_id, page_id })?;
+        Ok(pages.into_iter().map(ScanPage::from).collect())
+    }
+
+    pub fn render_page(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(RenderPage { page_id, max_side })
     }
 
     #[frb(sync)]

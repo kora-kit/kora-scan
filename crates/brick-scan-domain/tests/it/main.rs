@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod documents;
+mod pages;
 
 use brick_scan_domain::api::engine::ScanEngine;
 use brick_scan_domain::{MAX_FOLDER_NAME_CHARS, SCAN_SCHEMA};

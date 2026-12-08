@@ -3,5 +3,6 @@
 mod decoding;
 mod detection;
 mod looks;
+mod output;
 mod rectifying;
 mod scene;

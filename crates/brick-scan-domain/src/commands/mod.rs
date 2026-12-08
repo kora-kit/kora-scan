@@ -3,6 +3,7 @@ mod document;
 mod files;
 mod folder;
 mod import;
+mod page;
 mod refusal;
 mod rows;
 
@@ -20,6 +21,7 @@ pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
 };
 pub use import::{ImportImage, ImportedImage};
+pub use page::{DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook};
 pub use refusal::{Outcome, Refusal};
 
 pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), CommandError> {
@@ -45,6 +47,18 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: MoveDocument| document::move_document(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DeleteDocument| document::delete_document(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetCorners| page::set_corners(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetLook| page::set_look(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RotatePage| page::rotate_page(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ReorderPages| page::reorder_pages(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: DeletePage| page::delete_page(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RenderPage| page::render(&c, command))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
     Ok(())

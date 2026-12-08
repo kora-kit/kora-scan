@@ -1,0 +1,295 @@
+use std::collections::HashSet;
+
+use brick_engine::files::FileKey;
+use brick_engine::sql::{Connection, OptionalExtension, params};
+use brick_engine::{Command, CommandError, StorageError};
+use brick_scan_imaging::{Look, Quad, decode, encode_jpeg, fit_within, render_page};
+
+use super::context::ScanContext;
+use super::document::{Page, read_pages};
+use super::files::remove_files;
+use super::now;
+use super::refusal::{Outcome, Refusal};
+use super::rows::{corner_values, corners_at, look_from_name, look_name};
+
+pub const MAX_PREVIEW_SIDE: u32 = 4096;
+const PREVIEW_QUALITY: u8 = 85;
+
+pub struct SetCorners {
+    pub page_id: String,
+    pub corners: Option<Quad>,
+}
+
+impl Command for SetCorners {
+    const NAME: &'static str = "scan.page.rectify";
+    type Output = Outcome<Page>;
+}
+
+pub struct SetLook {
+    pub page_id: String,
+    pub look: Look,
+}
+
+impl Command for SetLook {
+    const NAME: &'static str = "scan.page.set_look";
+    type Output = Outcome<Page>;
+}
+
+pub struct RotatePage {
+    pub page_id: String,
+    pub quarter_turns: u8,
+}
+
+impl Command for RotatePage {
+    const NAME: &'static str = "scan.page.rotate";
+    type Output = Outcome<Page>;
+}
+
+pub struct ReorderPages {
+    pub document_id: String,
+    pub page_ids: Vec<String>,
+}
+
+impl Command for ReorderPages {
+    const NAME: &'static str = "scan.page.reorder";
+    type Output = Outcome<Vec<Page>>;
+}
+
+pub struct DeletePage {
+    pub document_id: String,
+    pub page_id: String,
+}
+
+impl Command for DeletePage {
+    const NAME: &'static str = "scan.page.delete";
+    type Output = Outcome<Vec<Page>>;
+}
+
+pub struct RenderPage {
+    pub page_id: String,
+    pub max_side: u32,
+}
+
+impl Command for RenderPage {
+    const NAME: &'static str = "scan.page.render";
+    type Output = Outcome<Vec<u8>>;
+}
+
+struct StoredPage {
+    document_id: String,
+    page: Page,
+    original: Option<(String, Vec<u8>)>,
+}
+
+fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage>, StorageError> {
+    Ok(connection
+        .query_row(
+            "SELECT p.document_id, p.id, p.position, p.width, p.height, p.look, p.quarter_turns, \
+             p.top_left_x, p.top_left_y, p.top_right_x, p.top_right_y, \
+             p.bottom_right_x, p.bottom_right_y, p.bottom_left_x, p.bottom_left_y, \
+             f.id, f.file_key \
+             FROM scan_pages p LEFT JOIN scan_files f ON f.id = p.original_file_id \
+             WHERE p.id = ?1 AND p.state = 'live';",
+            params![page_id],
+            |row| {
+                let look: String = row.get(5)?;
+                let file_id: Option<String> = row.get(15)?;
+                let file_key: Option<Vec<u8>> = row.get(16)?;
+                Ok(StoredPage {
+                    document_id: row.get(0)?,
+                    page: Page {
+                        id: row.get(1)?,
+                        position: row.get(2)?,
+                        width: row.get(3)?,
+                        height: row.get(4)?,
+                        look: look_from_name(&look).unwrap_or(Look::Original),
+                        quarter_turns: row.get(6)?,
+                        corners: corners_at(row, 7)?,
+                    },
+                    original: file_id.zip(file_key),
+                })
+            },
+        )
+        .optional()?)
+}
+
+fn touch(connection: &Connection, document_id: &str) -> Result<(), StorageError> {
+    connection.execute(
+        "UPDATE scan_documents SET changed_at = ?2 WHERE id = ?1;",
+        params![document_id, now()],
+    )?;
+    Ok(())
+}
+
+fn change_page<C: Command<Output = Outcome<Page>>>(
+    context: &ScanContext,
+    page_id: &str,
+    change: impl FnOnce(&Connection, &Page) -> Result<Outcome<()>, StorageError>,
+) -> Result<Outcome<Page>, CommandError> {
+    context.store.command::<C, _>(|store| {
+        store.transaction(|tx| {
+            let Some(stored) = read_page(tx, page_id)? else {
+                return Ok(Err(Refusal::PageNotFound));
+            };
+            if let Err(refusal) = change(tx, &stored.page)? {
+                return Ok(Err(refusal));
+            }
+            touch(tx, &stored.document_id)?;
+            Ok(read_page(tx, page_id)?.map(|s| s.page).ok_or(Refusal::PageNotFound))
+        })
+    })
+}
+
+pub(super) fn set_corners(context: &ScanContext, command: SetCorners) -> Result<Outcome<Page>, CommandError> {
+    change_page::<SetCorners>(context, &command.page_id, |tx, page| {
+        if command
+            .corners
+            .is_some_and(|corners| corners.validate(page.width, page.height).is_err())
+        {
+            return Ok(Err(Refusal::InvalidCorners));
+        }
+        let [a, b, c, d, e, f, g, h] = corner_values(command.corners);
+        tx.execute(
+            "UPDATE scan_pages SET top_left_x = ?2, top_left_y = ?3, top_right_x = ?4, top_right_y = ?5, \
+             bottom_right_x = ?6, bottom_right_y = ?7, bottom_left_x = ?8, bottom_left_y = ?9 WHERE id = ?1;",
+            params![page.id, a, b, c, d, e, f, g, h],
+        )?;
+        Ok(Ok(()))
+    })
+}
+
+pub(super) fn set_look(context: &ScanContext, command: SetLook) -> Result<Outcome<Page>, CommandError> {
+    change_page::<SetLook>(context, &command.page_id, |tx, page| {
+        tx.execute(
+            "UPDATE scan_pages SET look = ?2 WHERE id = ?1;",
+            params![page.id, look_name(command.look)],
+        )?;
+        Ok(Ok(()))
+    })
+}
+
+pub(super) fn rotate_page(context: &ScanContext, command: RotatePage) -> Result<Outcome<Page>, CommandError> {
+    change_page::<RotatePage>(context, &command.page_id, |tx, page| {
+        let turns = (page.quarter_turns + command.quarter_turns % 4) % 4;
+        tx.execute(
+            "UPDATE scan_pages SET quarter_turns = ?2 WHERE id = ?1;",
+            params![page.id, turns],
+        )?;
+        Ok(Ok(()))
+    })
+}
+
+fn place_pages(connection: &Connection, document_id: &str, order: &[String]) -> Result<(), StorageError> {
+    connection.execute(
+        "UPDATE scan_pages SET position = -1 - position WHERE document_id = ?1;",
+        params![document_id],
+    )?;
+    for (position, page_id) in order.iter().enumerate() {
+        connection.execute(
+            "UPDATE scan_pages SET position = ?3 WHERE id = ?1 AND document_id = ?2;",
+            params![page_id, document_id, i64::try_from(position).unwrap_or(i64::MAX)],
+        )?;
+    }
+    touch(connection, document_id)
+}
+
+fn document_known(connection: &Connection, document_id: &str) -> Result<bool, StorageError> {
+    Ok(super::document::read_document(connection, document_id)?.is_some())
+}
+
+pub(super) fn reorder_pages(context: &ScanContext, command: ReorderPages) -> Result<Outcome<Vec<Page>>, CommandError> {
+    context.store.command::<ReorderPages, _>(|store| {
+        store.transaction(|tx| {
+            if !document_known(tx, &command.document_id)? {
+                return Ok(Err(Refusal::DocumentNotFound));
+            }
+            let current: HashSet<String> = read_pages(tx, &command.document_id)?
+                .into_iter()
+                .map(|p| p.id)
+                .collect();
+            let proposed: HashSet<String> = command.page_ids.iter().cloned().collect();
+            if proposed.len() != command.page_ids.len() || proposed != current {
+                return Ok(Err(Refusal::NotAPermutation));
+            }
+            place_pages(tx, &command.document_id, &command.page_ids)?;
+            Ok(Ok(read_pages(tx, &command.document_id)?))
+        })
+    })
+}
+
+pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<Outcome<Vec<Page>>, CommandError> {
+    let outcome = context.store.command::<DeletePage, _>(|store| {
+        store.transaction(|tx| {
+            if !document_known(tx, &command.document_id)? {
+                return Ok(Err(Refusal::DocumentNotFound));
+            }
+            let pages = read_pages(tx, &command.document_id)?;
+            if !pages.iter().any(|p| p.id == command.page_id) {
+                return Ok(Err(Refusal::PageNotFound));
+            }
+            if pages.len() == 1 {
+                return Ok(Err(Refusal::LastPage));
+            }
+            let mut statement = tx.prepare(
+                "SELECT original_file_id FROM scan_pages WHERE id = ?1 \
+                 UNION SELECT rendered_file_id FROM scan_pages WHERE id = ?1 \
+                 UNION SELECT thumbnail_file_id FROM scan_pages WHERE id = ?1;",
+            )?;
+            let files = statement
+                .query_map(params![command.page_id], |row| row.get::<_, Option<String>>(0))?
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>();
+            tx.execute("DELETE FROM scan_pages WHERE id = ?1;", params![command.page_id])?;
+            for id in &files {
+                tx.execute("UPDATE scan_files SET state = 'orphaned' WHERE id = ?1;", params![id])?;
+            }
+            let order: Vec<String> = pages
+                .into_iter()
+                .map(|p| p.id)
+                .filter(|id| *id != command.page_id)
+                .collect();
+            place_pages(tx, &command.document_id, &order)?;
+            tx.execute(
+                "UPDATE scan_documents SET page_count = ?2 WHERE id = ?1;",
+                params![command.document_id, i64::try_from(order.len()).unwrap_or(i64::MAX)],
+            )?;
+            Ok(Ok((files, read_pages(tx, &command.document_id)?)))
+        })
+    })?;
+    match outcome {
+        Ok((files, pages)) => {
+            remove_files(context, &files)?;
+            Ok(Ok(pages))
+        }
+        Err(refusal) => Ok(Err(refusal)),
+    }
+}
+
+pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outcome<Vec<u8>>, CommandError> {
+    let stored = context
+        .store
+        .command::<RenderPage, _>(|store| read_page(store.connection(), &command.page_id))?;
+    let Some(stored) = stored else {
+        return Ok(Err(Refusal::PageNotFound));
+    };
+    let Some((file_id, key)) = stored.original else {
+        return Ok(Err(Refusal::ImageNotFound));
+    };
+    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<RenderPage>(error.to_string()))?;
+    let Ok(bytes) = context.files.read_to_vec(&file_id, &key) else {
+        return Ok(Err(Refusal::DamagedImage));
+    };
+    let Ok(original) = decode(&bytes) else {
+        return Ok(Err(Refusal::DamagedImage));
+    };
+    let page = stored.page;
+    let Ok(rendered) = render_page(&original, page.corners.as_ref(), page.look, page.quarter_turns) else {
+        return Ok(Err(Refusal::InvalidCorners));
+    };
+    let side = command.max_side.clamp(1, MAX_PREVIEW_SIDE);
+    let jpeg = encode_jpeg(&fit_within(&rendered, side), PREVIEW_QUALITY)
+        .map_err(|error| CommandError::failed::<RenderPage>(error.to_string()))?;
+    Ok(Ok(jpeg))
+}
