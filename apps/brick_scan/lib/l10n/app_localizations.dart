@@ -447,6 +447,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong ({code}).'**
   String documentFailureUnexpected(String code);
+
+  /// No description provided for @documentFailureInvalidCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'These corners can’t be used for this page.'**
+  String get documentFailureInvalidCorners;
+
+  /// No description provided for @pageAdjustCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust corners'**
+  String get pageAdjustCorners;
+
+  /// No description provided for @cornerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these corners'**
+  String get cornerConfirm;
+
+  /// No description provided for @cornerResetDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to detected edges'**
+  String get cornerResetDetected;
+
+  /// No description provided for @cornerWholeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the whole picture'**
+  String get cornerWholeImage;
+
+  /// No description provided for @cornerTopLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Top left corner'**
+  String get cornerTopLeft;
+
+  /// No description provided for @cornerTopRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Top right corner'**
+  String get cornerTopRight;
+
+  /// No description provided for @cornerBottomRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom right corner'**
+  String get cornerBottomRight;
+
+  /// No description provided for @cornerBottomLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom left corner'**
+  String get cornerBottomLeft;
+
+  /// No description provided for @edgeTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top edge'**
+  String get edgeTop;
+
+  /// No description provided for @edgeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right edge'**
+  String get edgeRight;
+
+  /// No description provided for @edgeBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom edge'**
+  String get edgeBottom;
+
+  /// No description provided for @edgeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left edge'**
+  String get edgeLeft;
+
+  /// No description provided for @cornerPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{across}% across, {down}% down'**
+  String cornerPosition(int across, int down);
+
+  /// No description provided for @cornerMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get cornerMoveLeft;
+
+  /// No description provided for @cornerMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get cornerMoveRight;
+
+  /// No description provided for @cornerMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get cornerMoveUp;
+
+  /// No description provided for @cornerMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get cornerMoveDown;
+
+  /// No description provided for @cornerMoveFarLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move far left'**
+  String get cornerMoveFarLeft;
+
+  /// No description provided for @cornerMoveFarRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move far right'**
+  String get cornerMoveFarRight;
+
+  /// No description provided for @cornerMoveFarUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move far up'**
+  String get cornerMoveFarUp;
+
+  /// No description provided for @cornerMoveFarDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move far down'**
+  String get cornerMoveFarDown;
+
+  /// No description provided for @cornerProblemOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'A corner is outside the picture.'**
+  String get cornerProblemOutside;
+
+  /// No description provided for @cornerProblemNotConvex.
+  ///
+  /// In en, this message translates to:
+  /// **'The corners cross over. Place them in order around the page.'**
+  String get cornerProblemNotConvex;
+
+  /// No description provided for @cornerProblemTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The corners enclose too little of the picture.'**
+  String get cornerProblemTooSmall;
 }
 
 class _AppLocalizationsDelegate

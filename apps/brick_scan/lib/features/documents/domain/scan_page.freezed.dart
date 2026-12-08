@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ScanPage {
 
- String get id; int get position; PageLook get look; int get quarterTurns;
+ String get id; int get position; int get width; int get height; PageCorners? get corners; PageLook get look; int get quarterTurns;
 /// Create a copy of ScanPage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ScanPageCopyWith<ScanPage> get copyWith => _$ScanPageCopyWithImpl<ScanPage>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as ScanPage;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScanPage&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.look, _this.look) || other.look == _this.look)&&(identical(other.quarterTurns, _this.quarterTurns) || other.quarterTurns == _this.quarterTurns));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScanPage&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.corners, _this.corners) || other.corners == _this.corners)&&(identical(other.look, _this.look) || other.look == _this.look)&&(identical(other.quarterTurns, _this.quarterTurns) || other.quarterTurns == _this.quarterTurns));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ScanPage;
-  return Object.hash(runtimeType,_this.id,_this.position,_this.look,_this.quarterTurns);
+  return Object.hash(runtimeType,_this.id,_this.position,_this.width,_this.height,_this.corners,_this.look,_this.quarterTurns);
 }
 
 @override
 String toString() {
   final _this = this as ScanPage;
-  return 'ScanPage(id: ${_this.id}, position: ${_this.position}, look: ${_this.look}, quarterTurns: ${_this.quarterTurns})';
+  return 'ScanPage(id: ${_this.id}, position: ${_this.position}, width: ${_this.width}, height: ${_this.height}, corners: ${_this.corners}, look: ${_this.look}, quarterTurns: ${_this.quarterTurns})';
 }
 
 
@@ -51,11 +51,11 @@ abstract mixin class $ScanPageCopyWith<$Res>  {
   factory $ScanPageCopyWith(ScanPage value, $Res Function(ScanPage) _then) = _$ScanPageCopyWithImpl;
 @useResult
 $Res call({
- String id, int position, PageLook look, int quarterTurns
+ String id, int position, int width, int height, PageCorners? corners, PageLook look, int quarterTurns
 });
 
 
-
+$PageCornersCopyWith<$Res>? get corners;
 
 }
 /// @nodoc
@@ -68,16 +68,31 @@ class _$ScanPageCopyWithImpl<$Res>
 
 /// Create a copy of ScanPage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? position = null,Object? look = null,Object? quarterTurns = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? position = null,Object? width = null,Object? height = null,Object? corners = freezed,Object? look = null,Object? quarterTurns = null,}) {
   return _then(ScanPage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
-as int,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_nullable
+as int,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
+as int,corners: freezed == corners ? _self.corners : corners // ignore: cast_nullable_to_non_nullable
+as PageCorners?,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_nullable
 as PageLook,quarterTurns: null == quarterTurns ? _self.quarterTurns : quarterTurns // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
+/// Create a copy of ScanPage
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PageCornersCopyWith<$Res>? get corners {
+    if (_self.corners == null) {
+    return null;
+  }
 
+  return $PageCornersCopyWith<$Res>(_self.corners!, (value) {
+    return _then(_self.copyWith(corners: value));
+  });
+}
 }
 
 
@@ -159,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  int position,  PageLook look,  int quarterTurns)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  int position,  int width,  int height,  PageCorners? corners,  PageLook look,  int quarterTurns)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScanPage() when $default != null:
-return $default(_that.id,_that.position,_that.look,_that.quarterTurns);case _:
+return $default(_that.id,_that.position,_that.width,_that.height,_that.corners,_that.look,_that.quarterTurns);case _:
   return orElse();
 
 }
@@ -180,10 +195,10 @@ return $default(_that.id,_that.position,_that.look,_that.quarterTurns);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  int position,  PageLook look,  int quarterTurns)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  int position,  int width,  int height,  PageCorners? corners,  PageLook look,  int quarterTurns)  $default,) {final _that = this;
 switch (_that) {
 case _ScanPage():
-return $default(_that.id,_that.position,_that.look,_that.quarterTurns);case _:
+return $default(_that.id,_that.position,_that.width,_that.height,_that.corners,_that.look,_that.quarterTurns);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +215,10 @@ return $default(_that.id,_that.position,_that.look,_that.quarterTurns);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  int position,  PageLook look,  int quarterTurns)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  int position,  int width,  int height,  PageCorners? corners,  PageLook look,  int quarterTurns)?  $default,) {final _that = this;
 switch (_that) {
 case _ScanPage() when $default != null:
-return $default(_that.id,_that.position,_that.look,_that.quarterTurns);case _:
+return $default(_that.id,_that.position,_that.width,_that.height,_that.corners,_that.look,_that.quarterTurns);case _:
   return null;
 
 }
@@ -215,11 +230,14 @@ return $default(_that.id,_that.position,_that.look,_that.quarterTurns);case _:
 
 
 class _ScanPage implements ScanPage {
-  const _ScanPage({required this.id, required this.position, required this.look, required this.quarterTurns});
+  const _ScanPage({required this.id, required this.position, required this.width, required this.height, required this.corners, required this.look, required this.quarterTurns});
   
 
 @override final  String id;
 @override final  int position;
+@override final  int width;
+@override final  int height;
+@override final  PageCorners? corners;
 @override final  PageLook look;
 @override final  int quarterTurns;
 
@@ -233,18 +251,18 @@ _$ScanPageCopyWith<_ScanPage> get copyWith => __$ScanPageCopyWithImpl<_ScanPage>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScanPage&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.look, look) || other.look == look)&&(identical(other.quarterTurns, quarterTurns) || other.quarterTurns == quarterTurns));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScanPage&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.corners, corners) || other.corners == corners)&&(identical(other.look, look) || other.look == look)&&(identical(other.quarterTurns, quarterTurns) || other.quarterTurns == quarterTurns));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,position,look,quarterTurns);
+    return Object.hash(runtimeType,id,position,width,height,corners,look,quarterTurns);
 }
 
 @override
 String toString() {
-    return 'ScanPage(id: $id, position: $position, look: $look, quarterTurns: $quarterTurns)';
+    return 'ScanPage(id: $id, position: $position, width: $width, height: $height, corners: $corners, look: $look, quarterTurns: $quarterTurns)';
 }
 
 
@@ -255,11 +273,11 @@ abstract mixin class _$ScanPageCopyWith<$Res> implements $ScanPageCopyWith<$Res>
   factory _$ScanPageCopyWith(_ScanPage value, $Res Function(_ScanPage) _then) = __$ScanPageCopyWithImpl;
 @override @useResult
 $Res call({
- String id, int position, PageLook look, int quarterTurns
+ String id, int position, int width, int height, PageCorners? corners, PageLook look, int quarterTurns
 });
 
 
-
+@override $PageCornersCopyWith<$Res>? get corners;
 
 }
 /// @nodoc
@@ -272,17 +290,32 @@ class __$ScanPageCopyWithImpl<$Res>
 
 /// Create a copy of ScanPage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,Object? look = null,Object? quarterTurns = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,Object? width = null,Object? height = null,Object? corners = freezed,Object? look = null,Object? quarterTurns = null,}) {
   return _then(_ScanPage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
-as int,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_nullable
+as int,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
+as int,corners: freezed == corners ? _self.corners : corners // ignore: cast_nullable_to_non_nullable
+as PageCorners?,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_nullable
 as PageLook,quarterTurns: null == quarterTurns ? _self.quarterTurns : quarterTurns // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
 
+/// Create a copy of ScanPage
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PageCornersCopyWith<$Res>? get corners {
+    if (_self.corners == null) {
+    return null;
+  }
 
+  return $PageCornersCopyWith<$Res>(_self.corners!, (value) {
+    return _then(_self.copyWith(corners: value));
+  });
+}
 }
 
 // dart format on

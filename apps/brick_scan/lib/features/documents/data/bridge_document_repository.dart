@@ -1,9 +1,12 @@
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
+
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
@@ -145,6 +148,75 @@ class BridgeDocumentRepository implements DocumentRepository {
     );
   }
 
+  @override
+  Future<Result<Uint8List, DocumentFailure>> renderOriginal(
+    String pageId,
+    int maxSide,
+  ) {
+    return _guard(
+      () async => await (await _engine()).renderOriginal(
+        pageId: pageId,
+        maxSide: maxSide,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PageCorners?, DocumentFailure>> detectEdges(String pageId) {
+    return _guard(() async {
+      final found = await (await _engine()).detectEdges(pageId: pageId);
+      return found == null ? null : _corners(found);
+    });
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setCorners(
+    String pageId,
+    PageCorners? corners,
+  ) {
+    return _guard(() async {
+      return _page(
+        await (await _engine()).setCorners(
+          pageId: pageId,
+          corners: corners == null ? null : _scanCorners(corners),
+        ),
+      );
+    });
+  }
+
+  @override
+  CornerProblem? cornerProblem(int width, int height, PageCorners corners) {
+    final problem = rust.ScanEngine.cornerProblem(
+      width: width,
+      height: height,
+      corners: _scanCorners(corners),
+    );
+    return switch (problem) {
+      null => null,
+      'not_convex' => CornerProblem.notConvex,
+      'too_small' => CornerProblem.tooSmall,
+      _ => CornerProblem.outsideImage,
+    };
+  }
+
+  static PageCorners _corners(rust.ScanCorners c) => PageCorners(
+    topLeft: Offset(c.topLeftX, c.topLeftY),
+    topRight: Offset(c.topRightX, c.topRightY),
+    bottomRight: Offset(c.bottomRightX, c.bottomRightY),
+    bottomLeft: Offset(c.bottomLeftX, c.bottomLeftY),
+  );
+
+  static rust.ScanCorners _scanCorners(PageCorners c) => rust.ScanCorners(
+    topLeftX: c.topLeft.dx,
+    topLeftY: c.topLeft.dy,
+    topRightX: c.topRight.dx,
+    topRightY: c.topRight.dy,
+    bottomRightX: c.bottomRight.dx,
+    bottomRightY: c.bottomRight.dy,
+    bottomLeftX: c.bottomLeft.dx,
+    bottomLeftY: c.bottomLeft.dy,
+  );
+
   Future<Result<T, DocumentFailure>> _guard<T>(
     Future<T> Function() call,
   ) async {
@@ -169,6 +241,12 @@ class BridgeDocumentRepository implements DocumentRepository {
   static ScanPage _page(rust.ScanPage page) => ScanPage(
     id: page.id,
     position: page.position,
+    width: page.width,
+    height: page.height,
+    corners: switch (page.corners) {
+      final corners? => _corners(corners),
+      null => null,
+    },
     look: _look(page.look),
     quarterTurns: page.quarterTurns,
   );
@@ -194,6 +272,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     'scan.document.invalid_title' => const DocumentInvalidTitle(),
     'scan.document.too_many_pages' => const DocumentTooManyPages(),
     'scan.page.last_page' => const DocumentLastPage(),
+    'scan.page.invalid_corners' => const DocumentInvalidCorners(),
     'scan.image.file_too_large' ||
     'scan.image.too_many_pixels' => const DocumentImageTooLarge(),
     'scan.image.not_found' ||

@@ -114,5 +114,40 @@
         "type": "String"
       }
     }
-  }
+  },
+  "documentFailureInvalidCorners": "These corners can’t be used for this page.",
+  "pageAdjustCorners": "Adjust corners",
+  "cornerConfirm": "Use these corners",
+  "cornerResetDetected": "Reset to detected edges",
+  "cornerWholeImage": "Use the whole picture",
+  "cornerTopLeft": "Top left corner",
+  "cornerTopRight": "Top right corner",
+  "cornerBottomRight": "Bottom right corner",
+  "cornerBottomLeft": "Bottom left corner",
+  "edgeTop": "Top edge",
+  "edgeRight": "Right edge",
+  "edgeBottom": "Bottom edge",
+  "edgeLeft": "Left edge",
+  "cornerPosition": "{across}% across, {down}% down",
+  "@cornerPosition": {
+    "placeholders": {
+      "across": {
+        "type": "int"
+      },
+      "down": {
+        "type": "int"
+      }
+    }
+  },
+  "cornerMoveLeft": "Move left",
+  "cornerMoveRight": "Move right",
+  "cornerMoveUp": "Move up",
+  "cornerMoveDown": "Move down",
+  "cornerMoveFarLeft": "Move far left",
+  "cornerMoveFarRight": "Move far right",
+  "cornerMoveFarUp": "Move far up",
+  "cornerMoveFarDown": "Move far down",
+  "cornerProblemOutside": "A corner is outside the picture.",
+  "cornerProblemNotConvex": "The corners cross over. Place them in order around the page.",
+  "cornerProblemTooSmall": "The corners enclose too little of the picture."
 }

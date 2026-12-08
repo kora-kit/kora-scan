@@ -9,11 +9,21 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'types.dart';
 
-// These functions are ignored because they are not marked as `pub`: `outcome`
+// These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `outcome`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
 abstract class ScanEngine implements RustOpaqueInterface {
   List<String> commandNames();
+
+  static String? cornerProblem({
+    required int width,
+    required int height,
+    required ScanCorners corners,
+  }) => RustLib.instance.api.crateApiEngineScanEngineCornerProblem(
+    width: width,
+    height: height,
+    corners: corners,
+  );
 
   Future<ScanDocument> createDocument({
     String? folderId,
@@ -43,6 +53,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String pageId,
   });
 
+  Future<ScanCorners?> detectEdges({required String pageId});
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportedImage> importImage({required String path});
@@ -67,6 +79,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<ScanFolder> renameFolder({required String id, required String name});
+
+  Future<Uint8List> renderOriginal({
+    required String pageId,
+    required int maxSide,
+  });
 
   Future<Uint8List> renderPage({required String pageId, required int maxSide});
 

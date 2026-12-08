@@ -1,0 +1,128 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/data/document_providers.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
+import 'package:brick_scan/features/documents/presentation/document_controller.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'corner_editor_controller.freezed.dart';
+part 'corner_editor_controller.g.dart';
+
+const _originalSide = 2048;
+const _smallStep = 0.005;
+const _largeStep = 0.05;
+
+enum CornerStep { small, large }
+
+@freezed
+abstract class CornerEditorState with _$CornerEditorState {
+  const factory({
+    required ScanPage page,
+    required Uint8List original,
+    required PageCorners? detected,
+    required PageCorners corners,
+    required CornerProblem? problem,
+  }) = _CornerEditorState;
+}
+
+@riverpod
+class CornerEditorController extends _$CornerEditorController {
+  @override
+  Future<Result<CornerEditorState, DocumentFailure>> build(
+    String documentId,
+    String pageId,
+  ) async {
+    final repository = ref.read(documentRepositoryProvider);
+    final detail = await repository.getDocument(documentId);
+    final original = await repository.renderOriginal(pageId, _originalSide);
+    final detected = await repository.detectEdges(pageId);
+    switch ((detail, original, detected)) {
+      case (Ok(value: final detail), Ok(value: final bytes), Ok(:final value)):
+        final page = detail.pages.where((p) => p.id == pageId).firstOrNull;
+        if (page == null) return const Err(DocumentPageNotFound());
+        return Ok(
+          _withCorners(
+            CornerEditorState(
+              page: page,
+              original: bytes,
+              detected: value,
+              corners: PageCorners.wholeImage(page.width, page.height),
+              problem: null,
+            ),
+            page.corners ??
+                value ??
+                PageCorners.wholeImage(page.width, page.height),
+          ),
+        );
+      case (Err(:final failure), _, _) ||
+          (_, Err(:final failure), _) ||
+          (_, _, Err(:final failure)):
+        return Err(failure);
+    }
+  }
+
+  CornerEditorState _withCorners(CornerEditorState state, PageCorners next) {
+    final page = state.page;
+    return state.copyWith(
+      corners: next,
+      problem: ref
+          .read(documentRepositoryProvider)
+          .cornerProblem(page.width, page.height, next),
+    );
+  }
+
+  void _update(PageCorners Function(CornerEditorState state) change) {
+    if (state.value case Ok(:final value)) {
+      state = AsyncData(Ok(_withCorners(value, change(value))));
+    }
+  }
+
+  Offset _clamp(ScanPage page, Offset point) => Offset(
+    point.dx.clamp(0, page.width - 1.0),
+    point.dy.clamp(0, page.height - 1.0),
+  );
+
+  void moveCorner(Corner corner, Offset to) =>
+      _update((s) => s.corners.moved(corner, _clamp(s.page, to)));
+
+  void moveEdge(Corner from, Offset delta) => _update((s) {
+    final to = Corner.values[(from.index + 1) % Corner.values.length];
+    return s.corners
+        .moved(from, _clamp(s.page, s.corners[from] + delta))
+        .moved(to, _clamp(s.page, s.corners[to] + delta));
+  });
+
+  void nudge(Corner corner, Offset direction, CornerStep step) => _update((s) {
+    final fraction = switch (step) {
+      CornerStep.small => _smallStep,
+      CornerStep.large => _largeStep,
+    };
+    final size = math.min(s.page.width, s.page.height) * fraction;
+    return s.corners.moved(
+      corner,
+      _clamp(s.page, s.corners[corner] + direction * math.max(size, 1)),
+    );
+  });
+
+  void resetToDetected() => _update((s) => s.detected ?? s.corners);
+
+  void useWholeImage() =>
+      _update((s) => PageCorners.wholeImage(s.page.width, s.page.height));
+
+  Future<DocumentFailure?> confirm() async {
+    final current = state.value;
+    if (current is! Ok<CornerEditorState, DocumentFailure>) return null;
+    final result = await ref
+        .read(documentRepositoryProvider)
+        .setCorners(pageId, current.value.corners);
+    if (result case Err(:final failure)) return failure;
+    ref.invalidate(documentControllerProvider(documentId));
+    return null;
+  }
+}

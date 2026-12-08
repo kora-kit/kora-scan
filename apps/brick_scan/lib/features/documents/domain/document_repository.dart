@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
@@ -48,4 +49,18 @@ abstract interface class DocumentRepository {
     String pageId,
     int maxSide,
   );
+
+  Future<Result<Uint8List, DocumentFailure>> renderOriginal(
+    String pageId,
+    int maxSide,
+  );
+
+  Future<Result<PageCorners?, DocumentFailure>> detectEdges(String pageId);
+
+  Future<Result<ScanPage, DocumentFailure>> setCorners(
+    String pageId,
+    PageCorners? corners,
+  );
+
+  CornerProblem? cornerProblem(int width, int height, PageCorners corners);
 }

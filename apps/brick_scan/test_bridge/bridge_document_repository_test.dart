@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/data/bridge_document_repository.da
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
@@ -91,5 +92,36 @@ void main() {
       isA<DocumentImageUnreadable>(),
     );
     expect(_ok(await repository.listDocuments(null)), isEmpty);
+  });
+
+  test('corner checks and the original preview come from the engine', () async {
+    final scan = _ok<ScanDocument>(
+      await repository.createFromImages(
+        folderId: null,
+        title: 'Lease',
+        imagePaths: [image('a')],
+      ),
+    );
+    final page = _ok<DocumentDetail>(await repository.getDocument(scan.id))
+        .pages
+        .single;
+    expect((page.width, page.height), (1, 1));
+    expect(_ok(await repository.detectEdges(page.id)), isNull);
+    expect(_ok(await repository.renderOriginal(page.id, 64)).take(2), [
+      0xFF,
+      0xD8,
+    ]);
+    final whole = PageCorners.wholeImage(120, 160);
+    expect(repository.cornerProblem(120, 160, whole), isNull);
+    expect(
+      repository.cornerProblem(
+        120,
+        160,
+        whole
+            .moved(Corner.topLeft, const Offset(119, 0))
+            .moved(Corner.topRight, Offset.zero),
+      ),
+      CornerProblem.notConvex,
+    );
   });
 }

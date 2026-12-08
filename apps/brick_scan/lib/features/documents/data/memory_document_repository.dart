@@ -4,12 +4,17 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
+
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 
 class MemoryDocumentRepository implements DocumentRepository {
-  new({this.loadFailure, this.unreadablePaths = const {}});
+  new({this.loadFailure, this.unreadablePaths = const {}, this.detected});
+
+  static const pageWidth = 120;
+  static const pageHeight = 160;
 
   static const maxTitleLength = 80;
   static final Uint8List blankPage = Uint8List.fromList(const [
@@ -86,6 +91,7 @@ class MemoryDocumentRepository implements DocumentRepository {
 
   DocumentFailure? loadFailure;
   final Set<String> unreadablePaths;
+  final PageCorners? detected;
   final Map<String, ScanDocument> _documents = {};
   final Map<String, List<ScanPage>> _pages = {};
   int _nextId = 0;
@@ -130,6 +136,9 @@ class MemoryDocumentRepository implements DocumentRepository {
         ScanPage(
           id: _id(),
           position: i,
+          width: pageWidth,
+          height: pageHeight,
+          corners: detected,
           look: PageLook.cleanColour,
           quarterTurns: 0,
         ),
@@ -239,5 +248,53 @@ class MemoryDocumentRepository implements DocumentRepository {
       (pages) => pages.any((page) => page.id == pageId),
     );
     return known ? Ok(blankPage) : const Err(DocumentPageNotFound());
+  }
+
+  @override
+  Future<Result<Uint8List, DocumentFailure>> renderOriginal(
+    String pageId,
+    int maxSide,
+  ) => renderPage(pageId, maxSide);
+
+  @override
+  Future<Result<PageCorners?, DocumentFailure>> detectEdges(
+    String pageId,
+  ) async {
+    final known = _pages.values.any(
+      (pages) => pages.any((page) => page.id == pageId),
+    );
+    return known ? Ok(detected) : const Err(DocumentPageNotFound());
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setCorners(
+    String pageId,
+    PageCorners? corners,
+  ) async {
+    if (corners != null &&
+        cornerProblem(pageWidth, pageHeight, corners) != null) {
+      return const Err(DocumentInvalidCorners());
+    }
+    return _changePage(pageId, (page) => page.copyWith(corners: corners));
+  }
+
+  @override
+  CornerProblem? cornerProblem(int width, int height, PageCorners corners) {
+    final points = [for (final corner in Corner.values) corners[corner]];
+    final inside = points.every(
+      (p) => p.dx >= 0 && p.dy >= 0 && p.dx < width && p.dy < height,
+    );
+    if (!inside) return CornerProblem.outsideImage;
+    var area = 0.0;
+    for (var i = 0; i < points.length; i++) {
+      final a = points[i];
+      final b = points[(i + 1) % points.length];
+      final c = points[(i + 2) % points.length];
+      final turn =
+          (b.dx - a.dx) * (c.dy - b.dy) - (b.dy - a.dy) * (c.dx - b.dx);
+      if (turn <= 0) return CornerProblem.notConvex;
+      area += a.dx * b.dy - b.dx * a.dy;
+    }
+    return area / 2 < width * height / 100 ? CornerProblem.tooSmall : null;
   }
 }

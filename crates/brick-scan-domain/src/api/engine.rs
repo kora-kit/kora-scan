@@ -9,9 +9,9 @@ use crate::api::types::{
     look_from_code,
 };
 use crate::commands::{
-    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, FolderDocuments, GetDocument, ImportImage,
-    ListDocuments, ListFolders, MoveDocument, NewPage, Outcome, RenameDocument, RenameFolder, RenderPage, ReorderPages,
-    RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
+    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, FolderDocuments, GetDocument,
+    ImportImage, ListDocuments, ListFolders, MoveDocument, NewPage, Outcome, RenameDocument, RenameFolder,
+    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
 };
 use crate::schema::SCAN_SCHEMA;
 
@@ -141,6 +141,22 @@ impl ScanEngine {
         self.outcome(RenderPage { page_id, max_side })
     }
 
+    pub fn render_original(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(RenderOriginal { page_id, max_side })
+    }
+
+    pub fn detect_edges(&self, page_id: String) -> Result<Option<ScanCorners>, ScanFailure> {
+        Ok(self.outcome(DetectEdges { page_id })?.map(ScanCorners::from))
+    }
+
+    #[frb(sync)]
+    pub fn corner_problem(width: u32, height: u32, corners: ScanCorners) -> Option<String> {
+        brick_scan_imaging::Quad::from(corners)
+            .validate(width, height)
+            .err()
+            .map(|problem| corner_problem_code(problem).to_owned())
+    }
+
     #[frb(sync)]
     pub fn default_corners(width: u32, height: u32) -> ScanCorners {
         brick_scan_imaging::Quad::default_corners(width, height).into()
@@ -149,5 +165,15 @@ impl ScanEngine {
     #[frb(sync)]
     pub fn command_names(&self) -> Vec<String> {
         self.engine.command_names().into_iter().map(str::to_owned).collect()
+    }
+}
+
+fn corner_problem_code(problem: brick_scan_imaging::CornerProblem) -> &'static str {
+    use brick_scan_imaging::CornerProblem;
+    match problem {
+        CornerProblem::NotFinite | CornerProblem::OutsideImage => "outside_image",
+        CornerProblem::NotConvex => "not_convex",
+        CornerProblem::TooSmall => "too_small",
+        _ => "invalid",
     }
 }

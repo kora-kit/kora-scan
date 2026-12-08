@@ -1,3 +1,4 @@
+import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
@@ -5,9 +6,10 @@ import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _PageAction { look, rotate, earlier, later, delete }
+enum _PageAction { corners, look, rotate, earlier, later, delete }
 
 Future<void> showPageActions(
   BuildContext context,
@@ -22,6 +24,11 @@ Future<void> showPageActions(
     context: context,
     title: l10n.pageLabel(number),
     actions: [
+      BrickSheetAction(
+        value: _PageAction.corners,
+        label: l10n.pageAdjustCorners,
+        icon: Icons.crop,
+      ),
       BrickSheetAction(
         value: _PageAction.look,
         label: l10n.pageLookAction(l10n.pageLook(page.look)),
@@ -55,6 +62,8 @@ Future<void> showPageActions(
   if (action == null || !context.mounted) return;
   final controller = ref.read(documentControllerProvider(documentId).notifier);
   switch (action) {
+    case _PageAction.corners:
+      await context.push(AppRoutes.cornersPath(documentId, page.id));
     case _PageAction.look:
       final look = await _chooseLook(context, page.look);
       if (look != null) await controller.setLook(page.id, look);

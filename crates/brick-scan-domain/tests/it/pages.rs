@@ -147,3 +147,56 @@ fn deleting_a_page_closes_the_gap_removes_its_image_and_keeps_the_last_page() {
     assert_eq!(failure_code(engine.delete_page(id.clone(), c)), "scan.page.last_page");
     assert_eq!(engine.list_documents(None).unwrap()[0].page_count, 1);
 }
+
+#[test]
+fn the_original_preview_ignores_corners_look_and_rotation() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let page = document_with(&engine, &dir, 1).pages[0].id.clone();
+    let before = engine.render_original(page.clone(), 4096).unwrap();
+    engine
+        .set_corners(page.clone(), Some(corners(0.0, 40.0, 119.0, 100.0)))
+        .unwrap();
+    engine.set_look(page.clone(), "black_white".into()).unwrap();
+    engine.rotate_page(page.clone(), 1).unwrap();
+    let after = engine.render_original(page, 4096).unwrap();
+    assert_eq!(after, before);
+    assert_eq!(decode(&after).unwrap().dimensions(), (120, 160));
+}
+
+#[test]
+fn detecting_again_finds_the_page_after_its_corners_were_changed() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let page = document_with(&engine, &dir, 1).pages[0].id.clone();
+    engine.set_corners(page.clone(), None).unwrap();
+    let found = engine.detect_edges(page).unwrap().unwrap();
+    let truth = [(20.0, 20.0), (100.0, 20.0), (100.0, 140.0), (20.0, 140.0)];
+    let got = [
+        (found.top_left_x, found.top_left_y),
+        (found.top_right_x, found.top_right_y),
+        (found.bottom_right_x, found.bottom_right_y),
+        (found.bottom_left_x, found.bottom_left_y),
+    ];
+    let tolerance = 0.02 * (120.0_f64.hypot(160.0));
+    for ((gx, gy), (tx, ty)) in got.into_iter().zip(truth) {
+        assert!((gx - tx).hypot(gy - ty) <= tolerance, "{gx},{gy} vs {tx},{ty}");
+    }
+}
+
+#[test]
+fn corner_problems_are_named_without_touching_storage() {
+    let problem = |c| ScanEngine::corner_problem(120, 160, c);
+    assert_eq!(problem(corners(0.0, 0.0, 119.0, 159.0)), None);
+    assert_eq!(
+        problem(corners(-3.0, 0.0, 119.0, 159.0)).as_deref(),
+        Some("outside_image")
+    );
+    assert_eq!(problem(corners(0.0, 0.0, 3.0, 3.0)).as_deref(), Some("too_small"));
+    let twisted = ScanCorners {
+        top_right_x: 0.0,
+        top_left_x: 119.0,
+        ..corners(0.0, 0.0, 119.0, 159.0)
+    };
+    assert_eq!(problem(twisted).as_deref(), Some("not_convex"));
+}

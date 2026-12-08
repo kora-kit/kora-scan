@@ -21,7 +21,10 @@ pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
 };
 pub use import::{ImportImage, ImportedImage};
-pub use page::{DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook};
+pub use page::{
+    DeletePage, DetectEdges, MAX_PREVIEW_SIDE, RenderOriginal, RenderPage, ReorderPages, RotatePage, SetCorners,
+    SetLook,
+};
 pub use refusal::{Outcome, Refusal};
 
 pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), CommandError> {
@@ -59,6 +62,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: DeletePage| page::delete_page(&c, command))?;
     let c = context.clone();
     bus.register(move |command: RenderPage| page::render(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RenderOriginal| page::render_original(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: DetectEdges| page::detect_edges(&c, command))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
     Ok(())

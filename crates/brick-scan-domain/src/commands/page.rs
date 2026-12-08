@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Look, Quad, decode, encode_jpeg, fit_within, render_page};
+use brick_scan_imaging::{Look, Quad, RgbImage, decode, detect_page, encode_jpeg, fit_within, render_page};
 
 use super::context::ScanContext;
 use super::document::{Page, read_pages};
@@ -73,6 +73,25 @@ pub struct RenderPage {
 impl Command for RenderPage {
     const NAME: &'static str = "scan.page.render";
     type Output = Outcome<Vec<u8>>;
+}
+
+pub struct RenderOriginal {
+    pub page_id: String,
+    pub max_side: u32,
+}
+
+impl Command for RenderOriginal {
+    const NAME: &'static str = "scan.page.render_original";
+    type Output = Outcome<Vec<u8>>;
+}
+
+pub struct DetectEdges {
+    pub page_id: String,
+}
+
+impl Command for DetectEdges {
+    const NAME: &'static str = "scan.page.detect_edges";
+    type Output = Outcome<Option<Quad>>;
 }
 
 struct StoredPage {
@@ -267,29 +286,52 @@ pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<
     }
 }
 
-pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outcome<Vec<u8>>, CommandError> {
+fn load_original<C: Command>(context: &ScanContext, page_id: &str) -> Result<Outcome<(Page, RgbImage)>, CommandError> {
     let stored = context
         .store
-        .command::<RenderPage, _>(|store| read_page(store.connection(), &command.page_id))?;
+        .command::<C, _>(|store| read_page(store.connection(), page_id))?;
     let Some(stored) = stored else {
         return Ok(Err(Refusal::PageNotFound));
     };
     let Some((file_id, key)) = stored.original else {
         return Ok(Err(Refusal::ImageNotFound));
     };
-    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<RenderPage>(error.to_string()))?;
+    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<C>(error.to_string()))?;
     let Ok(bytes) = context.files.read_to_vec(&file_id, &key) else {
         return Ok(Err(Refusal::DamagedImage));
     };
     let Ok(original) = decode(&bytes) else {
         return Ok(Err(Refusal::DamagedImage));
     };
-    let page = stored.page;
+    Ok(Ok((stored.page, original)))
+}
+
+fn preview<C: Command>(image: &RgbImage, max_side: u32) -> Result<Vec<u8>, CommandError> {
+    let side = max_side.clamp(1, MAX_PREVIEW_SIDE);
+    encode_jpeg(&fit_within(image, side), PREVIEW_QUALITY).map_err(|error| CommandError::failed::<C>(error.to_string()))
+}
+
+pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outcome<Vec<u8>>, CommandError> {
+    let (page, original) = match load_original::<RenderPage>(context, &command.page_id)? {
+        Ok(loaded) => loaded,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
     let Ok(rendered) = render_page(&original, page.corners.as_ref(), page.look, page.quarter_turns) else {
         return Ok(Err(Refusal::InvalidCorners));
     };
-    let side = command.max_side.clamp(1, MAX_PREVIEW_SIDE);
-    let jpeg = encode_jpeg(&fit_within(&rendered, side), PREVIEW_QUALITY)
-        .map_err(|error| CommandError::failed::<RenderPage>(error.to_string()))?;
-    Ok(Ok(jpeg))
+    Ok(Ok(preview::<RenderPage>(&rendered, command.max_side)?))
+}
+
+pub(super) fn render_original(
+    context: &ScanContext,
+    command: RenderOriginal,
+) -> Result<Outcome<Vec<u8>>, CommandError> {
+    match load_original::<RenderOriginal>(context, &command.page_id)? {
+        Ok((_, original)) => Ok(Ok(preview::<RenderOriginal>(&original, command.max_side)?)),
+        Err(refusal) => Ok(Err(refusal)),
+    }
+}
+
+pub(super) fn detect_edges(context: &ScanContext, command: DetectEdges) -> Result<Outcome<Option<Quad>>, CommandError> {
+    Ok(load_original::<DetectEdges>(context, &command.page_id)?.map(|(_, original)| detect_page(&original)))
 }

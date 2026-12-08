@@ -216,4 +216,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String documentFailureUnexpected(String code) {
     return 'Something went wrong ($code).';
   }
+
+  @override
+  String get documentFailureInvalidCorners =>
+      'These corners can’t be used for this page.';
+
+  @override
+  String get pageAdjustCorners => 'Adjust corners';
+
+  @override
+  String get cornerConfirm => 'Use these corners';
+
+  @override
+  String get cornerResetDetected => 'Reset to detected edges';
+
+  @override
+  String get cornerWholeImage => 'Use the whole picture';
+
+  @override
+  String get cornerTopLeft => 'Top left corner';
+
+  @override
+  String get cornerTopRight => 'Top right corner';
+
+  @override
+  String get cornerBottomRight => 'Bottom right corner';
+
+  @override
+  String get cornerBottomLeft => 'Bottom left corner';
+
+  @override
+  String get edgeTop => 'Top edge';
+
+  @override
+  String get edgeRight => 'Right edge';
+
+  @override
+  String get edgeBottom => 'Bottom edge';
+
+  @override
+  String get edgeLeft => 'Left edge';
+
+  @override
+  String cornerPosition(int across, int down) {
+    return '$across% across, $down% down';
+  }
+
+  @override
+  String get cornerMoveLeft => 'Move left';
+
+  @override
+  String get cornerMoveRight => 'Move right';
+
+  @override
+  String get cornerMoveUp => 'Move up';
+
+  @override
+  String get cornerMoveDown => 'Move down';
+
+  @override
+  String get cornerMoveFarLeft => 'Move far left';
+
+  @override
+  String get cornerMoveFarRight => 'Move far right';
+
+  @override
+  String get cornerMoveFarUp => 'Move far up';
+
+  @override
+  String get cornerMoveFarDown => 'Move far down';
+
+  @override
+  String get cornerProblemOutside => 'A corner is outside the picture.';
+
+  @override
+  String get cornerProblemNotConvex =>
+      'The corners cross over. Place them in order around the page.';
+
+  @override
+  String get cornerProblemTooSmall =>
+      'The corners enclose too little of the picture.';
 }

@@ -58,7 +58,7 @@ final class DocumentNoticeProvider
   }
 }
 
-String _$documentNoticeHash() => r'229dc8de710bb7df6bf5f061744e3572f1174ec7';
+String _$documentNoticeHash() => r'4fc8d99ee431974132599c8d9a68137f3dd33109';
 
 final class DocumentNoticeFamily extends $Family
     with
@@ -152,7 +152,7 @@ final class DocumentControllerProvider
 }
 
 String _$documentControllerHash() =>
-    r'7e8f7741dd7f998a38766044114729c975c65908';
+    r'b6cd4c8301c01b2ab050b454c884b063e06ab64f';
 
 final class DocumentControllerFamily extends $Family
     with

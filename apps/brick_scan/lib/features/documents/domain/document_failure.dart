@@ -30,6 +30,10 @@ final class DocumentTooManyPages extends DocumentFailure {
   const new();
 }
 
+final class DocumentInvalidCorners extends DocumentFailure {
+  const new();
+}
+
 final class DocumentLastPage extends DocumentFailure {
   const new();
 }

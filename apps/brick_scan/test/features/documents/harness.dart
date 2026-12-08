@@ -2,6 +2,7 @@ import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
+import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -51,6 +52,13 @@ Future<void> pumpAt(
         path: AppRoutes.document,
         builder: (context, state) => DocumentScreen(
           documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.corners,
+        builder: (context, state) => CornerEditorScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
         ),
       ),
     ],

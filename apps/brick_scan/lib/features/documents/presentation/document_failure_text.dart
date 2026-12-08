@@ -11,6 +11,7 @@ extension DocumentFailureText on AppLocalizations {
     DocumentImageTooLarge() => documentFailureImageTooLarge,
     DocumentTooManyPages() => documentFailureTooManyPages,
     DocumentLastPage() => documentFailureLastPage,
+    DocumentInvalidCorners() => documentFailureInvalidCorners,
     DocumentUnexpected(:final code) => documentFailureUnexpected(code),
   };
 }

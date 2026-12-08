@@ -1,3 +1,4 @@
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -8,6 +9,9 @@ abstract class ScanPage with _$ScanPage {
   const factory({
     required String id,
     required int position,
+    required int width,
+    required int height,
+    required PageCorners? corners,
     required PageLook look,
     required int quarterTurns,
   }) = _ScanPage;
