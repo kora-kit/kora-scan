@@ -2,10 +2,42 @@ use brick_engine::{Migration, SchemaSet};
 
 pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
     namespace: "scan",
-    migrations: &[Migration {
-        version: 1,
-        name: "folders",
-        sql: include_str!("../migrations/scan/0001_folders.sql"),
-    }],
+    migrations: &[
+        Migration {
+            version: 1,
+            name: "folders",
+            sql: include_str!("../migrations/scan/0001_folders.sql"),
+        },
+        Migration {
+            version: 2,
+            name: "files",
+            sql: include_str!("../migrations/scan/0002_files.sql"),
+        },
+        Migration {
+            version: 3,
+            name: "documents",
+            sql: include_str!("../migrations/scan/0003_documents.sql"),
+        },
+        Migration {
+            version: 4,
+            name: "pages",
+            sql: include_str!("../migrations/scan/0004_pages.sql"),
+        },
+        Migration {
+            version: 5,
+            name: "text",
+            sql: include_str!("../migrations/scan/0005_text.sql"),
+        },
+        Migration {
+            version: 6,
+            name: "signatures",
+            sql: include_str!("../migrations/scan/0006_signatures.sql"),
+        },
+        Migration {
+            version: 7,
+            name: "jobs",
+            sql: include_str!("../migrations/scan/0007_jobs.sql"),
+        },
+    ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };
