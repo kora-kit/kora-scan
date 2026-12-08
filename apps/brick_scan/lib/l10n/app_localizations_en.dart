@@ -35,6 +35,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultRetry => 'Try again';
 
   @override
+  String get vaultRename => 'Rename';
+
+  @override
+  String get vaultRenameFolder => 'Rename folder';
+
+  @override
+  String get vaultSave => 'Save';
+
+  @override
+  String get vaultDelete => 'Delete';
+
+  @override
+  String get vaultDeleteFolderTitle => 'Delete this folder?';
+
+  @override
+  String vaultDeleteFolderMessage(String name) {
+    return '“$name” will be removed from this device. This can’t be undone.';
+  }
+
+  @override
+  String get vaultDeleteFolderConfirm => 'Delete folder';
+
+  @override
+  String get vaultKeepFolder => 'Keep folder';
+
+  @override
   String get vaultFailureInvalidName =>
       'Use a name of 1 to 80 characters that is not already taken.';
 
@@ -45,6 +71,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vaultFailureNewerData =>
       'This data was saved by a newer version of Brick Scan. Update the app to open it.';
+
+  @override
+  String get vaultFailureFolderNotFound => 'This folder no longer exists.';
 
   @override
   String vaultFailureUnexpected(String code) {

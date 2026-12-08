@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2101729457;
+  int get rustContentHash => 829584144;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -86,6 +86,12 @@ abstract class RustLibApi extends BaseApi {
     required String name,
   });
 
+  Future<void> crateApiEngineScanEngineDeleteFolder({
+    required ScanEngine that,
+    required String id,
+    required bool deleteDocuments,
+  });
+
   Future<List<ScanFolder>> crateApiEngineScanEngineListFolders({
     required ScanEngine that,
   });
@@ -93,6 +99,12 @@ abstract class RustLibApi extends BaseApi {
   Future<ScanEngine> crateApiEngineScanEngineOpen({
     required String databasePath,
     required List<int> key,
+  });
+
+  Future<ScanFolder> crateApiEngineScanEngineRenameFolder({
+    required ScanEngine that,
+    required String id,
+    required String name,
   });
 
   RustArcIncrementStrongCountFnType
@@ -182,6 +194,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiEngineScanEngineDeleteFolder({
+    required ScanEngine that,
+    required String id,
+    required bool deleteDocuments,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_bool(deleteDocuments, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineDeleteFolderConstMeta,
+        argValues: [that, id, deleteDocuments],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineDeleteFolderConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_delete_folder",
+        argNames: ["that", "id", "deleteDocuments"],
+      );
+
+  @override
   Future<List<ScanFolder>> crateApiEngineScanEngineListFolders({
     required ScanEngine that,
   }) {
@@ -196,7 +248,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 4,
             port: port_,
           );
         },
@@ -231,7 +283,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 5,
             port: port_,
           );
         },
@@ -251,6 +303,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "ScanEngine_open",
         argNames: ["databasePath", "key"],
+      );
+
+  @override
+  Future<ScanFolder> crateApiEngineScanEngineRenameFolder({
+    required ScanEngine that,
+    required String id,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_folder,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineRenameFolderConstMeta,
+        argValues: [that, id, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineRenameFolderConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_rename_folder",
+        argNames: ["that", "id", "name"],
       );
 
   RustArcIncrementStrongCountFnType
@@ -292,6 +384,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as String;
+  }
+
+  @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
   }
 
   @protected
@@ -411,6 +509,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
@@ -495,12 +599,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
-
-  @protected
   void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
     ScanEngine self,
@@ -543,6 +641,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  }
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
   }
 
   @protected
@@ -631,12 +735,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
   }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
-  }
 }
 
 @sealed
@@ -666,6 +764,22 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
       .api
       .crateApiEngineScanEngineCreateFolder(that: this, name: name);
 
+  Future<void> deleteFolder({
+    required String id,
+    required bool deleteDocuments,
+  }) => RustLib.instance.api.crateApiEngineScanEngineDeleteFolder(
+    that: this,
+    id: id,
+    deleteDocuments: deleteDocuments,
+  );
+
   Future<List<ScanFolder>> listFolders() =>
       RustLib.instance.api.crateApiEngineScanEngineListFolders(that: this);
+
+  Future<ScanFolder> renameFolder({required String id, required String name}) =>
+      RustLib.instance.api.crateApiEngineScanEngineRenameFolder(
+        that: this,
+        id: id,
+        name: name,
+      );
 }

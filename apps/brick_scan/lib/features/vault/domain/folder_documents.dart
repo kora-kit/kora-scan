@@ -1,0 +1,1 @@
+enum FolderDocuments { delete, moveOut }

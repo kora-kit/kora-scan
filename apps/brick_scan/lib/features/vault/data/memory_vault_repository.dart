@@ -1,4 +1,5 @@
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/vault/domain/folder_documents.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:brick_scan/features/vault/domain/vault_repository.dart';
@@ -25,10 +26,7 @@ class MemoryVaultRepository implements VaultRepository {
   @override
   Future<Result<ScanFolder, VaultFailure>> createFolder(String name) async {
     final trimmed = name.trim();
-    final taken = _folders.any(
-      (folder) => folder.name.toLowerCase() == trimmed.toLowerCase(),
-    );
-    if (trimmed.isEmpty || trimmed.length > maxNameLength || taken) {
+    if (!_isAvailable(trimmed, exceptId: null)) {
       return const Err(VaultInvalidName());
     }
     final folder = ScanFolder(
@@ -38,5 +36,41 @@ class MemoryVaultRepository implements VaultRepository {
     );
     _folders.add(folder);
     return Ok(folder);
+  }
+
+  @override
+  Future<Result<ScanFolder, VaultFailure>> renameFolder(
+    String id,
+    String name,
+  ) async {
+    final index = _folders.indexWhere((folder) => folder.id == id);
+    if (index < 0) return const Err(VaultFolderNotFound());
+    final trimmed = name.trim();
+    if (!_isAvailable(trimmed, exceptId: id)) {
+      return const Err(VaultInvalidName());
+    }
+    final renamed = _folders[index].copyWith(name: trimmed);
+    _folders[index] = renamed;
+    return Ok(renamed);
+  }
+
+  @override
+  Future<Result<void, VaultFailure>> deleteFolder(
+    String id,
+    FolderDocuments documents,
+  ) async {
+    final index = _folders.indexWhere((folder) => folder.id == id);
+    if (index < 0) return const Err(VaultFolderNotFound());
+    _folders.removeAt(index);
+    return const Ok(null);
+  }
+
+  bool _isAvailable(String name, {required String? exceptId}) {
+    if (name.isEmpty || name.length > maxNameLength) return false;
+    return !_folders.any(
+      (folder) =>
+          folder.id != exceptId &&
+          folder.name.toLowerCase() == name.toLowerCase(),
+    );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/vault/data/bridge_vault_repository.dart';
+import 'package:brick_scan/features/vault/domain/folder_documents.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
@@ -60,6 +61,37 @@ void main() {
     expect(
       (wrongKey as Err<List<ScanFolder>, VaultFailure>).failure,
       isA<VaultLocked>(),
+    );
+  });
+
+  test('a rename and a delete through the bridge persist', () async {
+    final receipts = await repository(1).createFolder('Receipts');
+    final taxes = await repository(1).createFolder('Taxes');
+    final receiptsId = (receipts as Ok<ScanFolder, VaultFailure>).value.id;
+    final taxesId = (taxes as Ok<ScanFolder, VaultFailure>).value.id;
+    await repository(1).renameFolder(receiptsId, 'Bills');
+    await repository(1).deleteFolder(taxesId, FolderDocuments.delete);
+    final listed = await repository(1).listFolders();
+    final names = (listed as Ok<List<ScanFolder>, VaultFailure>).value.map(
+      (folder) => folder.name,
+    );
+    expect(names, ['Bills']);
+  });
+
+  test('a missing folder arrives as not found for rename and delete', () async {
+    final created = await repository(1).createFolder('Receipts');
+    final id = (created as Ok<ScanFolder, VaultFailure>).value.id;
+    await repository(1).deleteFolder(id, FolderDocuments.moveOut);
+    final renamed = await repository(1).renameFolder(id, 'Bills');
+    expect(
+      (renamed as Err<ScanFolder, VaultFailure>).failure,
+      isA<VaultFolderNotFound>(),
+    );
+    final deleted = await repository(1)
+        .deleteFolder(id, FolderDocuments.moveOut);
+    expect(
+      (deleted as Err<void, VaultFailure>).failure,
+      isA<VaultFolderNotFound>(),
     );
   });
 }

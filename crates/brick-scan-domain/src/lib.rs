@@ -13,5 +13,7 @@ mod commands;
 mod frb_generated;
 mod schema;
 
-pub use commands::{CreateFolder, Folder, ListFolders, MAX_FOLDER_NAME_CHARS, register};
+pub use commands::{
+    CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder, register,
+};
 pub use schema::SCAN_SCHEMA;

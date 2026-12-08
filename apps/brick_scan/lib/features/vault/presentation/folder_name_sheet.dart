@@ -1,3 +1,4 @@
+import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:brick_scan/features/vault/presentation/vault_controller.dart';
 import 'package:brick_scan/features/vault/presentation/vault_failure_text.dart';
@@ -6,23 +7,33 @@ import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class NewFolderSheet extends ConsumerStatefulWidget {
-  const new({super.key});
+class FolderNameSheet extends ConsumerStatefulWidget {
+  const new({this.folder, super.key});
 
-  static Future<void> show(BuildContext context) {
+  final ScanFolder? folder;
+
+  static Future<void> showCreate(BuildContext context) {
     return BrickBottomSheet.show<void>(
       context: context,
       title: AppLocalizations.of(context).vaultNewFolder,
-      builder: (_) => const NewFolderSheet(),
+      builder: (_) => const FolderNameSheet(),
+    );
+  }
+
+  static Future<void> showRename(BuildContext context, ScanFolder folder) {
+    return BrickBottomSheet.show<void>(
+      context: context,
+      title: AppLocalizations.of(context).vaultRenameFolder,
+      builder: (_) => FolderNameSheet(folder: folder),
     );
   }
 
   @override
-  ConsumerState<NewFolderSheet> createState() => _NewFolderSheetState();
+  ConsumerState<FolderNameSheet> createState() => _FolderNameSheetState();
 }
 
-class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
-  final _name = TextEditingController();
+class _FolderNameSheetState extends ConsumerState<FolderNameSheet> {
+  late final _name = TextEditingController(text: widget.folder?.name);
   VaultFailure? _failure;
   bool _saving = false;
 
@@ -34,9 +45,11 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
 
   Future<void> _submit() async {
     setState(() => _saving = true);
-    final failure = await ref
-        .read(vaultControllerProvider.notifier)
-        .createFolder(_name.text);
+    final controller = ref.read(vaultControllerProvider.notifier);
+    final folder = widget.folder;
+    final failure = folder == null
+        ? await controller.createFolder(_name.text)
+        : await controller.renameFolder(folder.id, _name.text);
     if (!mounted) return;
     if (failure == null) {
       Navigator.of(context).pop();
@@ -65,7 +78,7 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
         ),
         SizedBox(height: context.brick.spacing.md),
         BrickButton(
-          label: l10n.vaultCreate,
+          label: widget.folder == null ? l10n.vaultCreate : l10n.vaultSave,
           loading: _saving,
           expand: true,
           onPressed: _submit,

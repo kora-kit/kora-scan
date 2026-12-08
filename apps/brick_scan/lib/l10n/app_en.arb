@@ -8,13 +8,31 @@
   "vaultFolderNameLabel": "Folder name",
   "vaultCreate": "Create",
   "vaultRetry": "Try again",
+  "vaultRename": "Rename",
+  "vaultRenameFolder": "Rename folder",
+  "vaultSave": "Save",
+  "vaultDelete": "Delete",
+  "vaultDeleteFolderTitle": "Delete this folder?",
+  "vaultDeleteFolderMessage": "“{name}” will be removed from this device. This can’t be undone.",
+  "@vaultDeleteFolderMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteFolderConfirm": "Delete folder",
+  "vaultKeepFolder": "Keep folder",
   "vaultFailureInvalidName": "Use a name of 1 to 80 characters that is not already taken.",
   "vaultFailureLocked": "Your folders could not be unlocked on this device.",
   "vaultFailureNewerData": "This data was saved by a newer version of Brick Scan. Update the app to open it.",
+  "vaultFailureFolderNotFound": "This folder no longer exists.",
   "vaultFailureUnexpected": "Something went wrong ({code}).",
   "@vaultFailureUnexpected": {
     "placeholders": {
-      "code": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   }
 }

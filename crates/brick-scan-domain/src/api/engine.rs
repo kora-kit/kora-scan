@@ -3,13 +3,22 @@ use std::path::Path;
 use brick_engine::{Engine, EngineError, StorageKey};
 use flutter_rust_bridge::frb;
 
-use crate::commands::{CreateFolder, Folder, ListFolders, register};
+use crate::commands::{CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, RenameFolder, register};
 use crate::schema::SCAN_SCHEMA;
 
 #[derive(Debug, Clone)]
 pub struct ScanFailure {
     pub code: String,
     pub message: String,
+}
+
+impl ScanFailure {
+    fn folder_not_found() -> Self {
+        Self {
+            code: "scan.folder.not_found".to_owned(),
+            message: "no folder has this id".to_owned(),
+        }
+    }
 }
 
 impl From<EngineError> for ScanFailure {
@@ -64,6 +73,27 @@ impl ScanEngine {
             .into_iter()
             .map(ScanFolder::from)
             .collect())
+    }
+
+    pub fn rename_folder(&self, id: String, name: String) -> Result<ScanFolder, ScanFailure> {
+        self.engine
+            .dispatch(RenameFolder { id, name })?
+            .map(ScanFolder::from)
+            .ok_or_else(ScanFailure::folder_not_found)
+    }
+
+    pub fn delete_folder(&self, id: String, delete_documents: bool) -> Result<(), ScanFailure> {
+        let documents = if delete_documents {
+            FolderDocuments::Delete
+        } else {
+            FolderDocuments::MoveOut
+        };
+        let deleted = self.engine.dispatch(DeleteFolder { id, documents })?;
+        if deleted {
+            Ok(())
+        } else {
+            Err(ScanFailure::folder_not_found())
+        }
     }
 
     #[frb(sync)]

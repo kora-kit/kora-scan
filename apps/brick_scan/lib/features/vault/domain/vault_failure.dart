@@ -19,3 +19,7 @@ final class VaultUnexpected extends VaultFailure {
 
   final String code;
 }
+
+final class VaultFolderNotFound extends VaultFailure {
+  const new();
+}

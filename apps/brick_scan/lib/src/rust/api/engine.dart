@@ -7,6 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `folder_not_found`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `fmt`, `fmt`, `from`, `from`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
@@ -14,6 +15,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   List<String> commandNames();
 
   Future<ScanFolder> createFolder({required String name});
+
+  Future<void> deleteFolder({
+    required String id,
+    required bool deleteDocuments,
+  });
 
   Future<List<ScanFolder>> listFolders();
 
@@ -24,6 +30,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     databasePath: databasePath,
     key: key,
   );
+
+  Future<ScanFolder> renameFolder({required String id, required String name});
 }
 
 class ScanFailure implements FrbException {

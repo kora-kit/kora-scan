@@ -1,4 +1,5 @@
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/vault/domain/folder_documents.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:brick_scan/features/vault/domain/vault_repository.dart';
@@ -24,6 +25,34 @@ class BridgeVaultRepository implements VaultRepository {
     });
   }
 
+  @override
+  Future<Result<ScanFolder, VaultFailure>> renameFolder(
+    String id,
+    String name,
+  ) {
+    return _guard(() async {
+      return _toDomain(
+        await (await _engine()).renameFolder(id: id, name: name),
+      );
+    });
+  }
+
+  @override
+  Future<Result<void, VaultFailure>> deleteFolder(
+    String id,
+    FolderDocuments documents,
+  ) {
+    return _guard(() async {
+      await (await _engine()).deleteFolder(
+        id: id,
+        deleteDocuments: switch (documents) {
+          FolderDocuments.delete => true,
+          FolderDocuments.moveOut => false,
+        },
+      );
+    });
+  }
+
   Future<Result<T, VaultFailure>> _guard<T>(Future<T> Function() call) async {
     try {
       return Ok(await call());
@@ -43,6 +72,7 @@ class BridgeVaultRepository implements VaultRepository {
 
   static VaultFailure _toFailure(String code) => switch (code) {
     'command.invalid_input' => const VaultInvalidName(),
+    'scan.folder.not_found' => const VaultFolderNotFound(),
     'storage.wrong_key' || 'storage.invalid_key' => const VaultLocked(),
     'storage.database_newer' => const VaultNewerData(),
     _ => VaultUnexpected(code),

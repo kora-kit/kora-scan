@@ -1,4 +1,4 @@
-use brick_engine::sql::{ErrorCode, params};
+use brick_engine::sql::{Connection, Error as SqlError, ErrorCode, OptionalExtension, params};
 use brick_engine::{Command, CommandError, SharedStore, StorageError};
 use uuid::Uuid;
 
@@ -29,37 +29,68 @@ impl Command for ListFolders {
     type Output = Vec<Folder>;
 }
 
-pub(super) fn create_folder(store: &SharedStore, command: CreateFolder) -> Result<Folder, CommandError> {
-    let name = command.name.trim().to_owned();
+pub struct RenameFolder {
+    pub id: String,
+    pub name: String,
+}
+
+impl Command for RenameFolder {
+    const NAME: &'static str = "scan.folder.rename";
+    type Output = Option<Folder>;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FolderDocuments {
+    Delete,
+    MoveOut,
+}
+
+pub struct DeleteFolder {
+    pub id: String,
+    pub documents: FolderDocuments,
+}
+
+impl Command for DeleteFolder {
+    const NAME: &'static str = "scan.folder.delete";
+    type Output = bool;
+}
+
+const NAME_TAKEN: &str = "a folder with this name already exists";
+
+fn folder_name<C: Command>(raw: &str) -> Result<String, CommandError> {
+    let name = raw.trim();
     if name.is_empty() {
-        return Err(CommandError::invalid::<CreateFolder>("a folder needs a name"));
+        return Err(CommandError::invalid::<C>("a folder needs a name"));
     }
     if name.chars().count() > MAX_FOLDER_NAME_CHARS {
-        return Err(CommandError::invalid::<CreateFolder>(
-            "a folder name is at most 80 characters",
-        ));
+        return Err(CommandError::invalid::<C>("a folder name is at most 80 characters"));
     }
+    Ok(name.to_owned())
+}
+
+fn unless_name_taken<T>(result: Result<T, SqlError>) -> Result<Option<T>, StorageError> {
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(error) if error.sqlite_error_code() == Some(ErrorCode::ConstraintViolation) => Ok(None),
+        Err(error) => Err(StorageError::from(error)),
+    }
+}
+
+pub(super) fn create_folder(store: &SharedStore, command: CreateFolder) -> Result<Folder, CommandError> {
     let folder = Folder {
         id: Uuid::now_v7().to_string(),
-        name,
+        name: folder_name::<CreateFolder>(&command.name)?,
         created_at: now(),
     };
     let inserted = store.command::<CreateFolder, _>(|store| {
-        match store.connection().execute(
+        unless_name_taken(store.connection().execute(
             "INSERT INTO scan_folders (id, name, created_at) VALUES (?1, ?2, ?3);",
             params![folder.id, folder.name, folder.created_at],
-        ) {
-            Ok(_) => Ok(true),
-            Err(error) if error.sqlite_error_code() == Some(ErrorCode::ConstraintViolation) => Ok(false),
-            Err(error) => Err(StorageError::from(error)),
-        }
-    })?;
-    if inserted {
-        Ok(folder)
-    } else {
-        Err(CommandError::invalid::<CreateFolder>(
-            "a folder with this name already exists",
         ))
+    })?;
+    match inserted {
+        Some(_) => Ok(folder),
+        None => Err(CommandError::invalid::<CreateFolder>(NAME_TAKEN)),
     }
 }
 
@@ -78,5 +109,40 @@ pub(super) fn list_folders(store: &SharedStore) -> Result<Vec<Folder>, CommandEr
             })?
             .collect::<Result<Vec<_>, _>>()?;
         Ok(rows)
+    })
+}
+
+pub(super) fn rename_folder(store: &SharedStore, command: RenameFolder) -> Result<Option<Folder>, CommandError> {
+    let name = folder_name::<RenameFolder>(&command.name)?;
+    let renamed = store.command::<RenameFolder, _>(|store| rename_row(store.connection(), &command.id, &name))?;
+    renamed.ok_or_else(|| CommandError::invalid::<RenameFolder>(NAME_TAKEN))
+}
+
+fn rename_row(connection: &Connection, id: &str, name: &str) -> Result<Option<Option<Folder>>, StorageError> {
+    let created_at = unless_name_taken(
+        connection
+            .query_row(
+                "UPDATE scan_folders SET name = ?2 WHERE id = ?1 RETURNING created_at;",
+                params![id, name],
+                |row| row.get::<_, i64>(0),
+            )
+            .optional(),
+    )?;
+    Ok(created_at.map(|created_at| {
+        created_at.map(|created_at| Folder {
+            id: id.to_owned(),
+            name: name.to_owned(),
+            created_at,
+        })
+    }))
+}
+
+pub(super) fn delete_folder(store: &SharedStore, command: DeleteFolder) -> Result<bool, CommandError> {
+    let DeleteFolder { id, documents: _ } = command;
+    store.command::<DeleteFolder, _>(|store| {
+        let deleted = store
+            .connection()
+            .execute("DELETE FROM scan_folders WHERE id = ?1;", params![id])?;
+        Ok(deleted > 0)
     })
 }

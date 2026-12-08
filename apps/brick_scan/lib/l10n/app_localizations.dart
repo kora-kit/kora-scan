@@ -142,6 +142,54 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get vaultRetry;
 
+  /// No description provided for @vaultRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get vaultRename;
+
+  /// No description provided for @vaultRenameFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get vaultRenameFolder;
+
+  /// No description provided for @vaultSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get vaultSave;
+
+  /// No description provided for @vaultDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get vaultDelete;
+
+  /// No description provided for @vaultDeleteFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this folder?'**
+  String get vaultDeleteFolderTitle;
+
+  /// No description provided for @vaultDeleteFolderMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed from this device. This can’t be undone.'**
+  String vaultDeleteFolderMessage(String name);
+
+  /// No description provided for @vaultDeleteFolderConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get vaultDeleteFolderConfirm;
+
+  /// No description provided for @vaultKeepFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep folder'**
+  String get vaultKeepFolder;
+
   /// No description provided for @vaultFailureInvalidName.
   ///
   /// In en, this message translates to:
@@ -159,6 +207,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This data was saved by a newer version of Brick Scan. Update the app to open it.'**
   String get vaultFailureNewerData;
+
+  /// No description provided for @vaultFailureFolderNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder no longer exists.'**
+  String get vaultFailureFolderNotFound;
 
   /// No description provided for @vaultFailureUnexpected.
   ///

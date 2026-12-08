@@ -1,7 +1,8 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
-import 'package:brick_scan/features/vault/presentation/new_folder_sheet.dart';
+import 'package:brick_scan/features/vault/presentation/folder_actions.dart';
+import 'package:brick_scan/features/vault/presentation/folder_name_sheet.dart';
 import 'package:brick_scan/features/vault/presentation/vault_controller.dart';
 import 'package:brick_scan/features/vault/presentation/vault_failure_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -23,7 +24,7 @@ class VaultScreen extends ConsumerWidget {
         label: l10n.vaultNewFolder,
         icon: Icons.create_new_folder_outlined,
         expand: true,
-        onPressed: () => NewFolderSheet.show(context),
+        onPressed: () => FolderNameSheet.showCreate(context),
       ),
       body: BrickAsyncView<List<ScanFolder>>(
         state: state,
@@ -53,6 +54,7 @@ class _FolderList extends StatelessWidget {
         key: ValueKey(folders[index].id),
         icon: Icons.folder_outlined,
         title: folders[index].name,
+        onTap: () => showFolderActions(context, folders[index]),
       ),
     );
   }

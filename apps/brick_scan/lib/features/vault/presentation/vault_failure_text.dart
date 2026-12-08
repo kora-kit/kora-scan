@@ -6,6 +6,7 @@ extension VaultFailureText on AppLocalizations {
     VaultInvalidName() => vaultFailureInvalidName,
     VaultLocked() => vaultFailureLocked,
     VaultNewerData() => vaultFailureNewerData,
+    VaultFolderNotFound() => vaultFailureFolderNotFound,
     VaultUnexpected(:final code) => vaultFailureUnexpected(code),
   };
 }
