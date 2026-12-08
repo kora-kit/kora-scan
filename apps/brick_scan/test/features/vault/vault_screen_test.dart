@@ -1,0 +1,77 @@
+import 'package:brick_scan/features/vault/data/memory_vault_repository.dart';
+import 'package:brick_scan/features/vault/data/vault_providers.dart';
+import 'package:brick_scan/features/vault/domain/vault_failure.dart';
+import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
+import 'package:brick_scan/l10n/app_localizations.dart';
+import 'package:brick_scan/l10n/app_localizations_en.dart';
+import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+final _l10n = AppLocalizationsEn();
+
+Future<void> _pump(WidgetTester tester, MemoryVaultRepository repository) {
+  return tester.pumpWidget(
+    ProviderScope(
+      overrides: [vaultRepositoryProvider.overrideWithValue(repository)],
+      child: MaterialApp(
+        theme: BrickTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const VaultScreen(),
+      ),
+    ),
+  );
+}
+
+Future<void> _create(WidgetTester tester, String name) async {
+  await tester.tap(find.text(_l10n.vaultNewFolder).first);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(BrickInput), name);
+  await tester.tap(find.text(_l10n.vaultCreate));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('with no folders the empty state is shown', (tester) async {
+    await _pump(tester, MemoryVaultRepository());
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.vaultEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets(
+    'a created folder replaces the empty state and closes the sheet',
+    (tester) async {
+      await _pump(tester, MemoryVaultRepository());
+      await tester.pumpAndSettle();
+      await _create(tester, 'Receipts');
+      expect(find.text('Receipts'), findsOneWidget);
+      expect(find.text(_l10n.vaultEmptyTitle), findsNothing);
+      expect(find.byType(BrickInput), findsNothing);
+    },
+  );
+
+  testWidgets('a duplicate name keeps the sheet open with an explanation', (
+    tester,
+  ) async {
+    await _pump(tester, MemoryVaultRepository());
+    await tester.pumpAndSettle();
+    await _create(tester, 'Receipts');
+    await _create(tester, 'receipts');
+    expect(find.byType(BrickInput), findsOneWidget);
+    expect(find.text(_l10n.vaultFailureInvalidName), findsOneWidget);
+    expect(find.byType(BrickListItem), findsOneWidget);
+  });
+
+  testWidgets('a load failure is explained and retry recovers', (tester) async {
+    final repository = MemoryVaultRepository(loadFailure: const VaultLocked());
+    await _pump(tester, repository);
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.vaultFailureLocked), findsOneWidget);
+    repository.loadFailure = null;
+    await tester.tap(find.text(_l10n.vaultRetry));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.vaultEmptyTitle), findsOneWidget);
+  });
+}

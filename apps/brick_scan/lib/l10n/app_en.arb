@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appTitle": "Brick Scan",
+  "vaultTitle": "Folders",
+  "vaultEmptyTitle": "No folders yet",
+  "vaultEmptyMessage": "Folders keep your scans encrypted on this device.",
+  "vaultNewFolder": "New folder",
+  "vaultFolderNameLabel": "Folder name",
+  "vaultCreate": "Create",
+  "vaultRetry": "Try again",
+  "vaultFailureInvalidName": "Use a name of 1 to 80 characters that is not already taken.",
+  "vaultFailureLocked": "Your folders could not be unlocked on this device.",
+  "vaultFailureNewerData": "This data was saved by a newer version of Brick Scan. Update the app to open it.",
+  "vaultFailureUnexpected": "Something went wrong ({code}).",
+  "@vaultFailureUnexpected": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  }
+}
