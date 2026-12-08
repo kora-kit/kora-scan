@@ -4,6 +4,7 @@ import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:brick_scan/features/vault/domain/vault_repository.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
+import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
 class BridgeVaultRepository implements VaultRepository {
   const new(this._engine);

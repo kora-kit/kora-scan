@@ -7,21 +7,46 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `folder_not_found`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `fmt`, `fmt`, `from`, `from`
+import 'types.dart';
+
+// These functions are ignored because they are not marked as `pub`: `outcome`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
 abstract class ScanEngine implements RustOpaqueInterface {
   List<String> commandNames();
 
+  Future<ScanDocument> createDocument({
+    String? folderId,
+    required String title,
+    required List<ScanNewPage> pages,
+  });
+
   Future<ScanFolder> createFolder({required String name});
+
+  static ScanCorners defaultCorners({
+    required int width,
+    required int height,
+  }) => RustLib.instance.api.crateApiEngineScanEngineDefaultCorners(
+    width: width,
+    height: height,
+  );
+
+  Future<void> deleteDocument({required String id});
 
   Future<void> deleteFolder({
     required String id,
     required bool deleteDocuments,
   });
 
+  Future<ScanDocumentDetail> getDocument({required String id});
+
+  Future<ScanImportedImage> importImage({required String path});
+
+  Future<List<ScanDocument>> listDocuments({String? folderId});
+
   Future<List<ScanFolder>> listFolders();
+
+  Future<ScanDocument> moveDocument({required String id, String? folderId});
 
   static Future<ScanEngine> open({
     required String databasePath,
@@ -31,47 +56,10 @@ abstract class ScanEngine implements RustOpaqueInterface {
     key: key,
   );
 
-  Future<ScanFolder> renameFolder({required String id, required String name});
-}
-
-class ScanFailure implements FrbException {
-  final String code;
-  final String message;
-
-  const ScanFailure({required this.code, required this.message});
-
-  @override
-  int get hashCode => code.hashCode ^ message.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScanFailure &&
-          runtimeType == other.runtimeType &&
-          code == other.code &&
-          message == other.message;
-}
-
-class ScanFolder {
-  final String id;
-  final String name;
-  final PlatformInt64 createdAt;
-
-  const ScanFolder({
-    required this.id,
-    required this.name,
-    required this.createdAt,
+  Future<ScanDocument> renameDocument({
+    required String id,
+    required String title,
   });
 
-  @override
-  int get hashCode => id.hashCode ^ name.hashCode ^ createdAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScanFolder &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          createdAt == other.createdAt;
+  Future<ScanFolder> renameFolder({required String id, required String name});
 }

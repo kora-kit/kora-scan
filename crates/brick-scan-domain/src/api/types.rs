@@ -1,0 +1,211 @@
+use brick_engine::EngineError;
+use brick_scan_imaging::{Look, Point, Quad};
+
+use crate::commands::{Document, DocumentDetail, DocumentKind, Folder, ImportedImage, NewPage, Page, Refusal};
+
+#[derive(Debug, Clone)]
+pub struct ScanFailure {
+    pub code: String,
+    pub message: String,
+}
+
+impl From<EngineError> for ScanFailure {
+    fn from(error: EngineError) -> Self {
+        Self {
+            code: error.code().to_owned(),
+            message: error.to_string(),
+        }
+    }
+}
+
+impl From<Refusal> for ScanFailure {
+    fn from(refusal: Refusal) -> Self {
+        Self {
+            code: refusal.code().to_owned(),
+            message: refusal.code().to_owned(),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanFolder {
+    pub id: String,
+    pub name: String,
+    pub created_at: i64,
+}
+
+impl From<Folder> for ScanFolder {
+    fn from(folder: Folder) -> Self {
+        Self {
+            id: folder.id,
+            name: folder.name,
+            created_at: folder.created_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ScanCorners {
+    pub top_left_x: f64,
+    pub top_left_y: f64,
+    pub top_right_x: f64,
+    pub top_right_y: f64,
+    pub bottom_right_x: f64,
+    pub bottom_right_y: f64,
+    pub bottom_left_x: f64,
+    pub bottom_left_y: f64,
+}
+
+impl From<Quad> for ScanCorners {
+    fn from(q: Quad) -> Self {
+        Self {
+            top_left_x: q.top_left.x,
+            top_left_y: q.top_left.y,
+            top_right_x: q.top_right.x,
+            top_right_y: q.top_right.y,
+            bottom_right_x: q.bottom_right.x,
+            bottom_right_y: q.bottom_right.y,
+            bottom_left_x: q.bottom_left.x,
+            bottom_left_y: q.bottom_left.y,
+        }
+    }
+}
+
+impl From<ScanCorners> for Quad {
+    fn from(c: ScanCorners) -> Self {
+        Quad::new(
+            Point::new(c.top_left_x, c.top_left_y),
+            Point::new(c.top_right_x, c.top_right_y),
+            Point::new(c.bottom_right_x, c.bottom_right_y),
+            Point::new(c.bottom_left_x, c.bottom_left_y),
+        )
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanImportedImage {
+    pub file_id: String,
+    pub width: u32,
+    pub height: u32,
+    pub detected: Option<ScanCorners>,
+}
+
+impl From<ImportedImage> for ScanImportedImage {
+    fn from(image: ImportedImage) -> Self {
+        Self {
+            file_id: image.file_id,
+            width: image.width,
+            height: image.height,
+            detected: image.detected.map(ScanCorners::from),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanNewPage {
+    pub file_id: String,
+    pub corners: Option<ScanCorners>,
+    pub look: String,
+    pub quarter_turns: u8,
+}
+
+impl TryFrom<ScanNewPage> for NewPage {
+    type Error = ScanFailure;
+
+    fn try_from(page: ScanNewPage) -> Result<Self, ScanFailure> {
+        Ok(NewPage {
+            file_id: page.file_id,
+            corners: page.corners.map(Quad::from),
+            look: look_from_code(&page.look)?,
+            quarter_turns: page.quarter_turns,
+        })
+    }
+}
+
+pub(crate) fn look_from_code(code: &str) -> Result<Look, ScanFailure> {
+    match code {
+        "original" => Ok(Look::Original),
+        "clean_colour" => Ok(Look::CleanColour),
+        "greyscale" => Ok(Look::Greyscale),
+        "black_white" => Ok(Look::BlackWhite),
+        _ => Err(ScanFailure {
+            code: "scan.page.unknown_look".to_owned(),
+            message: "this look does not exist".to_owned(),
+        }),
+    }
+}
+
+pub(crate) fn look_code(look: Look) -> String {
+    match look {
+        Look::Original => "original",
+        Look::CleanColour => "clean_colour",
+        Look::Greyscale => "greyscale",
+        Look::BlackWhite => "black_white",
+    }
+    .to_owned()
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanDocument {
+    pub id: String,
+    pub folder_id: Option<String>,
+    pub title: String,
+    pub imported_pdf: bool,
+    pub page_count: u32,
+    pub created_at: i64,
+    pub changed_at: i64,
+}
+
+impl From<Document> for ScanDocument {
+    fn from(document: Document) -> Self {
+        Self {
+            id: document.id,
+            folder_id: document.folder_id,
+            title: document.title,
+            imported_pdf: document.kind == DocumentKind::ImportedPdf,
+            page_count: document.page_count,
+            created_at: document.created_at,
+            changed_at: document.changed_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanPage {
+    pub id: String,
+    pub position: u32,
+    pub width: u32,
+    pub height: u32,
+    pub corners: Option<ScanCorners>,
+    pub look: String,
+    pub quarter_turns: u8,
+}
+
+impl From<Page> for ScanPage {
+    fn from(page: Page) -> Self {
+        Self {
+            id: page.id,
+            position: page.position,
+            width: page.width,
+            height: page.height,
+            corners: page.corners.map(ScanCorners::from),
+            look: look_code(page.look),
+            quarter_turns: page.quarter_turns,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanDocumentDetail {
+    pub document: ScanDocument,
+    pub pages: Vec<ScanPage>,
+}
+
+impl From<DocumentDetail> for ScanDocumentDetail {
+    fn from(detail: DocumentDetail) -> Self {
+        Self {
+            document: detail.document.into(),
+            pages: detail.pages.into_iter().map(ScanPage::from).collect(),
+        }
+    }
+}

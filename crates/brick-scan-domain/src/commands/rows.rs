@@ -1,0 +1,54 @@
+use brick_engine::sql::{Error as SqlError, Row};
+use brick_scan_imaging::{Look, Point, Quad};
+
+pub(super) fn look_name(look: Look) -> &'static str {
+    match look {
+        Look::CleanColour => "clean_colour",
+        Look::Greyscale => "greyscale",
+        Look::BlackWhite => "black_white",
+        Look::Original => "original",
+    }
+}
+
+pub(super) fn look_from_name(name: &str) -> Option<Look> {
+    match name {
+        "original" => Some(Look::Original),
+        "clean_colour" => Some(Look::CleanColour),
+        "greyscale" => Some(Look::Greyscale),
+        "black_white" => Some(Look::BlackWhite),
+        _ => None,
+    }
+}
+
+pub(super) fn corner_values(corners: Option<Quad>) -> [Option<f64>; 8] {
+    match corners {
+        None => [None; 8],
+        Some(q) => [
+            Some(q.top_left.x),
+            Some(q.top_left.y),
+            Some(q.top_right.x),
+            Some(q.top_right.y),
+            Some(q.bottom_right.x),
+            Some(q.bottom_right.y),
+            Some(q.bottom_left.x),
+            Some(q.bottom_left.y),
+        ],
+    }
+}
+
+pub(super) fn corners_at(row: &Row<'_>, first: usize) -> Result<Option<Quad>, SqlError> {
+    let mut values = [0.0_f64; 8];
+    for (offset, value) in values.iter_mut().enumerate() {
+        match row.get::<_, Option<f64>>(first + offset)? {
+            Some(v) => *value = v,
+            None => return Ok(None),
+        }
+    }
+    let [a, b, c, d, e, f, g, h] = values;
+    Ok(Some(Quad::new(
+        Point::new(a, b),
+        Point::new(c, d),
+        Point::new(e, f),
+        Point::new(g, h),
+    )))
+}

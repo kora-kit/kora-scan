@@ -1,0 +1,381 @@
+use std::collections::HashSet;
+
+use brick_engine::sql::{Connection, OptionalExtension, Row, params};
+use brick_engine::{Command, CommandError, StorageError};
+use brick_scan_imaging::{Look, Quad};
+use uuid::Uuid;
+
+use super::context::ScanContext;
+use super::files::{orphan_document_files, remove_files};
+use super::now;
+use super::refusal::{Outcome, Refusal};
+use super::rows::{corner_values, corners_at, look_from_name, look_name};
+
+pub const MAX_TITLE_CHARS: usize = 80;
+pub const MAX_PAGES: usize = 200;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DocumentKind {
+    Scanned,
+    ImportedPdf,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Document {
+    pub id: String,
+    pub folder_id: Option<String>,
+    pub title: String,
+    pub kind: DocumentKind,
+    pub page_count: u32,
+    pub created_at: i64,
+    pub changed_at: i64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Page {
+    pub id: String,
+    pub position: u32,
+    pub width: u32,
+    pub height: u32,
+    pub corners: Option<Quad>,
+    pub look: Look,
+    pub quarter_turns: u8,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DocumentDetail {
+    pub document: Document,
+    pub pages: Vec<Page>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NewPage {
+    pub file_id: String,
+    pub corners: Option<Quad>,
+    pub look: Look,
+    pub quarter_turns: u8,
+}
+
+pub struct CreateDocument {
+    pub folder_id: Option<String>,
+    pub title: String,
+    pub pages: Vec<NewPage>,
+}
+
+impl Command for CreateDocument {
+    const NAME: &'static str = "scan.document.create";
+    type Output = Outcome<Document>;
+}
+
+pub struct ListDocuments {
+    pub folder_id: Option<String>,
+}
+
+impl Command for ListDocuments {
+    const NAME: &'static str = "scan.document.list";
+    type Output = Outcome<Vec<Document>>;
+}
+
+pub struct GetDocument {
+    pub id: String,
+}
+
+impl Command for GetDocument {
+    const NAME: &'static str = "scan.document.get";
+    type Output = Outcome<DocumentDetail>;
+}
+
+pub struct RenameDocument {
+    pub id: String,
+    pub title: String,
+}
+
+impl Command for RenameDocument {
+    const NAME: &'static str = "scan.document.rename";
+    type Output = Outcome<Document>;
+}
+
+pub struct MoveDocument {
+    pub id: String,
+    pub folder_id: Option<String>,
+}
+
+impl Command for MoveDocument {
+    const NAME: &'static str = "scan.document.move";
+    type Output = Outcome<Document>;
+}
+
+pub struct DeleteDocument {
+    pub id: String,
+}
+
+impl Command for DeleteDocument {
+    const NAME: &'static str = "scan.document.delete";
+    type Output = Outcome<()>;
+}
+
+const DOCUMENT_COLUMNS: &str = "id, folder_id, title, kind, page_count, created_at, changed_at";
+
+fn document_from(row: &Row<'_>) -> Result<Document, brick_engine::sql::Error> {
+    let kind: String = row.get(3)?;
+    Ok(Document {
+        id: row.get(0)?,
+        folder_id: row.get(1)?,
+        title: row.get(2)?,
+        kind: if kind == "imported_pdf" {
+            DocumentKind::ImportedPdf
+        } else {
+            DocumentKind::Scanned
+        },
+        page_count: row.get(4)?,
+        created_at: row.get(5)?,
+        changed_at: row.get(6)?,
+    })
+}
+
+pub(super) fn read_document(connection: &Connection, id: &str) -> Result<Option<Document>, StorageError> {
+    Ok(connection
+        .query_row(
+            &format!("SELECT {DOCUMENT_COLUMNS} FROM scan_documents WHERE id = ?1;"),
+            params![id],
+            document_from,
+        )
+        .optional()?)
+}
+
+pub(super) fn folder_exists(connection: &Connection, id: &str) -> Result<bool, StorageError> {
+    Ok(connection
+        .query_row("SELECT 1 FROM scan_folders WHERE id = ?1;", params![id], |_| Ok(()))
+        .optional()?
+        .is_some())
+}
+
+pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<Vec<Page>, StorageError> {
+    let mut statement = connection.prepare(
+        "SELECT id, position, width, height, look, quarter_turns, \
+         top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y \
+         FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
+    )?;
+    let pages = statement
+        .query_map(params![document_id], |row| {
+            let look: String = row.get(4)?;
+            Ok(Page {
+                id: row.get(0)?,
+                position: row.get(1)?,
+                width: row.get(2)?,
+                height: row.get(3)?,
+                look: look_from_name(&look).unwrap_or(Look::Original),
+                quarter_turns: row.get(5)?,
+                corners: corners_at(row, 6)?,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(pages)
+}
+
+fn document_title(raw: &str) -> Option<String> {
+    let title = raw.trim();
+    (!title.is_empty() && title.chars().count() <= MAX_TITLE_CHARS).then(|| title.to_owned())
+}
+
+pub(super) fn create_document(
+    context: &ScanContext,
+    command: CreateDocument,
+) -> Result<Outcome<Document>, CommandError> {
+    let Some(title) = document_title(&command.title) else {
+        return Ok(Err(Refusal::InvalidTitle));
+    };
+    if command.pages.is_empty() {
+        return Ok(Err(Refusal::NoPages));
+    }
+    if command.pages.len() > MAX_PAGES {
+        return Ok(Err(Refusal::TooManyPages));
+    }
+    let mut seen = HashSet::new();
+    let mut sizes = Vec::with_capacity(command.pages.len());
+    for page in &command.pages {
+        let size = context.unclaimed_size::<CreateDocument>(&page.file_id)?;
+        let Some((width, height)) = size.filter(|_| seen.insert(page.file_id.clone())) else {
+            return Ok(Err(Refusal::ImageNotFound));
+        };
+        if page
+            .corners
+            .is_some_and(|corners| corners.validate(width, height).is_err())
+        {
+            return Ok(Err(Refusal::InvalidCorners));
+        }
+        sizes.push((width, height));
+    }
+    let time = now();
+    let document = Document {
+        id: Uuid::now_v7().to_string(),
+        folder_id: command.folder_id,
+        title,
+        kind: DocumentKind::Scanned,
+        page_count: u32::try_from(command.pages.len()).unwrap_or(u32::MAX),
+        created_at: time,
+        changed_at: time,
+    };
+    let created = context.store.command::<CreateDocument, _>(|store| {
+        store.transaction(|tx| {
+            if let Some(folder_id) = &document.folder_id
+                && !folder_exists(tx, folder_id)?
+            {
+                return Ok(Err(Refusal::FolderNotFound));
+            }
+            tx.execute(
+                "INSERT INTO scan_documents (id, folder_id, title, kind, page_count, created_at, changed_at) \
+                 VALUES (?1, ?2, ?3, 'scanned', ?4, ?5, ?5);",
+                params![
+                    document.id,
+                    document.folder_id,
+                    document.title,
+                    document.page_count,
+                    time
+                ],
+            )?;
+            for (position, (page, (width, height))) in command.pages.iter().zip(&sizes).enumerate() {
+                insert_page(tx, &document.id, position, page, (*width, *height))?;
+            }
+            Ok(Ok(()))
+        })
+    })?;
+    if let Err(refusal) = created {
+        return Ok(Err(refusal));
+    }
+    let claimed: Vec<String> = command.pages.into_iter().map(|p| p.file_id).collect();
+    context.release_claimed::<CreateDocument>(&claimed)?;
+    Ok(Ok(document))
+}
+
+fn insert_page(
+    connection: &Connection,
+    document_id: &str,
+    position: usize,
+    page: &NewPage,
+    (width, height): (u32, u32),
+) -> Result<(), StorageError> {
+    let [a, b, c, d, e, f, g, h] = corner_values(page.corners);
+    connection.execute(
+        "INSERT INTO scan_pages (id, document_id, position, original_file_id, width, height, \
+         top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
+         look, quarter_turns) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16);",
+        params![
+            Uuid::now_v7().to_string(),
+            document_id,
+            i64::try_from(position).unwrap_or(i64::MAX),
+            page.file_id,
+            width,
+            height,
+            a,
+            b,
+            c,
+            d,
+            e,
+            f,
+            g,
+            h,
+            look_name(page.look),
+            page.quarter_turns % 4
+        ],
+    )?;
+    connection.execute(
+        "UPDATE scan_files SET state = 'complete' WHERE id = ?1;",
+        params![page.file_id],
+    )?;
+    Ok(())
+}
+
+pub(super) fn list_documents(
+    context: &ScanContext,
+    command: ListDocuments,
+) -> Result<Outcome<Vec<Document>>, CommandError> {
+    context.store.command::<ListDocuments, _>(|store| {
+        let connection = store.connection();
+        if let Some(folder_id) = &command.folder_id
+            && !folder_exists(connection, folder_id)?
+        {
+            return Ok(Err(Refusal::FolderNotFound));
+        }
+        let mut statement = connection.prepare(&format!(
+            "SELECT {DOCUMENT_COLUMNS} FROM scan_documents WHERE folder_id IS ?1 ORDER BY changed_at DESC, id DESC;"
+        ))?;
+        let documents = statement
+            .query_map(params![command.folder_id], document_from)?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Ok(documents))
+    })
+}
+
+pub(super) fn get_document(
+    context: &ScanContext,
+    command: GetDocument,
+) -> Result<Outcome<DocumentDetail>, CommandError> {
+    context.store.command::<GetDocument, _>(|store| {
+        let connection = store.connection();
+        let Some(document) = read_document(connection, &command.id)? else {
+            return Ok(Err(Refusal::DocumentNotFound));
+        };
+        let pages = read_pages(connection, &command.id)?;
+        Ok(Ok(DocumentDetail { document, pages }))
+    })
+}
+
+pub(super) fn rename_document(
+    context: &ScanContext,
+    command: RenameDocument,
+) -> Result<Outcome<Document>, CommandError> {
+    let Some(title) = document_title(&command.title) else {
+        return Ok(Err(Refusal::InvalidTitle));
+    };
+    context.store.command::<RenameDocument, _>(|store| {
+        let connection = store.connection();
+        let changed = connection.execute(
+            "UPDATE scan_documents SET title = ?2, changed_at = ?3 WHERE id = ?1;",
+            params![command.id, title, now()],
+        )?;
+        if changed == 0 {
+            return Ok(Err(Refusal::DocumentNotFound));
+        }
+        Ok(read_document(connection, &command.id)?.ok_or(Refusal::DocumentNotFound))
+    })
+}
+
+pub(super) fn move_document(context: &ScanContext, command: MoveDocument) -> Result<Outcome<Document>, CommandError> {
+    context.store.command::<MoveDocument, _>(|store| {
+        let connection = store.connection();
+        if let Some(folder_id) = &command.folder_id
+            && !folder_exists(connection, folder_id)?
+        {
+            return Ok(Err(Refusal::FolderNotFound));
+        }
+        let changed = connection.execute(
+            "UPDATE scan_documents SET folder_id = ?2, changed_at = ?3 WHERE id = ?1;",
+            params![command.id, command.folder_id, now()],
+        )?;
+        if changed == 0 {
+            return Ok(Err(Refusal::DocumentNotFound));
+        }
+        Ok(read_document(connection, &command.id)?.ok_or(Refusal::DocumentNotFound))
+    })
+}
+
+pub(super) fn delete_document(context: &ScanContext, command: DeleteDocument) -> Result<Outcome<()>, CommandError> {
+    let orphaned = context.store.command::<DeleteDocument, _>(|store| {
+        store.transaction(|tx| {
+            if read_document(tx, &command.id)?.is_none() {
+                return Ok(Err(Refusal::DocumentNotFound));
+            }
+            let orphaned = orphan_document_files(tx, &command.id)?;
+            tx.execute("DELETE FROM scan_documents WHERE id = ?1;", params![command.id])?;
+            Ok(Ok(orphaned))
+        })
+    })?;
+    match orphaned {
+        Ok(ids) => {
+            remove_files(context, &ids)?;
+            Ok(Ok(()))
+        }
+        Err(refusal) => Ok(Err(refusal)),
+    }
+}

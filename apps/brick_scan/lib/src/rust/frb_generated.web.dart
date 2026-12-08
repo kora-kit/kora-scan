@@ -7,6 +7,7 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api/engine.dart';
+import 'api/types.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -52,6 +53,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  ScanCorners dco_decode_box_autoadd_scan_corners(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
@@ -64,13 +71,49 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<ScanDocument> dco_decode_list_scan_document(dynamic raw);
+
+  @protected
   List<ScanFolder> dco_decode_list_scan_folder(dynamic raw);
+
+  @protected
+  List<ScanNewPage> dco_decode_list_scan_new_page(dynamic raw);
+
+  @protected
+  List<ScanPage> dco_decode_list_scan_page(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  ScanCorners? dco_decode_opt_box_autoadd_scan_corners(dynamic raw);
+
+  @protected
+  ScanCorners dco_decode_scan_corners(dynamic raw);
+
+  @protected
+  ScanDocument dco_decode_scan_document(dynamic raw);
+
+  @protected
+  ScanDocumentDetail dco_decode_scan_document_detail(dynamic raw);
 
   @protected
   ScanFailure dco_decode_scan_failure(dynamic raw);
 
   @protected
   ScanFolder dco_decode_scan_folder(dynamic raw);
+
+  @protected
+  ScanImportedImage dco_decode_scan_imported_image(dynamic raw);
+
+  @protected
+  ScanNewPage dco_decode_scan_new_page(dynamic raw);
+
+  @protected
+  ScanPage dco_decode_scan_page(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -106,6 +149,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  ScanCorners sse_decode_box_autoadd_scan_corners(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
@@ -118,13 +167,57 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<ScanDocument> sse_decode_list_scan_document(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanFolder> sse_decode_list_scan_folder(SseDeserializer deserializer);
+
+  @protected
+  List<ScanNewPage> sse_decode_list_scan_new_page(SseDeserializer deserializer);
+
+  @protected
+  List<ScanPage> sse_decode_list_scan_page(SseDeserializer deserializer);
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  ScanCorners? sse_decode_opt_box_autoadd_scan_corners(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanCorners sse_decode_scan_corners(SseDeserializer deserializer);
+
+  @protected
+  ScanDocument sse_decode_scan_document(SseDeserializer deserializer);
+
+  @protected
+  ScanDocumentDetail sse_decode_scan_document_detail(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScanFailure sse_decode_scan_failure(SseDeserializer deserializer);
 
   @protected
   ScanFolder sse_decode_scan_folder(SseDeserializer deserializer);
+
+  @protected
+  ScanImportedImage sse_decode_scan_imported_image(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanNewPage sse_decode_scan_new_page(SseDeserializer deserializer);
+
+  @protected
+  ScanPage sse_decode_scan_page(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
@@ -166,6 +259,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_scan_corners(
+    ScanCorners self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
@@ -181,8 +283,44 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_document(
+    List<ScanDocument> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_folder(
     List<ScanFolder> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_new_page(
+    List<ScanNewPage> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_page(List<ScanPage> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_corners(
+    ScanCorners? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_corners(ScanCorners self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_document(ScanDocument self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_document_detail(
+    ScanDocumentDetail self,
     SseSerializer serializer,
   );
 
@@ -191,6 +329,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_folder(ScanFolder self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_imported_image(
+    ScanImportedImage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_new_page(ScanNewPage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_page(ScanPage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);

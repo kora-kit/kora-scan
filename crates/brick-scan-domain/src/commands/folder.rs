@@ -2,7 +2,11 @@ use brick_engine::sql::{Connection, Error as SqlError, ErrorCode, OptionalExtens
 use brick_engine::{Command, CommandError, SharedStore, StorageError};
 use uuid::Uuid;
 
+use super::context::ScanContext;
+use super::document::folder_exists;
+use super::files::{orphan_document_files, remove_files};
 use super::now;
+use super::refusal::{Outcome, Refusal};
 
 pub const MAX_FOLDER_NAME_CHARS: usize = 80;
 
@@ -36,7 +40,7 @@ pub struct RenameFolder {
 
 impl Command for RenameFolder {
     const NAME: &'static str = "scan.folder.rename";
-    type Output = Option<Folder>;
+    type Output = Outcome<Folder>;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,7 +56,7 @@ pub struct DeleteFolder {
 
 impl Command for DeleteFolder {
     const NAME: &'static str = "scan.folder.delete";
-    type Output = bool;
+    type Output = Outcome<()>;
 }
 
 const NAME_TAKEN: &str = "a folder with this name already exists";
@@ -112,10 +116,14 @@ pub(super) fn list_folders(store: &SharedStore) -> Result<Vec<Folder>, CommandEr
     })
 }
 
-pub(super) fn rename_folder(store: &SharedStore, command: RenameFolder) -> Result<Option<Folder>, CommandError> {
+pub(super) fn rename_folder(store: &SharedStore, command: RenameFolder) -> Result<Outcome<Folder>, CommandError> {
     let name = folder_name::<RenameFolder>(&command.name)?;
     let renamed = store.command::<RenameFolder, _>(|store| rename_row(store.connection(), &command.id, &name))?;
-    renamed.ok_or_else(|| CommandError::invalid::<RenameFolder>(NAME_TAKEN))
+    match renamed {
+        Some(Some(folder)) => Ok(Ok(folder)),
+        Some(None) => Ok(Err(Refusal::FolderNotFound)),
+        None => Err(CommandError::invalid::<RenameFolder>(NAME_TAKEN)),
+    }
 }
 
 fn rename_row(connection: &Connection, id: &str, name: &str) -> Result<Option<Option<Folder>>, StorageError> {
@@ -137,12 +145,41 @@ fn rename_row(connection: &Connection, id: &str, name: &str) -> Result<Option<Op
     }))
 }
 
-pub(super) fn delete_folder(store: &SharedStore, command: DeleteFolder) -> Result<bool, CommandError> {
-    let DeleteFolder { id, documents: _ } = command;
-    store.command::<DeleteFolder, _>(|store| {
-        let deleted = store
-            .connection()
-            .execute("DELETE FROM scan_folders WHERE id = ?1;", params![id])?;
-        Ok(deleted > 0)
-    })
+pub(super) fn delete_folder(context: &ScanContext, command: DeleteFolder) -> Result<Outcome<()>, CommandError> {
+    let DeleteFolder { id, documents } = command;
+    let orphaned = context.store.command::<DeleteFolder, _>(|store| {
+        store.transaction(|tx| {
+            if !folder_exists(tx, &id)? {
+                return Ok(Err(Refusal::FolderNotFound));
+            }
+            let mut orphaned = Vec::new();
+            match documents {
+                FolderDocuments::MoveOut => {
+                    tx.execute(
+                        "UPDATE scan_documents SET folder_id = NULL WHERE folder_id = ?1;",
+                        params![id],
+                    )?;
+                }
+                FolderDocuments::Delete => {
+                    let mut statement = tx.prepare("SELECT id FROM scan_documents WHERE folder_id = ?1;")?;
+                    let ids = statement
+                        .query_map(params![id], |row| row.get::<_, String>(0))?
+                        .collect::<Result<Vec<_>, _>>()?;
+                    for document_id in ids {
+                        orphaned.extend(orphan_document_files(tx, &document_id)?);
+                        tx.execute("DELETE FROM scan_documents WHERE id = ?1;", params![document_id])?;
+                    }
+                }
+            }
+            tx.execute("DELETE FROM scan_folders WHERE id = ?1;", params![id])?;
+            Ok(Ok(orphaned))
+        })
+    })?;
+    match orphaned {
+        Ok(ids) => {
+            remove_files(context, &ids)?;
+            Ok(Ok(()))
+        }
+        Err(refusal) => Ok(Err(refusal)),
+    }
 }

@@ -12,6 +12,7 @@ publish = false
 
 [workspace.dependencies]
 brick-engine = { path = "../brick-core/crates/brick-engine" }
+brick-scan-imaging = { path = "crates/brick-scan-imaging" }
 flutter_rust_bridge = "=2.13.0"
 thiserror = "2"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }

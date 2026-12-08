@@ -14,6 +14,9 @@ mod frb_generated;
 mod schema;
 
 pub use commands::{
-    CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder, register,
+    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, Document, DocumentDetail, DocumentKind, Folder,
+    FolderDocuments, GetDocument, ImportImage, ImportedImage, ListDocuments, ListFolders, MAX_FOLDER_NAME_CHARS,
+    MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder,
+    ScanContext, SweepFiles, register,
 };
 pub use schema::SCAN_SCHEMA;

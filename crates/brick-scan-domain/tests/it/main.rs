@@ -1,9 +1,11 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod documents;
+
 use brick_scan_domain::api::engine::ScanEngine;
 use brick_scan_domain::{MAX_FOLDER_NAME_CHARS, SCAN_SCHEMA};
 
-fn open(dir: &tempfile::TempDir, key: u8) -> Result<ScanEngine, String> {
+pub fn open(dir: &tempfile::TempDir, key: u8) -> Result<ScanEngine, String> {
     let path = dir.path().join("scan.db").to_string_lossy().into_owned();
     ScanEngine::open(path, vec![key; 32]).map_err(|failure| failure.code)
 }
