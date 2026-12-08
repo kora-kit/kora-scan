@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/brick-scan-domain"]
+members = ["crates/brick-scan-domain", "crates/brick-scan-imaging"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,6 +14,7 @@ publish = false
 brick-engine = { path = "../brick-core/crates/brick-engine" }
 flutter_rust_bridge = "=2.13.0"
 thiserror = "2"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 uuid = { version = "1", features = ["v7"] }
 tempfile = "3"
 
