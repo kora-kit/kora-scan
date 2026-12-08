@@ -8,7 +8,7 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 In scope: the recognition queue, progress, cancel and resume, language choice, how search matches words, highlighting matches, and how low-confidence text is treated.
 
-Out of scope: handwriting, scripts other than Latin, translation, editing recognised text (see open questions), the choice of model and runtime (an engine decision made by a spike in M0).
+Out of scope: handwriting, scripts other than Latin, translation, editing recognised text by hand and recognition while the app is in the background (both not in the MVP, owner decision 2026-12-09), the choice of model and runtime (an engine decision made by a spike in M0).
 
 ## 2. Principles
 
@@ -80,7 +80,7 @@ Out of scope: handwriting, scripts other than Latin, translation, editing recogn
 ### RB4. Low confidence
 
 1. A line below the low-confidence threshold is stored and searchable (MVP B5.6).
-2. Low-confidence lines are not offered as selectable text in the app, and are excluded from the exported text layer only if the owner decides so (open question 2).
+2. Low-confidence lines are not offered as selectable text in the app, and are excluded from the exported text layer only if the owner decides so (open question 1).
 3. The threshold is one setting in the engine, not a user setting.
 
 ### RB5. Matching
@@ -131,9 +131,7 @@ Page text (migration 0005) holds per page: language, state, recogniser version, 
 
 ## 9. Open questions for the owner
 
-1. Should the user be able to correct recognised text by hand? Proposed: not in the MVP.
-2. Should low-confidence lines go into the exported text layer? Proposed: yes, because hidden text that helps search in other apps does no harm.
-3. Should recognition also run while the app is in the background, within platform limits? Proposed: not in the MVP.
+1. Should low-confidence lines go into the exported text layer? Proposed: yes, because hidden text that helps search in other apps does no harm.
 
 ## 10. Sources
 

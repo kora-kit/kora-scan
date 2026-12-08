@@ -15,7 +15,7 @@ Out of scope: cloud backup, automatic or scheduled export, syncing between devic
 1. The user owns their data. The archive is free, never behind the unlock (suite rule 38, MVP B11.1).
 2. The format is open: a ZIP container of plain files that a person can read with ordinary tools, described fully in this spec.
 3. The archive is versioned. A reader refuses a newer version and names the writer (suite rule 28).
-4. The archive is plain, not encrypted, unless the owner decides otherwise (MVP open question 3). The app says so clearly before export, because the archive leaves encrypted storage.
+4. The archive is plain, not encrypted, as the owner decided on 2026-12-09. The app says so clearly before export, because the archive leaves encrypted storage.
 5. Import never deletes or overwrites existing data.
 
 ## 3. Jobs
@@ -108,8 +108,7 @@ No new stored entity. A running export or import is a Job (migration 0007).
 
 ## 9. Open questions for the owner
 
-1. Plain or passphrase-encrypted archive (also MVP open question 3)? Proposed: plain, with the warning in DW1.2, because an encrypted archive is no longer readable "anywhere".
-2. Should the archive include the rendered look images as well as the originals? Proposed: no; `export.pdf` already carries them and originals keep full quality.
+1. Should the archive include the rendered look images as well as the originals? Proposed: no; `export.pdf` already carries them and originals keep full quality.
 
 ## 10. Sources
 

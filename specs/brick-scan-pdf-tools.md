@@ -8,7 +8,7 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 In scope: importing images and PDFs with per-file refusal reasons, PDF and image export with page size, merge, split, and drawn signatures.
 
-Out of scope: editing text or objects inside a PDF, form filling, annotations other than signatures, certificate-based signatures, password-protected or encrypted input (refused), PDF/A conformance claims (see open questions).
+Out of scope: editing text or objects inside a PDF, form filling, annotations other than signatures, certificate-based signatures, password-protected or encrypted input (refused), PDF/A conformance (not in the MVP, owner decision 2026-12-09).
 
 ## 2. Principles
 
@@ -40,7 +40,7 @@ Out of scope: editing text or objects inside a PDF, form filling, annotations ot
 ### TW2. Export and share
 
 1. From a document, the user chooses export as PDF or as images, and then save to a chosen place or share.
-2. For PDF: the user chooses page size (fit to image, A4, US Letter) and, when recognition has finished and the unlock is granted, whether to include the invisible text layer (on by default).
+2. For PDF: the user chooses page size (fit to image, A4, US Letter; the default is A4 or US Letter by the device's region, as the owner decided on 2026-12-09) and, when recognition has finished and the unlock is granted, whether to include the invisible text layer (on by default).
 3. For images: the user chooses all pages or selected pages, and JPEG or PNG.
 4. The export runs with progress, then hands the file to the system save or share sheet.
 5. The exported file name is the document title with unsafe characters replaced; the user can change it in the system sheet.
@@ -139,9 +139,7 @@ Uses Document (0003), Page (0004), Signature (0006) and Stored file (0002). An i
 
 ## 9. Open questions for the owner
 
-1. Should exported PDFs aim for PDF/A-2 conformance for archiving? It adds an embedded colour profile and font constraints. Proposed: not in the MVP.
-2. Should imported HEIC photos be refused, or converted on the device by the platform picker when it can? Proposed: convert when the picker can, otherwise refuse with a reason.
-3. Should the default PDF page size follow the user's region (A4 or Letter) instead of "fit to image"? Proposed: follow the region.
+1. Should imported HEIC photos be refused, or converted on the device by the platform picker when it can? Proposed: convert when the picker can, otherwise refuse with a reason.
 
 ## 10. Sources
 
