@@ -31,6 +31,22 @@ void main() {
     expect(find.text('document-1'), findsOneWidget);
   });
 
+  testWidgets('tapping the thumbnail of taken pages opens the same editor as '
+      'the save step', (tester) async {
+    final world = _world();
+    await pumpCapture(tester, world);
+    await shoot(tester, 2);
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp('^${RegExp.escape(l10n.captureTrayPages(2))}'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CaptureScreen), findsNothing);
+    expect(find.text(saveStepMarker), findsOneWidget);
+    expect(find.text('document-1'), findsOneWidget);
+  });
+
   testWidgets('Done with one separate document opens its save step', (
     tester,
   ) async {

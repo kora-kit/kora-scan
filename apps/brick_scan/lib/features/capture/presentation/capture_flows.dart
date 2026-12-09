@@ -82,6 +82,9 @@ final class CaptureFlows {
 
   Future<void> openSettings() => _covered(() => showCaptureSettings(context));
 
+  Future<void> editPages() =>
+      _state.cardFront != null || _state.pending.isEmpty ? openPages() : done();
+
   Future<void> openPages() => _covered(() async {
     await context.push<void>(
       AppRoutes.capturePagesLocation(

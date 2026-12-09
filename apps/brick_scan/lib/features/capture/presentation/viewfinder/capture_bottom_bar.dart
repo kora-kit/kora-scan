@@ -6,6 +6,7 @@ import 'package:brick_scan/features/capture/presentation/viewfinder/capture_flig
 import 'package:brick_scan/features/capture/presentation/viewfinder/steady_shutter.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,7 @@ class CaptureBottomBar extends StatelessWidget {
     required this.anchors,
     required this.onShutter,
     required this.onTray,
+    required this.onTrayHeld,
     required this.onImport,
     required this.onDiscard,
     required this.onDone,
@@ -30,6 +32,7 @@ class CaptureBottomBar extends StatelessWidget {
   final FlightAnchors anchors;
   final VoidCallback onShutter;
   final VoidCallback onTray;
+  final VoidCallback onTrayHeld;
   final VoidCallback onImport;
   final VoidCallback onDiscard;
   final VoidCallback onDone;
@@ -61,6 +64,7 @@ class CaptureBottomBar extends StatelessWidget {
                         capture: capture,
                         anchors: anchors,
                         onPressed: onTray,
+                        onHeld: onTrayHeld,
                       )
                     : const SizedBox.shrink(),
               ),
@@ -116,11 +120,13 @@ class _TrayThumb extends ConsumerWidget {
     required this.capture,
     required this.anchors,
     required this.onPressed,
+    required this.onHeld,
   });
 
   final CaptureState capture;
   final FlightAnchors anchors;
   final VoidCallback onPressed;
+  final VoidCallback onHeld;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -137,18 +143,26 @@ class _TrayThumb extends ConsumerWidget {
       maintainSize: true,
       maintainAnimation: true,
       maintainState: true,
-      child: BrickIconButton(
-        icon: Icons.photo_library_outlined,
-        label: capture.pending.isEmpty
-            ? l10n.captureTrayDocuments(count)
-            : l10n.captureTrayPages(capture.pageCount),
-        shape: BrickIconButtonShape.square,
-        badge: '${capture.pageCount - anchors.arrivingPages}',
-        image: switch (preview) {
-          AsyncData(value: Ok(:final value)) => MemoryImage(value),
-          _ => null,
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.capturePagesAll): onHeld,
         },
-        onPressed: onPressed,
+        child: GestureDetector(
+          onLongPress: onHeld,
+          child: BrickIconButton(
+            icon: Icons.photo_library_outlined,
+            label: capture.pending.isEmpty
+                ? l10n.captureTrayDocuments(count)
+                : l10n.captureTrayPages(capture.pageCount),
+            shape: BrickIconButtonShape.square,
+            badge: '${capture.pageCount - anchors.arrivingPages}',
+            image: switch (preview) {
+              AsyncData(value: Ok(:final value)) => MemoryImage(value),
+              _ => null,
+            },
+            onPressed: onPressed,
+          ),
+        ),
       ),
     );
   }

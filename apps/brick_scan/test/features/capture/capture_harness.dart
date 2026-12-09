@@ -272,7 +272,9 @@ Future<void> shoot(WidgetTester tester, int times) async {
 }
 
 Future<void> openPages(WidgetTester tester, String label) async {
-  await tester.tap(find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}')));
+  await tester.longPress(
+    find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}')),
+  );
   await tester.pumpAndSettle();
 }
 
