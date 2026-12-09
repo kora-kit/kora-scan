@@ -9,6 +9,7 @@ extension ExportFailureText on AppLocalizations {
     ExportPageUnreadable() => exportFailureUnreadable,
     ExportNotWritten() => exportFailureNotWritten,
     ExportTargetTooSmall() => exportFailureTargetTooSmall,
+    ExportBadPassword() => exportFailureBadPassword,
     ExportUnexpected(:final code) => exportFailureUnexpected(code),
   };
 }

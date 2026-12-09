@@ -7,7 +7,7 @@ use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within};
 use super::card::render_whole;
 use super::compress::{MIN_TARGET_BYTES, sized_pdf};
 use super::context::ScanContext;
-use brick_scan_pdf::{PickedPage, Shrink, assemble, shrink_images};
+use brick_scan_pdf::{MAX_PASSWORD_BYTES, PdfError, PickedPage, Shrink, assemble, protect, shrink_images};
 
 use super::document::{Document, Page, read_document, read_pages};
 use super::page::load_original;
@@ -24,6 +24,7 @@ pub struct ExportPdf {
     pub paper: String,
     pub destination: String,
     pub target_bytes: Option<u64>,
+    pub password: Option<String>,
     pub job: JobContext,
 }
 
@@ -47,6 +48,13 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
     let Some(destination) = writable_destination(&command.destination) else {
         return Ok(Err(Refusal::ExportFailed));
     };
+    if command
+        .password
+        .as_deref()
+        .is_some_and(|password| password.is_empty() || password.len() > MAX_PASSWORD_BYTES)
+    {
+        return Ok(Err(Refusal::BadPassword));
+    }
     let Some(_work) = context.begin_work::<ExportPdf>(&command.document_id)? else {
         return Ok(Err(Refusal::Busy));
     };
@@ -76,6 +84,13 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         Ok(made) => made,
         Err(refusal) => return Ok(Err(refusal)),
     };
+    let bytes = match command.password.as_deref() {
+        Some(password) => match locked(&bytes, password) {
+            Ok(locked) => locked,
+            Err(refusal) => return Ok(Err(refusal)),
+        },
+        None => bytes,
+    };
     command.job.advance::<ExportPdf>(total, Some(total))?;
     if write_whole(&destination, &bytes).is_err() {
         return Ok(Err(Refusal::ExportFailed));
@@ -86,6 +101,15 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         byte_size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
         over_target,
     }))
+}
+
+fn locked(bytes: &[u8], password: &str) -> Outcome<Vec<u8>> {
+    let mut key = [0_u8; 32];
+    getrandom::fill(&mut key).map_err(|_| Refusal::ExportFailed)?;
+    protect(bytes, password, &key).map_err(|error| match error {
+        PdfError::BadPassword => Refusal::BadPassword,
+        _ => Refusal::ExportFailed,
+    })
 }
 
 pub(super) const FULL_SIZE: Shrink = Shrink {

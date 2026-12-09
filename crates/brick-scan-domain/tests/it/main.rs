@@ -10,6 +10,7 @@ mod documents;
 mod export;
 mod pages;
 mod pdf_import;
+mod protect;
 mod signatures;
 mod trash;
 mod upgrade;

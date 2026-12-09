@@ -823,6 +823,7 @@ fn wire__crate__api__engine__ScanEngine_export_pdf_impl(
             let api_paper = <String>::sse_decode(&mut deserializer);
             let api_destination = <String>::sse_decode(&mut deserializer);
             let api_target_bytes = <Option<u64>>::sse_decode(&mut deserializer);
+            let api_password = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
@@ -844,6 +845,7 @@ fn wire__crate__api__engine__ScanEngine_export_pdf_impl(
                         api_paper,
                         api_destination,
                         api_target_bytes,
+                        api_password,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())

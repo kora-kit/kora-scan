@@ -136,4 +136,38 @@ void main() {
     );
     expect(File(out).existsSync(), isFalse);
   });
+
+  test(
+    'a protected export is not a readable PDF without its password',
+    () async {
+      final out = '${directory.path}/locked.pdf';
+      final made = await exports.exportPdf(
+        ticket: await exports.newTicket(),
+        documentId: documentId,
+        paper: ExportPaper.a4,
+        destination: out,
+        password: 'tulip-7',
+      );
+      expect(made, isA<Ok<MadePdf, ExportFailure>>());
+      final text = String.fromCharCodes(File(out).readAsBytesSync());
+      expect(text, contains('/Encrypt'));
+      expect(text, isNot(contains('tulip-7')));
+      final refused = await exports.exportPdf(
+        ticket: await exports.newTicket(),
+        documentId: documentId,
+        paper: ExportPaper.a4,
+        destination: '${directory.path}/open.pdf',
+        password: '',
+      );
+      expect(
+        refused,
+        isA<Err<MadePdf, ExportFailure>>().having(
+          (e) => e.failure,
+          'failure',
+          isA<ExportBadPassword>(),
+        ),
+      );
+      expect(File('${directory.path}/open.pdf').existsSync(), isFalse);
+    },
+  );
 }

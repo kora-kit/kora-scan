@@ -48,6 +48,7 @@ fn export(
         "fit_image".into(),
         out.to_string_lossy().into_owned(),
         target,
+        None,
     )
 }
 

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_password.dart';
 import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/features/export/domain/size_limit.dart';
 import 'package:brick_scan/features/export/presentation/export_choices.dart';
 import 'package:brick_scan/features/export/presentation/export_controller.dart';
 import 'package:brick_scan/features/export/presentation/export_failure_text.dart';
+import 'package:brick_scan/features/export/presentation/password_choice.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +35,19 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   ExportPaper? _paper;
   ImageFileFormat _format = ImageFileFormat.jpeg;
   SizeLimit _limit = const NoSizeLimit();
+  bool _protect = false;
+  String _password = '';
+  String _repeat = '';
+  bool _repeatTouched = false;
+
+  PasswordProblem? get _passwordProblem =>
+      _protect ? passwordProblem(_password, _repeat) : null;
+
+  bool get _blocked =>
+      _kind == ExportKind.pdf &&
+      (_limit is UnreadableSizeLimit ||
+          _limit is TooSmallSizeLimit ||
+          _passwordProblem != null);
 
   ExportPaper get _chosenPaper =>
       _paper ??
@@ -45,6 +60,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
         SizeLimitBytes(:final bytes) => bytes,
         _ => null,
       },
+      password: _protect ? _password : null,
     ),
     ExportKind.images => ImagesExport(_format),
   };
@@ -115,19 +131,31 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
               NoSizeLimit() || SizeLimitBytes() => null,
             },
           ),
+          if (_kind == ExportKind.pdf) ...[
+            SizedBox(height: spacing.md),
+            PasswordChoice(
+              on: _protect,
+              problem: _passwordProblem,
+              touched: _repeatTouched,
+              onToggle: () => setState(() => _protect = !_protect),
+              onPassword: (text) => setState(() => _password = text),
+              onRepeat: (text) => setState(() {
+                _repeat = text;
+                _repeatTouched = true;
+              }),
+            ),
+          ],
           SizedBox(height: spacing.lg),
           BrickButton(
             label: l10n.exportAction,
             icon: Icons.ios_share,
             expand: true,
-            onPressed: switch ((_kind, _limit)) {
-              (ExportKind.pdf, UnreadableSizeLimit() || TooSmallSizeLimit()) =>
-                null,
-              _ => () => controller.export(
-                title: widget.document.title,
-                request: _request,
-              ),
-            },
+            onPressed: _blocked
+                ? null
+                : () => controller.export(
+                    title: widget.document.title,
+                    request: _request,
+                  ),
           ),
         ],
       ],

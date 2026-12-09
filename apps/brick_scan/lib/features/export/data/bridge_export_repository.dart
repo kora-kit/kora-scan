@@ -38,6 +38,7 @@ class BridgeExportRepository implements ExportRepository {
     required ExportPaper paper,
     required String destination,
     int? targetBytes,
+    String? password,
   }) {
     return _guard(() async {
       final file = await (await _engine()).exportPdf(
@@ -46,6 +47,7 @@ class BridgeExportRepository implements ExportRepository {
         paper: paper.code,
         destination: destination,
         targetBytes: targetBytes == null ? null : BigInt.from(targetBytes),
+        password: password,
       );
       return (
         pageCount: file.pageCount,
@@ -82,6 +84,7 @@ class BridgeExportRepository implements ExportRepository {
         'command.cancelled' => const ExportCancelled(),
         'scan.job.busy' => const ExportBusy(),
         'scan.export.target_too_small' => const ExportTargetTooSmall(),
+        'scan.export.bad_password' => const ExportBadPassword(),
         'scan.document.not_found' => const ExportDocumentMissing(),
         'scan.image.not_found' ||
         'scan.image.damaged' ||

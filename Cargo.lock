@@ -231,6 +231,7 @@ dependencies = [
  "brick-scan-imaging",
  "brick-scan-pdf",
  "flutter_rust_bridge",
+ "getrandom",
  "image",
  "lopdf",
  "pdf-writer",

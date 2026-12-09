@@ -155,6 +155,7 @@ fn exporting_an_imported_pdf_copies_its_pages_with_the_users_edits() {
             "a4".into(),
             out.to_string_lossy().into_owned(),
             None,
+            None,
         )
         .unwrap();
     assert_eq!(file.page_count, 2);
@@ -275,6 +276,7 @@ fn signing_an_imported_pdf_bakes_only_the_signed_page() {
             signed.id,
             "a4".into(),
             out.to_string_lossy().into_owned(),
+            None,
             None,
         )
         .unwrap();

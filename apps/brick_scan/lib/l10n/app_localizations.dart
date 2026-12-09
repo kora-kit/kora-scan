@@ -1156,6 +1156,60 @@ abstract class AppLocalizations {
   /// **'That size limit is too small for any readable PDF.'**
   String get exportFailureTargetTooSmall;
 
+  /// No description provided for @exportPasswordProtect.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect with a password'**
+  String get exportPasswordProtect;
+
+  /// No description provided for @exportPasswordOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get exportPasswordOff;
+
+  /// No description provided for @exportPasswordOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers will ask for the password'**
+  String get exportPasswordOn;
+
+  /// No description provided for @exportPasswordWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'A forgotten password cannot be recovered, by you or by Brick Scan. Keep it somewhere safe.'**
+  String get exportPasswordWarning;
+
+  /// No description provided for @exportPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get exportPassword;
+
+  /// No description provided for @exportPasswordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the password again'**
+  String get exportPasswordRepeat;
+
+  /// No description provided for @exportPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are not the same.'**
+  String get exportPasswordMismatch;
+
+  /// No description provided for @exportPasswordTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too long.'**
+  String get exportPasswordTooLong;
+
+  /// No description provided for @exportFailureBadPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The password could not be used. Try a different one.'**
+  String get exportFailureBadPassword;
+
   /// No description provided for @exportFailureCancelled.
   ///
   /// In en, this message translates to:

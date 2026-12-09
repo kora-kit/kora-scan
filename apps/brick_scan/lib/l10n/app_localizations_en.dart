@@ -649,6 +649,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'That size limit is too small for any readable PDF.';
 
   @override
+  String get exportPasswordProtect => 'Protect with a password';
+
+  @override
+  String get exportPasswordOff => 'Off';
+
+  @override
+  String get exportPasswordOn => 'Readers will ask for the password';
+
+  @override
+  String get exportPasswordWarning =>
+      'A forgotten password cannot be recovered, by you or by Brick Scan. Keep it somewhere safe.';
+
+  @override
+  String get exportPassword => 'Password';
+
+  @override
+  String get exportPasswordRepeat => 'Type the password again';
+
+  @override
+  String get exportPasswordMismatch => 'The two passwords are not the same.';
+
+  @override
+  String get exportPasswordTooLong => 'This password is too long.';
+
+  @override
+  String get exportFailureBadPassword =>
+      'The password could not be used. Try a different one.';
+
+  @override
   String get exportFailureCancelled => 'The export was stopped.';
 
   @override

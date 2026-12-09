@@ -115,7 +115,7 @@ class ExportController extends _$ExportController {
   ) async {
     final repository = ref.read(exportRepositoryProvider);
     switch (request) {
-      case PdfExport(:final paper, :final targetBytes):
+      case PdfExport(:final paper, :final targetBytes, :final password):
         final path = '$folder/${exportFileName(title, 'pdf')}';
         final result = await repository.exportPdf(
           ticket: ticket,
@@ -123,6 +123,7 @@ class ExportController extends _$ExportController {
           paper: paper,
           destination: path,
           targetBytes: targetBytes,
+          password: password,
         );
         return switch (result) {
           Ok(:final value) => Ok((

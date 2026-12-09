@@ -20,6 +20,7 @@ abstract interface class ExportRepository {
     required ExportPaper paper,
     required String destination,
     int? targetBytes,
+    String? password,
   });
 
   Future<Result<List<String>, ExportFailure>> exportImages({

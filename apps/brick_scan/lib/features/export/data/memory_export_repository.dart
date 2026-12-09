@@ -18,6 +18,7 @@ class MemoryExportRepository implements ExportRepository {
       ExportPaper paper,
       String destination,
       int? targetBytes,
+      bool protected,
     })
   >
   exports = [];
@@ -50,6 +51,7 @@ class MemoryExportRepository implements ExportRepository {
     required ExportPaper paper,
     required String destination,
     int? targetBytes,
+    String? password,
   }) async {
     await gate?.future;
     if (cancelled.contains(ticket)) return const Err(ExportCancelled());
@@ -60,6 +62,7 @@ class MemoryExportRepository implements ExportRepository {
       paper: paper,
       destination: destination,
       targetBytes: targetBytes,
+      protected: password != null,
     ));
     final over = targetBytes != null && targetBytes < smallestBytes;
     return Ok((

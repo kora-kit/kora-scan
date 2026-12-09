@@ -188,6 +188,7 @@ abstract class RustLibApi extends BaseApi {
     required String paper,
     required String destination,
     BigInt? targetBytes,
+    String? password,
   });
 
   Future<ScanCorners?> crateApiEngineScanEngineFindOutline({
@@ -1110,6 +1111,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String paper,
     required String destination,
     BigInt? targetBytes,
+    String? password,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1124,6 +1126,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(paper, serializer);
           sse_encode_String(destination, serializer);
           sse_encode_opt_box_autoadd_u_64(targetBytes, serializer);
+          sse_encode_opt_String(password, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1136,7 +1139,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_scan_failure,
         ),
         constMeta: kCrateApiEngineScanEngineExportPdfConstMeta,
-        argValues: [that, ticket, documentId, paper, destination, targetBytes],
+        argValues: [
+          that,
+          ticket,
+          documentId,
+          paper,
+          destination,
+          targetBytes,
+          password,
+        ],
         apiImpl: this,
       ),
     );
@@ -1152,6 +1163,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "paper",
           "destination",
           "targetBytes",
+          "password",
         ],
       );
 
@@ -5052,6 +5064,7 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
     required String paper,
     required String destination,
     BigInt? targetBytes,
+    String? password,
   }) => RustLib.instance.api.crateApiEngineScanEngineExportPdf(
     that: this,
     ticket: ticket,
@@ -5059,6 +5072,7 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
     paper: paper,
     destination: destination,
     targetBytes: targetBytes,
+    password: password,
   );
 
   Future<ScanCorners?> findOutline({
