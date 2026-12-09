@@ -1,0 +1,1 @@
+scanner,pdf,document,scan,ocr,offline,sign,receipt,merge,split,private,encrypted

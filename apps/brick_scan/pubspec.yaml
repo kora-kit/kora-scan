@@ -1,7 +1,7 @@
 name: brick_scan
 description: Brick Scan. Offline document scanning with encrypted local folders.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0

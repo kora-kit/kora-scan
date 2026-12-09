@@ -1,0 +1,29 @@
+Brick Scan turns paper into clean PDFs with your phone camera. Everything happens on your device. There is no account, no upload and no tracking, and every feature is free.
+
+Scan
+• Point the camera at a page and it is found, straightened and cropped for you
+• Scan many pages in a row, ID cards on one sheet, or two-page book spreads
+• Import photos and PDFs you already have
+
+Tidy up
+• Adjust corners, trim edges, rotate and reorder pages
+• Looks for clean colour, grey or black and white, with brightness and contrast
+• Erase marks, flatten curved pages and choose the paper size
+
+Work with documents
+• Read the text on your pages on the device and search across all your scans
+• Sign, stamp, mark up, black out and watermark
+• Merge and split PDFs, protect them with a password, export as PDF, images or text
+• Find the QR codes and barcodes on a page
+
+Stay organised
+• Folders inside folders, pinned documents, sorting and a list or grid view
+• Recently deleted keeps removed documents for 30 days
+
+Private by design
+• Scans are stored encrypted on your phone
+• Optional app lock with fingerprint, face or device passcode
+• Works fully offline; the app never asks for network access
+• Export all your data to an open ZIP archive at any time
+
+Brick Scan is open source.
