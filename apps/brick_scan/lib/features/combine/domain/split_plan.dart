@@ -12,13 +12,13 @@ List<SplitPart> splitParts(
   PartTitle title,
 ) => [
   for (final (index, range) in ranges.indexed)
-    (range: range, title: _fit(base, index + 1, title)),
+    (range: range, title: fitTitle(base, (b) => title(b, index + 1))),
 ];
 
-String _fit(String base, int number, PartTitle title) {
+String fitTitle(String base, String Function(String base) title) {
   var shortened = base;
   while (true) {
-    final candidate = title(shortened, number);
+    final candidate = title(shortened);
     if (candidate.length <= maxDocumentTitle || shortened.isEmpty) {
       return candidate;
     }

@@ -58,7 +58,7 @@ final class CombineControllerProvider
   }
 }
 
-String _$combineControllerHash() => r'b93c90575bc7e860178b16ba4dd23898bd3fe9fd';
+String _$combineControllerHash() => r'46bbf14e8fb3ad0f368c72073e53ac06329bf115';
 
 final class CombineControllerFamily extends $Family
     with

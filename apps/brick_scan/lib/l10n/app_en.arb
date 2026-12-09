@@ -317,12 +317,75 @@
     }
   },
   "unlockHeadline": "Unlock every tool, once",
-  "unlockBenefitCombine": "Merge scans and split them into parts",
+  "unlockBenefitCombine": "Merge, split and sign scans",
   "unlockBenefitOnce": "One purchase, no subscription, works offline",
   "unlockBuy": "Unlock",
   "unlockRestore": "Restore purchase",
   "unlockCancelled": "The purchase was cancelled.",
   "unlockStoreUnavailable": "The store can’t be reached from this build. Try again later.",
   "unlockNotFound": "The unlock isn’t available in the store yet.",
-  "unlockUnknown": "The store reported a problem. Try again later."
+  "unlockUnknown": "The store reported a problem. Try again later.",
+  "signMenu": "Sign",
+  "signTitle": "Sign",
+  "signLoading": "Loading the page",
+  "signWorking": "Making the signed copy",
+  "signDrawnNotice": "This adds a drawing of your signature to a new copy. It is not a certified digital signature.",
+  "signedTitle": "{title} (signed)",
+  "@signedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "signPageOf": "Page {page} of {count}",
+  "@signPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signPreviousPage": "Previous page",
+  "signNextPage": "Next page",
+  "signAdd": "Add signature",
+  "signRemove": "Remove signature",
+  "signSave": "Save signed copy",
+  "signPlacementLabel": "Signature on the page",
+  "signMoveLeft": "Move left",
+  "signMoveRight": "Move right",
+  "signMoveUp": "Move up",
+  "signMoveDown": "Move down",
+  "signLarger": "Make larger",
+  "signSmaller": "Make smaller",
+  "signaturePickTitle": "Choose a signature",
+  "signatureSavedHint": "Tap a signature to use it. Press and hold to delete it.",
+  "signatureSavedLabel": "Saved signature",
+  "signatureDraw": "Draw a new signature",
+  "signatureDeleteTitle": "Delete this signature?",
+  "signatureDeleteMessage": "It will no longer be offered. Copies you already signed keep it.",
+  "signatureDelete": "Delete",
+  "signaturePadTitle": "Draw your signature",
+  "signaturePadHint": "Sign with your finger or a stylus. It is saved encrypted on this device for next time.",
+  "signaturePadLabel": "Signature drawing area",
+  "signaturePadClear": "Clear",
+  "signaturePadSave": "Save and use",
+  "signNeedsUnlock": "Signing comes with the lifetime unlock.",
+  "signCancelled": "Stopped. Nothing was created.",
+  "signEmptyDrawing": "Draw your signature first.",
+  "signSignatureMissing": "That signature was deleted. Choose another.",
+  "signOutOfBounds": "Keep the signature inside the page.",
+  "signDocumentMissing": "This scan or page no longer exists.",
+  "signPageUnreadable": "A page could not be read, so nothing was created.",
+  "signUnexpected": "Something went wrong ({code}). Nothing was created.",
+  "@signUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

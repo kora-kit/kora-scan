@@ -1,0 +1,77 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+
+const minSignatureWidth = 0.05;
+const nudgeStep = 0.02;
+
+@immutable
+class SignPlacement {
+  const new({
+    required this.pageId,
+    required this.signatureId,
+    required this.inkAspect,
+    required this.left,
+    required this.top,
+    required this.width,
+  });
+
+  factory centred({
+    required String pageId,
+    required String signatureId,
+    required double inkAspect,
+    required double pageAspect,
+  }) {
+    const width = 0.4;
+    final height = width * inkAspect / pageAspect;
+    return SignPlacement(
+      pageId: pageId,
+      signatureId: signatureId,
+      inkAspect: inkAspect,
+      left: (1 - width) / 2,
+      top: (1 - height) / 2,
+      width: width,
+    ).fittedTo(pageAspect);
+  }
+
+  final String pageId;
+  final String signatureId;
+  final double inkAspect;
+  final double left;
+  final double top;
+  final double width;
+
+  double heightOn(double pageAspect) => width * inkAspect / pageAspect;
+
+  SignPlacement fittedTo(double pageAspect) {
+    final widest = math.min(1, pageAspect / inkAspect).toDouble();
+    final fitted = width
+        .clamp(math.min(minSignatureWidth, widest), widest)
+        .toDouble();
+    final height = fitted * inkAspect / pageAspect;
+    return SignPlacement(
+      pageId: pageId,
+      signatureId: signatureId,
+      inkAspect: inkAspect,
+      left: left.clamp(0, 1 - fitted).toDouble(),
+      top: top.clamp(0, math.max(0, 1 - height)).toDouble(),
+      width: fitted,
+    );
+  }
+
+  SignPlacement movedBy(double dx, double dy, double pageAspect) =>
+      _with(left: left + dx, top: top + dy).fittedTo(pageAspect);
+
+  SignPlacement resizedBy(double dw, double pageAspect) =>
+      _with(width: width + dw).fittedTo(pageAspect);
+
+  SignPlacement _with({double? left, double? top, double? width}) =>
+      SignPlacement(
+        pageId: pageId,
+        signatureId: signatureId,
+        inkAspect: inkAspect,
+        left: left ?? this.left,
+        top: top ?? this.top,
+        width: width ?? this.width,
+      );
+}

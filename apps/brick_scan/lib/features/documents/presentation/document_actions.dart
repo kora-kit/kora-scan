@@ -1,3 +1,4 @@
+import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/combine/presentation/merge_sheet.dart';
 import 'package:brick_scan/features/combine/presentation/split_sheet.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
@@ -10,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _DocumentAction { export, merge, split, rename, delete }
+enum _DocumentAction { export, sign, merge, split, rename, delete }
 
 Future<void> showDocumentActions(
   BuildContext context,
@@ -26,6 +27,11 @@ Future<void> showDocumentActions(
         value: _DocumentAction.export,
         label: l10n.exportMenu,
         icon: Icons.ios_share,
+      ),
+      BrickSheetAction(
+        value: _DocumentAction.sign,
+        label: l10n.signMenu,
+        icon: Icons.draw_outlined,
       ),
       BrickSheetAction(
         value: _DocumentAction.merge,
@@ -55,6 +61,8 @@ Future<void> showDocumentActions(
   switch (action) {
     case _DocumentAction.export:
       await ExportSheet.show(context, document);
+    case _DocumentAction.sign:
+      await context.push(AppRoutes.signPath(document.id));
     case _DocumentAction.merge:
       await MergeSheet.show(context, document);
     case _DocumentAction.split:

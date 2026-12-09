@@ -1033,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockBenefitCombine.
   ///
   /// In en, this message translates to:
-  /// **'Merge scans and split them into parts'**
+  /// **'Merge, split and sign scans'**
   String get unlockBenefitCombine;
 
   /// No description provided for @unlockBenefitOnce.
@@ -1077,6 +1077,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The store reported a problem. Try again later.'**
   String get unlockUnknown;
+
+  /// No description provided for @signMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signMenu;
+
+  /// No description provided for @signTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signTitle;
+
+  /// No description provided for @signLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the page'**
+  String get signLoading;
+
+  /// No description provided for @signWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the signed copy'**
+  String get signWorking;
+
+  /// No description provided for @signDrawnNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This adds a drawing of your signature to a new copy. It is not a certified digital signature.'**
+  String get signDrawnNotice;
+
+  /// No description provided for @signedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (signed)'**
+  String signedTitle(String title);
+
+  /// No description provided for @signPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String signPageOf(int page, int count);
+
+  /// No description provided for @signPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get signPreviousPage;
+
+  /// No description provided for @signNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get signNextPage;
+
+  /// No description provided for @signAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add signature'**
+  String get signAdd;
+
+  /// No description provided for @signRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove signature'**
+  String get signRemove;
+
+  /// No description provided for @signSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save signed copy'**
+  String get signSave;
+
+  /// No description provided for @signPlacementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature on the page'**
+  String get signPlacementLabel;
+
+  /// No description provided for @signMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get signMoveLeft;
+
+  /// No description provided for @signMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get signMoveRight;
+
+  /// No description provided for @signMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get signMoveUp;
+
+  /// No description provided for @signMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get signMoveDown;
+
+  /// No description provided for @signLarger.
+  ///
+  /// In en, this message translates to:
+  /// **'Make larger'**
+  String get signLarger;
+
+  /// No description provided for @signSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make smaller'**
+  String get signSmaller;
+
+  /// No description provided for @signaturePickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a signature'**
+  String get signaturePickTitle;
+
+  /// No description provided for @signatureSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a signature to use it. Press and hold to delete it.'**
+  String get signatureSavedHint;
+
+  /// No description provided for @signatureSavedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved signature'**
+  String get signatureSavedLabel;
+
+  /// No description provided for @signatureDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a new signature'**
+  String get signatureDraw;
+
+  /// No description provided for @signatureDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this signature?'**
+  String get signatureDeleteTitle;
+
+  /// No description provided for @signatureDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It will no longer be offered. Copies you already signed keep it.'**
+  String get signatureDeleteMessage;
+
+  /// No description provided for @signatureDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get signatureDelete;
+
+  /// No description provided for @signaturePadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw your signature'**
+  String get signaturePadTitle;
+
+  /// No description provided for @signaturePadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign with your finger or a stylus. It is saved encrypted on this device for next time.'**
+  String get signaturePadHint;
+
+  /// No description provided for @signaturePadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature drawing area'**
+  String get signaturePadLabel;
+
+  /// No description provided for @signaturePadClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get signaturePadClear;
+
+  /// No description provided for @signaturePadSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and use'**
+  String get signaturePadSave;
+
+  /// No description provided for @signNeedsUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing comes with the lifetime unlock.'**
+  String get signNeedsUnlock;
+
+  /// No description provided for @signCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was created.'**
+  String get signCancelled;
+
+  /// No description provided for @signEmptyDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw your signature first.'**
+  String get signEmptyDrawing;
+
+  /// No description provided for @signSignatureMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'That signature was deleted. Choose another.'**
+  String get signSignatureMissing;
+
+  /// No description provided for @signOutOfBounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the signature inside the page.'**
+  String get signOutOfBounds;
+
+  /// No description provided for @signDocumentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan or page no longer exists.'**
+  String get signDocumentMissing;
+
+  /// No description provided for @signPageUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A page could not be read, so nothing was created.'**
+  String get signPageUnreadable;
+
+  /// No description provided for @signUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}). Nothing was created.'**
+  String signUnexpected(String code);
 }
 
 class _AppLocalizationsDelegate

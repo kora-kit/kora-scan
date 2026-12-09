@@ -1,0 +1,37 @@
+sealed class SignFailure {
+  const new();
+}
+
+final class SignNeedsUnlock extends SignFailure {
+  const new();
+}
+
+final class SignCancelled extends SignFailure {
+  const new();
+}
+
+final class SignEmptyDrawing extends SignFailure {
+  const new();
+}
+
+final class SignSignatureMissing extends SignFailure {
+  const new();
+}
+
+final class SignOutOfBounds extends SignFailure {
+  const new();
+}
+
+final class SignDocumentMissing extends SignFailure {
+  const new();
+}
+
+final class SignPageUnreadable extends SignFailure {
+  const new();
+}
+
+final class SignUnexpected extends SignFailure {
+  const new(this.code);
+
+  final String code;
+}

@@ -1,0 +1,104 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/sign/domain/saved_signature.dart';
+import 'package:brick_scan/features/sign/domain/sign_failure.dart';
+import 'package:brick_scan/features/sign/domain/sign_placement.dart';
+import 'package:brick_scan/features/sign/domain/sign_repository.dart';
+
+class MemorySignRepository implements SignRepository {
+  new({this.failure, this.gate});
+
+  SignFailure? failure;
+  Completer<void>? gate;
+  bool unlocked = false;
+  final signatures = <SavedSignature>[];
+  final saved = <List<InkStroke>>[];
+  final placed = <({String documentId, List<SignPlacement> placements})>[];
+  final cancelled = <int>{};
+  int _ids = 0;
+
+  @override
+  Future<Result<List<SavedSignature>, SignFailure>> list() async =>
+      Ok(List.of(signatures.reversed));
+
+  @override
+  Future<Result<SavedSignature, SignFailure>> save(
+    List<InkStroke> strokes,
+  ) async {
+    if (strokes.every((stroke) => stroke.isEmpty)) {
+      return const Err(SignEmptyDrawing());
+    }
+    saved.add(strokes);
+    final signature = SavedSignature(
+      id: 'sig${++_ids}',
+      width: 300,
+      height: 100,
+      createdAt: DateTime.utc(2026),
+    );
+    signatures.add(signature);
+    return Ok(signature);
+  }
+
+  @override
+  Future<Result<void, SignFailure>> delete(String id) async {
+    final before = signatures.length;
+    signatures.removeWhere((s) => s.id == id);
+    return before == signatures.length
+        ? const Err(SignSignatureMissing())
+        : const Ok(null);
+  }
+
+  @override
+  Future<Result<Uint8List, SignFailure>> ink(String id) async =>
+      Ok(MemoryDocumentRepository.blankPage);
+
+  @override
+  Future<Result<SignPage, SignFailure>> page(String pageId) async => Ok(
+    SignPage(
+      bytes: MemoryDocumentRepository.blankPage,
+      width: MemoryDocumentRepository.pageWidth,
+      height: MemoryDocumentRepository.pageHeight,
+    ),
+  );
+
+  @override
+  Future<void> setUnlocked({required bool unlocked}) async =>
+      this.unlocked = unlocked;
+
+  @override
+  Future<int> newTicket() async => ++_ids;
+
+  @override
+  Stream<SignProgress> watch(int ticket) => const Stream.empty();
+
+  @override
+  Future<void> cancel(int ticket) async => cancelled.add(ticket);
+
+  @override
+  Future<Result<ScanDocument, SignFailure>> place({
+    required int ticket,
+    required String documentId,
+    required List<SignPlacement> placements,
+    required String title,
+  }) async {
+    await gate?.future;
+    if (!unlocked) return const Err(SignNeedsUnlock());
+    if (cancelled.contains(ticket)) return const Err(SignCancelled());
+    final refused = failure;
+    if (refused != null) return Err(refused);
+    placed.add((documentId: documentId, placements: placements));
+    return Ok(
+      ScanDocument(
+        id: 'signed',
+        folderId: null,
+        title: title,
+        pageCount: 1,
+        changedAt: DateTime.utc(2026),
+      ),
+    );
+  }
+}

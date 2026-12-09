@@ -567,7 +567,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockHeadline => 'Unlock every tool, once';
 
   @override
-  String get unlockBenefitCombine => 'Merge scans and split them into parts';
+  String get unlockBenefitCombine => 'Merge, split and sign scans';
 
   @override
   String get unlockBenefitOnce =>
@@ -591,4 +591,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlockUnknown => 'The store reported a problem. Try again later.';
+
+  @override
+  String get signMenu => 'Sign';
+
+  @override
+  String get signTitle => 'Sign';
+
+  @override
+  String get signLoading => 'Loading the page';
+
+  @override
+  String get signWorking => 'Making the signed copy';
+
+  @override
+  String get signDrawnNotice =>
+      'This adds a drawing of your signature to a new copy. It is not a certified digital signature.';
+
+  @override
+  String signedTitle(String title) {
+    return '$title (signed)';
+  }
+
+  @override
+  String signPageOf(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get signPreviousPage => 'Previous page';
+
+  @override
+  String get signNextPage => 'Next page';
+
+  @override
+  String get signAdd => 'Add signature';
+
+  @override
+  String get signRemove => 'Remove signature';
+
+  @override
+  String get signSave => 'Save signed copy';
+
+  @override
+  String get signPlacementLabel => 'Signature on the page';
+
+  @override
+  String get signMoveLeft => 'Move left';
+
+  @override
+  String get signMoveRight => 'Move right';
+
+  @override
+  String get signMoveUp => 'Move up';
+
+  @override
+  String get signMoveDown => 'Move down';
+
+  @override
+  String get signLarger => 'Make larger';
+
+  @override
+  String get signSmaller => 'Make smaller';
+
+  @override
+  String get signaturePickTitle => 'Choose a signature';
+
+  @override
+  String get signatureSavedHint =>
+      'Tap a signature to use it. Press and hold to delete it.';
+
+  @override
+  String get signatureSavedLabel => 'Saved signature';
+
+  @override
+  String get signatureDraw => 'Draw a new signature';
+
+  @override
+  String get signatureDeleteTitle => 'Delete this signature?';
+
+  @override
+  String get signatureDeleteMessage =>
+      'It will no longer be offered. Copies you already signed keep it.';
+
+  @override
+  String get signatureDelete => 'Delete';
+
+  @override
+  String get signaturePadTitle => 'Draw your signature';
+
+  @override
+  String get signaturePadHint =>
+      'Sign with your finger or a stylus. It is saved encrypted on this device for next time.';
+
+  @override
+  String get signaturePadLabel => 'Signature drawing area';
+
+  @override
+  String get signaturePadClear => 'Clear';
+
+  @override
+  String get signaturePadSave => 'Save and use';
+
+  @override
+  String get signNeedsUnlock => 'Signing comes with the lifetime unlock.';
+
+  @override
+  String get signCancelled => 'Stopped. Nothing was created.';
+
+  @override
+  String get signEmptyDrawing => 'Draw your signature first.';
+
+  @override
+  String get signSignatureMissing =>
+      'That signature was deleted. Choose another.';
+
+  @override
+  String get signOutOfBounds => 'Keep the signature inside the page.';
+
+  @override
+  String get signDocumentMissing => 'This scan or page no longer exists.';
+
+  @override
+  String get signPageUnreadable =>
+      'A page could not be read, so nothing was created.';
+
+  @override
+  String signUnexpected(String code) {
+    return 'Something went wrong ($code). Nothing was created.';
+  }
 }

@@ -2,6 +2,7 @@ import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
 import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,6 +15,7 @@ abstract final class AppRoutes {
   static const capture = '/capture';
   static const document = '/document/:$documentIdParameter';
   static const corners = '$document/page/:$pageIdParameter/corners';
+  static const sign = '$document/sign';
   static const documentIdParameter = 'id';
   static const pageIdParameter = 'page';
   static const folderIdParameter = 'id';
@@ -31,6 +33,9 @@ abstract final class AppRoutes {
   ).toString();
 
   static String documentPath(String id) => '/document/$id';
+
+  static String signPath(String documentId) =>
+      '${documentPath(documentId)}/sign';
 
   static String cornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/corners';
@@ -59,6 +64,12 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.document,
       builder: (context, state) => DocumentScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.sign,
+      builder: (context, state) => SignScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
       ),
     ),
