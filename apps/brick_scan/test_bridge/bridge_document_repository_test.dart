@@ -72,6 +72,13 @@ void main() {
       expect(_ok(await repository.setPageSize(page, size)).pageSize, size);
     }
     expect(_ok(await repository.rotatePage(page)).quarterTurns, 1);
+    final turned = _ok(
+      await repository.rotatePages(scan.id, [
+        pages[0].id,
+        pages[1].id,
+      ], quarterTurns: 3),
+    );
+    expect(turned.map((p) => p.quarterTurns), [0, 3]);
     final reordered = _ok(
       await repository.reorderPages(scan.id, [pages[1].id, pages[0].id]),
     );

@@ -8,12 +8,14 @@ mod combine;
 mod compress;
 mod context;
 mod document;
+mod document_info;
 mod export;
 mod files;
 mod finder;
 mod flatten;
 mod folder;
 mod import;
+mod library;
 mod markup;
 mod page;
 mod pdf_import;
@@ -26,6 +28,7 @@ mod rows;
 mod search;
 mod signature;
 mod text;
+mod text_again;
 mod text_export;
 mod trash;
 
@@ -35,7 +38,10 @@ use brick_engine::{CommandBus, CommandError};
 
 pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use archive_import::{ArchiveInfo, ImportArchive, ImportReport, InspectArchive, MAX_ARCHIVE_ENTRIES, RefusedItem};
-pub use capture::{AddCapture, DiscardCaptures, FindOutline, PendingCapture, PendingCaptures, PreviewCapture};
+pub use capture::{
+    AddCapture, AddToDocument, DiscardCaptures, FindOutline, PendingCapture, PendingCaptures, PreviewCapture,
+    PreviewReading, ReorderCaptures,
+};
 pub use card::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal, SetBackCorners};
 pub use card_contact::{ProposeContact, SuggestTitles, TitleSuggestions, WriteContact};
 pub use combine::{MergeDocuments, SplitDocument, SplitPart};
@@ -44,6 +50,7 @@ pub use document::{
     CreateDocument, DeleteDocument, Document, DocumentDetail, DocumentKind, GetDocument, ListDocuments, MAX_PAGES,
     MAX_TITLE_CHARS, MoveDocument, NewPage, Page, RenameDocument,
 };
+pub use document_info::{DocumentInfo, GetDocumentInfo};
 pub use export::{ExportImages, ExportPdf, ExportedFile};
 pub use files::SweepFiles;
 pub use finder::{
@@ -55,13 +62,14 @@ pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
 };
 pub use import::{ImportImage, ImportedImage};
+pub use library::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
 pub use markup::{
     AddMarking, DeleteMarking, HIGHLIGHT_COLOURS, ListMarkings, MAX_MARK_WIDTH, MAX_MARKINGS, MAX_NOTE_CHARS,
     MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking, marking_colours,
 };
 pub use page::{
     DeletePage, DetectEdges, MAX_PREVIEW_SIDE, ReadCodes, RenderOriginal, RenderPage, ReorderPages, RotatePage,
-    SetCorners, SetLook, SetPageSize, SplitFacingPages,
+    RotatePages, SetCorners, SetLook, SetPageSize, SplitFacingPages,
 };
 pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use print::{PreparePrint, PrintFile, TakePrint};
@@ -77,6 +85,7 @@ pub use text::{
     CancelText, PageText, PageTextState, PendingText, RecogniseText, RecognisedLine, ResumeText, RetryPageText,
     TextState, TextStatus,
 };
+pub use text_again::RerecogniseText;
 pub use text_export::{ExportPlainText, ExportWord, TextFile};
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
@@ -131,6 +140,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     let c = context.clone();
     bus.register(move |command: ReorderPages| page::reorder_pages(&c, command))?;
     let c = context.clone();
+    bus.register(move |command: RotatePages| page::rotate_pages(&c, command))?;
+    let c = context.clone();
     bus.register(move |command: DeletePage| page::delete_page(&c, command))?;
     let c = context.clone();
     bus.register(move |command: RenderPage| page::render(&c, command))?;
@@ -167,6 +178,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: TextStatus| text::text_status(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PageText| text::page_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: RerecogniseText| text_again::rerecognise_text(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: GetDocumentInfo| document_info::document_info(&c, &command))?;
     let c = context.clone();
     bus.register(move |_: PendingText| text::pending_text(&c))?;
     let c = context.clone();
@@ -213,6 +228,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     let c = context.clone();
     bus.register(move |command: DiscardCaptures| capture::discard_captures(&c, command))?;
     let c = context.clone();
+    bus.register(move |command: ReorderCaptures| capture::reorder_captures(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: AddToDocument| capture::add_to_document(&c, command))?;
+    let c = context.clone();
     bus.register(move |command: AddMarking| markup::add(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: UpdateMarking| markup::update(&c, &command))?;
@@ -239,6 +258,12 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |_: ForgetPhotos| finder::forget(&c))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
+    let c = context.clone();
+    bus.register(move |command: MoveDocuments| library::move_documents(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: DeleteDocuments| library::delete_documents(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RestoreDocuments| library::restore_documents(&c, command))?;
     Ok(())
 }
 

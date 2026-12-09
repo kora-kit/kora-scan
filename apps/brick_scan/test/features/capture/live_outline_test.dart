@@ -50,21 +50,29 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the status chip shows the edges as locked only once steady', (
+  testWidgets('a found page asks to hold still before it is taken', (
     tester,
   ) async {
     final world = CaptureWorld();
-    await pumpCapture(tester, world);
-    final locked = find.text(l10n.captureStatusLocked.toUpperCase());
-    expect(
-      find.text(l10n.captureStatusSearching.toUpperCase()),
-      findsOneWidget,
+    world.settings.settings = world.settings.settings.copyWith(
+      autoCapture: true,
     );
+    await pumpCapture(tester, world);
+    final holdStill = find.bySemanticsLabel(l10n.captureHoldStill);
+    expect(holdStill, findsNothing);
     world.captures.outline = _page;
     await _frames(tester, world, 3);
-    expect(locked, findsNothing);
-    await _frames(tester, world, 10);
-    expect(locked, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(holdStill, findsOneWidget);
+    expect(world.camera.paths, isEmpty);
+  });
+
+  testWidgets('a scene with no page edges says what to do', (tester) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await _frames(tester, world, 50);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(l10n.captureHintTakeByHand), findsOneWidget);
   });
 
   testWidgets('frames that arrive while one is being read are skipped', (

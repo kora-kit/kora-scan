@@ -7,6 +7,7 @@ import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
@@ -111,25 +112,47 @@ class BridgeCaptureRepository implements CaptureRepository {
   }
 
   @override
-  Future<Result<PageCorners?, CaptureFailure>> findOutline(PreviewFrame frame) {
+  Future<Result<List<CapturedPage>, CaptureFailure>> reorder(
+    List<String> fileIds,
+  ) {
+    return _guard(
+      () async => [
+        for (final capture in await (await _engine()).reorderCaptures(
+          fileIds: fileIds,
+        ))
+          _page(capture),
+      ],
+    );
+  }
+
+  @override
+  Future<Result<PreviewReading, CaptureFailure>> readPreview(
+    PreviewFrame frame,
+  ) {
     return _guard(() async {
-      final found = await (await _engine()).findOutline(
+      final reading = await (await _engine()).findOutline(
         luma: frame.luma,
         width: frame.width,
         height: frame.height,
         rowStride: frame.rowStride,
       );
-      return found == null
-          ? null
-          : turnFractions(
-              PageCorners(
-                topLeft: Offset(found.topLeftX, found.topLeftY),
-                topRight: Offset(found.topRightX, found.topRightY),
-                bottomRight: Offset(found.bottomRightX, found.bottomRightY),
-                bottomLeft: Offset(found.bottomLeftX, found.bottomLeftY),
+      final found = reading.outline;
+      return PreviewReading(
+        outline: found == null
+            ? null
+            : turnFractions(
+                PageCorners(
+                  topLeft: Offset(found.topLeftX, found.topLeftY),
+                  topRight: Offset(found.topRightX, found.topRightY),
+                  bottomRight: Offset(found.bottomRightX, found.bottomRightY),
+                  bottomLeft: Offset(found.bottomLeftX, found.bottomLeftY),
+                ),
+                frame.quarterTurns,
               ),
-              frame.quarterTurns,
-            );
+        dark: reading.dark,
+        glare: reading.glare,
+        blurred: reading.blurred,
+      );
     });
   }
 
@@ -175,24 +198,78 @@ class BridgeCaptureRepository implements CaptureRepository {
     required String? folderId,
     required String title,
     required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
+    Set<int> facing = const {},
+    bool rightFirst = false,
+    PageSize? size,
   }) {
     return _guard(() async {
-      final document = await (await _engine()).createDocument(
+      final engine = await _engine();
+      final document = await engine.createDocument(
         folderId: folderId,
         title: title,
-        pages: [
-          for (final page in pages)
-            rust.ScanNewPage(
-              fileId: page.fileId,
-              corners: _corners(page.detected),
-              look: 'clean_colour',
-              quarterTurns: 0,
-            ),
-        ],
+        pages: _newPages(pages, look),
+      );
+      if (facing.isEmpty && size == null) return document.id;
+      final made = (await engine.getDocument(id: document.id)).pages;
+      if (size != null) {
+        for (final page in made) {
+          await engine.setPageSize(pageId: page.id, size: _sizeCode(size));
+        }
+      }
+      for (final index in facing.toList()..sort((a, b) => b - a)) {
+        if (index < made.length) {
+          await engine.splitFacingPages(
+            pageId: made[index].id,
+            splitAt: 0.5,
+            rightFirst: rightFirst,
+          );
+        }
+      }
+      return document.id;
+    });
+  }
+
+  static String _sizeCode(PageSize size) => switch (size) {
+    PageSize.a4 => 'a4',
+    PageSize.letter => 'letter',
+    PageSize.idCard => 'id_1',
+    PageSize.passport => 'id_3',
+  };
+
+  @override
+  Future<Result<String, CaptureFailure>> addToDocument({
+    required String documentId,
+    required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
+  }) {
+    return _guard(() async {
+      final document = await (await _engine()).addCapturesToDocument(
+        documentId: documentId,
+        pages: _newPages(pages, look),
       );
       return document.id;
     });
   }
+
+  static List<rust.ScanNewPage> _newPages(
+    List<CapturedPage> pages,
+    PageLook look,
+  ) => [
+    for (final page in pages)
+      rust.ScanNewPage(
+        fileId: page.fileId,
+        corners: _corners(page.detected),
+        look: switch (look) {
+          PageLook.original => 'original',
+          PageLook.shadowFree => 'shadow_free',
+          PageLook.cleanColour => 'clean_colour',
+          PageLook.greyscale => 'greyscale',
+          PageLook.blackWhite => 'black_white',
+        },
+        quarterTurns: 0,
+      ),
+  ];
 
   Future<Result<T, CaptureFailure>> _guard<T>(Future<T> Function() call) async {
     try {
@@ -204,7 +281,8 @@ class BridgeCaptureRepository implements CaptureRepository {
         'scan.image.unsupported' ||
         'scan.image.damaged' => const CaptureUnreadable(),
         'scan.image.not_found' ||
-        'scan.document.not_found' => const CaptureNotFound(),
+        'scan.document.not_found' ||
+        'scan.page.order_not_permutation' => const CaptureNotFound(),
         final code => CaptureUnexpected(code),
       });
     }

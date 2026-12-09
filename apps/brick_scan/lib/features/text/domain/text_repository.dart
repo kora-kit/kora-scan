@@ -1,5 +1,6 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/text/domain/contact_card.dart';
+import 'package:brick_scan/features/text/domain/page_line.dart';
 import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_summary.dart';
@@ -18,6 +19,14 @@ abstract interface class TextRepository {
     required String documentId,
     required bool stoppedToo,
   });
+
+  Future<Result<TextSummary, TextFailure>> recogniseAgain({
+    required int ticket,
+    required String documentId,
+    required List<String> languages,
+  });
+
+  Future<Result<List<PageLine>, TextFailure>> pageText(String pageId);
 
   Future<Result<void, TextFailure>> stop(String documentId);
 

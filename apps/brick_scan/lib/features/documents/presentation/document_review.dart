@@ -3,9 +3,9 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
-import 'package:brick_scan/features/documents/presentation/page_actions.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
-import 'package:brick_scan/features/documents/presentation/review_pages.dart';
+import 'package:brick_scan/features/editing/presentation/page_tools_menu.dart';
+import 'package:brick_scan/features/editing/presentation/review_pages.dart';
 import 'package:brick_scan/features/text/presentation/text_status_strip.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -32,7 +32,7 @@ class _DocumentReviewState extends ConsumerState<DocumentReview> {
 
   Future<void> _open(ScanPage page) async {
     setState(() => _index = widget.detail.pages.indexOf(page));
-    await showPageActions(
+    await PageToolsMenu.show(
       context,
       ref,
       documentId: widget.detail.document.id,

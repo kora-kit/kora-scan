@@ -1,14 +1,20 @@
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/combine/presentation/merge_screen.dart';
 import 'package:brick_scan/features/combine/presentation/split_screen.dart';
+import 'package:brick_scan/features/document_view/presentation/page_viewer_screen.dart';
+import 'package:brick_scan/features/document_view/presentation/text_view_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/editing/presentation/page_grid_screen.dart';
+import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
 import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
 import 'package:brick_scan/features/finder/presentation/finder_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_all_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_screen.dart';
+import 'package:brick_scan/features/library/presentation/library_screen.dart';
+import 'package:brick_scan/features/library/presentation/privacy_screen.dart';
 import 'package:brick_scan/features/markup/presentation/markup_screen.dart';
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
@@ -16,7 +22,6 @@ import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
 import 'package:brick_scan/features/text/presentation/found_screen.dart';
 import 'package:brick_scan/features/text/presentation/search_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
-import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -28,6 +33,7 @@ abstract final class AppRoutes {
   static const capture = '/capture';
   static const recentlyDeleted = '/deleted';
   static const settings = '/settings';
+  static const privacy = '/privacy';
   static const search = '/search';
   static const finder = '/find';
   static const document = '/document/:$documentIdParameter';
@@ -38,6 +44,9 @@ abstract final class AppRoutes {
   static const erase = '$document/page/:$pageIdParameter/erase';
   static const flatten = '$document/page/:$pageIdParameter/flatten';
   static const flattenAll = '$document/flatten';
+  static const review = '$document/review';
+  static const pages = '$document/pages';
+  static const freshParameter = 'fresh';
   static const sign = '$document/sign';
   static const redact = '$document/redact';
   static const found = '$document/found';
@@ -47,6 +56,9 @@ abstract final class AppRoutes {
   static const pageParameter = 'page';
   static const stampParameter = 'stamp';
   static const idsParameter = 'ids';
+  static const pageView = '$document/view';
+  static const documentText = '$document/text';
+  static const findParameter = 'find';
   static const queryParameter = 'q';
   static const documentIdParameter = 'id';
   static const pageIdParameter = 'page';
@@ -59,9 +71,14 @@ abstract final class AppRoutes {
         queryParameters: {folderNameParameter: name, folderIdParameter: ?id},
       ).toString();
 
-  static String captureLocation(String? folderId) => Uri(
+  static const captureDocumentParameter = 'document';
+
+  static String captureLocation(String? folderId, {String? documentId}) => Uri(
     path: capture,
-    queryParameters: {folderIdParameter: ?folderId},
+    queryParameters: {
+      folderIdParameter: ?folderId,
+      captureDocumentParameter: ?documentId,
+    },
   ).toString();
 
   static String searchLocation(String? folderId) => Uri(
@@ -80,6 +97,21 @@ abstract final class AppRoutes {
     path: '${documentPath(documentId)}/found',
     queryParameters: {queryParameter: query},
   ).toString();
+
+  static String pageViewLocation(
+    String documentId, {
+    String? pageId,
+    String? find,
+  }) => Uri(
+    path: '${documentPath(documentId)}/view',
+    queryParameters: {pageIdParameter: ?pageId, findParameter: ?find},
+  ).toString();
+
+  static String documentTextLocation(String documentId, {String? pageId}) =>
+      Uri(
+        path: '${documentPath(documentId)}/text',
+        queryParameters: {pageIdParameter: ?pageId},
+      ).toString();
 
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
@@ -120,6 +152,18 @@ abstract final class AppRoutes {
   static String markupPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/markup';
 
+  static String reviewLocation(
+    String documentId, {
+    String? pageId,
+    bool fresh = false,
+  }) => Uri(
+    path: '${documentPath(documentId)}/review',
+    queryParameters: {pageIdParameter: ?pageId, if (fresh) freshParameter: '1'},
+  ).toString();
+
+  static String pagesPath(String documentId) =>
+      '${documentPath(documentId)}/pages';
+
   static String facingSplitPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/split';
 }
@@ -129,7 +173,11 @@ GoRouter appRouter(Ref ref) => GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.vault,
-      builder: (context, state) => const VaultScreen(),
+      builder: (context, state) => const LibraryScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.privacy,
+      builder: (context, state) => const PrivacyScreen(),
     ),
     GoRoute(
       path: AppRoutes.folder,
@@ -162,6 +210,8 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.capture,
       builder: (context, state) => CaptureScreen(
         folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
+        documentId:
+            state.uri.queryParameters[AppRoutes.captureDocumentParameter],
       ),
     ),
     GoRoute(
@@ -199,6 +249,21 @@ GoRouter appRouter(Ref ref) => GoRouter(
       ),
     ),
     GoRoute(
+      path: AppRoutes.pageView,
+      builder: (context, state) => PageViewerScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+        find: state.uri.queryParameters[AppRoutes.findParameter],
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.documentText,
+      builder: (context, state) => TextViewScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+      ),
+    ),
+    GoRoute(
       path: AppRoutes.redact,
       builder: (context, state) => RedactScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
@@ -209,11 +274,26 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.flatten,
       builder: (context, state) => FlattenScreen(
         pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+        documentId: state.pathParameters[AppRoutes.documentIdParameter],
       ),
     ),
     GoRoute(
       path: AppRoutes.flattenAll,
       builder: (context, state) => FlattenAllScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.review,
+      builder: (context, state) => ReviewStudioScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+        fresh: state.uri.queryParameters.containsKey(AppRoutes.freshParameter),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.pages,
+      builder: (context, state) => PageGridScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
       ),
     ),

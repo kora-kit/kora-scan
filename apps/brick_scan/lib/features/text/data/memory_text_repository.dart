@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/text/domain/contact_card.dart';
+import 'package:brick_scan/features/text/domain/page_line.dart';
 import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_repository.dart';
@@ -14,7 +15,12 @@ class MemoryTextRepository implements TextRepository {
     this.ideas = (headings: const [], date: null),
     this.proposal,
     this.found = const [],
-  }) : documents = documents ?? {};
+    Map<String, List<PageLine>>? lines,
+  }) : documents = documents ?? {},
+       lines = lines ?? {};
+
+  final Map<String, List<PageLine>> lines;
+  final List<({String documentId, List<String> languages})> again = [];
 
   final TitleIdeas ideas;
   final ContactCard? proposal;
@@ -74,6 +80,28 @@ class MemoryTextRepository implements TextRepository {
         .toList();
     return stopped ? const Err(TextCancelled()) : Ok(_summary(documentId));
   }
+
+  @override
+  Future<Result<TextSummary, TextFailure>> recogniseAgain({
+    required int ticket,
+    required String documentId,
+    required List<String> languages,
+  }) async {
+    final failure = this.failure;
+    if (failure != null) return Err(failure);
+    final pages = documents[documentId];
+    if (pages == null) return const Err(TextDocumentMissing());
+    again.add((documentId: documentId, languages: languages));
+    documents[documentId] = [for (final _ in pages) PageTextState.done];
+    return Ok(_summary(documentId));
+  }
+
+  @override
+  Future<Result<List<PageLine>, TextFailure>> pageText(String pageId) async =>
+      switch (lines[pageId]) {
+        final found? => Ok(found),
+        null => const Err(TextNotRead()),
+      };
 
   @override
   Future<Result<void, TextFailure>> stop(String documentId) async {

@@ -81,6 +81,740 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get librarySearchHint => 'Search documents and their text';
+
+  @override
+  String librarySearchIn(String name) {
+    return 'Search in $name';
+  }
+
+  @override
+  String librarySortButton(String order) {
+    return 'Sort and view, currently $order';
+  }
+
+  @override
+  String get libraryMoreOptions => 'More options';
+
+  @override
+  String get librarySelectDocuments => 'Select documents';
+
+  @override
+  String get libraryRecentlyDeleted => 'Recently deleted';
+
+  @override
+  String libraryRecentlyDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recently deleted, $count',
+      zero: 'Recently deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySettings => 'Settings';
+
+  @override
+  String get libraryAll => 'All';
+
+  @override
+  String get libraryNoFolder => 'No folder';
+
+  @override
+  String get libraryNewFolder => 'New folder';
+
+  @override
+  String libraryDocumentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'No documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryFolderOptions => 'Folder options';
+
+  @override
+  String get libraryRenameFolder => 'Rename folder';
+
+  @override
+  String get libraryDeleteFolder => 'Delete folder';
+
+  @override
+  String get libraryScan => 'Scan';
+
+  @override
+  String libraryScanInto(String name) {
+    return 'Scan into $name';
+  }
+
+  @override
+  String get libraryImport => 'Import';
+
+  @override
+  String libraryImportInto(String name) {
+    return 'Import into $name';
+  }
+
+  @override
+  String get libraryEmptyTitle => 'No documents yet';
+
+  @override
+  String get libraryEmptyMessage =>
+      'Scan a page or import pictures and PDFs. Everything stays encrypted on this phone.';
+
+  @override
+  String get libraryFolderEmptyTitle => 'This folder is empty';
+
+  @override
+  String get libraryFolderEmptyMessage => 'Scan or import straight into it.';
+
+  @override
+  String get libraryNoFolderEmptyTitle => 'Every document is in a folder';
+
+  @override
+  String libraryPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryChanged(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String libraryRowLabel(String title, String pages, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$title, $pages, changed $dateString';
+  }
+
+  @override
+  String libraryMonth(DateTime month) {
+    final intl.DateFormat monthDateFormat = intl.DateFormat.yMMMM(localeName);
+    final String monthString = monthDateFormat.format(month);
+
+    return '$monthString';
+  }
+
+  @override
+  String get libraryNewMark => 'New';
+
+  @override
+  String libraryQuickShare(String title) {
+    return 'Share $title';
+  }
+
+  @override
+  String libraryQuickSign(String title) {
+    return 'Sign $title';
+  }
+
+  @override
+  String libraryMoreFor(String title) {
+    return 'More actions for $title';
+  }
+
+  @override
+  String get libraryThumbnailMissing => 'No preview';
+
+  @override
+  String get libraryLoading => 'Opening your library';
+
+  @override
+  String get libraryOpen => 'Open';
+
+  @override
+  String get libraryShareExport => 'Share or export';
+
+  @override
+  String get librarySign => 'Sign';
+
+  @override
+  String get libraryMerge => 'Merge with others';
+
+  @override
+  String get librarySplit => 'Split';
+
+  @override
+  String get librarySplitNeedsPages => 'Needs more than one page';
+
+  @override
+  String get libraryRedact => 'Black out text';
+
+  @override
+  String get libraryStamps => 'Stamps';
+
+  @override
+  String get libraryWatermark => 'Watermark';
+
+  @override
+  String get libraryPrint => 'Print';
+
+  @override
+  String get libraryRename => 'Rename';
+
+  @override
+  String get libraryMove => 'Move to folder';
+
+  @override
+  String get librarySelect => 'Select';
+
+  @override
+  String get libraryDelete => 'Delete';
+
+  @override
+  String get libraryGroupShare => 'Share and sign';
+
+  @override
+  String get libraryGroupPdf => 'PDF tools';
+
+  @override
+  String get libraryGroupDocument => 'Document';
+
+  @override
+  String libraryMenuSummary(String pages, String folder) {
+    return '$pages · $folder';
+  }
+
+  @override
+  String get libraryCancelSelection => 'Cancel selection';
+
+  @override
+  String librarySelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'Choose documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String librarySelectedHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected in other folders',
+      one: '1 selected in other folders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySelectAll => 'Select all';
+
+  @override
+  String get librarySelectNone => 'Select none';
+
+  @override
+  String libraryMoveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count documents',
+      one: 'Move 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryMergeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Merge $count documents',
+      one: 'Merge 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryShareCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Share $count documents',
+      one: 'Share 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count documents',
+      one: 'Delete 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryMergeNeedsTwo => 'Choose at least two documents to merge.';
+
+  @override
+  String get libraryActionMove => 'Move';
+
+  @override
+  String get libraryActionMerge => 'Merge';
+
+  @override
+  String get libraryActionShare => 'Share';
+
+  @override
+  String get libraryActionDelete => 'Delete';
+
+  @override
+  String librarySelected(String title) {
+    return '$title, selected';
+  }
+
+  @override
+  String libraryNotSelected(String title) {
+    return '$title, not selected';
+  }
+
+  @override
+  String get librarySortTitle => 'Sort and view';
+
+  @override
+  String get libraryOrderGroup => 'Order';
+
+  @override
+  String get libraryViewGroup => 'View';
+
+  @override
+  String get libraryOrderChanged => 'Date changed';
+
+  @override
+  String get libraryOrderCreated => 'Date created';
+
+  @override
+  String get libraryOrderTitle => 'Title';
+
+  @override
+  String get libraryNewestFirst => 'Newest first';
+
+  @override
+  String get libraryOldestFirst => 'Oldest first';
+
+  @override
+  String get libraryAToZ => 'A to Z';
+
+  @override
+  String get libraryZToA => 'Z to A';
+
+  @override
+  String get libraryList => 'List';
+
+  @override
+  String get libraryGrid => 'Grid';
+
+  @override
+  String get libraryMonthHeaders => 'Group by month';
+
+  @override
+  String get libraryMonthHeadersHint => 'Only while ordering by date';
+
+  @override
+  String get libraryFolderName => 'Folder name';
+
+  @override
+  String get libraryCreateFolder => 'Create folder';
+
+  @override
+  String get librarySaveName => 'Save name';
+
+  @override
+  String get libraryCancel => 'Cancel';
+
+  @override
+  String get libraryNameEmpty => 'Type a name for the folder.';
+
+  @override
+  String libraryNameTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get libraryNameTaken => 'A folder with this name already exists.';
+
+  @override
+  String libraryFolderCreated(String name) {
+    return 'Folder $name created';
+  }
+
+  @override
+  String libraryFolderRenamed(String name) {
+    return 'Folder renamed to $name';
+  }
+
+  @override
+  String libraryMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count documents',
+      one: 'Move 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryCurrentFolder => 'Current folder';
+
+  @override
+  String get libraryMoveNewFolder => 'Move into a new folder';
+
+  @override
+  String libraryMoved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents moved to $folder',
+      one: 'Moved to $folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents moved to Recently deleted',
+      one: 'Moved to Recently deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryUndo => 'Undo';
+
+  @override
+  String get libraryUndone => 'Put back as it was';
+
+  @override
+  String get libraryUndoMove => 'Undo move';
+
+  @override
+  String get libraryUndoDelete => 'Undo delete';
+
+  @override
+  String get libraryFailureDocumentMissing =>
+      'A document is no longer here, so nothing was changed.';
+
+  @override
+  String get libraryFailureFolderMissing =>
+      'That folder no longer exists, so nothing was moved.';
+
+  @override
+  String libraryFailureUnexpected(String code) {
+    return 'Something went wrong ($code). Nothing was changed.';
+  }
+
+  @override
+  String libraryDeleteOneTitle(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String libraryDeleteManyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count documents?',
+      one: 'Delete 1 document?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleteMessage(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'They move to Recently deleted for $days days.',
+      one: 'It moves to Recently deleted for $days days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryDeleteConfirm => 'Delete';
+
+  @override
+  String libraryDeleteFolderTitle(String name) {
+    return 'Delete the folder $name?';
+  }
+
+  @override
+  String get libraryDeleteFolderEmpty =>
+      'The folder is empty. No document is touched.';
+
+  @override
+  String libraryDeleteFolderHolds(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The folder $name holds $count documents.',
+      one: 'The folder $name holds 1 document.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryDeleteFolderMoveOut => 'Move documents to No folder';
+
+  @override
+  String get libraryDeleteFolderWithDocuments => 'Delete with its documents';
+
+  @override
+  String libraryFolderDeleted(String name) {
+    return 'Folder $name deleted';
+  }
+
+  @override
+  String libraryReading(int done, int total) {
+    return 'Reading text, $done of $total pages';
+  }
+
+  @override
+  String libraryUnfinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'An unfinished scan has $count pages',
+      one: 'An unfinished scan has 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryUnfinishedReview => 'Review';
+
+  @override
+  String get libraryCannotOpenTitle => 'Your library cannot be opened';
+
+  @override
+  String get libraryCannotOpenKey =>
+      'Your documents cannot be unlocked on this phone right now. Nothing has been deleted. Restarting the phone may help.';
+
+  @override
+  String get libraryCannotOpenNewer =>
+      'Your documents were saved by a newer version of Brick Scan. Update the app to open them. Nothing was changed.';
+
+  @override
+  String get libraryCannotOpenDamaged =>
+      'The stored documents cannot be read. Nothing was deleted. Updating the app may help.';
+
+  @override
+  String get libraryTryAgain => 'Try again';
+
+  @override
+  String get libraryWelcomeTitle => 'Brick Scan';
+
+  @override
+  String get libraryWelcomeLead =>
+      'Scan paper into clean documents you can search, sign and share.';
+
+  @override
+  String get libraryWelcomeOffline => 'Works without the internet';
+
+  @override
+  String get libraryWelcomeOfflineDetail =>
+      'Nothing you scan is ever sent anywhere.';
+
+  @override
+  String get libraryWelcomeEncrypted => 'Encrypted on this phone';
+
+  @override
+  String get libraryWelcomeEncryptedDetail =>
+      'Your documents are locked away in the app’s own storage.';
+
+  @override
+  String get libraryWelcomeFree => 'No account and no adverts';
+
+  @override
+  String get libraryWelcomeFreeDetail =>
+      'Every tool is free. There is nothing to sign up for.';
+
+  @override
+  String get libraryWelcomeStart => 'Start using the app';
+
+  @override
+  String get libraryWelcomePrivacy => 'Read how your data is handled';
+
+  @override
+  String libraryDetailPair(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String get libraryPrivacyTitle => 'Privacy';
+
+  @override
+  String get libraryPrivacyLead =>
+      'Brick Scan keeps your documents to itself. Here is exactly what it does and does not do.';
+
+  @override
+  String get libraryPrivacyNoNetwork => 'No internet';
+
+  @override
+  String get libraryPrivacyNoNetworkDetail =>
+      'The app never connects to the internet. Nothing you scan, type or read is sent anywhere.';
+
+  @override
+  String get libraryPrivacyNoAccount => 'No account, no tracking, no adverts';
+
+  @override
+  String get libraryPrivacyNoAccountDetail =>
+      'There is no sign-in, no analytics, no crash upload and no advertising.';
+
+  @override
+  String get libraryPrivacyEncrypted => 'Encrypted on this phone';
+
+  @override
+  String get libraryPrivacyEncryptedDetail =>
+      'Documents, pages and recognised text are stored encrypted. The key stays in this phone’s secure storage.';
+
+  @override
+  String get libraryPrivacyExport => 'Only what you share leaves';
+
+  @override
+  String get libraryPrivacyExportDetail =>
+      'A document leaves the app only when you share, export or print it. The data archive you export is not encrypted.';
+
+  @override
+  String get libraryPrivacyLock => 'The app lock';
+
+  @override
+  String get libraryPrivacyLockDetail =>
+      'The app lock hides your library behind your device’s own screen lock. It does not change how documents are encrypted.';
+
+  @override
+  String get libraryLicences => 'Licences';
+
+  @override
+  String get libraryLicencesDetail => 'Open-source components used by the app';
+
+  @override
+  String get libraryAbout => 'About';
+
+  @override
+  String get librarySettingsSecurity => 'Security';
+
+  @override
+  String get librarySettingsText => 'Text recognition';
+
+  @override
+  String get librarySettingsData => 'Your data';
+
+  @override
+  String get librarySettingsFinder => 'Finding photos';
+
+  @override
+  String get libraryReadAutomatically => 'Read text automatically';
+
+  @override
+  String get libraryReadAutomaticallyOn =>
+      'New pages are read in the background so you can search them.';
+
+  @override
+  String get libraryReadAutomaticallyOff =>
+      'Text is read only when you ask for it on a document.';
+
+  @override
+  String libraryRecentlyDeletedDetail(int days) {
+    return 'Deleted documents are kept for $days days';
+  }
+
+  @override
+  String get libraryPrivacyOpen => 'How Brick Scan handles your data';
+
+  @override
+  String libraryTrashLead(int days) {
+    return 'Documents stay here for $days days, then they are removed for good.';
+  }
+
+  @override
+  String libraryTrashRestoreSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restore $count',
+      one: 'Restore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryTrashRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents restored',
+      one: 'Document restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryTrashRestoredNoFolder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restored, some to No folder because their folder is gone',
+      one: 'Restored to No folder because its folder is gone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryTrashSelect => 'Select';
+
+  @override
+  String get libraryTrashItems => 'Documents';
+
+  @override
+  String get libraryTrashSoonest => 'Next removal';
+
+  @override
+  String libraryTrashSoonestDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vaultOpen => 'Open';
 
   @override
@@ -447,34 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No camera could be opened. You can import images instead.';
 
   @override
-  String get captureModeOneDocument => 'One document';
-
-  @override
-  String get captureModeDocumentPerCapture => 'Document per picture';
-
-  @override
-  String captureMadeDocument(int number) {
-    return 'Document $number';
-  }
-
-  @override
-  String captureMadeDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count documents',
-      one: '1 document',
-    );
-    return 'Done, $_temp0 saved';
-  }
-
-  @override
-  String get captureMoveToRecentlyDeleted => 'Move to Recently deleted';
-
-  @override
-  String get captureModeIdCard => 'ID card';
-
-  @override
   String get captureCardFront => 'Take the front';
 
   @override
@@ -482,19 +1188,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureCardSkipBack => 'Skip the back';
-
-  @override
-  String get captureCardHint =>
-      'Place the card on a plain surface. The front and back go on one page at real size.';
-
-  @override
-  String get autoCapture => 'Automatic capture';
-
-  @override
-  String get autoCaptureOff => 'Off';
-
-  @override
-  String get autoCaptureWaiting => 'On, waiting for a steady page';
 
   @override
   String get outlineNone => 'No page in view';
@@ -514,17 +1207,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String captureFinish(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pages',
-      one: '1 page',
-    );
-    return 'Finish with $_temp0';
-  }
-
-  @override
   String get captureFull =>
       'A scan can hold up to 200 pages. Finish this scan to keep going.';
 
@@ -533,9 +1215,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureRemove => 'Remove from scan';
-
-  @override
-  String get captureKeepPage => 'Keep this page';
 
   @override
   String get captureLeaveTitle => 'Keep the pages you took?';
@@ -1340,15 +2019,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String pdfImportUnexpected(String code) {
     return 'Something went wrong ($code).';
   }
-
-  @override
-  String get captureStatusSearching => 'Looking for a page';
-
-  @override
-  String get captureStatusFound => 'Page found';
-
-  @override
-  String get captureStatusLocked => 'Edges locked';
 
   @override
   String capturePagesSoFar(int count) {
@@ -2997,16 +3667,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get captureAutoSnapOn => 'Auto-snap: on';
-
-  @override
-  String get captureAutoSnapOff => 'Auto-snap: off';
-
-  @override
   String get captureClose => 'Close the camera';
-
-  @override
-  String get captureFromPhotos => 'Import from photos';
 
   @override
   String get reviewEditPage => 'Edit page';
@@ -3025,4 +3686,1143 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewMeta(String page, String size, String look) {
     return '$page · $size · $look';
   }
+
+  @override
+  String get editingUndo => 'Undo';
+
+  @override
+  String get editingRedo => 'Redo';
+
+  @override
+  String editingUndone(String what) {
+    return 'Undone: $what';
+  }
+
+  @override
+  String editingRedone(String what) {
+    return 'Redone: $what';
+  }
+
+  @override
+  String get editingKindLook => 'Look changed';
+
+  @override
+  String get editingKindSize => 'Page size changed';
+
+  @override
+  String get editingKindRotate => 'Page turned';
+
+  @override
+  String get editingKindCorners => 'Corners changed';
+
+  @override
+  String get editingKindOrder => 'Pages moved';
+
+  @override
+  String get editingKindFlatten => 'Flattening changed';
+
+  @override
+  String get editingTurnRight => 'Turn right';
+
+  @override
+  String get editingTurnLeft => 'Turn left';
+
+  @override
+  String get editingTurnHalf => 'Turn upside down';
+
+  @override
+  String get editingTrim => 'Trim edges';
+
+  @override
+  String get editingBrightness => 'Brightness and contrast';
+
+  @override
+  String editingUnavailable(String tool) {
+    return '$tool (not available yet)';
+  }
+
+  @override
+  String get editingUnavailableReason =>
+      'This tool needs a storage update that is not in this version yet. Nothing was changed.';
+
+  @override
+  String editingNotForPdf(String tool) {
+    return '$tool (not for PDF pages)';
+  }
+
+  @override
+  String get editingNotForPdfReason =>
+      'This page comes from a PDF. PDF pages can be turned, moved, marked up and deleted; the other tools need a scanned page.';
+
+  @override
+  String editingNotForCard(String tool) {
+    return '$tool (not for ID card pages)';
+  }
+
+  @override
+  String get editingNotForCardReason =>
+      'This page holds both sides of a card, so it keeps the card’s size and is not split, erased or flattened.';
+
+  @override
+  String get editingArrangePages => 'Arrange pages';
+
+  @override
+  String get editingLastPage =>
+      'A document needs at least one page. Delete the document instead.';
+
+  @override
+  String get editingLooksTitle => 'Look';
+
+  @override
+  String get editingLookEveryPage => 'Use this look for every page';
+
+  @override
+  String get editingSizeEveryPage => 'Use this size for every page';
+
+  @override
+  String editingEveryProgress(int done, int total) {
+    return '$done of $total pages';
+  }
+
+  @override
+  String get editingStop => 'Stop';
+
+  @override
+  String get editingSizeTitle => 'Page size';
+
+  @override
+  String get editingSizeAutomaticDetail => 'Follows the corners of the page';
+
+  @override
+  String editingSizeMillimetres(String width, String height) {
+    return '$width × $height mm';
+  }
+
+  @override
+  String editingSizeInches(String width, String height) {
+    return '$width × $height in';
+  }
+
+  @override
+  String get editingDiscardTitle => 'Discard your changes?';
+
+  @override
+  String get editingDiscardMessage =>
+      'The changes you made here have not been applied to the page yet.';
+
+  @override
+  String get editingKeepEditing => 'Keep editing';
+
+  @override
+  String get editingDiscard => 'Discard changes';
+
+  @override
+  String get editingApplyChanges => 'Apply changes';
+
+  @override
+  String get editingSessionTitle => 'Keep the pages you just scanned?';
+
+  @override
+  String editingSessionMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Discarding removes the $count pages you just scanned from this device. This can’t be undone.',
+      one: 'Discarding removes the page you just scanned from this device. This can’t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingSaveAsDocument => 'Save as document';
+
+  @override
+  String editingDiscardPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard $count pages',
+      one: 'Discard 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingCancel => 'Cancel';
+
+  @override
+  String get editingClose => 'Close';
+
+  @override
+  String get editingNoEdges =>
+      'No edges were found in this picture, so there is nothing to reset to.';
+
+  @override
+  String get editingCornersHint =>
+      'Drag a corner or an edge. Tap a corner to move it with the arrow buttons.';
+
+  @override
+  String editingCornerChosen(String corner) {
+    return '$corner chosen';
+  }
+
+  @override
+  String get editingNudgePad => 'Move the chosen corner';
+
+  @override
+  String get editingSave => 'Save';
+
+  @override
+  String get editingDone => 'Done';
+
+  @override
+  String get editingCrop => 'Crop';
+
+  @override
+  String get editingLook => 'Look';
+
+  @override
+  String get editingTurn => 'Turn';
+
+  @override
+  String get editingDelete => 'Delete';
+
+  @override
+  String get editingMore => 'More';
+
+  @override
+  String editingPageAnnounce(int number, int count, String look) {
+    return 'Page $number of $count, $look';
+  }
+
+  @override
+  String get editingPdfNote =>
+      'This page comes from a PDF, so fewer tools are offered.';
+
+  @override
+  String get editingPreviousPage => 'Previous page';
+
+  @override
+  String get editingNextPage => 'Next page';
+
+  @override
+  String editingGridTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingSelect => 'Select';
+
+  @override
+  String get editingSelectAll => 'Select all';
+
+  @override
+  String get editingClearSelection => 'Clear selection';
+
+  @override
+  String editingSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get editingMoveTo => 'Move to';
+
+  @override
+  String get editingMoveToTitle => 'Move to position';
+
+  @override
+  String editingMoveToLabel(int count) {
+    return 'New position, 1 to $count';
+  }
+
+  @override
+  String editingMoveToInvalid(int count) {
+    return 'Enter a number from 1 to $count.';
+  }
+
+  @override
+  String get editingMove => 'Move';
+
+  @override
+  String editingDeletePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count pages',
+      one: 'Delete 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editingDeletePagesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count pages?',
+      one: 'Delete 1 page?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editingDeletePagesMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count pages will be removed from this device. This can’t be undone.',
+      one: 'The page will be removed from this device. This can’t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingDeleteAllRefused =>
+      'Every page is chosen. A document needs at least one page, so delete the document instead.';
+
+  @override
+  String editingPageTile(int number, String look) {
+    return 'Page $number, $look';
+  }
+
+  @override
+  String get editingKeep => 'Keep';
+
+  @override
+  String get documentBack => 'Back';
+
+  @override
+  String get documentMore => 'More';
+
+  @override
+  String get documentFind => 'Find in scan';
+
+  @override
+  String get documentShare => 'Share';
+
+  @override
+  String get documentUndo => 'Undo';
+
+  @override
+  String get documentToolsLabel => 'Scan tools';
+
+  @override
+  String get documentPagesLabel => 'Pages';
+
+  @override
+  String documentTitleRename(String title) {
+    return '$title. Rename';
+  }
+
+  @override
+  String documentToolBlocked(String tool, String reason) {
+    return '$tool, unavailable: $reason';
+  }
+
+  @override
+  String get documentToolShare => 'Share';
+
+  @override
+  String get documentToolSign => 'Sign';
+
+  @override
+  String get documentToolAddPages => 'Add pages';
+
+  @override
+  String get documentToolText => 'Text';
+
+  @override
+  String get documentToolEditPages => 'Edit pages';
+
+  @override
+  String get documentToolCopyText => 'Copy text';
+
+  @override
+  String get documentToolFind => 'Find';
+
+  @override
+  String get documentToolMerge => 'Merge';
+
+  @override
+  String get documentToolSplit => 'Split';
+
+  @override
+  String get documentToolRedact => 'Black out';
+
+  @override
+  String get documentToolStamps => 'Stamps';
+
+  @override
+  String get documentToolWatermark => 'Watermark';
+
+  @override
+  String get documentToolPrint => 'Print';
+
+  @override
+  String get documentToolRename => 'Rename';
+
+  @override
+  String get documentToolMove => 'Move';
+
+  @override
+  String get documentToolDelete => 'Delete';
+
+  @override
+  String get documentToolInfo => 'Details';
+
+  @override
+  String get documentToolRecognition => 'Text reading';
+
+  @override
+  String get documentToolContact => 'Make a contact';
+
+  @override
+  String get documentToolPageGrid => 'Arrange pages';
+
+  @override
+  String get documentToolLargerPages => 'Larger pages';
+
+  @override
+  String get documentToolSmallerPages => 'Smaller pages';
+
+  @override
+  String get documentBlockOnePage => 'This scan has only one page';
+
+  @override
+  String get documentBlockPageLimit => 'This scan has reached 200 pages';
+
+  @override
+  String get documentBlockNotOnePage => 'Works on one-page scans only';
+
+  @override
+  String get documentBlockNoText => 'No text has been read yet';
+
+  @override
+  String get documentBlockLargest => 'Pages are already at their largest';
+
+  @override
+  String get documentBlockSmallest => 'Pages are already at their smallest';
+
+  @override
+  String get documentBlockNotBuilt => 'Not available in this build yet';
+
+  @override
+  String get documentBlockNotInVersion => 'Not available in this version yet';
+
+  @override
+  String get documentBlockNoImageClipboard =>
+      'Copying images is not supported on this device';
+
+  @override
+  String get documentGroupDocument => 'Scan';
+
+  @override
+  String get documentGroupText => 'Text';
+
+  @override
+  String get documentGroupPages => 'Pages';
+
+  @override
+  String get documentGroupTools => 'PDF tools';
+
+  @override
+  String get documentGroupRemove => 'Remove';
+
+  @override
+  String get documentGroupPage => 'This page';
+
+  @override
+  String get documentPageMenuTitle => 'Page options';
+
+  @override
+  String get documentCopied => 'Text copied.';
+
+  @override
+  String documentCopiedLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unsure lines left out.',
+      one: '1 unsure line left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCopiedUnfinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages are not read yet.',
+      one: '1 page is not read yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentTextReading(int done, int total) {
+    return 'Reading text $done of $total';
+  }
+
+  @override
+  String get documentTextWaiting => 'Waiting to read text';
+
+  @override
+  String get documentTextStopped => 'Text reading paused';
+
+  @override
+  String documentTextFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages could not be read',
+      one: '1 page could not be read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentTextDone => 'Text ready';
+
+  @override
+  String get documentTextNone => 'No text read';
+
+  @override
+  String get documentSuggestionsTitle => 'Title ideas from the text';
+
+  @override
+  String get documentSuggestionsHide => 'Hide title ideas';
+
+  @override
+  String documentPageTile(int number, int count, String state) {
+    return 'Page $number of $count, $state. Hold for page tools';
+  }
+
+  @override
+  String get documentPageTextReady => 'text ready';
+
+  @override
+  String get documentPageTextWaiting => 'text not read yet';
+
+  @override
+  String get documentPageTextFailed => 'text could not be read';
+
+  @override
+  String get documentPageNoText => 'No text on this page';
+
+  @override
+  String get documentRenamed => 'Scan renamed';
+
+  @override
+  String get documentRenameSave => 'Save';
+
+  @override
+  String get documentRenameCancel => 'Cancel';
+
+  @override
+  String get documentTitleHint => 'Name this scan';
+
+  @override
+  String get documentTitleClear => 'Clear';
+
+  @override
+  String get documentTitleEmpty => 'Enter a name';
+
+  @override
+  String get documentTitleTooLong => 'Use 80 characters or fewer';
+
+  @override
+  String get documentMoveTitle => 'Move to';
+
+  @override
+  String get documentNoFolder => 'No folder';
+
+  @override
+  String get documentMoved => 'Scan moved';
+
+  @override
+  String get documentInfoTitle => 'Details';
+
+  @override
+  String get documentInfoClose => 'Close';
+
+  @override
+  String get documentInfoPages => 'Pages';
+
+  @override
+  String get documentInfoSize => 'Stored size';
+
+  @override
+  String get documentInfoSizeNote => 'On this device';
+
+  @override
+  String get documentInfoTitleRow => 'Name';
+
+  @override
+  String get documentInfoFolder => 'Folder';
+
+  @override
+  String get documentInfoKind => 'Made from';
+
+  @override
+  String get documentInfoImported => 'Imported PDF';
+
+  @override
+  String get documentInfoScanned => 'Camera or photos';
+
+  @override
+  String get documentInfoCreated => 'Created';
+
+  @override
+  String get documentInfoChanged => 'Last changed';
+
+  @override
+  String get documentInfoPageSizes => 'Page size';
+
+  @override
+  String get documentInfoMixed => 'Mixed sizes';
+
+  @override
+  String get documentInfoLooks => 'Looks';
+
+  @override
+  String get documentInfoText => 'Text';
+
+  @override
+  String get documentInfoLanguages => 'Text languages';
+
+  @override
+  String get documentInfoRecogniser => 'Reader version';
+
+  @override
+  String get documentInfoMarkings => 'Signatures and marks';
+
+  @override
+  String get documentInfoNone => 'None';
+
+  @override
+  String documentSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String documentSizeMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get documentRecognitionTitle => 'Text reading';
+
+  @override
+  String get documentRecognitionReading => 'Reading text';
+
+  @override
+  String get documentRecognitionIdle => 'Text reading';
+
+  @override
+  String get documentRecognitionStop => 'Pause';
+
+  @override
+  String get documentRecognitionResume => 'Continue reading';
+
+  @override
+  String documentRecognitionRetry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Try $count failed pages again',
+      one: 'Try the failed page again',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentRecognitionAgain => 'Read text again';
+
+  @override
+  String get documentRecognitionAgainTitle => 'Read all pages again?';
+
+  @override
+  String get documentRecognitionAgainMessage =>
+      'The current text stays until the new reading of each page is ready.';
+
+  @override
+  String get documentRecognitionPages => 'Pages';
+
+  @override
+  String get documentReadReady => 'Ready';
+
+  @override
+  String get documentReadRunning => 'Reading';
+
+  @override
+  String get documentReadWaiting => 'Waiting';
+
+  @override
+  String get documentReadStopped => 'Paused';
+
+  @override
+  String get documentReadFailed => 'Failed';
+
+  @override
+  String get documentLanguagesTitle => 'Text languages';
+
+  @override
+  String get documentLanguagesNote =>
+      'Choose none to let the reader try every language.';
+
+  @override
+  String get documentLanguagesUse => 'Use these languages';
+
+  @override
+  String get documentLanguageEn => 'English';
+
+  @override
+  String get documentLanguageFr => 'French';
+
+  @override
+  String get documentLanguageDe => 'German';
+
+  @override
+  String get documentLanguageEs => 'Spanish';
+
+  @override
+  String get documentLanguageIt => 'Italian';
+
+  @override
+  String get documentLanguagePt => 'Portuguese';
+
+  @override
+  String get documentLanguageNl => 'Dutch';
+
+  @override
+  String get documentLanguageSv => 'Swedish';
+
+  @override
+  String get documentLanguageDa => 'Danish';
+
+  @override
+  String get documentLanguageNb => 'Norwegian';
+
+  @override
+  String get documentLanguageFi => 'Finnish';
+
+  @override
+  String get documentLanguagePl => 'Polish';
+
+  @override
+  String get documentLanguageTr => 'Turkish';
+
+  @override
+  String get documentLanguageRo => 'Romanian';
+
+  @override
+  String get documentLanguageHu => 'Hungarian';
+
+  @override
+  String get documentTextTitle => 'Text';
+
+  @override
+  String get documentTextShare => 'Share text';
+
+  @override
+  String get documentTextEmptyTitle => 'No text yet';
+
+  @override
+  String get documentTextEmptyMessage =>
+      'Text appears here once the pages have been read.';
+
+  @override
+  String get documentOpenPage => 'Open page';
+
+  @override
+  String documentPageOf(int number, int count) {
+    return 'Page $number of $count';
+  }
+
+  @override
+  String documentUnsureLine(String text) {
+    return 'Unsure: $text';
+  }
+
+  @override
+  String get documentFindLabel => 'Find';
+
+  @override
+  String get documentFindHint => 'Word or phrase';
+
+  @override
+  String get documentFindNone => 'No matches';
+
+  @override
+  String documentFindCount(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get documentFindPrevious => 'Previous match';
+
+  @override
+  String get documentFindNext => 'Next match';
+
+  @override
+  String get documentFindClose => 'Close find';
+
+  @override
+  String get documentGoToPage => 'Go to page';
+
+  @override
+  String get documentPreviousPage => 'Previous page';
+
+  @override
+  String get documentNextPage => 'Next page';
+
+  @override
+  String get documentPageEdit => 'Edit';
+
+  @override
+  String get documentPageLook => 'Look';
+
+  @override
+  String get documentPageCorners => 'Corners';
+
+  @override
+  String get documentPageRotateLeft => 'Rotate left';
+
+  @override
+  String get documentPageRotateRight => 'Rotate right';
+
+  @override
+  String get documentPageAllTools => 'Page tools';
+
+  @override
+  String get documentPageShare => 'Share';
+
+  @override
+  String get documentPageText => 'Text';
+
+  @override
+  String get documentPageSign => 'Sign this page';
+
+  @override
+  String get documentPageCodes => 'Codes on page';
+
+  @override
+  String get documentPageBrightness => 'Brightness';
+
+  @override
+  String get documentPageTrim => 'Trim edges';
+
+  @override
+  String get documentPageCopyImage => 'Copy image';
+
+  @override
+  String get documentLookChanged => 'Look changed';
+
+  @override
+  String get documentPageRotated => 'Page rotated';
+
+  @override
+  String get captureAutoShort => 'Auto';
+
+  @override
+  String get captureAutoSwitch => 'Take pictures automatically';
+
+  @override
+  String get captureAutoSwitchHint =>
+      'A picture is taken when the page is held steady';
+
+  @override
+  String get captureSessionShort => 'Separate';
+
+  @override
+  String get captureSessionSwitch => 'Each picture its own document';
+
+  @override
+  String get captureSessionHeader => 'Start each scan as';
+
+  @override
+  String get captureSessionOne => 'All pages in one document';
+
+  @override
+  String get captureSessionEach => 'Each picture its own document';
+
+  @override
+  String get captureGridSwitch => 'Framing grid';
+
+  @override
+  String get captureImportEdgesSwitch => 'Find edges of imported pictures';
+
+  @override
+  String get captureImportEdgesHint => 'Off keeps the whole picture';
+
+  @override
+  String get captureLookHeader => 'Look for new pages';
+
+  @override
+  String get captureSettingsTitle => 'Scan settings';
+
+  @override
+  String get captureSettingsOpen => 'Scan settings';
+
+  @override
+  String get captureLightLabel => 'Light';
+
+  @override
+  String get captureLightAuto => 'Light: automatic';
+
+  @override
+  String get captureLightOn => 'Light: on';
+
+  @override
+  String get captureLightOff => 'Light: off';
+
+  @override
+  String get captureLightRefused => 'The light is in use by another app';
+
+  @override
+  String get captureGuideLabel => 'What you are scanning';
+
+  @override
+  String get captureGuideDocument => 'Document';
+
+  @override
+  String get captureGuideIdCard => 'ID card';
+
+  @override
+  String get captureGuideBook => 'Book';
+
+  @override
+  String get captureGuideBusinessCard => 'Business card';
+
+  @override
+  String get captureHintPointAtPage => 'Point the camera at a page';
+
+  @override
+  String get captureHintMoveCloser => 'Move closer to the page';
+
+  @override
+  String get captureHintDark =>
+      'Too dark. Turn on the light or find more light';
+
+  @override
+  String get captureHintGlare => 'Glare on the page. Tilt the phone a little';
+
+  @override
+  String get captureHintTakeByHand =>
+      'No page edges found. Take the picture yourself';
+
+  @override
+  String get captureHoldStill => 'Hold still';
+
+  @override
+  String get captureNextPage => 'Next page';
+
+  @override
+  String get captureCardTurnOver => 'Turn the card over';
+
+  @override
+  String get captureNoteIntro =>
+      'Hold the phone over a page. Brick takes the picture when it is steady';
+
+  @override
+  String captureNoteGuideOn(String guide) {
+    return 'Scanning: $guide';
+  }
+
+  @override
+  String get captureNoteSessionLater => 'This applies from the next picture';
+
+  @override
+  String get captureNoteAutoLight => 'The light turned on because it is dark';
+
+  @override
+  String captureRetakeBanner(int number) {
+    return 'Retaking page $number';
+  }
+
+  @override
+  String get captureCancelRetake => 'Cancel retake';
+
+  @override
+  String get captureCameraView => 'Camera view';
+
+  @override
+  String get captureFocusOnPage => 'Focus on the page';
+
+  @override
+  String get captureHoldFocus => 'Hold focus and exposure';
+
+  @override
+  String get captureZoom => 'Zoom';
+
+  @override
+  String captureZoomValue(String value) {
+    return '$value×';
+  }
+
+  @override
+  String get captureImport => 'Import pictures or PDFs';
+
+  @override
+  String captureDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'Done, save $_temp0';
+  }
+
+  @override
+  String captureDoneDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Done, $_temp0 saved';
+  }
+
+  @override
+  String get captureDoneShort => 'Done';
+
+  @override
+  String get captureUndoRemove => 'Undo';
+
+  @override
+  String get captureRemoved => 'Removed from the scan';
+
+  @override
+  String get captureTrayTitle => 'This scan';
+
+  @override
+  String captureTrayPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'Show the $_temp0 of this scan';
+  }
+
+  @override
+  String captureTrayDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Show the $_temp0 of this scan';
+  }
+
+  @override
+  String get captureTrayPagesStat => 'Pages';
+
+  @override
+  String get captureTrayDocumentsStat => 'Documents';
+
+  @override
+  String get captureTrayEmpty => 'Nothing scanned yet';
+
+  @override
+  String get captureTrayEmptyMessage => 'Pages you take appear here';
+
+  @override
+  String captureTrayItem(int number) {
+    return 'Item $number';
+  }
+
+  @override
+  String get captureTrayMade => 'Saved';
+
+  @override
+  String get captureTrayFacing => 'Two pages';
+
+  @override
+  String get captureMoveEarlier => 'Move earlier';
+
+  @override
+  String get captureMoveLater => 'Move later';
+
+  @override
+  String get captureSaveFirstTitle => 'Save the pages first?';
+
+  @override
+  String captureSaveFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'The ID card guide makes its own document. Your $_temp0 will be saved as a document first.';
+  }
+
+  @override
+  String get captureSaveFirstConfirm => 'Save and continue';
+
+  @override
+  String get captureCardStepFront => 'Front';
+
+  @override
+  String get captureCardStepBack => 'Back';
+
+  @override
+  String get captureCardSteps => 'ID card sides';
+
+  @override
+  String get captureCardRetakeFront => 'Retake the front';
+
+  @override
+  String get captureCardFrontTitle => 'The card front is not saved yet';
+
+  @override
+  String get captureCardKeepFront => 'Keep it as a page';
+
+  @override
+  String get captureCardDiscardFront => 'Discard the front';
+
+  @override
+  String get captureBookShutter => 'Take two facing pages';
+
+  @override
+  String get captureBookRightFirst => 'Right page first';
+
+  @override
+  String get captureBusinessShutter => 'Take the business card';
+
+  @override
+  String get captureBusinessHint => 'Fit the card inside the frame';
+
+  @override
+  String get captureTryAgain => 'Try again';
+
+  @override
+  String get captureImportTitle => 'Import';
+
+  @override
+  String get captureImportIntoScan =>
+      'Pictures are added to this scan. PDFs become their own documents.';
+
+  @override
+  String get captureImportCancel => 'Cancel';
+
+  @override
+  String get captureImportPhotos => 'From photos';
+
+  @override
+  String get captureImportFiles => 'PDF files';
 }

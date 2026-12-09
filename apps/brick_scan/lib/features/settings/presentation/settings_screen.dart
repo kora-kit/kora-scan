@@ -2,8 +2,7 @@ import 'package:brick_scan/features/archive/presentation/archive_controller.dart
 import 'package:brick_scan/features/archive/presentation/archive_export_sheet.dart';
 import 'package:brick_scan/features/archive/presentation/archive_panels.dart';
 import 'package:brick_scan/features/archive/presentation/archive_text.dart';
-import 'package:brick_scan/features/finder/presentation/finder_memory_item.dart';
-import 'package:brick_scan/features/lock/presentation/lock_settings.dart';
+import 'package:brick_scan/features/settings/presentation/settings_sections.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,23 +56,9 @@ class SettingsScreen extends ConsumerWidget {
           message: l10n.archiveImported(report.documents, report.refused),
           onDone: controller.dismiss,
         ),
-        ArchiveIdle() => ListView(
-          children: [
-            const LockSettings(),
-            const FinderMemoryItem(),
-            BrickListItem(
-              icon: Icons.archive_outlined,
-              title: l10n.archiveExportTitle,
-              subtitle: l10n.archiveExportHint,
-              onTap: () => _export(context, ref),
-            ),
-            BrickListItem(
-              icon: Icons.unarchive_outlined,
-              title: l10n.archiveImportTitle,
-              subtitle: l10n.archiveImportHint,
-              onTap: controller.choose,
-            ),
-          ],
+        ArchiveIdle() => SettingsSections(
+          onExport: () => _export(context, ref),
+          onImport: controller.choose,
         ),
       },
     );

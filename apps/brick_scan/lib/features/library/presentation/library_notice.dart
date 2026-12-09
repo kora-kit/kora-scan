@@ -1,0 +1,62 @@
+import 'package:brick_scan/features/library/domain/library_failure.dart';
+import 'package:brick_scan/features/library/domain/library_repository.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'library_notice.g.dart';
+
+sealed class LibraryNotice {
+  const new();
+}
+
+final class NoticeMoved extends LibraryNotice {
+  const new(this.moved, this.folderName);
+
+  final List<MovedDocument> moved;
+  final String folderName;
+}
+
+final class NoticeDeleted extends LibraryNotice {
+  const new(this.ids);
+
+  final List<String> ids;
+}
+
+final class NoticeUndone extends LibraryNotice {
+  const new();
+}
+
+final class NoticeFolderCreated extends LibraryNotice {
+  const new(this.name);
+
+  final String name;
+}
+
+final class NoticeFolderRenamed extends LibraryNotice {
+  const new(this.name);
+
+  final String name;
+}
+
+final class NoticeFolderDeleted extends LibraryNotice {
+  const new(this.name);
+
+  final String name;
+}
+
+final class NoticeFailed extends LibraryNotice {
+  const new(this.failure);
+
+  final LibraryFailure failure;
+}
+
+@Riverpod(keepAlive: true)
+class LibraryNoticeBoard extends _$LibraryNoticeBoard {
+  @override
+  LibraryNotice? build() => null;
+
+  LibraryNotice? get notice => state;
+
+  set notice(LibraryNotice? notice) => state = notice;
+
+  void clear() => state = null;
+}

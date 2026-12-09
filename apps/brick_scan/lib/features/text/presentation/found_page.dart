@@ -1,7 +1,7 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/presentation/page_preview.dart';
-import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/presentation/found_controller.dart';
+import 'package:brick_scan/features/text/presentation/match_painter.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +41,7 @@ class FoundPage extends ConsumerWidget {
                   Image.memory(bytes, gaplessPlayback: true),
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: _MatchPainter(
+                      painter: MatchPainter(
                         lines: onPage,
                         focused: current.line,
                         color: tokens.colors.primary,
@@ -55,42 +55,4 @@ class FoundPage extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _MatchPainter extends CustomPainter {
-  const new({
-    required this.lines,
-    required this.focused,
-    required this.color,
-    required this.width,
-    required this.focusedWidth,
-  });
-
-  final List<FoundLine> lines;
-  final FoundLine focused;
-  final Color color;
-  final double width;
-  final double focusedWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (final line in lines) {
-      canvas.drawRect(
-        Rect.fromLTWH(
-          line.x * size.width,
-          line.y * size.height,
-          line.width * size.width,
-          line.height * size.height,
-        ).inflate(width),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = line == focused ? focusedWidth : width,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MatchPainter old) =>
-      old.lines != lines || old.focused != focused || old.color != color;
 }

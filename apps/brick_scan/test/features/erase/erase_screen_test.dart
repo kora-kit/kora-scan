@@ -61,6 +61,21 @@ Future<void> _pressIcon(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('leaving with painted strokes asks, and apply keeps them', (
+    tester,
+  ) async {
+    final repository = MemoryEraseRepository();
+    await _open(tester, repository);
+    await tester.dragFrom(_spot(tester, 0.3, 0.5), const Offset(40, 0));
+    await tester.pumpAndSettle();
+    await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.editingDiscardTitle), findsOneWidget);
+    expect(repository.saved, isEmpty);
+    await _press(tester, _l10n.editingApplyChanges);
+    expect(repository.saved[_page], hasLength(1));
+  });
+
   testWidgets('painting, applying and keeping stores the painted strokes', (
     tester,
   ) async {

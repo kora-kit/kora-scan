@@ -35,6 +35,506 @@
       }
     }
   },
+  "libraryTitle": "Library",
+  "librarySearchHint": "Search documents and their text",
+  "librarySearchIn": "Search in {name}",
+  "@librarySearchIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySortButton": "Sort and view, currently {order}",
+  "@librarySortButton": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoreOptions": "More options",
+  "librarySelectDocuments": "Select documents",
+  "libraryRecentlyDeleted": "Recently deleted",
+  "libraryRecentlyDeletedCount": "{count, plural, =0{Recently deleted} other{Recently deleted, {count}}}",
+  "@libraryRecentlyDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySettings": "Settings",
+  "libraryAll": "All",
+  "libraryNoFolder": "No folder",
+  "libraryNewFolder": "New folder",
+  "libraryDocumentCount": "{count, plural, =0{No documents} =1{1 document} other{{count} documents}}",
+  "@libraryDocumentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFolderOptions": "Folder options",
+  "libraryRenameFolder": "Rename folder",
+  "libraryDeleteFolder": "Delete folder",
+  "libraryScan": "Scan",
+  "libraryScanInto": "Scan into {name}",
+  "@libraryScanInto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryImport": "Import",
+  "libraryImportInto": "Import into {name}",
+  "@libraryImportInto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryEmptyTitle": "No documents yet",
+  "libraryEmptyMessage": "Scan a page or import pictures and PDFs. Everything stays encrypted on this phone.",
+  "libraryFolderEmptyTitle": "This folder is empty",
+  "libraryFolderEmptyMessage": "Scan or import straight into it.",
+  "libraryNoFolderEmptyTitle": "Every document is in a folder",
+  "libraryPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@libraryPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryChanged": "{date}",
+  "@libraryChanged": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "libraryRowLabel": "{title}, {pages}, changed {date}",
+  "@libraryRowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "libraryMonth": "{month}",
+  "@libraryMonth": {
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "yMMMM"
+      }
+    }
+  },
+  "libraryNewMark": "New",
+  "libraryQuickShare": "Share {title}",
+  "@libraryQuickShare": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryQuickSign": "Sign {title}",
+  "@libraryQuickSign": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoreFor": "More actions for {title}",
+  "@libraryMoreFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryThumbnailMissing": "No preview",
+  "libraryLoading": "Opening your library",
+  "libraryOpen": "Open",
+  "libraryShareExport": "Share or export",
+  "librarySign": "Sign",
+  "libraryMerge": "Merge with others",
+  "librarySplit": "Split",
+  "librarySplitNeedsPages": "Needs more than one page",
+  "libraryRedact": "Black out text",
+  "libraryStamps": "Stamps",
+  "libraryWatermark": "Watermark",
+  "libraryPrint": "Print",
+  "libraryRename": "Rename",
+  "libraryMove": "Move to folder",
+  "librarySelect": "Select",
+  "libraryDelete": "Delete",
+  "libraryGroupShare": "Share and sign",
+  "libraryGroupPdf": "PDF tools",
+  "libraryGroupDocument": "Document",
+  "libraryMenuSummary": "{pages} · {folder}",
+  "@libraryMenuSummary": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryCancelSelection": "Cancel selection",
+  "librarySelectedCount": "{count, plural, =0{Choose documents} =1{1 selected} other{{count} selected}}",
+  "@librarySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelectedHidden": "{count, plural, =1{1 selected in other folders} other{{count} selected in other folders}}",
+  "@librarySelectedHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelectAll": "Select all",
+  "librarySelectNone": "Select none",
+  "libraryMoveCount": "{count, plural, =1{Move 1 document} other{Move {count} documents}}",
+  "@libraryMoveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryMergeCount": "{count, plural, =1{Merge 1 document} other{Merge {count} documents}}",
+  "@libraryMergeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryShareCount": "{count, plural, =1{Share 1 document} other{Share {count} documents}}",
+  "@libraryShareCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteCount": "{count, plural, =1{Delete 1 document} other{Delete {count} documents}}",
+  "@libraryDeleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryMergeNeedsTwo": "Choose at least two documents to merge.",
+  "libraryActionMove": "Move",
+  "libraryActionMerge": "Merge",
+  "libraryActionShare": "Share",
+  "libraryActionDelete": "Delete",
+  "librarySelected": "{title}, selected",
+  "@librarySelected": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryNotSelected": "{title}, not selected",
+  "@libraryNotSelected": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySortTitle": "Sort and view",
+  "libraryOrderGroup": "Order",
+  "libraryViewGroup": "View",
+  "libraryOrderChanged": "Date changed",
+  "libraryOrderCreated": "Date created",
+  "libraryOrderTitle": "Title",
+  "libraryNewestFirst": "Newest first",
+  "libraryOldestFirst": "Oldest first",
+  "libraryAToZ": "A to Z",
+  "libraryZToA": "Z to A",
+  "libraryList": "List",
+  "libraryGrid": "Grid",
+  "libraryMonthHeaders": "Group by month",
+  "libraryMonthHeadersHint": "Only while ordering by date",
+  "libraryFolderName": "Folder name",
+  "libraryCreateFolder": "Create folder",
+  "librarySaveName": "Save name",
+  "libraryCancel": "Cancel",
+  "libraryNameEmpty": "Type a name for the folder.",
+  "libraryNameTooLong": "Use at most {max} characters.",
+  "@libraryNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNameTaken": "A folder with this name already exists.",
+  "libraryFolderCreated": "Folder {name} created",
+  "@libraryFolderCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFolderRenamed": "Folder renamed to {name}",
+  "@libraryFolderRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoveTitle": "{count, plural, =1{Move 1 document} other{Move {count} documents}}",
+  "@libraryMoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryCurrentFolder": "Current folder",
+  "libraryMoveNewFolder": "Move into a new folder",
+  "libraryMoved": "{count, plural, =1{Moved to {folder}} other{{count} documents moved to {folder}}}",
+  "@libraryMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleted": "{count, plural, =1{Moved to Recently deleted} other{{count} documents moved to Recently deleted}}",
+  "@libraryDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUndo": "Undo",
+  "libraryUndone": "Put back as it was",
+  "libraryUndoMove": "Undo move",
+  "libraryUndoDelete": "Undo delete",
+  "libraryFailureDocumentMissing": "A document is no longer here, so nothing was changed.",
+  "libraryFailureFolderMissing": "That folder no longer exists, so nothing was moved.",
+  "libraryFailureUnexpected": "Something went wrong ({code}). Nothing was changed.",
+  "@libraryFailureUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteOneTitle": "Delete {title}?",
+  "@libraryDeleteOneTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteManyTitle": "{count, plural, =1{Delete 1 document?} other{Delete {count} documents?}}",
+  "@libraryDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteMessage": "{count, plural, =1{It moves to Recently deleted for {days} days.} other{They move to Recently deleted for {days} days.}}",
+  "@libraryDeleteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteConfirm": "Delete",
+  "libraryDeleteFolderTitle": "Delete the folder {name}?",
+  "@libraryDeleteFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderEmpty": "The folder is empty. No document is touched.",
+  "libraryDeleteFolderHolds": "{count, plural, =1{The folder {name} holds 1 document.} other{The folder {name} holds {count} documents.}}",
+  "@libraryDeleteFolderHolds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderMoveOut": "Move documents to No folder",
+  "libraryDeleteFolderWithDocuments": "Delete with its documents",
+  "libraryFolderDeleted": "Folder {name} deleted",
+  "@libraryFolderDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReading": "Reading text, {done} of {total} pages",
+  "@libraryReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnfinished": "{count, plural, =1{An unfinished scan has 1 page} other{An unfinished scan has {count} pages}}",
+  "@libraryUnfinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnfinishedReview": "Review",
+  "libraryCannotOpenTitle": "Your library cannot be opened",
+  "libraryCannotOpenKey": "Your documents cannot be unlocked on this phone right now. Nothing has been deleted. Restarting the phone may help.",
+  "libraryCannotOpenNewer": "Your documents were saved by a newer version of Brick Scan. Update the app to open them. Nothing was changed.",
+  "libraryCannotOpenDamaged": "The stored documents cannot be read. Nothing was deleted. Updating the app may help.",
+  "libraryTryAgain": "Try again",
+  "libraryWelcomeTitle": "Brick Scan",
+  "libraryWelcomeLead": "Scan paper into clean documents you can search, sign and share.",
+  "libraryWelcomeOffline": "Works without the internet",
+  "libraryWelcomeOfflineDetail": "Nothing you scan is ever sent anywhere.",
+  "libraryWelcomeEncrypted": "Encrypted on this phone",
+  "libraryWelcomeEncryptedDetail": "Your documents are locked away in the app’s own storage.",
+  "libraryWelcomeFree": "No account and no adverts",
+  "libraryWelcomeFreeDetail": "Every tool is free. There is nothing to sign up for.",
+  "libraryWelcomeStart": "Start using the app",
+  "libraryWelcomePrivacy": "Read how your data is handled",
+  "libraryDetailPair": "{first} · {second}",
+  "@libraryDetailPair": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPrivacyTitle": "Privacy",
+  "libraryPrivacyLead": "Brick Scan keeps your documents to itself. Here is exactly what it does and does not do.",
+  "libraryPrivacyNoNetwork": "No internet",
+  "libraryPrivacyNoNetworkDetail": "The app never connects to the internet. Nothing you scan, type or read is sent anywhere.",
+  "libraryPrivacyNoAccount": "No account, no tracking, no adverts",
+  "libraryPrivacyNoAccountDetail": "There is no sign-in, no analytics, no crash upload and no advertising.",
+  "libraryPrivacyEncrypted": "Encrypted on this phone",
+  "libraryPrivacyEncryptedDetail": "Documents, pages and recognised text are stored encrypted. The key stays in this phone’s secure storage.",
+  "libraryPrivacyExport": "Only what you share leaves",
+  "libraryPrivacyExportDetail": "A document leaves the app only when you share, export or print it. The data archive you export is not encrypted.",
+  "libraryPrivacyLock": "The app lock",
+  "libraryPrivacyLockDetail": "The app lock hides your library behind your device’s own screen lock. It does not change how documents are encrypted.",
+  "libraryLicences": "Licences",
+  "libraryLicencesDetail": "Open-source components used by the app",
+  "libraryAbout": "About",
+  "librarySettingsSecurity": "Security",
+  "librarySettingsText": "Text recognition",
+  "librarySettingsData": "Your data",
+  "librarySettingsFinder": "Finding photos",
+  "libraryReadAutomatically": "Read text automatically",
+  "libraryReadAutomaticallyOn": "New pages are read in the background so you can search them.",
+  "libraryReadAutomaticallyOff": "Text is read only when you ask for it on a document.",
+  "libraryRecentlyDeletedDetail": "Deleted documents are kept for {days} days",
+  "@libraryRecentlyDeletedDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryPrivacyOpen": "How Brick Scan handles your data",
+  "libraryTrashLead": "Documents stay here for {days} days, then they are removed for good.",
+  "@libraryTrashLead": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashRestoreSelected": "{count, plural, =1{Restore} other{Restore {count}}}",
+  "@libraryTrashRestoreSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashRestored": "{count, plural, =1{Document restored} other{{count} documents restored}}",
+  "@libraryTrashRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashRestoredNoFolder": "{count, plural, =1{Restored to No folder because its folder is gone} other{{count} restored, some to No folder because their folder is gone}}",
+  "@libraryTrashRestoredNoFolder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashSelect": "Select",
+  "libraryTrashItems": "Documents",
+  "libraryTrashSoonest": "Next removal",
+  "libraryTrashSoonestDays": "{days, plural, =0{Today} =1{1 day} other{{days} days}}",
+  "@libraryTrashSoonestDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "vaultOpen": "Open",
   "vaultUnfiled": "Unfiled scans",
   "documentsEmptyTitle": "No scans here yet",
@@ -225,33 +725,9 @@
   "captureDeniedMessage": "Turn on camera access for Brick Scan in your device settings, or import images instead.",
   "captureUnavailableTitle": "The camera can’t be used right now",
   "captureUnavailableMessage": "No camera could be opened. You can import images instead.",
-  "captureModeOneDocument": "One document",
-  "captureModeDocumentPerCapture": "Document per picture",
-  "captureMadeDocument": "Document {number}",
-  "@captureMadeDocument": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "captureMadeDone": "Done, {count, plural, =1{1 document} other{{count} documents}} saved",
-  "@captureMadeDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "captureMoveToRecentlyDeleted": "Move to Recently deleted",
-  "captureModeIdCard": "ID card",
   "captureCardFront": "Take the front",
   "captureCardBack": "Take the back",
   "captureCardSkipBack": "Skip the back",
-  "captureCardHint": "Place the card on a plain surface. The front and back go on one page at real size.",
-  "autoCapture": "Automatic capture",
-  "autoCaptureOff": "Off",
-  "autoCaptureWaiting": "On, waiting for a steady page",
   "outlineNone": "No page in view",
   "outlineFound": "Page found",
   "outlineSteady": "Page steady",
@@ -264,18 +740,9 @@
       }
     }
   },
-  "captureFinish": "Finish with {count, plural, =1{1 page} other{{count} pages}}",
-  "@captureFinish": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "captureFull": "A scan can hold up to 200 pages. Finish this scan to keep going.",
   "captureRetake": "Retake",
   "captureRemove": "Remove from scan",
-  "captureKeepPage": "Keep this page",
   "captureLeaveTitle": "Keep the pages you took?",
   "captureKeepAsScan": "Keep as a scan",
   "captureDiscardPages": "Discard pages",
@@ -713,9 +1180,6 @@
       }
     }
   },
-  "captureStatusSearching": "Looking for a page",
-  "captureStatusFound": "Page found",
-  "captureStatusLocked": "Edges locked",
   "capturePagesSoFar": "{count, plural, =1{1 page} other{{count} pages}}",
   "@capturePagesSoFar": {
     "placeholders": {
@@ -1012,7 +1476,16 @@
   "exportFindNote": "Each line where the words appear gets a black box. Recognised text can miss words, so check every page.",
   "exportFindNone": "No matches.",
   "exportFindCount": "{count, plural, =1{1 place} other{{count} places}} on {pages, plural, =1{1 page} other{{pages} pages}}. Check each page, because recognised text can miss words.",
-  "@exportFindCount": {"placeholders": {"count": {"type": "int"}, "pages": {"type": "int"}}},
+  "@exportFindCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
   "exportPrintSent": "Sent to the printer.",
   "exportSaveAsPdf": "Save as PDF instead",
   "exportCancelPrinting": "Cancel printing",
@@ -1026,39 +1499,103 @@
   "exportTurnLeft": "Turn left",
   "exportTurnRight": "Turn right",
   "exportTurned": "Turned {degrees} degrees",
-  "@exportTurned": {"placeholders": {"degrees": {"type": "int"}}},
+  "@exportTurned": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
   "exportClose": "Close",
   "exportDocumentsTitle": "{count, plural, =1{1 document} other{{count} documents}}",
-  "@exportDocumentsTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@exportDocumentsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportFormatImages": "Images",
   "exportFormatWord": "Word",
   "exportFileName": "File name",
   "exportFileNameHint": "The file ends in .{extension}",
-  "@exportFileNameHint": {"placeholders": {"extension": {"type": "String"}}},
+  "@exportFileNameHint": {
+    "placeholders": {
+      "extension": {
+        "type": "String"
+      }
+    }
+  },
   "exportFileNameStemHint": "Page numbers are added after the name",
   "exportFileNameEmpty": "The document title will be used as the name.",
   "exportPageSize": "Page size",
   "exportFileSize": "File size",
   "exportFullQuality": "Full quality",
   "exportUnderSize": "Under {size} MB",
-  "@exportUnderSize": {"placeholders": {"size": {"type": "double", "format": "decimalPatternDigits", "optionalParameters": {"decimalDigits": 2}}}},
+  "@exportUnderSize": {
+    "placeholders": {
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 2
+        }
+      }
+    }
+  },
   "exportFitUnder": "Fit under a size",
   "exportFitUnderLabel": "Largest file size in megabytes",
   "exportReadySize": "{size} MB",
-  "@exportReadySize": {"placeholders": {"size": {"type": "int"}}},
+  "@exportReadySize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "exportDone": "Done",
   "exportTextLayer": "Make text searchable in the PDF",
   "exportTextLayerReading": "Text is still being read, {done} of {total} pages",
-  "@exportTextLayerReading": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@exportTextLayerReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportPages": "Pages",
   "exportPagesAll": "All {count}",
-  "@exportPagesAll": {"placeholders": {"count": {"type": "int"}}},
+  "@exportPagesAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportPagesSome": "{count} of {total}",
-  "@exportPagesSome": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "@exportPagesSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportPagesSelectAll": "Select all",
   "exportPagesSelectNone": "Select none",
   "exportPageCheck": "Page {page}",
-  "@exportPageCheck": {"placeholders": {"page": {"type": "int"}}},
+  "@exportPageCheck": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "exportImageType": "Image type",
   "exportJpegNote": "Smaller files, good for photos",
   "exportPngNote": "Exact pixels, larger files",
@@ -1072,9 +1609,21 @@
   "exportWatermarkNone": "None",
   "exportWatermarkRemove": "Remove watermark",
   "exportWatermarkLeft": "{count, plural, =1{1 character left} other{{count} characters left}}",
-  "@exportWatermarkLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@exportWatermarkLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportWatermarkPreview": "Preview of page {page} with the watermark",
-  "@exportWatermarkPreview": {"placeholders": {"page": {"type": "int"}}},
+  "@exportWatermarkPreview": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "exportTextNote": "The file holds the words, not the page layout.",
   "exportNoText": "This document has no recognised text yet.",
   "exportFinishReading": "Finish reading first",
@@ -1086,14 +1635,51 @@
   "exportPrint": "Print",
   "exportPrintNote": "Printing leaves out the password and the size limit.",
   "exportStepPages": "Preparing page {done} of {total}",
-  "@exportStepPages": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@exportStepPages": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportStepReading": "Reading text, page {done} of {total}",
-  "@exportStepReading": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@exportStepReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportStepDocument": "Document {number} of {count}",
-  "@exportStepDocument": {"placeholders": {"number": {"type": "int"}, "count": {"type": "int"}}},
+  "@exportStepDocument": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportCancelExport": "Cancel export",
   "exportSaved": "Saved, {size} MB.",
-  "@exportSaved": {"placeholders": {"size": {"type": "double", "format": "decimalPatternDigits", "optionalParameters": {"decimalDigits": 2}}}},
+  "@exportSaved": {
+    "placeholders": {
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 2
+        }
+      }
+    }
+  },
   "exportShared": "Shared.",
   "exportNoPrinter": "Printing is not available on this device. Share the PDF or save it instead.",
   "exportSplitTitle": "Split into documents",
@@ -1103,46 +1689,172 @@
   "exportSplitDiscardTitle": "Discard this split?",
   "exportSplitDiscardMessage": "The ranges and groups you made will be lost. Nothing has been changed.",
   "exportSplitDone": "{count, plural, =1{1 new document made.} other{{count} new documents made.}} The original is unchanged.",
-  "@exportSplitDone": {"placeholders": {"count": {"type": "int"}}},
+  "@exportSplitDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitModeRanges": "Type ranges",
   "exportSplitModePick": "Pick pages",
   "exportSplitModeEach": "Every page",
   "exportSplitRangesLabel": "Page ranges, for example 1-2, 3-6",
   "exportSplitRangesInvalid": "Use page numbers from 1 to {count}, with commas between ranges such as 1-2, 3-6.",
-  "@exportSplitRangesInvalid": {"placeholders": {"count": {"type": "int"}}},
+  "@exportSplitRangesInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitEachNote": "{count, plural, =1{1 page becomes its own document.} other{Each of the {count} pages becomes its own document.}}",
-  "@exportSplitEachNote": {"placeholders": {"count": {"type": "int"}}},
+  "@exportSplitEachNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitPickHint": "Tap or drag over pages to put them in group {number}.",
-  "@exportSplitPickHint": {"placeholders": {"number": {"type": "int"}}},
+  "@exportSplitPickHint": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitNewGroup": "Start group {number}",
-  "@exportSplitNewGroup": {"placeholders": {"number": {"type": "int"}}},
+  "@exportSplitNewGroup": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitPageInGroup": "Page {page}, in group {number}",
-  "@exportSplitPageInGroup": {"placeholders": {"page": {"type": "int"}, "number": {"type": "int"}}},
+  "@exportSplitPageInGroup": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitPageFree": "Page {page}, in no group",
-  "@exportSplitPageFree": {"placeholders": {"page": {"type": "int"}}},
+  "@exportSplitPageFree": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitGroupBadge": "Group {number}",
-  "@exportSplitGroupBadge": {"placeholders": {"number": {"type": "int"}}},
+  "@exportSplitGroupBadge": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitGroupGap": "Each group must be pages next to each other. Take out the gap or start a new group.",
   "exportSplitEmpty": "Type ranges or pick pages",
   "exportSplitResultHeader": "{count, plural, =1{1 document} other{{count} documents}}",
-  "@exportSplitResultHeader": {"placeholders": {"count": {"type": "int"}}},
+  "@exportSplitResultHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitResultRow": "Document {number}, {count, plural, =1{page {first}} other{pages {first} to {last}, {count} pages}}",
-  "@exportSplitResultRow": {"placeholders": {"number": {"type": "int"}, "count": {"type": "int"}, "first": {"type": "int"}, "last": {"type": "int"}}},
+  "@exportSplitResultRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitPreviewPage": "Page {page} in document {number}",
-  "@exportSplitPreviewPage": {"placeholders": {"page": {"type": "int"}, "number": {"type": "int"}}},
+  "@exportSplitPreviewPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitPartPage": "{title} (page {page})",
-  "@exportSplitPartPage": {"placeholders": {"title": {"type": "String"}, "page": {"type": "int"}}},
+  "@exportSplitPartPage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitPartPages": "{title} (pages {first}-{last})",
-  "@exportSplitPartPages": {"placeholders": {"title": {"type": "String"}, "first": {"type": "int"}, "last": {"type": "int"}}},
+  "@exportSplitPartPages": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
   "exportSplitKeepNote": "The original stays as it is.",
   "exportSplitTooMany": "A split cannot make more documents than the original has pages.",
   "exportSplitAction": "{count, plural, =0{Split} =1{Make 1 document} other{Make {count} documents}}",
-  "@exportSplitAction": {"placeholders": {"count": {"type": "int"}}},
+  "@exportSplitAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportViewerClose": "Close preview",
   "exportViewerPosition": "Page {page} of {total}",
-  "@exportViewerPosition": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "@exportViewerPosition": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportPageOfDocument": "Page {page} of {title}, preview",
-  "@exportPageOfDocument": {"placeholders": {"page": {"type": "int"}, "title": {"type": "String"}}},
+  "@exportPageOfDocument": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportMoveUp": "Move up",
   "exportMoveDown": "Move down",
   "exportUndo": "Undo",
@@ -1159,34 +1871,121 @@
   "exportMergeNoMatch": "No documents match",
   "exportMergeNoFolder": "No folder",
   "exportMergeFolderLabel": "Folder {name}, {count, plural, =1{1 document} other{{count} documents}}",
-  "@exportMergeFolderLabel": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@exportMergeFolderLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeFolderCount": "{count, plural, =1{1 document} other{{count} documents}}",
-  "@exportMergeFolderCount": {"placeholders": {"count": {"type": "int"}}},
+  "@exportMergeFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeFold": "Hide",
   "exportMergeUnfold": "Show",
   "exportMergeRowLabel": "{title}, {count, plural, =1{1 page} other{{count} pages}}, in {folder}",
-  "@exportMergeRowLabel": {"placeholders": {"title": {"type": "String"}, "count": {"type": "int"}, "folder": {"type": "String"}}},
+  "@exportMergeRowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
   "exportMergePosition": "{position, plural, other{No. {position}}}",
-  "@exportMergePosition": {"placeholders": {"position": {"type": "int"}}},
+  "@exportMergePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeChooseDocument": "Choose {title}",
-  "@exportMergeChooseDocument": {"placeholders": {"title": {"type": "String"}}},
+  "@exportMergeChooseDocument": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportMergeRemoved": "{title} was taken out of the merge.",
-  "@exportMergeRemoved": {"placeholders": {"title": {"type": "String"}}},
+  "@exportMergeRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportMergeAddMore": "Add documents",
   "exportMergeTitleLabel": "Title of the merged document",
   "exportMergeFolder": "Save in folder",
   "exportMergeMoved": "Now {position} of {total}",
-  "@exportMergeMoved": {"placeholders": {"position": {"type": "int"}, "total": {"type": "int"}}},
+  "@exportMergeMoved": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeRemove": "Take {title} out of the merge",
-  "@exportMergeRemove": {"placeholders": {"title": {"type": "String"}}},
+  "@exportMergeRemove": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportMergeRowMenu": "More for {title}",
-  "@exportMergeRowMenu": {"placeholders": {"title": {"type": "String"}}},
+  "@exportMergeRowMenu": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportMergeReorder": "Reorder {title}",
-  "@exportMergeReorder": {"placeholders": {"title": {"type": "String"}}},
+  "@exportMergeReorder": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportMergedPage": "Merged page {page} of {total}, preview",
-  "@exportMergedPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "@exportMergedPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergedPages": "{count, plural, =1{1 page in total} other{{count} pages in total}}",
-  "@exportMergedPages": {"placeholders": {"count": {"type": "int"}}},
+  "@exportMergedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergePreviewEyebrow": "Merged order",
   "exportMergeDiscardTitle": "Discard this merge?",
   "exportMergeDiscardMessage": "Your choices and order will be lost. Nothing has been changed.",
@@ -1194,13 +1993,40 @@
   "exportMergeWorking": "Copying pages into the merged document",
   "exportMergeChooseTwo": "Choose at least two documents",
   "exportMergeOverLimit": "A document can hold up to {limit} pages. Take a document out to merge.",
-  "@exportMergeOverLimit": {"placeholders": {"limit": {"type": "int"}}},
+  "@exportMergeOverLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeChosen": "{count, plural, =0{Nothing chosen yet} =1{1 document} other{{count} documents}}, {pages, plural, =1{1 page} other{{pages} pages}}",
-  "@exportMergeChosen": {"placeholders": {"count": {"type": "int"}, "pages": {"type": "int"}}},
+  "@exportMergeChosen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeAction": "{count, plural, other{Merge {count} documents}}",
-  "@exportMergeAction": {"placeholders": {"count": {"type": "int"}}},
+  "@exportMergeAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeNext": "{count, plural, =0{Next} =1{Next} other{Next, order {count} documents}}",
-  "@exportMergeNext": {"placeholders": {"count": {"type": "int"}}},
+  "@exportMergeNext": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportMergeNothingMessage": "Scan or import another document first, then merge.",
   "exportMergeListUnavailable": "Your documents could not be listed. Try again.",
   "eraseAction": "Erase",
@@ -1469,10 +2295,7 @@
       }
     }
   },
-  "captureAutoSnapOn": "Auto-snap: on",
-  "captureAutoSnapOff": "Auto-snap: off",
   "captureClose": "Close the camera",
-  "captureFromPhotos": "Import from photos",
   "reviewEditPage": "Edit page",
   "reviewPageOf": "Page {number} of {count}",
   "reviewPixels": "{width} × {height} px",
@@ -1509,5 +2332,650 @@
         "type": "String"
       }
     }
-  }
+  },
+  "editingUndo": "Undo",
+  "editingRedo": "Redo",
+  "editingUndone": "Undone: {what}",
+  "@editingUndone": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "editingRedone": "Redone: {what}",
+  "@editingRedone": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "editingKindLook": "Look changed",
+  "editingKindSize": "Page size changed",
+  "editingKindRotate": "Page turned",
+  "editingKindCorners": "Corners changed",
+  "editingKindOrder": "Pages moved",
+  "editingKindFlatten": "Flattening changed",
+  "editingTurnRight": "Turn right",
+  "editingTurnLeft": "Turn left",
+  "editingTurnHalf": "Turn upside down",
+  "editingTrim": "Trim edges",
+  "editingBrightness": "Brightness and contrast",
+  "editingUnavailable": "{tool} (not available yet)",
+  "@editingUnavailable": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "editingUnavailableReason": "This tool needs a storage update that is not in this version yet. Nothing was changed.",
+  "editingNotForPdf": "{tool} (not for PDF pages)",
+  "@editingNotForPdf": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "editingNotForPdfReason": "This page comes from a PDF. PDF pages can be turned, moved, marked up and deleted; the other tools need a scanned page.",
+  "editingNotForCard": "{tool} (not for ID card pages)",
+  "@editingNotForCard": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "editingNotForCardReason": "This page holds both sides of a card, so it keeps the card’s size and is not split, erased or flattened.",
+  "editingArrangePages": "Arrange pages",
+  "editingLastPage": "A document needs at least one page. Delete the document instead.",
+  "editingLooksTitle": "Look",
+  "editingLookEveryPage": "Use this look for every page",
+  "editingSizeEveryPage": "Use this size for every page",
+  "editingEveryProgress": "{done} of {total} pages",
+  "@editingEveryProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "editingStop": "Stop",
+  "editingSizeTitle": "Page size",
+  "editingSizeAutomaticDetail": "Follows the corners of the page",
+  "editingSizeMillimetres": "{width} × {height} mm",
+  "@editingSizeMillimetres": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "editingSizeInches": "{width} × {height} in",
+  "@editingSizeInches": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "editingDiscardTitle": "Discard your changes?",
+  "editingDiscardMessage": "The changes you made here have not been applied to the page yet.",
+  "editingKeepEditing": "Keep editing",
+  "editingDiscard": "Discard changes",
+  "editingApplyChanges": "Apply changes",
+  "editingSessionTitle": "Keep the pages you just scanned?",
+  "editingSessionMessage": "{count, plural, =1{Discarding removes the page you just scanned from this device. This can’t be undone.} other{Discarding removes the {count} pages you just scanned from this device. This can’t be undone.}}",
+  "@editingSessionMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingSaveAsDocument": "Save as document",
+  "editingDiscardPages": "{count, plural, =1{Discard 1 page} other{Discard {count} pages}}",
+  "@editingDiscardPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingCancel": "Cancel",
+  "editingClose": "Close",
+  "editingNoEdges": "No edges were found in this picture, so there is nothing to reset to.",
+  "editingCornersHint": "Drag a corner or an edge. Tap a corner to move it with the arrow buttons.",
+  "editingCornerChosen": "{corner} chosen",
+  "@editingCornerChosen": {
+    "placeholders": {
+      "corner": {
+        "type": "String"
+      }
+    }
+  },
+  "editingNudgePad": "Move the chosen corner",
+  "editingSave": "Save",
+  "editingDone": "Done",
+  "editingCrop": "Crop",
+  "editingLook": "Look",
+  "editingTurn": "Turn",
+  "editingDelete": "Delete",
+  "editingMore": "More",
+  "editingPageAnnounce": "Page {number} of {count}, {look}",
+  "@editingPageAnnounce": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "look": {
+        "type": "String"
+      }
+    }
+  },
+  "editingPdfNote": "This page comes from a PDF, so fewer tools are offered.",
+  "editingPreviousPage": "Previous page",
+  "editingNextPage": "Next page",
+  "editingGridTitle": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@editingGridTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingSelect": "Select",
+  "editingSelectAll": "Select all",
+  "editingClearSelection": "Clear selection",
+  "editingSelectedCount": "{count} selected",
+  "@editingSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingMoveTo": "Move to",
+  "editingMoveToTitle": "Move to position",
+  "editingMoveToLabel": "New position, 1 to {count}",
+  "@editingMoveToLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingMoveToInvalid": "Enter a number from 1 to {count}.",
+  "@editingMoveToInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingMove": "Move",
+  "editingDeletePages": "{count, plural, =1{Delete 1 page} other{Delete {count} pages}}",
+  "@editingDeletePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingDeletePagesTitle": "{count, plural, =1{Delete 1 page?} other{Delete {count} pages?}}",
+  "@editingDeletePagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingDeletePagesMessage": "{count, plural, =1{The page will be removed from this device. This can’t be undone.} other{{count} pages will be removed from this device. This can’t be undone.}}",
+  "@editingDeletePagesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingDeleteAllRefused": "Every page is chosen. A document needs at least one page, so delete the document instead.",
+  "editingPageTile": "Page {number}, {look}",
+  "@editingPageTile": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "look": {
+        "type": "String"
+      }
+    }
+  },
+  "editingKeep": "Keep",
+  "documentBack": "Back",
+  "documentMore": "More",
+  "documentFind": "Find in scan",
+  "documentShare": "Share",
+  "documentUndo": "Undo",
+  "documentToolsLabel": "Scan tools",
+  "documentPagesLabel": "Pages",
+  "documentTitleRename": "{title}. Rename",
+  "@documentTitleRename": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentToolBlocked": "{tool}, unavailable: {reason}",
+  "@documentToolBlocked": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "documentToolShare": "Share",
+  "documentToolSign": "Sign",
+  "documentToolAddPages": "Add pages",
+  "documentToolText": "Text",
+  "documentToolEditPages": "Edit pages",
+  "documentToolCopyText": "Copy text",
+  "documentToolFind": "Find",
+  "documentToolMerge": "Merge",
+  "documentToolSplit": "Split",
+  "documentToolRedact": "Black out",
+  "documentToolStamps": "Stamps",
+  "documentToolWatermark": "Watermark",
+  "documentToolPrint": "Print",
+  "documentToolRename": "Rename",
+  "documentToolMove": "Move",
+  "documentToolDelete": "Delete",
+  "documentToolInfo": "Details",
+  "documentToolRecognition": "Text reading",
+  "documentToolContact": "Make a contact",
+  "documentToolPageGrid": "Arrange pages",
+  "documentToolLargerPages": "Larger pages",
+  "documentToolSmallerPages": "Smaller pages",
+  "documentBlockOnePage": "This scan has only one page",
+  "documentBlockPageLimit": "This scan has reached 200 pages",
+  "documentBlockNotOnePage": "Works on one-page scans only",
+  "documentBlockNoText": "No text has been read yet",
+  "documentBlockLargest": "Pages are already at their largest",
+  "documentBlockSmallest": "Pages are already at their smallest",
+  "documentBlockNotBuilt": "Not available in this build yet",
+  "documentBlockNotInVersion": "Not available in this version yet",
+  "documentBlockNoImageClipboard": "Copying images is not supported on this device",
+  "documentGroupDocument": "Scan",
+  "documentGroupText": "Text",
+  "documentGroupPages": "Pages",
+  "documentGroupTools": "PDF tools",
+  "documentGroupRemove": "Remove",
+  "documentGroupPage": "This page",
+  "documentPageMenuTitle": "Page options",
+  "documentCopied": "Text copied.",
+  "documentCopiedLeftOut": "{count, plural, =1{1 unsure line left out.} other{{count} unsure lines left out.}}",
+  "@documentCopiedLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentCopiedUnfinished": "{count, plural, =1{1 page is not read yet.} other{{count} pages are not read yet.}}",
+  "@documentCopiedUnfinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentTextReading": "Reading text {done} of {total}",
+  "@documentTextReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "documentTextWaiting": "Waiting to read text",
+  "documentTextStopped": "Text reading paused",
+  "documentTextFailed": "{count, plural, =1{1 page could not be read} other{{count} pages could not be read}}",
+  "@documentTextFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentTextDone": "Text ready",
+  "documentTextNone": "No text read",
+  "documentSuggestionsTitle": "Title ideas from the text",
+  "documentSuggestionsHide": "Hide title ideas",
+  "documentPageTile": "Page {number} of {count}, {state}. Hold for page tools",
+  "@documentPageTile": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "documentPageTextReady": "text ready",
+  "documentPageTextWaiting": "text not read yet",
+  "documentPageTextFailed": "text could not be read",
+  "documentPageNoText": "No text on this page",
+  "documentRenamed": "Scan renamed",
+  "documentRenameSave": "Save",
+  "documentRenameCancel": "Cancel",
+  "documentTitleHint": "Name this scan",
+  "documentTitleClear": "Clear",
+  "documentTitleEmpty": "Enter a name",
+  "documentTitleTooLong": "Use 80 characters or fewer",
+  "documentMoveTitle": "Move to",
+  "documentNoFolder": "No folder",
+  "documentMoved": "Scan moved",
+  "documentInfoTitle": "Details",
+  "documentInfoClose": "Close",
+  "documentInfoPages": "Pages",
+  "documentInfoSize": "Stored size",
+  "documentInfoSizeNote": "On this device",
+  "documentInfoTitleRow": "Name",
+  "documentInfoFolder": "Folder",
+  "documentInfoKind": "Made from",
+  "documentInfoImported": "Imported PDF",
+  "documentInfoScanned": "Camera or photos",
+  "documentInfoCreated": "Created",
+  "documentInfoChanged": "Last changed",
+  "documentInfoPageSizes": "Page size",
+  "documentInfoMixed": "Mixed sizes",
+  "documentInfoLooks": "Looks",
+  "documentInfoText": "Text",
+  "documentInfoLanguages": "Text languages",
+  "documentInfoRecogniser": "Reader version",
+  "documentInfoMarkings": "Signatures and marks",
+  "documentInfoNone": "None",
+  "documentSizeKb": "{size} KB",
+  "@documentSizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "documentSizeMb": "{size} MB",
+  "@documentSizeMb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "documentRecognitionTitle": "Text reading",
+  "documentRecognitionReading": "Reading text",
+  "documentRecognitionIdle": "Text reading",
+  "documentRecognitionStop": "Pause",
+  "documentRecognitionResume": "Continue reading",
+  "documentRecognitionRetry": "{count, plural, =1{Try the failed page again} other{Try {count} failed pages again}}",
+  "@documentRecognitionRetry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentRecognitionAgain": "Read text again",
+  "documentRecognitionAgainTitle": "Read all pages again?",
+  "documentRecognitionAgainMessage": "The current text stays until the new reading of each page is ready.",
+  "documentRecognitionPages": "Pages",
+  "documentReadReady": "Ready",
+  "documentReadRunning": "Reading",
+  "documentReadWaiting": "Waiting",
+  "documentReadStopped": "Paused",
+  "documentReadFailed": "Failed",
+  "documentLanguagesTitle": "Text languages",
+  "documentLanguagesNote": "Choose none to let the reader try every language.",
+  "documentLanguagesUse": "Use these languages",
+  "documentLanguageEn": "English",
+  "documentLanguageFr": "French",
+  "documentLanguageDe": "German",
+  "documentLanguageEs": "Spanish",
+  "documentLanguageIt": "Italian",
+  "documentLanguagePt": "Portuguese",
+  "documentLanguageNl": "Dutch",
+  "documentLanguageSv": "Swedish",
+  "documentLanguageDa": "Danish",
+  "documentLanguageNb": "Norwegian",
+  "documentLanguageFi": "Finnish",
+  "documentLanguagePl": "Polish",
+  "documentLanguageTr": "Turkish",
+  "documentLanguageRo": "Romanian",
+  "documentLanguageHu": "Hungarian",
+  "documentTextTitle": "Text",
+  "documentTextShare": "Share text",
+  "documentTextEmptyTitle": "No text yet",
+  "documentTextEmptyMessage": "Text appears here once the pages have been read.",
+  "documentOpenPage": "Open page",
+  "documentPageOf": "Page {number} of {count}",
+  "@documentPageOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentUnsureLine": "Unsure: {text}",
+  "@documentUnsureLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "documentFindLabel": "Find",
+  "documentFindHint": "Word or phrase",
+  "documentFindNone": "No matches",
+  "documentFindCount": "{current} of {total}",
+  "@documentFindCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "documentFindPrevious": "Previous match",
+  "documentFindNext": "Next match",
+  "documentFindClose": "Close find",
+  "documentGoToPage": "Go to page",
+  "documentPreviousPage": "Previous page",
+  "documentNextPage": "Next page",
+  "documentPageEdit": "Edit",
+  "documentPageLook": "Look",
+  "documentPageCorners": "Corners",
+  "documentPageRotateLeft": "Rotate left",
+  "documentPageRotateRight": "Rotate right",
+  "documentPageAllTools": "Page tools",
+  "documentPageShare": "Share",
+  "documentPageText": "Text",
+  "documentPageSign": "Sign this page",
+  "documentPageCodes": "Codes on page",
+  "documentPageBrightness": "Brightness",
+  "documentPageTrim": "Trim edges",
+  "documentPageCopyImage": "Copy image",
+  "documentLookChanged": "Look changed",
+  "documentPageRotated": "Page rotated",
+  "captureAutoShort": "Auto",
+  "captureAutoSwitch": "Take pictures automatically",
+  "captureAutoSwitchHint": "A picture is taken when the page is held steady",
+  "captureSessionShort": "Separate",
+  "captureSessionSwitch": "Each picture its own document",
+  "captureSessionHeader": "Start each scan as",
+  "captureSessionOne": "All pages in one document",
+  "captureSessionEach": "Each picture its own document",
+  "captureGridSwitch": "Framing grid",
+  "captureImportEdgesSwitch": "Find edges of imported pictures",
+  "captureImportEdgesHint": "Off keeps the whole picture",
+  "captureLookHeader": "Look for new pages",
+  "captureSettingsTitle": "Scan settings",
+  "captureSettingsOpen": "Scan settings",
+  "captureLightLabel": "Light",
+  "captureLightAuto": "Light: automatic",
+  "captureLightOn": "Light: on",
+  "captureLightOff": "Light: off",
+  "captureLightRefused": "The light is in use by another app",
+  "captureGuideLabel": "What you are scanning",
+  "captureGuideDocument": "Document",
+  "captureGuideIdCard": "ID card",
+  "captureGuideBook": "Book",
+  "captureGuideBusinessCard": "Business card",
+  "captureHintPointAtPage": "Point the camera at a page",
+  "captureHintMoveCloser": "Move closer to the page",
+  "captureHintDark": "Too dark. Turn on the light or find more light",
+  "captureHintGlare": "Glare on the page. Tilt the phone a little",
+  "captureHintTakeByHand": "No page edges found. Take the picture yourself",
+  "captureHoldStill": "Hold still",
+  "captureNextPage": "Next page",
+  "captureCardTurnOver": "Turn the card over",
+  "captureNoteIntro": "Hold the phone over a page. Brick takes the picture when it is steady",
+  "captureNoteGuideOn": "Scanning: {guide}",
+  "@captureNoteGuideOn": {
+    "placeholders": {
+      "guide": {
+        "type": "String"
+      }
+    }
+  },
+  "captureNoteSessionLater": "This applies from the next picture",
+  "captureNoteAutoLight": "The light turned on because it is dark",
+  "captureRetakeBanner": "Retaking page {number}",
+  "@captureRetakeBanner": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "captureCancelRetake": "Cancel retake",
+  "captureCameraView": "Camera view",
+  "captureFocusOnPage": "Focus on the page",
+  "captureHoldFocus": "Hold focus and exposure",
+  "captureZoom": "Zoom",
+  "captureZoomValue": "{value}×",
+  "@captureZoomValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "captureImport": "Import pictures or PDFs",
+  "captureDone": "Done, save {count, plural, =1{1 page} other{{count} pages}}",
+  "@captureDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureDoneDocuments": "Done, {count, plural, =1{1 document} other{{count} documents}} saved",
+  "@captureDoneDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureDoneShort": "Done",
+  "captureUndoRemove": "Undo",
+  "captureRemoved": "Removed from the scan",
+  "captureTrayTitle": "This scan",
+  "captureTrayPages": "Show the {count, plural, =1{1 page} other{{count} pages}} of this scan",
+  "@captureTrayPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureTrayDocuments": "Show the {count, plural, =1{1 document} other{{count} documents}} of this scan",
+  "@captureTrayDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureTrayPagesStat": "Pages",
+  "captureTrayDocumentsStat": "Documents",
+  "captureTrayEmpty": "Nothing scanned yet",
+  "captureTrayEmptyMessage": "Pages you take appear here",
+  "captureTrayItem": "Item {number}",
+  "@captureTrayItem": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "captureTrayMade": "Saved",
+  "captureTrayFacing": "Two pages",
+  "captureMoveEarlier": "Move earlier",
+  "captureMoveLater": "Move later",
+  "captureSaveFirstTitle": "Save the pages first?",
+  "captureSaveFirst": "The ID card guide makes its own document. Your {count, plural, =1{1 page} other{{count} pages}} will be saved as a document first.",
+  "@captureSaveFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureSaveFirstConfirm": "Save and continue",
+  "captureCardStepFront": "Front",
+  "captureCardStepBack": "Back",
+  "captureCardSteps": "ID card sides",
+  "captureCardRetakeFront": "Retake the front",
+  "captureCardFrontTitle": "The card front is not saved yet",
+  "captureCardKeepFront": "Keep it as a page",
+  "captureCardDiscardFront": "Discard the front",
+  "captureBookShutter": "Take two facing pages",
+  "captureBookRightFirst": "Right page first",
+  "captureBusinessShutter": "Take the business card",
+  "captureBusinessHint": "Fit the card inside the frame",
+  "captureTryAgain": "Try again",
+  "captureImportTitle": "Import",
+  "captureImportIntoScan": "Pictures are added to this scan. PDFs become their own documents.",
+  "captureImportCancel": "Cancel",
+  "captureImportPhotos": "From photos",
+  "captureImportFiles": "PDF files"
 }

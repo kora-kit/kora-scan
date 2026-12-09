@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/document_info.dart';
 import 'api/engine.dart';
 import 'api/types.dart';
 
@@ -141,6 +142,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanMarking> dco_decode_list_scan_marking(dynamic raw);
 
   @protected
+  List<ScanMovedDocument> dco_decode_list_scan_moved_document(dynamic raw);
+
+  @protected
   List<ScanNewPage> dco_decode_list_scan_new_page(dynamic raw);
 
   @protected
@@ -163,6 +167,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanRefusedItem> dco_decode_list_scan_refused_item(dynamic raw);
+
+  @protected
+  List<ScanRestored> dco_decode_list_scan_restored(dynamic raw);
 
   @protected
   List<ScanSearchHit> dco_decode_list_scan_search_hit(dynamic raw);
@@ -245,6 +252,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanDocumentDetail dco_decode_scan_document_detail(dynamic raw);
 
   @protected
+  ScanDocumentInfo dco_decode_scan_document_info(dynamic raw);
+
+  @protected
   ScanDrawnInk dco_decode_scan_drawn_ink(dynamic raw);
 
   @protected
@@ -290,6 +300,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanMarking dco_decode_scan_marking(dynamic raw);
 
   @protected
+  ScanMovedDocument dco_decode_scan_moved_document(dynamic raw);
+
+  @protected
   ScanNewPage dco_decode_scan_new_page(dynamic raw);
 
   @protected
@@ -312,6 +325,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPlacement dco_decode_scan_placement(dynamic raw);
+
+  @protected
+  ScanPreviewReading dco_decode_scan_preview_reading(dynamic raw);
 
   @protected
   ScanPrintFile dco_decode_scan_print_file(dynamic raw);
@@ -499,6 +515,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanMarking> sse_decode_list_scan_marking(SseDeserializer deserializer);
 
   @protected
+  List<ScanMovedDocument> sse_decode_list_scan_moved_document(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanNewPage> sse_decode_list_scan_new_page(SseDeserializer deserializer);
 
   @protected
@@ -531,6 +552,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanRefusedItem> sse_decode_list_scan_refused_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ScanRestored> sse_decode_list_scan_restored(
     SseDeserializer deserializer,
   );
 
@@ -639,6 +665,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ScanDocumentInfo sse_decode_scan_document_info(SseDeserializer deserializer);
+
+  @protected
   ScanDrawnInk sse_decode_scan_drawn_ink(SseDeserializer deserializer);
 
   @protected
@@ -688,6 +717,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanMarking sse_decode_scan_marking(SseDeserializer deserializer);
 
   @protected
+  ScanMovedDocument sse_decode_scan_moved_document(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanNewPage sse_decode_scan_new_page(SseDeserializer deserializer);
 
   @protected
@@ -714,6 +748,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPlacement sse_decode_scan_placement(SseDeserializer deserializer);
+
+  @protected
+  ScanPreviewReading sse_decode_scan_preview_reading(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScanPrintFile sse_decode_scan_print_file(SseDeserializer deserializer);
@@ -943,6 +982,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_moved_document(
+    List<ScanMovedDocument> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_new_page(
     List<ScanNewPage> self,
     SseSerializer serializer,
@@ -984,6 +1029,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_scan_refused_item(
     List<ScanRefusedItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_restored(
+    List<ScanRestored> self,
     SseSerializer serializer,
   );
 
@@ -1111,6 +1162,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_scan_document_info(
+    ScanDocumentInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_scan_drawn_ink(ScanDrawnInk self, SseSerializer serializer);
 
   @protected
@@ -1180,6 +1237,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_marking(ScanMarking self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_moved_document(
+    ScanMovedDocument self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_scan_new_page(ScanNewPage self, SseSerializer serializer);
 
   @protected
@@ -1214,6 +1277,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_placement(ScanPlacement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_preview_reading(
+    ScanPreviewReading self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_print_file(ScanPrintFile self, SseSerializer serializer);

@@ -34,8 +34,7 @@ Future<DocumentDetail?> _detail(
 };
 
 Future<void> _pageAction(WidgetTester tester, int page, String action) async {
-  await tester.tap(find.text(l10n.pageLabel(page)).first);
-  await tester.pumpAndSettle();
+  await holdPage(tester, page);
   await tester.ensureVisible(find.text(action));
   await tester.pumpAndSettle();
   await tester.tap(find.text(action));
@@ -67,8 +66,7 @@ void main() {
       final repository = MemoryDocumentRepository();
       final scan = await _scan(repository, 2);
       await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
-      await tester.tap(find.text(l10n.pageLabel(1)).first);
-      await tester.pumpAndSettle();
+      await holdPage(tester, 1);
       expect(find.text(l10n.pageMoveEarlier), findsNothing);
       expect(find.text(l10n.pageMoveLater), findsOneWidget);
     },
@@ -87,19 +85,13 @@ void main() {
     );
   });
 
-  testWidgets('a look pill restyles only the page on show', (tester) async {
+  testWidgets('edit pages opens the review studio on the scan', (tester) async {
     final repository = MemoryDocumentRepository();
     final scan = await _scan(repository, 2);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
-    await tester.tap(find.text(l10n.lookGreyscale));
-    await tester.pumpAndSettle();
-    final pages = (await _detail(repository, scan.id))!.pages;
-    expect(pages.first.look, PageLook.greyscale);
-    expect(pages.last.look, isNot(PageLook.greyscale));
-    expect(
-      find.textContaining(l10n.lookGreyscale.toUpperCase()),
-      findsOneWidget,
-    );
+    await openMore(tester);
+    await chooseInMenu(tester, l10n.documentToolEditPages);
+    expect(find.text(l10n.editingLook), findsOneWidget);
   });
 
   testWidgets('a page size chosen for every page reaches every page', (
@@ -111,7 +103,7 @@ void main() {
     await _pageAction(tester, 1, l10n.pageSizeAction(l10n.pageSizeAutomatic));
     await tester.tap(find.text(l10n.pageSizeIdCard));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.pageSizeEveryPage));
+    await tester.tap(find.text(l10n.editingSizeEveryPage));
     await tester.pumpAndSettle();
     expect((await _detail(repository, scan.id))!.pages.map((p) => p.pageSize), [
       PageSize.idCard,
@@ -124,7 +116,7 @@ void main() {
     final scan = await _scan(repository, 2);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
     await _pageAction(tester, 2, l10n.pageDelete);
-    await tester.tap(find.text(l10n.pageDelete).last);
+    await tester.tap(find.text(l10n.editingDeletePages(1)));
     await tester.pumpAndSettle();
     expect(find.byType(BrickMediaTile), findsOneWidget);
     expect((await _detail(repository, scan.id))!.pages, hasLength(1));
@@ -137,9 +129,7 @@ void main() {
     final scan = await _scan(repository, 1);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
     await _pageAction(tester, 1, l10n.pageDelete);
-    await tester.tap(find.text(l10n.pageDelete).last);
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.documentFailureLastPage), findsOneWidget);
+    expect(find.text(l10n.editingLastPage), findsOneWidget);
     expect(find.byType(BrickMediaTile), findsOneWidget);
   });
 
@@ -152,28 +142,30 @@ void main() {
     final context = tester.element(find.byType(BrickScaffold));
     unawaited(GoRouterHelper(context).push(AppRoutes.documentPath(scan.id)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.documentOptions));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.documentDelete));
-    await tester.pumpAndSettle();
+    await openMore(tester);
+    await chooseInMenu(tester, l10n.documentToolDelete);
     await tester.tap(find.text(l10n.documentDelete).last);
     await tester.pumpAndSettle();
     expect(find.text('Lease'), findsNothing);
     expect(await _detail(repository, scan.id), isNull);
   });
 
-  testWidgets('renaming shows the new title', (tester) async {
+  testWidgets('renaming shows the new title and undo restores the old one', (
+    tester,
+  ) async {
     final repository = MemoryDocumentRepository();
     final scan = await _scan(repository, 1);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
-    await tester.tap(find.text(l10n.documentOptions));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.vaultRename));
+    await tester.tap(find.bySemanticsLabel(l10n.documentTitleRename('Lease')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(BrickInput), ' Lease 2026 ');
-    await tester.tap(find.text(l10n.vaultSave));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.documentRenameSave));
     await tester.pumpAndSettle();
     expect(find.text('Lease 2026'), findsOneWidget);
+    await tester.tap(find.text(l10n.documentUndo));
+    await tester.pumpAndSettle();
+    expect(find.text('Lease'), findsOneWidget);
   });
 
   testWidgets('a scan that no longer exists is explained', (tester) async {

@@ -13,7 +13,7 @@ part of 'live_outline.dart';
 final liveOutlineProvider = LiveOutlineProvider._();
 
 final class LiveOutlineProvider
-    extends $NotifierProvider<LiveOutline, OutlineView> {
+    extends $NotifierProvider<LiveOutline, LiveView> {
   LiveOutlineProvider._()
     : super(
         from: null,
@@ -33,27 +33,27 @@ final class LiveOutlineProvider
   LiveOutline create() => LiveOutline();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(OutlineView value) {
+  Override overrideWithValue(LiveView value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<OutlineView>(value),
+      providerOverride: $SyncValueProvider<LiveView>(value),
     );
   }
 }
 
-String _$liveOutlineHash() => r'b85070b808df02ee3a6bdaad0b37098c54a013ec';
+String _$liveOutlineHash() => r'fc7b6270060dccf196911e8618c960a5b2db95ef';
 
-abstract class _$LiveOutline extends $Notifier<OutlineView> {
-  OutlineView build();
+abstract class _$LiveOutline extends $Notifier<LiveView> {
+  LiveView build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<OutlineView, OutlineView>;
+    final ref = this.ref as $Ref<LiveView, LiveView>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<OutlineView, OutlineView>,
-              OutlineView,
+              AnyNotifier<LiveView, LiveView>,
+              LiveView,
               Object?,
               Object?
             >;

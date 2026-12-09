@@ -322,3 +322,44 @@ fn splitting_refuses_a_line_at_the_edge() {
     }
     assert_eq!(engine.get_document(book.document.id.clone()).unwrap().pages.len(), 1);
 }
+
+#[test]
+fn rotating_several_pages_turns_only_those_and_the_inverse_turn_restores_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let detail = document_with(&engine, &dir, 3);
+    let [a, b, c] = <[String; 3]>::try_from(ids(&detail)).unwrap();
+    let id = detail.document.id.clone();
+    let turns = |engine: &ScanEngine| -> Vec<u8> {
+        engine
+            .get_document(id.clone())
+            .unwrap()
+            .pages
+            .iter()
+            .map(|p| p.quarter_turns)
+            .collect()
+    };
+    engine.rotate_pages(id.clone(), vec![a.clone(), c.clone()], 1).unwrap();
+    assert_eq!(turns(&engine), [1, 0, 1]);
+    engine.rotate_pages(id.clone(), vec![a, c], 3).unwrap();
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    assert_eq!(turns(&engine), [0, 0, 0]);
+    assert_eq!(ids(&engine.get_document(id.clone()).unwrap())[1], b);
+}
+
+#[test]
+fn rotating_pages_with_one_foreign_page_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let first = document_with(&engine, &dir, 2);
+    let other = document_with(&engine, &dir, 1);
+    let mut pages = ids(&first);
+    pages.push(other.pages[0].id.clone());
+    assert_eq!(
+        failure_code(engine.rotate_pages(first.document.id.clone(), pages, 1)),
+        "scan.page.not_found"
+    );
+    let after = engine.get_document(first.document.id).unwrap();
+    assert!(after.pages.iter().all(|p| p.quarter_turns == 0));
+}

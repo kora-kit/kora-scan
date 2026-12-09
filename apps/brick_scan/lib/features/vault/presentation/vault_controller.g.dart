@@ -37,7 +37,7 @@ final class VaultControllerProvider
   VaultController create() => VaultController();
 }
 
-String _$vaultControllerHash() => r'1205ebaed9e96f1a7528b09e1e138fc365a20225';
+String _$vaultControllerHash() => r'5a4440e6ca77b647d01afa34ad61e93573fb15d7';
 
 abstract class _$VaultController
     extends $AsyncNotifier<Result<List<ScanFolder>, VaultFailure>> {

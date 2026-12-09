@@ -19,6 +19,20 @@ final class PreviewFrame {
   final int quarterTurns;
 }
 
+final class PreviewReading {
+  const new({
+    this.outline,
+    this.dark = false,
+    this.glare = false,
+    this.blurred = false,
+  });
+
+  final PageCorners? outline;
+  final bool dark;
+  final bool glare;
+  final bool blurred;
+}
+
 PageCorners turnFractions(PageCorners corners, int quarterTurns) {
   var turned = corners;
   for (var i = 0; i < quarterTurns % 4; i++) {

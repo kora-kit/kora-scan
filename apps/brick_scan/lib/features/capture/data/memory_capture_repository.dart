@@ -7,6 +7,7 @@ import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 
 class MemoryCaptureRepository implements CaptureRepository {
@@ -99,16 +100,42 @@ class MemoryCaptureRepository implements CaptureRepository {
 
   final List<({PageSize paper, String front, String? back})> cards = [];
   PageCorners? outline;
+  bool dark = false;
+  bool glare = false;
+  bool blurred = false;
   int framesRead = 0;
   Future<void>? reading;
 
   @override
-  Future<Result<PageCorners?, CaptureFailure>> findOutline(
+  Future<Result<PreviewReading, CaptureFailure>> readPreview(
     PreviewFrame frame,
   ) async {
     framesRead++;
     await reading;
-    return Ok(outline);
+    return Ok(
+      PreviewReading(
+        outline: outline,
+        dark: dark,
+        glare: glare,
+        blurred: blurred,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<List<CapturedPage>, CaptureFailure>> reorder(
+    List<String> fileIds,
+  ) async {
+    final byId = {for (final page in _pending) page.fileId: page};
+    final sorted = [...fileIds]..sort();
+    final held = [...byId.keys]..sort();
+    if (sorted.join('\u0000') != held.join('\u0000')) {
+      return const Err(CaptureNotFound());
+    }
+    _pending
+      ..clear()
+      ..addAll([for (final id in fileIds) byId[id]!]);
+    return Ok(List.unmodifiable(_pending));
   }
 
   @override
@@ -130,12 +157,39 @@ class MemoryCaptureRepository implements CaptureRepository {
     return made;
   }
 
+  final List<({String documentId, List<String> fileIds, PageLook look})> added =
+      [];
+
+  @override
+  Future<Result<String, CaptureFailure>> addToDocument({
+    required String documentId,
+    required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
+  }) async {
+    final ids = [for (final page in pages) page.fileId];
+    if (ids.isEmpty || !ids.every(held.contains)) {
+      return const Err(CaptureNotFound());
+    }
+    _pending.removeWhere((page) => ids.contains(page.fileId));
+    added.add((documentId: documentId, fileIds: ids, look: look));
+    return Ok(documentId);
+  }
+
+  final List<PageLook> looks = [];
+  final List<({Set<int> facing, bool rightFirst, PageSize? size})> shapes = [];
+
   @override
   Future<Result<String, CaptureFailure>> finish({
     required String? folderId,
     required String title,
     required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
+    Set<int> facing = const {},
+    bool rightFirst = false,
+    PageSize? size,
   }) async {
+    looks.add(look);
+    shapes.add((facing: facing, rightFirst: rightFirst, size: size));
     final ids = [for (final page in pages) page.fileId];
     if (ids.isEmpty || !ids.every(held.contains)) {
       return const Err(CaptureNotFound());

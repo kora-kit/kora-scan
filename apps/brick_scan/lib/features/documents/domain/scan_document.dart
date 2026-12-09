@@ -10,5 +10,6 @@ abstract class ScanDocument with _$ScanDocument {
     required String title,
     required int pageCount,
     required DateTime changedAt,
+    DateTime? createdAt,
   }) = _ScanDocument;
 }

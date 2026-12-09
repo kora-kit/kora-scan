@@ -2,6 +2,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/trash/domain/deleted_scan.dart';
 import 'package:brick_scan/features/trash/domain/trash_failure.dart';
 import 'package:brick_scan/features/trash/presentation/trash_controller.dart';
+import 'package:brick_scan/features/trash/presentation/trash_parts.dart';
 import 'package:brick_scan/features/trash/presentation/trash_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -19,6 +20,26 @@ class TrashScreen extends ConsumerStatefulWidget {
 
 class _TrashScreenState extends ConsumerState<TrashScreen> {
   TrashNotice? _notice;
+  Set<String>? _selection;
+
+  void _toggle(String id) {
+    final selection = {...?_selection};
+    if (!selection.remove(id)) selection.add(id);
+    setState(() => _selection = selection);
+  }
+
+  Future<void> _restoreSelected() async {
+    final ids = [...?_selection];
+    if (ids.isEmpty) return;
+    final notice = await ref
+        .read(trashControllerProvider.notifier)
+        .restoreMany(ids);
+    if (!mounted) return;
+    setState(() {
+      _selection = null;
+      _notice = notice;
+    });
+  }
 
   void _show(TrashNotice? notice) {
     if (mounted) setState(() => _notice = notice);
@@ -82,30 +103,57 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         state is BrickLoaded<List<DeletedScan>> && state.value.isNotEmpty;
     return BrickScaffold(
       title: l10n.trashTitle,
+      actions: [
+        if (hasItems)
+          BrickButton(
+            label: _selection == null
+                ? l10n.libraryTrashSelect
+                : l10n.libraryCancel,
+            variant: BrickButtonVariant.quiet,
+            size: BrickButtonSize.small,
+            onPressed: () => setState(
+              () => _selection = _selection == null ? <String>{} : null,
+            ),
+          ),
+      ],
       banner: notice == null
           ? null
           : BrickStatusBanner(
               message: l10n.trashNotice(notice),
-              tone: notice is TrashActionFailed
+              tone: notice is TrashActionFailed || notice is TrashManyFailed
                   ? BrickTone.danger
                   : BrickTone.neutral,
-              icon: notice is TrashActionFailed
+              icon: notice is TrashActionFailed || notice is TrashManyFailed
                   ? Icons.error_outline
                   : Icons.info_outline,
             ),
-      primaryAction: hasItems
+      primaryAction: !hasItems
+          ? null
+          : _selection != null
           ? BrickButton(
+              label: l10n.libraryTrashRestoreSelected(_selection?.length ?? 0),
+              icon: Icons.restore_rounded,
+              expand: true,
+              onPressed: (_selection?.isEmpty ?? true)
+                  ? null
+                  : _restoreSelected,
+            )
+          : BrickButton(
               label: l10n.trashEmptyAction,
               variant: BrickButtonVariant.danger,
               icon: Icons.delete_sweep_outlined,
               expand: true,
               onPressed: _empty,
-            )
-          : null,
+            ),
       body: BrickAsyncView<List<DeletedScan>>(
         state: state,
         isEmpty: (value) => value.isEmpty,
-        data: (_, value) => _DeletedList(items: value, onOpen: _open),
+        data: (_, value) => DeletedList(
+          items: value,
+          selection: _selection,
+          onOpen: _open,
+          onToggle: _toggle,
+        ),
         empty: (_) => BrickEmptyState(
           icon: Icons.delete_outline,
           title: l10n.trashEmptyTitle,
@@ -119,28 +167,6 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
             onPressed: () => ref.invalidate(trashControllerProvider),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _DeletedList extends StatelessWidget {
-  const new({required this.items, required this.onOpen});
-
-  final List<DeletedScan> items;
-  final Future<void> Function(DeletedScan item) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (context, index) => BrickListItem(
-        key: ValueKey(items[index].document.id),
-        icon: Icons.description_outlined,
-        title: items[index].document.title,
-        subtitle: l10n.trashDaysLeft(items[index].daysLeft),
-        onTap: () => onOpen(items[index]),
       ),
     );
   }

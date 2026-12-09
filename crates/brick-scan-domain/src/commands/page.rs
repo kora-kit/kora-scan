@@ -85,6 +85,17 @@ impl Command for RotatePage {
     type Output = Outcome<Page>;
 }
 
+pub struct RotatePages {
+    pub document_id: String,
+    pub page_ids: Vec<String>,
+    pub quarter_turns: u8,
+}
+
+impl Command for RotatePages {
+    const NAME: &'static str = "scan.page.rotate_many";
+    type Output = Outcome<Vec<Page>>;
+}
+
 pub struct ReorderPages {
     pub document_id: String,
     pub page_ids: Vec<String>,
@@ -295,6 +306,34 @@ pub(super) fn rotate_page(context: &ScanContext, command: RotatePage) -> Result<
             params![page.id, turns],
         )?;
         Ok(Ok(()))
+    })
+}
+
+pub(super) fn rotate_pages(context: &ScanContext, command: RotatePages) -> Result<Outcome<Vec<Page>>, CommandError> {
+    if command.page_ids.len() > MAX_PAGES {
+        return Err(CommandError::invalid::<RotatePages>("too many pages"));
+    }
+    context.store.command::<RotatePages, _>(|store| {
+        store.transaction(|tx| {
+            if !document_known(tx, &command.document_id)? {
+                return Ok(Err(Refusal::DocumentNotFound));
+            }
+            let pages = read_pages(tx, &command.document_id)?;
+            let unique: HashSet<&String> = command.page_ids.iter().collect();
+            let chosen: Vec<&Page> = pages.iter().filter(|p| unique.contains(&p.id)).collect();
+            if chosen.len() != unique.len() {
+                return Ok(Err(Refusal::PageNotFound));
+            }
+            for page in chosen {
+                let turns = (page.quarter_turns + command.quarter_turns % 4) % 4;
+                tx.execute(
+                    "UPDATE scan_pages SET quarter_turns = ?2 WHERE id = ?1;",
+                    params![page.id, turns],
+                )?;
+            }
+            touch(tx, &command.document_id)?;
+            Ok(Ok(read_pages(tx, &command.document_id)?))
+        })
     })
 }
 

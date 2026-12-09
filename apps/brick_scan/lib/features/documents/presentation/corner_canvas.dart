@@ -78,6 +78,7 @@ class _CornerCanvasState extends ConsumerState<CornerCanvas> {
                             Corner.values.length],
                       ),
                       size: target,
+                      onStart: _controller.beginChange,
                       onDrag: (delta) =>
                           _controller.moveEdge(corner, delta / scale),
                     ),
@@ -91,7 +92,11 @@ class _CornerCanvasState extends ConsumerState<CornerCanvas> {
                       page.height.toDouble(),
                     ),
                     controller: _controller,
-                    onDragging: (corner) => setState(() => _dragging = corner),
+                    selected: widget.editor.selected,
+                    onDragging: (corner) {
+                      if (corner != null) _controller.beginChange();
+                      setState(() => _dragging = corner);
+                    },
                   ),
                 ],
               ),
@@ -109,6 +114,7 @@ class _CornerHandles extends StatelessWidget {
     required this.scale,
     required this.imageSize,
     required this.controller,
+    required this.selected,
     required this.onDragging,
   });
 
@@ -116,6 +122,7 @@ class _CornerHandles extends StatelessWidget {
   final double scale;
   final Size imageSize;
   final CornerEditorController controller;
+  final Corner? selected;
   final ValueChanged<Corner?> onDragging;
 
   @override
@@ -131,6 +138,9 @@ class _CornerHandles extends StatelessWidget {
               center: corners[corner] * scale,
               position: corners[corner],
               imageSize: imageSize,
+              selected: selected == corner,
+              onTap: () =>
+                  controller.select(selected == corner ? null : corner),
               onDragStart: () => onDragging(corner),
               onDragEnd: () => onDragging(null),
               onDrag: (delta) => controller.moveCorner(
@@ -151,12 +161,14 @@ class _EdgeGrip extends StatelessWidget {
     required this.from,
     required this.to,
     required this.size,
+    required this.onStart,
     required this.onDrag,
   });
 
   final Offset from;
   final Offset to;
   final double size;
+  final VoidCallback onStart;
   final ValueChanged<Offset> onDrag;
 
   @override
@@ -170,6 +182,7 @@ class _EdgeGrip extends StatelessWidget {
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          onPanStart: (_) => onStart(),
           onPanUpdate: (details) => onDrag(details.delta),
         ),
       ),

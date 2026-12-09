@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
+import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
@@ -26,21 +27,25 @@ Future<(MemoryDocumentRepository, String)> _card({CardBack? back}) async {
 }
 
 Future<void> _openActions(WidgetTester tester) async {
-  await tester.tap(find.text(l10n.pageLabel(1)).first);
-  await tester.pumpAndSettle();
+  await holdPage(tester, 1);
 }
 
 void main() {
-  testWidgets('a card page offers each side and no size or split', (
-    tester,
-  ) async {
+  testWidgets('a card page offers each side and lists size and split with '
+      'the reason they do not apply', (tester) async {
     final (repository, document) = await _card(back: _back);
     await pumpAt(tester, repository, AppRoutes.documentPath(document));
     await _openActions(tester);
     expect(find.text(l10n.pageAdjustFrontCorners), findsOneWidget);
     expect(find.text(l10n.pageAdjustBackCorners), findsOneWidget);
     expect(find.text(l10n.facingSplitAction), findsNothing);
-    expect(find.textContaining(l10n.pageSizeAction('')), findsNothing);
+    final split = find.text(l10n.editingNotForCard(l10n.facingSplitAction));
+    await tester.ensureVisible(split);
+    await tester.pumpAndSettle();
+    await tester.tap(split);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.editingNotForCardReason), findsOneWidget);
+    expect(find.byType(FacingSplitScreen), findsNothing);
   });
 
   testWidgets('a card without a back offers only the front', (tester) async {

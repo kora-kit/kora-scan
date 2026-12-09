@@ -167,11 +167,15 @@ void main() {
     expect(_corners(tester, opened), _detected);
   });
 
-  testWidgets('with nothing detected only the whole picture is offered', (
+  testWidgets('with nothing detected, reset is unavailable and says why', (
     tester,
   ) async {
     await _open(tester, detected: null);
-    expect(find.text(l10n.cornerResetDetected), findsNothing);
+    final reset = tester.widget<BrickRoundButton>(
+      find.widgetWithText(BrickRoundButton, l10n.cornerResetDetected),
+    );
+    expect(reset.onPressed, isNull);
+    expect(find.text(l10n.editingNoEdges), findsOneWidget);
     expect(find.text(l10n.cornerWholeImage), findsOneWidget);
   });
 

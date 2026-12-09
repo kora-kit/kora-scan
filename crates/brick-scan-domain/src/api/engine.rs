@@ -5,7 +5,10 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::api::document_info::ScanDocumentInfo;
 use crate::api::types::ScanFoundLine;
+use crate::api::types::ScanMovedDocument;
+use crate::api::types::ScanPreviewReading;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
     ScanPrintFile, ScanRedactionBox, ScanRestored,
@@ -24,10 +27,11 @@ use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
     MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, ReadCodes, Refusal, RenameDocument, RenameFolder,
-    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetBackCorners, SetCorners, SetLook,
-    SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
+    RenderOriginal, RenderPage, ReorderPages, RotatePage, RotatePages, ScanContext, SetBackCorners, SetCorners,
+    SetLook, SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
+use crate::commands::{AddToDocument, ReorderCaptures};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -35,12 +39,14 @@ use crate::commands::{CheckPhoto, ForgetPhotos, KnownPhotos, MarkPhotos, PhotoMa
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{Flatten, FlattenTarget, GetErase, PreviewErase, PreviewFlatten, SetErase};
+use crate::commands::{GetDocumentInfo, RerecogniseText};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
+use crate::{DeleteDocuments, MoveDocuments, RestoreDocuments};
 
 const FILES_FOLDER: &str = "scan-files";
 
@@ -228,6 +234,20 @@ impl ScanEngine {
         Ok(self.outcome(RotatePage { page_id, quarter_turns })?.into())
     }
 
+    pub fn rotate_pages(
+        &self,
+        document_id: String,
+        page_ids: Vec<String>,
+        quarter_turns: u8,
+    ) -> Result<Vec<ScanPage>, ScanFailure> {
+        let pages = self.outcome(RotatePages {
+            document_id,
+            page_ids,
+            quarter_turns,
+        })?;
+        Ok(pages.into_iter().map(ScanPage::from).collect())
+    }
+
     pub fn reorder_pages(&self, document_id: String, page_ids: Vec<String>) -> Result<Vec<ScanPage>, ScanFailure> {
         let pages = self.outcome(ReorderPages { document_id, page_ids })?;
         Ok(pages.into_iter().map(ScanPage::from).collect())
@@ -268,7 +288,7 @@ impl ScanEngine {
         width: u32,
         height: u32,
         row_stride: u32,
-    ) -> Result<Option<ScanCorners>, ScanFailure> {
+    ) -> Result<ScanPreviewReading, ScanFailure> {
         Ok(self
             .engine
             .dispatch(FindOutline {
@@ -277,7 +297,7 @@ impl ScanEngine {
                 height,
                 row_stride,
             })?
-            .map(ScanCorners::from))
+            .into())
     }
 
     pub fn add_capture(
@@ -310,6 +330,26 @@ impl ScanEngine {
 
     pub fn discard_captures(&self, file_ids: Vec<String>) -> Result<(), ScanFailure> {
         self.outcome(DiscardCaptures { file_ids })
+    }
+
+    pub fn add_captures_to_document(
+        &self,
+        document_id: String,
+        pages: Vec<ScanNewPage>,
+    ) -> Result<ScanDocument, ScanFailure> {
+        let pages = pages
+            .into_iter()
+            .map(NewPage::try_from)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(self.outcome(AddToDocument { document_id, pages })?.into())
+    }
+
+    pub fn reorder_captures(&self, file_ids: Vec<String>) -> Result<Vec<ScanPendingCapture>, ScanFailure> {
+        Ok(self
+            .outcome(ReorderCaptures { file_ids })?
+            .into_iter()
+            .map(ScanPendingCapture::from)
+            .collect())
     }
 
     #[frb(sync)]
@@ -655,6 +695,29 @@ impl ScanEngine {
             .collect())
     }
 
+    pub fn document_info(&self, document_id: String) -> Result<ScanDocumentInfo, ScanFailure> {
+        Ok(self.outcome(GetDocumentInfo { document_id })?.into())
+    }
+
+    pub fn rerecognise_text(
+        &self,
+        ticket: u64,
+        document_id: String,
+        languages: Vec<String>,
+    ) -> Result<Vec<ScanPageTextState>, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            Ok(self
+                .outcome(RerecogniseText {
+                    document_id,
+                    languages,
+                    job,
+                })?
+                .into_iter()
+                .map(Into::into)
+                .collect())
+        })
+    }
+
     pub fn add_stroke(
         &self,
         page_id: String,
@@ -880,6 +943,30 @@ impl ScanEngine {
 
     pub fn purge_deleted(&self, id: Option<String>) -> Result<u32, ScanFailure> {
         self.outcome(PurgeDeleted { id })
+    }
+
+    pub fn move_documents(
+        &self,
+        ids: Vec<String>,
+        folder_id: Option<String>,
+    ) -> Result<Vec<ScanMovedDocument>, ScanFailure> {
+        Ok(self
+            .outcome(MoveDocuments { ids, folder_id })?
+            .into_iter()
+            .map(ScanMovedDocument::from)
+            .collect())
+    }
+
+    pub fn delete_documents(&self, ids: Vec<String>) -> Result<u32, ScanFailure> {
+        self.outcome(DeleteDocuments { ids })
+    }
+
+    pub fn restore_documents(&self, ids: Vec<String>) -> Result<Vec<ScanRestored>, ScanFailure> {
+        Ok(self
+            .outcome(RestoreDocuments { ids })?
+            .into_iter()
+            .map(ScanRestored::from)
+            .collect())
     }
 
     fn with_ticket<T>(

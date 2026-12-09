@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'document_info.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -18,6 +19,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String path,
     String? folderId,
     String? replacing,
+  });
+
+  Future<ScanDocument> addCapturesToDocument({
+    required String documentId,
+    required List<ScanNewPage> pages,
   });
 
   Future<ScanMarking> addNote({
@@ -78,6 +84,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<void> deleteDocument({required String id});
 
+  Future<int> deleteDocuments({required List<String> ids});
+
   Future<void> deleteFolder({
     required String id,
     required bool deleteDocuments,
@@ -97,6 +105,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanCorners?> detectEdges({required String pageId});
 
   Future<void> discardCaptures({required List<String> fileIds});
+
+  Future<ScanDocumentInfo> documentInfo({required String documentId});
 
   Future<List<ScanEraseStroke>> eraseStrokes({required String pageId});
 
@@ -137,7 +147,7 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required bool withImages,
   });
 
-  Future<ScanCorners?> findOutline({
+  Future<ScanPreviewReading> findOutline({
     required List<int> luma,
     required int width,
     required int height,
@@ -208,6 +218,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<ScanDocument> moveDocument({required String id, String? folderId});
+
+  Future<List<ScanMovedDocument>> moveDocuments({
+    required List<String> ids,
+    String? folderId,
+  });
 
   BigInt newTicket();
 
@@ -313,12 +328,24 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<Uint8List> renderSignature({required String id});
 
+  Future<List<ScanPendingCapture>> reorderCaptures({
+    required List<String> fileIds,
+  });
+
   Future<List<ScanPage>> reorderPages({
     required String documentId,
     required List<String> pageIds,
   });
 
+  Future<List<ScanPageTextState>> rerecogniseText({
+    required BigInt ticket,
+    required String documentId,
+    required List<String> languages,
+  });
+
   Future<ScanRestored> restoreDeleted({required String id});
+
+  Future<List<ScanRestored>> restoreDocuments({required List<String> ids});
 
   Future<List<ScanPageTextState>> resumeText({
     required BigInt ticket,
@@ -330,6 +357,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanPage> rotatePage({
     required String pageId,
+    required int quarterTurns,
+  });
+
+  Future<List<ScanPage>> rotatePages({
+    required String documentId,
+    required List<String> pageIds,
     required int quarterTurns,
   });
 

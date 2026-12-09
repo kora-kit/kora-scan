@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ScanDocument {
 
- String get id; String? get folderId; String get title; int get pageCount; DateTime get changedAt;
+ String get id; String? get folderId; String get title; int get pageCount; DateTime get changedAt; DateTime? get createdAt;
 /// Create a copy of ScanDocument
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ScanDocumentCopyWith<ScanDocument> get copyWith => _$ScanDocumentCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as ScanDocument;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScanDocument&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.changedAt, _this.changedAt) || other.changedAt == _this.changedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScanDocument&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.changedAt, _this.changedAt) || other.changedAt == _this.changedAt)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ScanDocument;
-  return Object.hash(runtimeType,_this.id,_this.folderId,_this.title,_this.pageCount,_this.changedAt);
+  return Object.hash(runtimeType,_this.id,_this.folderId,_this.title,_this.pageCount,_this.changedAt,_this.createdAt);
 }
 
 @override
 String toString() {
   final _this = this as ScanDocument;
-  return 'ScanDocument(id: ${_this.id}, folderId: ${_this.folderId}, title: ${_this.title}, pageCount: ${_this.pageCount}, changedAt: ${_this.changedAt})';
+  return 'ScanDocument(id: ${_this.id}, folderId: ${_this.folderId}, title: ${_this.title}, pageCount: ${_this.pageCount}, changedAt: ${_this.changedAt}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ScanDocumentCopyWith<$Res>  {
   factory $ScanDocumentCopyWith(ScanDocument value, $Res Function(ScanDocument) _then) = _$ScanDocumentCopyWithImpl;
 @useResult
 $Res call({
- String id, String? folderId, String title, int pageCount, DateTime changedAt
+ String id, String? folderId, String title, int pageCount, DateTime changedAt, DateTime? createdAt
 });
 
 
@@ -68,14 +68,15 @@ class _$ScanDocumentCopyWithImpl<$Res>
 
 /// Create a copy of ScanDocument
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? folderId = freezed,Object? title = null,Object? pageCount = null,Object? changedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? folderId = freezed,Object? title = null,Object? pageCount = null,Object? changedAt = null,Object? createdAt = freezed,}) {
   return _then(ScanDocument(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,folderId: freezed == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
 as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,pageCount: null == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
 as int,changedAt: null == changedAt ? _self.changedAt : changedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? folderId,  String title,  int pageCount,  DateTime changedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? folderId,  String title,  int pageCount,  DateTime changedAt,  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScanDocument() when $default != null:
-return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.changedAt);case _:
+return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.changedAt,_that.createdAt);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.change
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? folderId,  String title,  int pageCount,  DateTime changedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? folderId,  String title,  int pageCount,  DateTime changedAt,  DateTime? createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _ScanDocument():
-return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.changedAt);case _:
+return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.changedAt,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.change
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? folderId,  String title,  int pageCount,  DateTime changedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? folderId,  String title,  int pageCount,  DateTime changedAt,  DateTime? createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ScanDocument() when $default != null:
-return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.changedAt);case _:
+return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.changedAt,_that.createdAt);case _:
   return null;
 
 }
@@ -216,7 +217,7 @@ return $default(_that.id,_that.folderId,_that.title,_that.pageCount,_that.change
 
 
 class _ScanDocument implements ScanDocument {
-  const _ScanDocument({required this.id, required this.folderId, required this.title, required this.pageCount, required this.changedAt});
+  const _ScanDocument({required this.id, required this.folderId, required this.title, required this.pageCount, required this.changedAt, this.createdAt});
   
 
 @override final  String id;
@@ -224,6 +225,7 @@ class _ScanDocument implements ScanDocument {
 @override final  String title;
 @override final  int pageCount;
 @override final  DateTime changedAt;
+@override final  DateTime? createdAt;
 
 /// Create a copy of ScanDocument
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +237,18 @@ _$ScanDocumentCopyWith<_ScanDocument> get copyWith => __$ScanDocumentCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScanDocument&&(identical(other.id, id) || other.id == id)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.title, title) || other.title == title)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.changedAt, changedAt) || other.changedAt == changedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScanDocument&&(identical(other.id, id) || other.id == id)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.title, title) || other.title == title)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.changedAt, changedAt) || other.changedAt == changedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,folderId,title,pageCount,changedAt);
+    return Object.hash(runtimeType,id,folderId,title,pageCount,changedAt,createdAt);
 }
 
 @override
 String toString() {
-    return 'ScanDocument(id: $id, folderId: $folderId, title: $title, pageCount: $pageCount, changedAt: $changedAt)';
+    return 'ScanDocument(id: $id, folderId: $folderId, title: $title, pageCount: $pageCount, changedAt: $changedAt, createdAt: $createdAt)';
 }
 
 
@@ -257,7 +259,7 @@ abstract mixin class _$ScanDocumentCopyWith<$Res> implements $ScanDocumentCopyWi
   factory _$ScanDocumentCopyWith(_ScanDocument value, $Res Function(_ScanDocument) _then) = __$ScanDocumentCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? folderId, String title, int pageCount, DateTime changedAt
+ String id, String? folderId, String title, int pageCount, DateTime changedAt, DateTime? createdAt
 });
 
 
@@ -274,14 +276,15 @@ class __$ScanDocumentCopyWithImpl<$Res>
 
 /// Create a copy of ScanDocument
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? folderId = freezed,Object? title = null,Object? pageCount = null,Object? changedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? folderId = freezed,Object? title = null,Object? pageCount = null,Object? changedAt = null,Object? createdAt = freezed,}) {
   return _then(_ScanDocument(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,folderId: freezed == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
 as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,pageCount: null == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
 as int,changedAt: null == changedAt ? _self.changedAt : changedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
