@@ -15,6 +15,10 @@ pub enum Refusal {
     TooManyPages,
     NotAPermutation,
     LastPage,
+    Busy,
+    UnknownPaper,
+    ExportFailed,
+    TicketUnknown,
 }
 
 impl Refusal {
@@ -34,6 +38,10 @@ impl Refusal {
             Self::TooManyPages => "scan.document.too_many_pages",
             Self::NotAPermutation => "scan.page.order_not_permutation",
             Self::LastPage => "scan.page.last_page",
+            Self::Busy => "scan.job.busy",
+            Self::UnknownPaper => "scan.pdf.unknown_paper",
+            Self::ExportFailed => "scan.export.write_failed",
+            Self::TicketUnknown => "scan.job.unknown_ticket",
         }
     }
 }

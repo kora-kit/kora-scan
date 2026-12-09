@@ -1,13 +1,14 @@
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
+import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _DocumentAction { rename, delete }
+enum _DocumentAction { exportPdf, rename, delete }
 
 Future<void> showDocumentActions(
   BuildContext context,
@@ -19,6 +20,11 @@ Future<void> showDocumentActions(
     context: context,
     title: document.title,
     actions: [
+      BrickSheetAction(
+        value: _DocumentAction.exportPdf,
+        label: l10n.exportPdfMenu,
+        icon: Icons.picture_as_pdf_outlined,
+      ),
       BrickSheetAction(
         value: _DocumentAction.rename,
         label: l10n.vaultRename,
@@ -34,6 +40,8 @@ Future<void> showDocumentActions(
   );
   if (action == null || !context.mounted) return;
   switch (action) {
+    case _DocumentAction.exportPdf:
+      await ExportSheet.show(context, document);
     case _DocumentAction.rename:
       await DocumentTitleSheet.show(context, document);
     case _DocumentAction.delete:

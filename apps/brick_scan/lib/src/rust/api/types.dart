@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanCorners {
   final double topLeftX;
@@ -118,6 +118,30 @@ class ScanDocumentDetail {
           pages == other.pages;
 }
 
+class ScanExportedFile {
+  final String path;
+  final int pageCount;
+  final BigInt byteSize;
+
+  const ScanExportedFile({
+    required this.path,
+    required this.pageCount,
+    required this.byteSize,
+  });
+
+  @override
+  int get hashCode => path.hashCode ^ pageCount.hashCode ^ byteSize.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanExportedFile &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          pageCount == other.pageCount &&
+          byteSize == other.byteSize;
+}
+
 class ScanFailure implements FrbException {
   final String code;
   final String message;
@@ -186,6 +210,24 @@ class ScanImportedImage {
           width == other.width &&
           height == other.height &&
           detected == other.detected;
+}
+
+class ScanJobProgress {
+  final BigInt done;
+  final BigInt total;
+
+  const ScanJobProgress({required this.done, required this.total});
+
+  @override
+  int get hashCode => done.hashCode ^ total.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanJobProgress &&
+          runtimeType == other.runtimeType &&
+          done == other.done &&
+          total == other.total;
 }
 
 class ScanNewPage {

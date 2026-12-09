@@ -418,4 +418,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureReview => 'Review';
+
+  @override
+  String get exportPdfMenu => 'Export as PDF';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get exportPaperA4 => 'A4';
+
+  @override
+  String get exportPaperLetter => 'US Letter';
+
+  @override
+  String get exportPaperFit => 'Fit to page';
+
+  @override
+  String get exportPdfAction => 'Export and share';
+
+  @override
+  String get exportPreparing => 'Preparing the PDF';
+
+  @override
+  String exportPagesDone(int done, int total) {
+    return '$done of $total pages';
+  }
+
+  @override
+  String get exportCancel => 'Stop';
+
+  @override
+  String get exportFailureCancelled => 'The export was stopped.';
+
+  @override
+  String get exportFailureBusy => 'This document is already being exported.';
+
+  @override
+  String get exportFailureMissing => 'This document no longer exists.';
+
+  @override
+  String get exportFailureUnreadable =>
+      'A page could not be read, so nothing was exported.';
+
+  @override
+  String get exportFailureNotWritten =>
+      'The PDF could not be saved. Check that there is free space and try again.';
+
+  @override
+  String exportFailureUnexpected(String code) {
+    return 'Something went wrong ($code).';
+  }
 }

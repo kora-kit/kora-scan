@@ -2,7 +2,7 @@ use brick_engine::EngineError;
 use brick_scan_imaging::{Look, Point, Quad};
 
 use crate::commands::{
-    Document, DocumentDetail, DocumentKind, Folder, ImportedImage, NewPage, Page, PendingCapture, Refusal,
+    Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportedImage, NewPage, Page, PendingCapture, Refusal,
 };
 
 #[derive(Debug, Clone)]
@@ -233,4 +233,27 @@ impl From<DocumentDetail> for ScanDocumentDetail {
             pages: detail.pages.into_iter().map(ScanPage::from).collect(),
         }
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanExportedFile {
+    pub path: String,
+    pub page_count: u32,
+    pub byte_size: u64,
+}
+
+impl From<ExportedFile> for ScanExportedFile {
+    fn from(file: ExportedFile) -> Self {
+        Self {
+            path: file.path,
+            page_count: file.page_count,
+            byte_size: file.byte_size,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ScanJobProgress {
+    pub done: u64,
+    pub total: u64,
 }

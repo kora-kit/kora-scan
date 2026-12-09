@@ -1,6 +1,7 @@
 mod capture;
 mod context;
 mod document;
+mod export;
 mod files;
 mod folder;
 mod import;
@@ -18,6 +19,7 @@ pub use document::{
     CreateDocument, DeleteDocument, Document, DocumentDetail, DocumentKind, GetDocument, ListDocuments, MAX_PAGES,
     MAX_TITLE_CHARS, MoveDocument, NewPage, Page, RenameDocument,
 };
+pub use export::{ExportPdf, ExportedFile};
 pub use files::SweepFiles;
 pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
@@ -68,6 +70,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderOriginal| page::render_original(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DetectEdges| page::detect_edges(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ExportPdf| export::export_pdf(&c, command))?;
     let c = context.clone();
     bus.register(move |command: AddCapture| capture::add_capture(&c, command))?;
     let c = context.clone();

@@ -1,0 +1,90 @@
+import 'dart:io';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
+import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/export/data/bridge_export_repository.dart';
+import 'package:brick_scan/features/export/domain/export_failure.dart';
+import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
+import 'package:brick_scan/src/rust/frb_generated.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _libraryPath() {
+  final name = Platform.isMacOS
+      ? 'libbrick_scan_domain.dylib'
+      : Platform.isWindows
+      ? 'brick_scan_domain.dll'
+      : 'libbrick_scan_domain.so';
+  return '../../target/debug/$name';
+}
+
+void main() {
+  late Directory directory;
+  late BridgeExportRepository exports;
+  late String documentId;
+
+  setUpAll(() async {
+    await RustLib.init(externalLibrary: ExternalLibrary.open(_libraryPath()));
+  });
+
+  setUp(() async {
+    directory = Directory.systemTemp.createTempSync('brick_scan_export');
+    final engine = ScanEngine.open(
+      databasePath: '${directory.path}/scan.db',
+      key: List.filled(32, 7),
+    );
+    final images = [
+      for (final name in ['a', 'b'])
+        (File(
+          '${directory.path}/$name.png',
+        )..writeAsBytesSync(MemoryDocumentRepository.blankPage)).path,
+    ];
+    final created = await BridgeDocumentRepository(() => engine)
+        .createFromImages(folderId: null, title: 'Lease', imagePaths: images);
+    documentId = switch (created) {
+      Ok<ScanDocument, DocumentFailure>(:final value) => value.id,
+      Err(:final failure) => throw StateError('$failure'),
+    };
+    exports = BridgeExportRepository(() => engine);
+  });
+
+  tearDown(() => directory.deleteSync(recursive: true));
+
+  test('an exported PDF is written with one page per page', () async {
+    final out = '${directory.path}/lease.pdf';
+    final result = await exports.exportPdf(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      paper: ExportPaper.a4,
+      destination: out,
+    );
+    expect(result, isA<Ok<int, ExportFailure>>());
+    expect((result as Ok<int, ExportFailure>).value, 2);
+    expect(String.fromCharCodes(File(out).readAsBytesSync().take(5)), '%PDF-');
+  });
+
+  test('a stopped export reports cancelled and writes nothing', () async {
+    final out = '${directory.path}/lease.pdf';
+    final ticket = await exports.newTicket();
+    await exports.cancel(ticket);
+    final result = await exports.exportPdf(
+      ticket: ticket,
+      documentId: documentId,
+      paper: ExportPaper.a4,
+      destination: out,
+    );
+    expect(
+      result,
+      isA<Err<int, ExportFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<ExportCancelled>(),
+      ),
+    );
+    expect(File(out).existsSync(), isFalse);
+  });
+}

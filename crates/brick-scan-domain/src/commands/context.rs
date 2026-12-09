@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use brick_engine::files::FileStore;
@@ -9,6 +9,7 @@ pub struct ScanContext {
     pub store: SharedStore,
     pub files: FileStore,
     unclaimed: Arc<Mutex<HashMap<String, (u32, u32)>>>,
+    working: Arc<Mutex<HashSet<(&'static str, String)>>>,
 }
 
 impl ScanContext {
@@ -17,6 +18,7 @@ impl ScanContext {
             store,
             files,
             unclaimed: Arc::default(),
+            working: Arc::default(),
         }
     }
 
@@ -46,5 +48,31 @@ impl ScanContext {
             unclaimed.remove(id);
         }
         Ok(())
+    }
+
+    pub(super) fn begin_work<C: Command>(&self, target: &str) -> Result<Option<Work>, CommandError> {
+        let key = (C::NAME, target.to_owned());
+        let inserted = self
+            .working
+            .lock()
+            .map_err(|_| CommandError::failed::<C>("the work list is unavailable"))?
+            .insert(key.clone());
+        Ok(inserted.then(|| Work {
+            working: Arc::clone(&self.working),
+            key,
+        }))
+    }
+}
+
+pub(super) struct Work {
+    working: Arc<Mutex<HashSet<(&'static str, String)>>>,
+    key: (&'static str, String),
+}
+
+impl Drop for Work {
+    fn drop(&mut self) {
+        if let Ok(mut working) = self.working.lock() {
+            working.remove(&self.key);
+        }
     }
 }

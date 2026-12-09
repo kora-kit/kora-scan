@@ -19,6 +19,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     String? replacing,
   });
 
+  bool cancelTicket({required BigInt ticket});
+
   List<String> commandNames();
 
   static String? cornerProblem({
@@ -63,6 +65,13 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<void> discardCaptures({required List<String> fileIds});
 
+  Future<ScanExportedFile> exportPdf({
+    required BigInt ticket,
+    required String documentId,
+    required String paper,
+    required String destination,
+  });
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportedImage> importImage({required String path});
@@ -72,6 +81,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<List<ScanFolder>> listFolders();
 
   Future<ScanDocument> moveDocument({required String id, String? folderId});
+
+  BigInt newTicket();
 
   static Future<ScanEngine> open({
     required String databasePath,
@@ -115,4 +126,6 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});
 
   Future<ScanPage> setLook({required String pageId, required String look});
+
+  ScanJobProgress? ticketProgress({required BigInt ticket});
 }

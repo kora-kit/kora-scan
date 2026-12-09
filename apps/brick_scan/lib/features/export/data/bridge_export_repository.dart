@@ -1,0 +1,61 @@
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/export/domain/export_failure.dart';
+import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_repository.dart';
+import 'package:brick_scan/src/rust/api/engine.dart' as rust;
+import 'package:brick_scan/src/rust/api/types.dart' as rust;
+
+const _pollEvery = Duration(milliseconds: 150);
+
+class BridgeExportRepository implements ExportRepository {
+  const new(this._engine);
+
+  final Future<rust.ScanEngine> Function() _engine;
+
+  @override
+  Future<int> newTicket() async => (await _engine()).newTicket().toInt();
+
+  @override
+  Stream<ExportProgress> watch(int ticket) async* {
+    final engine = await _engine();
+    await for (final _ in Stream<void>.periodic(_pollEvery)) {
+      final step = engine.ticketProgress(ticket: BigInt.from(ticket));
+      if (step == null) return;
+      yield (done: step.done.toInt(), total: step.total.toInt());
+    }
+  }
+
+  @override
+  Future<void> cancel(int ticket) async {
+    (await _engine()).cancelTicket(ticket: BigInt.from(ticket));
+  }
+
+  @override
+  Future<Result<int, ExportFailure>> exportPdf({
+    required int ticket,
+    required String documentId,
+    required ExportPaper paper,
+    required String destination,
+  }) async {
+    try {
+      final file = await (await _engine()).exportPdf(
+        ticket: BigInt.from(ticket),
+        documentId: documentId,
+        paper: paper.code,
+        destination: destination,
+      );
+      return Ok(file.pageCount);
+    } on rust.ScanFailure catch (failure) {
+      return Err(switch (failure.code) {
+        'command.cancelled' => const ExportCancelled(),
+        'scan.job.busy' => const ExportBusy(),
+        'scan.document.not_found' => const ExportDocumentMissing(),
+        'scan.image.not_found' ||
+        'scan.image.damaged' ||
+        'scan.page.invalid_corners' => const ExportPageUnreadable(),
+        'scan.export.write_failed' => const ExportNotWritten(),
+        final code => ExportUnexpected(code),
+      });
+    }
+  }
+}

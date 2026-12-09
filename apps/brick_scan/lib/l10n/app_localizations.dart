@@ -777,6 +777,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get captureReview;
+
+  /// No description provided for @exportPdfMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get exportPdfMenu;
+
+  /// No description provided for @exportPdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get exportPdfTitle;
+
+  /// No description provided for @exportPaperA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4'**
+  String get exportPaperA4;
+
+  /// No description provided for @exportPaperLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'US Letter'**
+  String get exportPaperLetter;
+
+  /// No description provided for @exportPaperFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to page'**
+  String get exportPaperFit;
+
+  /// No description provided for @exportPdfAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and share'**
+  String get exportPdfAction;
+
+  /// No description provided for @exportPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the PDF'**
+  String get exportPreparing;
+
+  /// No description provided for @exportPagesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} pages'**
+  String exportPagesDone(int done, int total);
+
+  /// No description provided for @exportCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get exportCancel;
+
+  /// No description provided for @exportFailureCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The export was stopped.'**
+  String get exportFailureCancelled;
+
+  /// No description provided for @exportFailureBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is already being exported.'**
+  String get exportFailureBusy;
+
+  /// No description provided for @exportFailureMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This document no longer exists.'**
+  String get exportFailureMissing;
+
+  /// No description provided for @exportFailureUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A page could not be read, so nothing was exported.'**
+  String get exportFailureUnreadable;
+
+  /// No description provided for @exportFailureNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF could not be saved. Check that there is free space and try again.'**
+  String get exportFailureNotWritten;
+
+  /// No description provided for @exportFailureUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String exportFailureUnexpected(String code);
 }
 
 class _AppLocalizationsDelegate

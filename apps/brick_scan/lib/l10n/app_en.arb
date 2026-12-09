@@ -219,5 +219,37 @@
       }
     }
   },
-  "captureReview": "Review"
+  "captureReview": "Review",
+  "exportPdfMenu": "Export as PDF",
+  "exportPdfTitle": "Export as PDF",
+  "exportPaperA4": "A4",
+  "exportPaperLetter": "US Letter",
+  "exportPaperFit": "Fit to page",
+  "exportPdfAction": "Export and share",
+  "exportPreparing": "Preparing the PDF",
+  "exportPagesDone": "{done} of {total} pages",
+  "@exportPagesDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportCancel": "Stop",
+  "exportFailureCancelled": "The export was stopped.",
+  "exportFailureBusy": "This document is already being exported.",
+  "exportFailureMissing": "This document no longer exists.",
+  "exportFailureUnreadable": "A page could not be read, so nothing was exported.",
+  "exportFailureNotWritten": "The PDF could not be saved. Check that there is free space and try again.",
+  "exportFailureUnexpected": "Something went wrong ({code}).",
+  "@exportFailureUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

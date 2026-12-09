@@ -1,0 +1,53 @@
+import 'dart:async';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/export/domain/export_failure.dart';
+import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_repository.dart';
+
+class MemoryExportRepository implements ExportRepository {
+  new({this.pageCount = 1, this.failure});
+
+  final int pageCount;
+  final ExportFailure? failure;
+  final List<({String documentId, ExportPaper paper, String destination})>
+  exports = [];
+  final Set<int> cancelled = {};
+  Completer<void>? gate;
+  final _progress = StreamController<ExportProgress>.broadcast();
+  int _next = 0;
+
+  void report(int done) => _progress.add((done: done, total: pageCount));
+
+  @override
+  Future<int> newTicket() async => ++_next;
+
+  @override
+  Stream<ExportProgress> watch(int ticket) => _progress.stream;
+
+  @override
+  Future<void> cancel(int ticket) async {
+    cancelled.add(ticket);
+    final waiting = gate;
+    if (waiting != null && !waiting.isCompleted) waiting.complete();
+  }
+
+  @override
+  Future<Result<int, ExportFailure>> exportPdf({
+    required int ticket,
+    required String documentId,
+    required ExportPaper paper,
+    required String destination,
+  }) async {
+    await gate?.future;
+    if (cancelled.contains(ticket)) return const Err(ExportCancelled());
+    final refused = failure;
+    if (refused != null) return Err(refused);
+    exports.add((
+      documentId: documentId,
+      paper: paper,
+      destination: destination,
+    ));
+    return Ok(pageCount);
+  }
+}

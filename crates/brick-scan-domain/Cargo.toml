@@ -15,11 +15,13 @@ crate-type = ["lib", "cdylib", "staticlib"]
 brick-engine = { workspace = true, features = ["files"] }
 brick-scan-imaging.workspace = true
 flutter_rust_bridge.workspace = true
+pdf-writer.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
 image.workspace = true
+lopdf.workspace = true
 tempfile.workspace = true
 
 [lints]

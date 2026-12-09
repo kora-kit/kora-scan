@@ -2,6 +2,7 @@
 
 mod capture;
 mod documents;
+mod export;
 mod pages;
 
 use brick_scan_domain::api::engine::ScanEngine;

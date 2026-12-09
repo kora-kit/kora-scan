@@ -1,26 +1,29 @@
 use std::path::Path;
 
 use brick_engine::files::FileStore;
+
 use brick_engine::{Command, Engine, EngineError, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::types::{
-    ScanCorners, ScanDocument, ScanDocumentDetail, ScanFailure, ScanFolder, ScanImportedImage, ScanNewPage, ScanPage,
-    ScanPendingCapture, look_from_code,
+    ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
+    ScanJobProgress, ScanNewPage, ScanPage, ScanPendingCapture, look_from_code,
 };
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
-    FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MoveDocument, NewPage, Outcome,
-    PendingCaptures, PreviewCapture, RenameDocument, RenameFolder, RenderOriginal, RenderPage, ReorderPages,
+    ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MoveDocument, NewPage, Outcome,
+    PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder, RenderOriginal, RenderPage, ReorderPages,
     RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
 };
 use crate::schema::SCAN_SCHEMA;
+use crate::tickets::Tickets;
 
 const FILES_FOLDER: &str = "scan-files";
 
 #[frb(opaque)]
 pub struct ScanEngine {
     engine: Engine,
+    tickets: Tickets,
 }
 
 impl ScanEngine {
@@ -34,7 +37,10 @@ impl ScanEngine {
             .commands(move |bus, store| register(bus, &ScanContext::new(store.clone(), files)))
             .open(database, &key)?;
         engine.dispatch(SweepFiles)?;
-        Ok(Self { engine })
+        Ok(Self {
+            engine,
+            tickets: Tickets::default(),
+        })
     }
 
     fn outcome<C: Command<Output = Outcome<T>>, T>(&self, command: C) -> Result<T, ScanFailure> {
@@ -180,6 +186,47 @@ impl ScanEngine {
 
     pub fn discard_captures(&self, file_ids: Vec<String>) -> Result<(), ScanFailure> {
         self.outcome(DiscardCaptures { file_ids })
+    }
+
+    #[frb(sync)]
+    pub fn new_ticket(&self) -> u64 {
+        self.tickets.issue()
+    }
+
+    #[frb(sync)]
+    pub fn ticket_progress(&self, ticket: u64) -> Option<ScanJobProgress> {
+        self.tickets.progress(ticket).map(|p| ScanJobProgress {
+            done: p.done,
+            total: p.total,
+        })
+    }
+
+    #[frb(sync)]
+    pub fn cancel_ticket(&self, ticket: u64) -> bool {
+        self.tickets.cancel(ticket)
+    }
+
+    pub fn export_pdf(
+        &self,
+        ticket: u64,
+        document_id: String,
+        paper: String,
+        destination: String,
+    ) -> Result<ScanExportedFile, ScanFailure> {
+        let guard = self.engine.begin_job(self.tickets.sink(ticket));
+        let result = if self.tickets.attach(ticket, &guard) {
+            self.outcome(ExportPdf {
+                document_id,
+                paper,
+                destination,
+                job: guard.context(),
+            })
+            .map(ScanExportedFile::from)
+        } else {
+            Err(Refusal::TicketUnknown.into())
+        };
+        self.tickets.close(ticket);
+        result
     }
 
     #[frb(sync)]

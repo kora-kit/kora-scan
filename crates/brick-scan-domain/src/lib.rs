@@ -11,7 +11,9 @@ mod commands;
 )]
 #[rustfmt::skip]
 mod frb_generated;
+pub mod pdf;
 mod schema;
+mod tickets;
 
 pub use commands::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
 pub use commands::{

@@ -286,7 +286,10 @@ pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<
     }
 }
 
-fn load_original<C: Command>(context: &ScanContext, page_id: &str) -> Result<Outcome<(Page, RgbImage)>, CommandError> {
+pub(super) fn load_original<C: Command>(
+    context: &ScanContext,
+    page_id: &str,
+) -> Result<Outcome<(Page, RgbImage)>, CommandError> {
     let stored = context
         .store
         .command::<C, _>(|store| read_page(store.connection(), page_id))?;
