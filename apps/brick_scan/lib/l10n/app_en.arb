@@ -40,7 +40,22 @@
   "documentsEmptyTitle": "No scans here yet",
   "documentsEmptyMessage": "Import photos of documents to keep them encrypted on this device.",
   "documentsImport": "Import images",
-  "documentsDefaultTitle": "New scan",
+  "documentDefaultTitle": "Scan {date} {time}, {count, plural, =1{1 page} other{{count} pages}}",
+  "@documentDefaultTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "documentsPageCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "@documentsPageCount": {
     "placeholders": {
@@ -188,19 +203,6 @@
   "captureKeepAsScan": "Keep as a scan",
   "captureDiscardPages": "Discard pages",
   "captureStay": "Keep scanning",
-  "captureDocumentTitle": "Scan {date} {time}",
-  "@captureDocumentTitle": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "yMMMd"
-      },
-      "time": {
-        "type": "DateTime",
-        "format": "jm"
-      }
-    }
-  },
   "captureFailureUnreadable": "The picture could not be read. Try again.",
   "captureFailureTooLarge": "The picture is too large to keep.",
   "captureFailureCameraStopped": "The camera stopped. Try again.",

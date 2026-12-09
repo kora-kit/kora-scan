@@ -2,6 +2,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -25,7 +26,7 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
   bool _importing = false;
 
   Future<void> _import() async {
-    final title = AppLocalizations.of(context).documentsDefaultTitle;
+    final title = AppLocalizations.of(context).defaultTitle;
     setState(() => _importing = true);
     final failure = await ref
         .read(folderDocumentsControllerProvider(widget.folderId).notifier)

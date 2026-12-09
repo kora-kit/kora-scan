@@ -7,6 +7,7 @@ import 'package:brick_scan/features/capture/presentation/capture_actions.dart';
 import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_failure_text.dart';
 import 'package:brick_scan/features/capture/presentation/capture_tray.dart';
+import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -49,11 +50,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
 
   Future<void> _finish() async {
     final l10n = AppLocalizations.of(context);
-    final started =
-        ref.read(captureControllerProvider(widget.folderId)).startedAt ??
-        DateTime.fromMillisecondsSinceEpoch(0);
+    final capture = ref.read(captureControllerProvider(widget.folderId));
+    final started = capture.startedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
     final result = await _controller.finish(
-      l10n.captureDocumentTitle(started, started),
+      l10n.defaultTitle(started, capture.pages.length),
     );
     if (!mounted) return;
     if (result case Ok(value: final id)) {
@@ -62,7 +62,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   Future<void> _importInstead() async {
-    final title = AppLocalizations.of(context).documentsDefaultTitle;
+    final title = AppLocalizations.of(context).defaultTitle;
     final documents = folderDocumentsControllerProvider(widget.folderId);
     final kept = ref.listenManual(documents, (_, _) {});
     try {

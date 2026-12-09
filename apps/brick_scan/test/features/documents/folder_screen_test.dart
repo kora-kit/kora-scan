@@ -4,6 +4,7 @@ import 'package:brick_scan/features/documents/data/memory_document_repository.da
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
@@ -33,7 +34,7 @@ void main() {
       await pumpAt(tester, repository, _taxes, source: source);
       await tester.tap(find.text(l10n.documentsImport));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.documentsDefaultTitle), findsOneWidget);
+      expect(find.text(l10n.defaultTitle(importedAt, 2)), findsOneWidget);
       expect(find.text(l10n.documentsPageCount(2)), findsOneWidget);
       expect((await _listed(repository, 'folder-1')).single.pageCount, 2);
       expect(await _listed(repository, null), isEmpty);

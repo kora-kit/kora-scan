@@ -1,3 +1,4 @@
+import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
@@ -26,6 +27,8 @@ class FakeImageSource implements PageImageSource {
   @override
   Future<void> discardPicked() async => discarded++;
 }
+
+final importedAt = DateTime.utc(2026, 12, 9, 14, 30);
 
 Future<void> pumpAt(
   WidgetTester tester,
@@ -68,6 +71,7 @@ Future<void> pumpAt(
       overrides: [
         documentRepositoryProvider.overrideWithValue(repository),
         pageImageSourceProvider.overrideWithValue(source ?? FakeImageSource()),
+        clockProvider.overrideWithValue(() => importedAt),
       ],
       child: MaterialApp.router(
         theme: stressed ? BrickTheme.dark() : BrickTheme.light(),

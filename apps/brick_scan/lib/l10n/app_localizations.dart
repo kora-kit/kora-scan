@@ -250,11 +250,11 @@ abstract class AppLocalizations {
   /// **'Import images'**
   String get documentsImport;
 
-  /// No description provided for @documentsDefaultTitle.
+  /// No description provided for @documentDefaultTitle.
   ///
   /// In en, this message translates to:
-  /// **'New scan'**
-  String get documentsDefaultTitle;
+  /// **'Scan {date} {time}, {count, plural, =1{1 page} other{{count} pages}}'**
+  String documentDefaultTitle(DateTime date, DateTime time, int count);
 
   /// No description provided for @documentsPageCount.
   ///
@@ -723,12 +723,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep scanning'**
   String get captureStay;
-
-  /// No description provided for @captureDocumentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan {date} {time}'**
-  String captureDocumentTitle(DateTime date, DateTime time);
 
   /// No description provided for @captureFailureUnreadable.
   ///

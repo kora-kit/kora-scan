@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../documents/harness.dart';
@@ -63,7 +64,7 @@ void main() {
       await tester.pumpAndSettle();
       final scan = world.captures.finished.single;
       expect(scan.fileIds, ['capture-0', 'capture-1', 'capture-2']);
-      expect(scan.title, l10n.captureDocumentTitle(firstShot, firstShot));
+      expect(scan.title, l10n.defaultTitle(firstShot, 3));
       expect(find.text('document-1'), findsOneWidget);
     },
   );

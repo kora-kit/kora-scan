@@ -97,7 +97,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsImport => 'Import images';
 
   @override
-  String get documentsDefaultTitle => 'New scan';
+  String documentDefaultTitle(DateTime date, DateTime time, int count) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat.jm(localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'Scan $dateString $timeString, $_temp0';
+  }
 
   @override
   String documentsPageCount(int count) {
@@ -373,16 +386,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureStay => 'Keep scanning';
-
-  @override
-  String captureDocumentTitle(DateTime date, DateTime time) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-    final intl.DateFormat timeDateFormat = intl.DateFormat.jm(localeName);
-    final String timeString = timeDateFormat.format(time);
-
-    return 'Scan $dateString $timeString';
-  }
 
   @override
   String get captureFailureUnreadable =>

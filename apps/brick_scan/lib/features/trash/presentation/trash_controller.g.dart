@@ -37,7 +37,7 @@ final class TrashControllerProvider
   TrashController create() => TrashController();
 }
 
-String _$trashControllerHash() => r'85e383b3c9bc23857c97a3cfe6c9e3e4ef1e401a';
+String _$trashControllerHash() => r'ad396219f0f525d1c6d40bb801b2645d1dde7118';
 
 abstract class _$TrashController
     extends $AsyncNotifier<Result<List<DeletedScan>, TrashFailure>> {
