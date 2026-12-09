@@ -6,7 +6,7 @@ use crate::ImagingError;
 pub const MAX_TEXT_CHARS: usize = 100;
 pub const TEXT_INK_HEIGHT: u32 = 160;
 const MAX_INK_WIDTH: f32 = 16_000.0;
-const FONT: &[u8] = include_bytes!("../assets/fonts/NotoSans-Regular.ttf");
+pub const STAMP_FONT: &[u8] = include_bytes!("../assets/fonts/NotoSans-Regular.ttf");
 
 pub fn render_text(text: &str, height: u32) -> Result<RgbaImage, ImagingError> {
     let text = text.trim();
@@ -14,7 +14,7 @@ pub fn render_text(text: &str, height: u32) -> Result<RgbaImage, ImagingError> {
     if count == 0 || count > MAX_TEXT_CHARS {
         return Err(ImagingError::BadTextLength);
     }
-    let font = FontRef::try_from_slice(FONT).map_err(|_| ImagingError::Encoding)?;
+    let font = FontRef::try_from_slice(STAMP_FONT).map_err(|_| ImagingError::Encoding)?;
     let height = height.clamp(16, 512);
     let line = f32::from(u16::try_from(height).unwrap_or(512));
     let scaled = font.as_scaled(PxScale::from(line));

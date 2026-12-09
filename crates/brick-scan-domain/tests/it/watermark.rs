@@ -74,4 +74,7 @@ fn a_watermark_the_font_cannot_show_stops_the_export() {
         "scan.export.watermark_text"
     );
     assert!(!out.exists());
+    export(&engine, &document, &out, Some("Копия для Анны"), None).unwrap();
+    let pdf = Document::load(&out).unwrap();
+    assert!(pdf.extract_text(&[2]).unwrap().contains("Копия для Анны"));
 }

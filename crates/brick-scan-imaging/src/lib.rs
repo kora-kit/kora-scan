@@ -35,4 +35,4 @@ pub use rectify::rectify;
 pub use rotate::rotate_quarter_turns;
 pub use size::{PageSize, fit_to_size};
 pub use stamp::stamp;
-pub use text::{MAX_TEXT_CHARS, TEXT_INK_HEIGHT, render_text};
+pub use text::{MAX_TEXT_CHARS, STAMP_FONT, TEXT_INK_HEIGHT, render_text};

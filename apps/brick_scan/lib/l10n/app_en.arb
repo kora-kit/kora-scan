@@ -345,7 +345,7 @@
   "exportWatermark": "Watermark text (optional)",
   "exportWatermarkHint": "For example who this copy is for",
   "exportWatermarkTooLong": "Keep the watermark to 60 characters.",
-  "exportFailureWatermarkText": "The watermark can only use Latin letters, digits and common punctuation for now.",
+  "exportFailureWatermarkText": "The watermark has a character that cannot be drawn yet. Latin, Greek and Cyrillic letters work.",
   "exportFailureCancelled": "The export was stopped.",
   "exportFailureBusy": "This document is already being exported.",
   "exportFailureMissing": "This document no longer exists.",

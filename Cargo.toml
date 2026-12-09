@@ -25,6 +25,7 @@ zip = { version = "9.9", default-features = false, features = ["deflate-flate2-z
 tempfile = "3"
 ab_glyph = "0.2.32"
 pdf-writer = "0.15"
+subsetter = "0.2.6"
 lopdf = { version = "0.48", default-features = false }
 miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
 hayro = { version = "0.10", default-features = false, features = ["embed-fonts"] }

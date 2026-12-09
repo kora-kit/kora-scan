@@ -2,6 +2,7 @@
 
 mod assemble;
 mod error;
+mod markfont;
 mod outline;
 mod protect;
 mod render;

@@ -1231,7 +1231,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportFailureWatermarkText.
   ///
   /// In en, this message translates to:
-  /// **'The watermark can only use Latin letters, digits and common punctuation for now.'**
+  /// **'The watermark has a character that cannot be drawn yet. Latin, Greek and Cyrillic letters work.'**
   String get exportFailureWatermarkText;
 
   /// No description provided for @exportFailureCancelled.

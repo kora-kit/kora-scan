@@ -688,7 +688,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportFailureWatermarkText =>
-      'The watermark can only use Latin letters, digits and common punctuation for now.';
+      'The watermark has a character that cannot be drawn yet. Latin, Greek and Cyrillic letters work.';
 
   @override
   String get exportFailureCancelled => 'The export was stopped.';

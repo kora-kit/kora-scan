@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within};
+use brick_scan_imaging::{RgbImage, STAMP_FONT, encode_jpeg, encode_png, fit_within};
 
 use super::card::render_whole;
 use super::compress::{MIN_TARGET_BYTES, sized_pdf};
@@ -86,7 +86,7 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         Err(refusal) => return Ok(Err(refusal)),
     };
     let bytes = match command.watermark.as_deref() {
-        Some(text) => match watermark(&bytes, text) {
+        Some(text) => match watermark(&bytes, text, STAMP_FONT) {
             Ok(marked) => marked,
             Err(PdfError::UnsupportedText) => return Ok(Err(Refusal::WatermarkText)),
             Err(_) => return Ok(Err(Refusal::ExportFailed)),
