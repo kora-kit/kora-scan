@@ -8216,6 +8216,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Discard 1 document} other{Discard {count} documents}}'**
   String saveScanDiscardAll(int count);
 
+  /// No description provided for @saveScanEachPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save each page as its own document'**
+  String get saveScanEachPage;
+
   /// No description provided for @toolsTitle.
   ///
   /// In en, this message translates to:

@@ -119,6 +119,16 @@ Future<void> pumpEditing(
         ),
       ),
       GoRoute(
+        path: AppRoutes.split,
+        builder: (context, state) => BrickScaffold(
+          title: [
+            'split',
+            ?state.uri.queryParameters[AppRoutes.pagesParameter],
+          ].join('-'),
+          body: const SizedBox(),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.pages,
         builder: (context, state) => PageGridScreen(
           documentId: state.pathParameters[AppRoutes.documentIdParameter]!,

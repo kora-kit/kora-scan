@@ -36,6 +36,9 @@ abstract class SplitState with _$SplitState {
 class SplitController extends _$SplitController {
   @override
   SplitState build(String documentId, String picked) {
+    if (picked == splitEveryPage) {
+      return const SplitState(mode: SplitMode.each);
+    }
     final pages = [for (final page in picked.split(',')) ?int.tryParse(page)];
     if (pages.isEmpty) return const SplitState();
     return SplitState(

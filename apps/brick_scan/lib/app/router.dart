@@ -1,6 +1,7 @@
 import 'package:brick_scan/features/capture/presentation/capture_corner_screen.dart';
 import 'package:brick_scan/features/capture/presentation/capture_pages_screen.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
+import 'package:brick_scan/features/combine/domain/split_plan.dart';
 import 'package:brick_scan/features/combine/presentation/merge_screen.dart';
 import 'package:brick_scan/features/combine/presentation/split_screen.dart';
 import 'package:brick_scan/features/document_view/presentation/page_viewer_screen.dart';
@@ -185,6 +186,11 @@ abstract final class AppRoutes {
     queryParameters: pageNumbers.isEmpty
         ? null
         : {pagesParameter: pageNumbers.join(',')},
+  ).toString();
+
+  static String splitEachLocation(String documentId) => Uri(
+    path: '${documentPath(documentId)}/split-pages',
+    queryParameters: {pagesParameter: splitEveryPage},
   ).toString();
 
   static String redactPath(String documentId) =>

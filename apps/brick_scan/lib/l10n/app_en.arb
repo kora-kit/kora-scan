@@ -3355,6 +3355,7 @@
       }
     }
   },
+  "saveScanEachPage": "Save each page as its own document",
   "toolsTitle": "Tools",
   "toolsSearch": "Find a tool",
   "toolsSearchClear": "Clear",

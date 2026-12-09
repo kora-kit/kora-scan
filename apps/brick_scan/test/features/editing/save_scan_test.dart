@@ -1,5 +1,7 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/combine/domain/split_plan.dart';
+import 'package:brick_scan/features/combine/presentation/split_controller.dart';
 import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
@@ -12,6 +14,7 @@ import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -283,6 +286,30 @@ void main() {
     await _open(tester, world, id);
     await _tapChip(tester, l10n.saveScanAddPages);
     expect(find.text('capture-$id'), findsOneWidget);
+  });
+
+  testWidgets('a scan of several pages offers to save each page as its own '
+      'document, a single page does not', (tester) async {
+    final world = SaveWorld();
+    final single = await scanOf(world.documents, 1);
+    await _open(tester, world, single);
+    expect(find.bySemanticsLabel(l10n.saveScanEachPage), findsNothing);
+    final several = await scanOf(world.documents, 3);
+    await _open(tester, world, several);
+    await _tapChip(tester, l10n.saveScanEachPage);
+    expect(find.text('split-$splitEveryPage'), findsOneWidget);
+  });
+
+  testWidgets('the split step opened for every page starts on one document '
+      'per page', (tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final every = container.read(splitControllerProvider('d', splitEveryPage));
+    expect(every.mode, SplitMode.each);
+    expect(
+      container.read(splitControllerProvider('d', '')).mode,
+      isNot(SplitMode.each),
+    );
   });
 
   testWidgets('the save step fits at double text size, right to left, dark', (

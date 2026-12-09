@@ -5360,6 +5360,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get saveScanEachPage => 'Save each page as its own document';
+
+  @override
   String get toolsTitle => 'Tools';
 
   @override
