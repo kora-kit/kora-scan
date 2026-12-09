@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/presentation/document_controller.d
 import 'package:brick_scan/features/redact/presentation/redact_canvas.dart';
 import 'package:brick_scan/features/redact/presentation/redact_controller.dart';
 import 'package:brick_scan/features/redact/presentation/redact_failure_text.dart';
+import 'package:brick_scan/features/redact/presentation/redact_opening.dart';
 import 'package:brick_scan/features/redact/presentation/redact_toolbar.dart';
 import 'package:brick_scan/features/sign/presentation/signature_library.dart';
 import 'package:brick_scan/features/trash/domain/deleted_scan.dart';
@@ -15,9 +16,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RedactScreen extends ConsumerWidget {
-  const new({required this.documentId, super.key});
+  const new({required this.documentId, this.startPage, super.key});
 
   final String documentId;
+  final String? startPage;
 
   Future<void> _finished(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -55,7 +57,11 @@ class RedactScreen extends ConsumerWidget {
       title: l10n.redactTitle,
       body: detail == null
           ? Center(child: BrickProgress(label: l10n.signLoading))
-          : _RedactBody(detail: detail),
+          : RedactOpening(
+              detail: detail,
+              startPage: startPage,
+              child: _RedactBody(detail: detail),
+            ),
     );
   }
 }

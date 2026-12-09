@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/presentation/document_controller.d
 import 'package:brick_scan/features/sign/presentation/sign_canvas.dart';
 import 'package:brick_scan/features/sign/presentation/sign_controller.dart';
 import 'package:brick_scan/features/sign/presentation/sign_failure_text.dart';
+import 'package:brick_scan/features/sign/presentation/sign_opening.dart';
 import 'package:brick_scan/features/sign/presentation/sign_toolbar.dart';
 import 'package:brick_scan/features/sign/presentation/signature_library.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -14,9 +15,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SignScreen extends ConsumerWidget {
-  const new({required this.documentId, super.key});
+  const new({
+    required this.documentId,
+    this.startPage,
+    this.stamp = false,
+    super.key,
+  });
 
   final String documentId;
+  final String? startPage;
+  final bool stamp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +40,12 @@ class SignScreen extends ConsumerWidget {
       title: l10n.signTitle,
       body: detail == null
           ? Center(child: BrickProgress(label: l10n.signLoading))
-          : _SignBody(detail: detail),
+          : SignOpening(
+              detail: detail,
+              startPage: startPage,
+              stamp: stamp,
+              child: _SignBody(detail: detail),
+            ),
     );
   }
 }

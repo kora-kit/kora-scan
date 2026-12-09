@@ -34,9 +34,13 @@ Future<List<String>> _open(
   WidgetTester tester, {
   required MemorySignRepository sign,
   bool stressed = false,
+  bool onSecondPage = false,
+  bool stamp = false,
 }) async {
   final documents = MemoryDocumentRepository();
   final lease = await _lease(documents);
+  final opened = await documents.getDocument(lease.id);
+  final second = (opened as Ok<DocumentDetail, Object>).value.pages[1].id;
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -50,7 +54,11 @@ Future<List<String>> _open(
       ),
       GoRoute(
         path: '/sign',
-        builder: (_, _) => SignScreen(documentId: lease.id),
+        builder: (_, _) => SignScreen(
+          documentId: lease.id,
+          startPage: onSecondPage ? second : null,
+          stamp: stamp,
+        ),
       ),
     ],
   );
@@ -215,6 +223,26 @@ void main() {
     expect(placed.signatureId, isNull);
     expect(placed.pageId, pages.first);
     expect(placed.left + placed.width, lessThanOrEqualTo(1));
+  });
+
+  testWidgets('opened for a page with a stamp, the stamp lands there', (
+    tester,
+  ) async {
+    final sign = MemorySignRepository();
+    final pages = await _open(
+      tester,
+      sign: sign,
+      onSecondPage: true,
+      stamp: true,
+    );
+    await tester.enterText(find.byType(BrickInput), 'Received');
+    await tester.tap(find.text(_l10n.stampPlace));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signSave));
+    await tester.pumpAndSettle();
+    final placed = sign.placed.single.placements.single;
+    expect(placed.text, 'Received');
+    expect(placed.pageId, pages[1]);
   });
 
   testWidgets('a placed stamp can be turned and is sent turned', (

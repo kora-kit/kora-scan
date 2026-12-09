@@ -44,6 +44,8 @@ abstract final class AppRoutes {
   static const merge = '/merge';
   static const split = '$document/split-pages';
   static const pagesParameter = 'pages';
+  static const pageParameter = 'page';
+  static const stampParameter = 'stamp';
   static const idsParameter = 'ids';
   static const queryParameter = 'q';
   static const documentIdParameter = 'id';
@@ -172,6 +174,8 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.sign,
       builder: (context, state) => SignScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        startPage: state.uri.queryParameters[AppRoutes.pageParameter],
+        stamp: state.uri.queryParameters.containsKey(AppRoutes.stampParameter),
       ),
     ),
     GoRoute(
@@ -198,6 +202,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.redact,
       builder: (context, state) => RedactScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        startPage: state.uri.queryParameters[AppRoutes.pageParameter],
       ),
     ),
     GoRoute(
