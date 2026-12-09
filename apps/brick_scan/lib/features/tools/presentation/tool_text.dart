@@ -17,6 +17,7 @@ extension ToolText on AppLocalizations {
     ScanTool.idCard => toolIdCard,
     ScanTool.book => toolBook,
     ScanTool.businessCard => toolBusinessCard,
+    ScanTool.whiteboard => toolWhiteboard,
     ScanTool.importPictures => toolImportPictures,
     ScanTool.importPdfs => toolImportPdfs,
     ScanTool.textFile => toolTextFile,
@@ -41,6 +42,7 @@ extension ToolText on AppLocalizations {
     ScanTool.idCard => toolIdCardWords,
     ScanTool.book => toolBookWords,
     ScanTool.businessCard => toolBusinessCardWords,
+    ScanTool.whiteboard => toolWhiteboardWords,
     ScanTool.importPictures => toolImportPicturesWords,
     ScanTool.importPdfs => toolImportPdfsWords,
     ScanTool.textFile => toolTextFileWords,
@@ -79,6 +81,7 @@ extension ToolText on AppLocalizations {
     ScanTool.idCard ||
     ScanTool.book ||
     ScanTool.businessCard ||
+    ScanTool.whiteboard ||
     ScanTool.importPictures ||
     ScanTool.importPdfs ||
     ScanTool.lockApp => null,
@@ -97,6 +100,7 @@ extension ToolIcon on ScanTool {
     ScanTool.idCard => Icons.badge_outlined,
     ScanTool.book => Icons.menu_book_outlined,
     ScanTool.businessCard => Icons.contact_mail_outlined,
+    ScanTool.whiteboard => Icons.co_present_outlined,
     ScanTool.importPictures => Icons.add_photo_alternate_outlined,
     ScanTool.importPdfs => Icons.picture_as_pdf_outlined,
     ScanTool.textFile => Icons.article_outlined,

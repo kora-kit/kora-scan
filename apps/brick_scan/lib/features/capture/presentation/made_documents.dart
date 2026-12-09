@@ -2,7 +2,7 @@ part of 'capture_controller.dart';
 
 mixin _MadeDocuments on _Store {
   PageLook get _look =>
-      ref.read(captureSettingsControllerProvider.notifier).current.look;
+      ref.read(captureSettingsControllerProvider.notifier).lookForNewPages;
 
   Future<String?> _makeDocument(
     CapturedPage page,

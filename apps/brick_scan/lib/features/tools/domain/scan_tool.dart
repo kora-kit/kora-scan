@@ -16,6 +16,7 @@ enum ScanTool {
   idCard(ToolGroup.scan, ToolNeed.nothing),
   book(ToolGroup.scan, ToolNeed.nothing),
   businessCard(ToolGroup.scan, ToolNeed.nothing),
+  whiteboard(ToolGroup.scan, ToolNeed.nothing),
   importPictures(ToolGroup.bringIn, ToolNeed.nothing),
   importPdfs(ToolGroup.bringIn, ToolNeed.nothing),
   textFile(ToolGroup.convert, ToolNeed.document),

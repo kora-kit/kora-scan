@@ -3809,5 +3809,8 @@
       }
     }
   },
-  "feedbackMarkMissing": "This picture is no longer attached."
+  "feedbackMarkMissing": "This picture is no longer attached.",
+  "lookWhiteboard": "Whiteboard",
+  "toolWhiteboard": "Whiteboard or slide",
+  "toolWhiteboardWords": "board marker lecture meeting presentation projector screen glare"
 }

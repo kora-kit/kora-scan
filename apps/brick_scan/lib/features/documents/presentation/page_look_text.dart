@@ -9,6 +9,7 @@ extension PageLookText on AppLocalizations {
     PageLook.cleanColour => lookCleanColour,
     PageLook.greyscale => lookGreyscale,
     PageLook.blackWhite => lookBlackWhite,
+    PageLook.whiteboard => lookWhiteboard,
   };
 
   String pageSize(PageSize? size) => switch (size) {

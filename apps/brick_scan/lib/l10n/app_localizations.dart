@@ -9559,6 +9559,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This picture is no longer attached.'**
   String get feedbackMarkMissing;
+
+  /// No description provided for @lookWhiteboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Whiteboard'**
+  String get lookWhiteboard;
+
+  /// No description provided for @toolWhiteboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Whiteboard or slide'**
+  String get toolWhiteboard;
+
+  /// No description provided for @toolWhiteboardWords.
+  ///
+  /// In en, this message translates to:
+  /// **'board marker lecture meeting presentation projector screen glare'**
+  String get toolWhiteboardWords;
 }
 
 class _AppLocalizationsDelegate

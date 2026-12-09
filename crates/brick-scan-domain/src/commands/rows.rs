@@ -7,6 +7,7 @@ pub(super) fn look_name(look: Look) -> &'static str {
         Look::CleanColour => "clean_colour",
         Look::Greyscale => "greyscale",
         Look::BlackWhite => "black_white",
+        Look::Whiteboard => "whiteboard",
         Look::Original => "original",
     }
 }
@@ -18,6 +19,7 @@ pub(super) fn look_from_name(name: &str) -> Option<Look> {
         "clean_colour" => Some(Look::CleanColour),
         "greyscale" => Some(Look::Greyscale),
         "black_white" => Some(Look::BlackWhite),
+        "whiteboard" => Some(Look::Whiteboard),
         _ => None,
     }
 }

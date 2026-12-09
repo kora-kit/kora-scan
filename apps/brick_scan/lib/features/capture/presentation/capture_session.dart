@@ -55,7 +55,7 @@ mixin _Session on _Store {
         ? await captures.addToDocument(
             documentId: documentId,
             pages: pages,
-            look: settings.current.look,
+            look: settings.lookForNewPages,
           )
         : await captures.finish(
             folderId: state.folderId,
@@ -64,7 +64,7 @@ mixin _Session on _Store {
               state.pendingPageCount,
             ),
             pages: pages,
-            look: settings.current.look,
+            look: settings.lookForNewPages,
             facing: {
               for (final (index, item) in pending.indexed)
                 if (item.facing) index,

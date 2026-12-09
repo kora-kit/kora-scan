@@ -2,7 +2,9 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
+import 'package:brick_scan/features/capture/presentation/session_look.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
 import 'package:brick_scan/features/export/domain/export_request.dart';
@@ -60,11 +62,18 @@ Future<void> runScanTool(
 Future<void> _scan(
   BuildContext context,
   WidgetRef ref,
-  CaptureGuide guide,
-) async {
+  CaptureGuide guide, {
+  PageLook? look,
+}) async {
+  final session = ref.read(sessionLookProvider.notifier);
   await ref.read(captureSettingsControllerProvider.notifier).setGuide(guide);
   if (!context.mounted) return;
-  await context.push(AppRoutes.captureLocation(null));
+  if (look != null) session.look = look;
+  try {
+    await context.push(AppRoutes.captureLocation(null));
+  } finally {
+    if (look != null) session.look = null;
+  }
 }
 
 Future<void> _open(BuildContext context, WidgetRef ref, ScanTool tool) async {
@@ -77,6 +86,13 @@ Future<void> _open(BuildContext context, WidgetRef ref, ScanTool tool) async {
       await _scan(context, ref, CaptureGuide.book);
     case ScanTool.businessCard:
       await _scan(context, ref, CaptureGuide.businessCard);
+    case ScanTool.whiteboard:
+      await _scan(
+        context,
+        ref,
+        CaptureGuide.document,
+        look: PageLook.whiteboard,
+      );
     case ScanTool.importPictures:
       await importLibraryPictures(context, ref, null);
     case ScanTool.importPdfs:
@@ -137,6 +153,7 @@ Future<void> _openWith(
         ScanTool.idCard ||
         ScanTool.book ||
         ScanTool.businessCard ||
+        ScanTool.whiteboard ||
         ScanTool.importPictures ||
         ScanTool.importPdfs ||
         ScanTool.lockApp:

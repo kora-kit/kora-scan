@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
+import 'package:brick_scan/features/capture/presentation/session_look.dart';
 import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -35,7 +36,12 @@ class CaptureSettingsController extends _$CaptureSettingsController {
 
   Future<void> setGrid({required bool on}) => _save(current.copyWith(grid: on));
 
-  Future<void> setLook(PageLook look) => _save(current.copyWith(look: look));
+  Future<void> setLook(PageLook look) {
+    ref.read(sessionLookProvider.notifier).look = null;
+    return _save(current.copyWith(look: look));
+  }
+
+  PageLook get lookForNewPages => ref.read(sessionLookProvider) ?? current.look;
 
   Future<void> setFindImportEdges({required bool on}) =>
       _save(current.copyWith(findImportEdges: on));

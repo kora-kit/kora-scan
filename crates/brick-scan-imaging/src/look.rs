@@ -11,6 +11,9 @@ const MIN_PAPER_SHARE: f64 = 0.35;
 const WHITE_POINT: f64 = 0.92;
 const MIN_INK_THRESHOLD: u8 = 64;
 const MAX_INK_THRESHOLD: u8 = 200;
+const BOARD_WHITE_KNEE: f64 = 0.86;
+const MARKER_SATURATION: f64 = 1.7;
+const MARKER_DEPTH: f64 = 1.25;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Look {
@@ -19,6 +22,7 @@ pub enum Look {
     CleanColour,
     Greyscale,
     BlackWhite,
+    Whiteboard,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,6 +44,7 @@ pub fn look_base(page: &RgbImage, look: Look) -> LookBase {
         Look::Original => page.clone(),
         Look::ShadowFree => shadow_free(page),
         Look::CleanColour => clean_colour(page),
+        Look::Whiteboard => whiteboard(page),
         Look::Greyscale | Look::BlackWhite => greyscale(&clean_colour(page)),
     };
     let ink_threshold = (look == Look::BlackWhite).then(|| ink_threshold(&tones));
@@ -65,6 +70,18 @@ fn clean_colour(page: &RgbImage) -> RgbImage {
         }
         Rgb(out)
     })
+}
+
+fn whiteboard(page: &RgbImage) -> RgbImage {
+    let mut board = clean_colour(page);
+    for pixel in board.pixels_mut() {
+        let lifted = pixel
+            .0
+            .map(|v| (f64::from(v) / 255.0 / BOARD_WHITE_KNEE).min(1.0).powf(MARKER_DEPTH));
+        let grey = lifted[0] * 0.299 + lifted[1] * 0.587 + lifted[2] * 0.114;
+        pixel.0 = lifted.map(|v| clamp_u8((grey + (v - grey) * MARKER_SATURATION) * 255.0));
+    }
+    board
 }
 
 fn shadow_free(page: &RgbImage) -> RgbImage {

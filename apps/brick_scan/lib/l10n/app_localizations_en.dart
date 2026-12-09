@@ -6146,4 +6146,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackMarkMissing => 'This picture is no longer attached.';
+
+  @override
+  String get lookWhiteboard => 'Whiteboard';
+
+  @override
+  String get toolWhiteboard => 'Whiteboard or slide';
+
+  @override
+  String get toolWhiteboardWords =>
+      'board marker lecture meeting presentation projector screen glare';
 }
