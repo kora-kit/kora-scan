@@ -11,11 +11,13 @@ mod commands;
 )]
 #[rustfmt::skip]
 mod frb_generated;
+pub mod contact;
 pub mod docx;
 pub mod pdf;
 pub mod ranges;
 mod schema;
 mod tickets;
+pub mod titles;
 pub mod words;
 
 pub use commands::{

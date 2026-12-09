@@ -5,7 +5,6 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
-use crate::api::types::ScanTextFile;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
     ScanPrintFile, ScanRedactionBox, ScanRestored,
@@ -15,6 +14,7 @@ use crate::api::types::{
     ScanImportedImage, ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture,
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
+use crate::api::types::{ScanContact, ScanTextFile, ScanTitleSuggestions};
 use crate::api::types::{ScanPageTextState, ScanSearchHit, ScanTextLine};
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
@@ -30,6 +30,7 @@ use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures,
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
+use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
@@ -609,6 +610,21 @@ impl ScanEngine {
             })
             .map(ScanTextFile::from)
         })
+    }
+
+    pub fn propose_contact(&self, document_id: String) -> Result<ScanContact, ScanFailure> {
+        Ok(self.outcome(ProposeContact { document_id })?.into())
+    }
+
+    pub fn write_contact(&self, contact: ScanContact, destination: String) -> Result<u64, ScanFailure> {
+        self.outcome(WriteContact {
+            contact: contact.into(),
+            destination,
+        })
+    }
+
+    pub fn suggest_titles(&self, document_id: String) -> Result<ScanTitleSuggestions, ScanFailure> {
+        Ok(self.outcome(SuggestTitles { document_id })?.into())
     }
 
     pub fn pending_text(&self) -> Result<Vec<String>, ScanFailure> {

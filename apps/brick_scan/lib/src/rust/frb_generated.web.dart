@@ -62,7 +62,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCardSide dco_decode_box_autoadd_scan_card_side(dynamic raw);
 
   @protected
+  ScanContact dco_decode_box_autoadd_scan_contact(dynamic raw);
+
+  @protected
   ScanCorners dco_decode_box_autoadd_scan_corners(dynamic raw);
+
+  @protected
+  ScanFoundDate dco_decode_box_autoadd_scan_found_date(dynamic raw);
 
   @protected
   ScanJobProgress dco_decode_box_autoadd_scan_job_progress(dynamic raw);
@@ -78,6 +84,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double dco_decode_f_64(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
@@ -164,6 +173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCorners? dco_decode_opt_box_autoadd_scan_corners(dynamic raw);
 
   @protected
+  ScanFoundDate? dco_decode_opt_box_autoadd_scan_found_date(dynamic raw);
+
+  @protected
   ScanJobProgress? dco_decode_opt_box_autoadd_scan_job_progress(dynamic raw);
 
   @protected
@@ -196,6 +208,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCode dco_decode_scan_code(dynamic raw);
 
   @protected
+  ScanContact dco_decode_scan_contact(dynamic raw);
+
+  @protected
   ScanCorners dco_decode_scan_corners(dynamic raw);
 
   @protected
@@ -218,6 +233,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanFolder dco_decode_scan_folder(dynamic raw);
+
+  @protected
+  ScanFoundDate dco_decode_scan_found_date(dynamic raw);
 
   @protected
   ScanImportReport dco_decode_scan_import_report(dynamic raw);
@@ -283,6 +301,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanTextLine dco_decode_scan_text_line(dynamic raw);
 
   @protected
+  ScanTitleSuggestions dco_decode_scan_title_suggestions(dynamic raw);
+
+  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -335,7 +356,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ScanContact sse_decode_box_autoadd_scan_contact(SseDeserializer deserializer);
+
+  @protected
   ScanCorners sse_decode_box_autoadd_scan_corners(SseDeserializer deserializer);
+
+  @protected
+  ScanFoundDate sse_decode_box_autoadd_scan_found_date(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScanJobProgress sse_decode_box_autoadd_scan_job_progress(
@@ -355,6 +384,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
@@ -477,6 +509,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ScanFoundDate? sse_decode_opt_box_autoadd_scan_found_date(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanJobProgress? sse_decode_opt_box_autoadd_scan_job_progress(
     SseDeserializer deserializer,
   );
@@ -513,6 +550,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCode sse_decode_scan_code(SseDeserializer deserializer);
 
   @protected
+  ScanContact sse_decode_scan_contact(SseDeserializer deserializer);
+
+  @protected
   ScanCorners sse_decode_scan_corners(SseDeserializer deserializer);
 
   @protected
@@ -539,6 +579,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanFolder sse_decode_scan_folder(SseDeserializer deserializer);
+
+  @protected
+  ScanFoundDate sse_decode_scan_found_date(SseDeserializer deserializer);
 
   @protected
   ScanImportReport sse_decode_scan_import_report(SseDeserializer deserializer);
@@ -610,6 +653,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanTextLine sse_decode_scan_text_line(SseDeserializer deserializer);
 
   @protected
+  ScanTitleSuggestions sse_decode_scan_title_suggestions(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
@@ -623,9 +671,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
-
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   void
@@ -673,8 +718,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_scan_contact(
+    ScanContact self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_scan_corners(
     ScanCorners self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_found_date(
+    ScanFoundDate self,
     SseSerializer serializer,
   );
 
@@ -698,6 +755,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
@@ -850,6 +910,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_scan_found_date(
+    ScanFoundDate? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_scan_job_progress(
     ScanJobProgress? self,
     SseSerializer serializer,
@@ -892,6 +958,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_code(ScanCode self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_contact(ScanContact self, SseSerializer serializer);
+
+  @protected
   void sse_encode_scan_corners(ScanCorners self, SseSerializer serializer);
 
   @protected
@@ -923,6 +992,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_folder(ScanFolder self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_found_date(ScanFoundDate self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_import_report(
@@ -1015,6 +1087,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_text_line(ScanTextLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_title_suggestions(
+    ScanTitleSuggestions self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -1028,9 +1106,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
 }
 
 // Section: wire_class

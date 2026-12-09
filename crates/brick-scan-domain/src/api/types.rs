@@ -1,13 +1,14 @@
 use brick_engine::EngineError;
 use brick_scan_imaging::{FoundCode, InkPoint, Look, PageSize, Point, Quad};
 
-use crate::commands::TextFile;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
     ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
     RedactionBox, Refusal, Restored, Signature, SplitPart,
 };
 use crate::commands::{MarkedRange, PageTextState, RecognisedLine, SearchHit, TextState};
+use crate::commands::{TextFile, TitleSuggestions};
+use crate::contact::Contact;
 use crate::ranges::PageRange;
 
 #[derive(Debug, Clone)]
@@ -733,6 +734,71 @@ impl From<TextFile> for ScanTextFile {
             page_count: file.page_count,
             unread_pages: file.unread_pages,
             byte_size: file.byte_size,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct ScanContact {
+    pub name: String,
+    pub organisation: String,
+    pub job_title: String,
+    pub phones: Vec<String>,
+    pub emails: Vec<String>,
+    pub web: String,
+    pub address: String,
+}
+
+impl From<Contact> for ScanContact {
+    fn from(contact: Contact) -> Self {
+        Self {
+            name: contact.name,
+            organisation: contact.organisation,
+            job_title: contact.job_title,
+            phones: contact.phones,
+            emails: contact.emails,
+            web: contact.web,
+            address: contact.address,
+        }
+    }
+}
+
+impl From<ScanContact> for Contact {
+    fn from(contact: ScanContact) -> Self {
+        Self {
+            name: contact.name,
+            organisation: contact.organisation,
+            job_title: contact.job_title,
+            phones: contact.phones,
+            emails: contact.emails,
+            web: contact.web,
+            address: contact.address,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct ScanFoundDate {
+    pub year: i32,
+    pub month: u8,
+    pub day: u8,
+}
+
+#[derive(Clone)]
+pub struct ScanTitleSuggestions {
+    pub headings: Vec<String>,
+    pub date: Option<ScanFoundDate>,
+}
+
+impl From<TitleSuggestions> for ScanTitleSuggestions {
+    fn from(found: TitleSuggestions) -> Self {
+        Self {
+            headings: found.headings,
+            date: found.date.map(|date| ScanFoundDate {
+                year: date.year,
+                month: date.month,
+                day: date.day,
+            }),
         }
     }
 }

@@ -6,6 +6,7 @@ mod cards;
 mod codes;
 mod combine;
 mod compress;
+mod contacts;
 mod documents;
 mod export;
 mod pages;

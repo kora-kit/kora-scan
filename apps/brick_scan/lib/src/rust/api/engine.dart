@@ -204,6 +204,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanDrawnInk> previewStamp({required String text});
 
+  Future<ScanContact> proposeContact({required String documentId});
+
   Future<int> purgeDeleted({String? id});
 
   Future<List<ScanCode>> readCodes({required String pageId});
@@ -297,9 +299,16 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<int> stopText({String? documentId});
 
+  Future<ScanTitleSuggestions> suggestTitles({required String documentId});
+
   Future<Uint8List> takePrint({required String fileId});
 
   Future<List<ScanPageTextState>> textStatus({required String documentId});
 
   ScanJobProgress? ticketProgress({required BigInt ticket});
+
+  Future<BigInt> writeContact({
+    required ScanContact contact,
+    required String destination,
+  });
 }

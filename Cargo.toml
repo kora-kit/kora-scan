@@ -28,6 +28,7 @@ ab_glyph = "0.2.32"
 pdf-writer = "0.15"
 subsetter = "0.2.6"
 unicode-normalization = "0.1"
+time = { version = "0.3", default-features = false, features = ["std"] }
 tract-onnx = { version = "0.23", default-features = false }
 lopdf = { version = "0.48", default-features = false }
 miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }

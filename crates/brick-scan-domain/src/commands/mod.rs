@@ -2,6 +2,7 @@ mod archive;
 mod archive_import;
 mod capture;
 mod card;
+mod card_contact;
 mod combine;
 mod compress;
 mod context;
@@ -31,6 +32,7 @@ pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary,
 pub use archive_import::{ArchiveInfo, ImportArchive, ImportReport, InspectArchive, MAX_ARCHIVE_ENTRIES, RefusedItem};
 pub use capture::{AddCapture, DiscardCaptures, FindOutline, PendingCapture, PendingCaptures, PreviewCapture};
 pub use card::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal, SetBackCorners};
+pub use card_contact::{ProposeContact, SuggestTitles, TitleSuggestions, WriteContact};
 pub use combine::{MergeDocuments, SplitDocument, SplitPart};
 pub use context::ScanContext;
 pub use document::{
@@ -158,6 +160,11 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: ExportPlainText| text_export::export_plain_text(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: ExportWord| text_export::export_word(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: ProposeContact| card_contact::propose_contact(&c, &command))?;
+    bus.register(|command: WriteContact| Ok(card_contact::write_contact(&command)))?;
+    let c = context.clone();
+    bus.register(move |command: SuggestTitles| card_contact::suggest_titles(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PreparePrint| print::prepare_print(&c, command))?;
     let c = context.clone();

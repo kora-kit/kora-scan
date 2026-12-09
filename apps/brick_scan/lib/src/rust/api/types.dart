@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `is_web_address`, `look_code`, `look_from_code`, `size_code`, `size_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanArchiveInfo {
   final int version;
@@ -164,6 +164,49 @@ class ScanCode {
           runtimeType == other.runtimeType &&
           text == other.text &&
           webAddress == other.webAddress;
+}
+
+class ScanContact {
+  final String name;
+  final String organisation;
+  final String jobTitle;
+  final List<String> phones;
+  final List<String> emails;
+  final String web;
+  final String address;
+
+  const ScanContact({
+    required this.name,
+    required this.organisation,
+    required this.jobTitle,
+    required this.phones,
+    required this.emails,
+    required this.web,
+    required this.address,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^
+      organisation.hashCode ^
+      jobTitle.hashCode ^
+      phones.hashCode ^
+      emails.hashCode ^
+      web.hashCode ^
+      address.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanContact &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          organisation == other.organisation &&
+          jobTitle == other.jobTitle &&
+          phones == other.phones &&
+          emails == other.emails &&
+          web == other.web &&
+          address == other.address;
 }
 
 class ScanCorners {
@@ -394,6 +437,30 @@ class ScanFolder {
           id == other.id &&
           name == other.name &&
           createdAt == other.createdAt;
+}
+
+class ScanFoundDate {
+  final int year;
+  final int month;
+  final int day;
+
+  const ScanFoundDate({
+    required this.year,
+    required this.month,
+    required this.day,
+  });
+
+  @override
+  int get hashCode => year.hashCode ^ month.hashCode ^ day.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanFoundDate &&
+          runtimeType == other.runtimeType &&
+          year == other.year &&
+          month == other.month &&
+          day == other.day;
 }
 
 class ScanImportReport {
@@ -1012,4 +1079,22 @@ class ScanTextLine {
           y == other.y &&
           width == other.width &&
           height == other.height;
+}
+
+class ScanTitleSuggestions {
+  final List<String> headings;
+  final ScanFoundDate? date;
+
+  const ScanTitleSuggestions({required this.headings, this.date});
+
+  @override
+  int get hashCode => headings.hashCode ^ date.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanTitleSuggestions &&
+          runtimeType == other.runtimeType &&
+          headings == other.headings &&
+          date == other.date;
 }
