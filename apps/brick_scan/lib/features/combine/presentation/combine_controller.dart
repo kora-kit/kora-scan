@@ -31,25 +31,6 @@ class CombineController extends _$CombineController {
   @override
   CombineState build(String documentId) => const CombineState();
 
-  Future<void> merge({
-    required List<String> otherIds,
-    required String? folderId,
-    required String title,
-  }) => _run((ticket) async {
-    final result = await ref
-        .read(combineRepositoryProvider)
-        .merge(
-          ticket: ticket,
-          documentIds: [documentId, ...otherIds],
-          folderId: folderId,
-          title: title,
-        );
-    return switch (result) {
-      Ok() => const Ok(1),
-      Err(:final failure) => Err(failure),
-    };
-  });
-
   Future<void> split({
     required String ranges,
     required int pageCount,

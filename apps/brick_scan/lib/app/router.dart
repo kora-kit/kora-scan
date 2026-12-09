@@ -1,4 +1,5 @@
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
+import 'package:brick_scan/features/combine/presentation/merge_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
@@ -39,6 +40,8 @@ abstract final class AppRoutes {
   static const sign = '$document/sign';
   static const redact = '$document/redact';
   static const found = '$document/found';
+  static const merge = '/merge';
+  static const idsParameter = 'ids';
   static const queryParameter = 'q';
   static const documentIdParameter = 'id';
   static const pageIdParameter = 'page';
@@ -75,6 +78,11 @@ abstract final class AppRoutes {
 
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
+
+  static String mergeLocation(List<String> documentIds) => Uri(
+    path: merge,
+    queryParameters: {idsParameter: documentIds.join(',')},
+  ).toString();
 
   static String redactPath(String documentId) =>
       '${documentPath(documentId)}/redact';
@@ -151,6 +159,12 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.sign,
       builder: (context, state) => SignScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.merge,
+      builder: (context, state) => MergeScreen(
+        seed: state.uri.queryParameters[AppRoutes.idsParameter] ?? '',
       ),
     ),
     GoRoute(

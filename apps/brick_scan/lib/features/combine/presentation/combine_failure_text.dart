@@ -9,6 +9,8 @@ extension CombineFailureText on AppLocalizations {
     CombineTooManyPages() => combineTooManyPages,
     CombineInvalidRange() => combineInvalidRange,
     CombineInvalidTitle() => combineInvalidTitle,
+    CombineListUnavailable() => exportMergeListUnavailable,
+    CombineBusy() => exportToolBusy,
     CombineUnexpected(:final code) => combineUnexpected(code),
   };
 }

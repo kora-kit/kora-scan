@@ -1,7 +1,6 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/combine/data/combine_providers.dart';
 import 'package:brick_scan/features/combine/data/memory_combine_repository.dart';
-import 'package:brick_scan/features/combine/presentation/merge_sheet.dart';
 import 'package:brick_scan/features/combine/presentation/split_sheet.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
@@ -56,31 +55,6 @@ Future<void> _open(
 }
 
 void main() {
-  testWidgets('scans merge after this one in the order they were picked', (
-    tester,
-  ) async {
-    final documents = MemoryDocumentRepository();
-    final lease = await _add(documents, 'Lease');
-    final deposit = await _add(documents, 'Deposit');
-    final keys = await _add(documents, 'Keys');
-    final combine = MemoryCombineRepository();
-    await _open(
-      tester,
-      combine: combine,
-      documents: documents,
-      show: (context) => MergeSheet.show(context, lease),
-    );
-    await tester.tap(find.text('Keys'));
-    await tester.pump();
-    await tester.tap(find.text('Deposit'));
-    await tester.pump();
-    await tester.tap(find.text(_l10n.mergeAction));
-    await tester.pumpAndSettle();
-    expect(combine.merges.single.documentIds, [lease.id, keys.id, deposit.id]);
-    expect(combine.merges.single.title, _l10n.mergeDefaultTitle('Lease'));
-    expect(find.text(_l10n.mergeTitle), findsNothing);
-  });
-
   testWidgets('a bad range is explained and a good one names each part', (
     tester,
   ) async {

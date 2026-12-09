@@ -3052,6 +3052,288 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportViewerClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close preview'**
+  String get exportViewerClose;
+
+  /// No description provided for @exportViewerPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String exportViewerPosition(int page, int total);
+
+  /// No description provided for @exportPageOfDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {title}, preview'**
+  String exportPageOfDocument(int page, String title);
+
+  /// No description provided for @exportMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get exportMoveUp;
+
+  /// No description provided for @exportMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get exportMoveDown;
+
+  /// No description provided for @exportUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get exportUndo;
+
+  /// No description provided for @exportDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get exportDiscard;
+
+  /// No description provided for @exportKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get exportKeepEditing;
+
+  /// No description provided for @exportTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get exportTryAgain;
+
+  /// No description provided for @exportToolBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another task is running on this document. Try again when it has finished.'**
+  String get exportToolBusy;
+
+  /// No description provided for @exportMergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge documents'**
+  String get exportMergeTitle;
+
+  /// No description provided for @exportMergeClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close merge'**
+  String get exportMergeClose;
+
+  /// No description provided for @exportMergeStepChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get exportMergeStepChoose;
+
+  /// No description provided for @exportMergeStepOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get exportMergeStepOrder;
+
+  /// No description provided for @exportMergeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find documents to merge'**
+  String get exportMergeSearch;
+
+  /// No description provided for @exportMergeSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get exportMergeSearchClear;
+
+  /// No description provided for @exportMergeNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents match'**
+  String get exportMergeNoMatch;
+
+  /// No description provided for @exportMergeNoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get exportMergeNoFolder;
+
+  /// No description provided for @exportMergeFolderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder {name}, {count, plural, =1{1 document} other{{count} documents}}'**
+  String exportMergeFolderLabel(String name, int count);
+
+  /// No description provided for @exportMergeFolderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String exportMergeFolderCount(int count);
+
+  /// No description provided for @exportMergeFold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get exportMergeFold;
+
+  /// No description provided for @exportMergeUnfold.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get exportMergeUnfold;
+
+  /// No description provided for @exportMergeRowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {count, plural, =1{1 page} other{{count} pages}}, in {folder}'**
+  String exportMergeRowLabel(String title, int count, String folder);
+
+  /// No description provided for @exportMergePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{position, plural, other{No. {position}}}'**
+  String exportMergePosition(int position);
+
+  /// No description provided for @exportMergeChooseDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {title}'**
+  String exportMergeChooseDocument(String title);
+
+  /// No description provided for @exportMergeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was taken out of the merge.'**
+  String exportMergeRemoved(String title);
+
+  /// No description provided for @exportMergeAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add documents'**
+  String get exportMergeAddMore;
+
+  /// No description provided for @exportMergeTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title of the merged document'**
+  String get exportMergeTitleLabel;
+
+  /// No description provided for @exportMergeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save in folder'**
+  String get exportMergeFolder;
+
+  /// No description provided for @exportMergeMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {position} of {total}'**
+  String exportMergeMoved(int position, int total);
+
+  /// No description provided for @exportMergeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {title} out of the merge'**
+  String exportMergeRemove(String title);
+
+  /// No description provided for @exportMergeRowMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {title}'**
+  String exportMergeRowMenu(String title);
+
+  /// No description provided for @exportMergeReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {title}'**
+  String exportMergeReorder(String title);
+
+  /// No description provided for @exportMergedPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged page {page} of {total}, preview'**
+  String exportMergedPage(int page, int total);
+
+  /// No description provided for @exportMergedPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page in total} other{{count} pages in total}}'**
+  String exportMergedPages(int count);
+
+  /// No description provided for @exportMergePreviewEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged order'**
+  String get exportMergePreviewEyebrow;
+
+  /// No description provided for @exportMergeDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this merge?'**
+  String get exportMergeDiscardTitle;
+
+  /// No description provided for @exportMergeDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices and order will be lost. Nothing has been changed.'**
+  String get exportMergeDiscardMessage;
+
+  /// No description provided for @exportMergeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged document made. The originals are unchanged.'**
+  String get exportMergeDone;
+
+  /// No description provided for @exportMergeWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying pages into the merged document'**
+  String get exportMergeWorking;
+
+  /// No description provided for @exportMergeChooseTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least two documents'**
+  String get exportMergeChooseTwo;
+
+  /// No description provided for @exportMergeOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A document can hold up to {limit} pages. Take a document out to merge.'**
+  String exportMergeOverLimit(int limit);
+
+  /// No description provided for @exportMergeChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing chosen yet} =1{1 document} other{{count} documents}}, {pages, plural, =1{1 page} other{{pages} pages}}'**
+  String exportMergeChosen(int count, int pages);
+
+  /// No description provided for @exportMergeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Merge {count} documents}}'**
+  String exportMergeAction(int count);
+
+  /// No description provided for @exportMergeNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Next} =1{Next} other{Next, order {count} documents}}'**
+  String exportMergeNext(int count);
+
+  /// No description provided for @exportMergeNothingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or import another document first, then merge.'**
+  String get exportMergeNothingMessage;
+
+  /// No description provided for @exportMergeListUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents could not be listed. Try again.'**
+  String get exportMergeListUnavailable;
+
   /// No description provided for @eraseAction.
   ///
   /// In en, this message translates to:

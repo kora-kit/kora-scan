@@ -92,6 +92,7 @@ class BridgeCombineRepository implements CombineRepository {
     } on rust.ScanFailure catch (failure) {
       return Err(switch (failure.code) {
         'command.cancelled' => const CombineCancelled(),
+        'scan.job.busy' => const CombineBusy(),
         'scan.document.not_found' ||
         'scan.pdf.too_few_documents' => const CombineDocumentMissing(),
         'scan.image.not_found' ||

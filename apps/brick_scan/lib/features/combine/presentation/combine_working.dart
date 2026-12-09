@@ -1,26 +1,38 @@
-import 'package:brick_scan/features/combine/presentation/combine_controller.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CombineWorking extends StatelessWidget {
-  const new({required this.combine, required this.onCancel, super.key});
+  const new({
+    required this.label,
+    required this.done,
+    required this.total,
+    required this.cancelling,
+    required this.onCancel,
+    super.key,
+  });
 
-  final CombineState combine;
+  final String label;
+  final int done;
+  final int total;
+  final bool cancelling;
   final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BrickProgress(
-      label: l10n.combineWorking,
-      value: combine.total == 0 ? null : combine.done / combine.total,
-      detail: combine.total == 0
-          ? null
-          : l10n.exportPagesDone(combine.done, combine.total),
-      cancelLabel: l10n.exportCancel,
-      onCancel: onCancel,
-      cancelling: combine.cancelling,
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(context.brick.spacing.page),
+        child: BrickProgress(
+          label: label,
+          value: total == 0 ? null : done / total,
+          detail: total == 0 ? null : l10n.exportPagesDone(done, total),
+          cancelLabel: l10n.exportCancel,
+          onCancel: onCancel,
+          cancelling: cancelling,
+        ),
+      ),
     );
   }
 }

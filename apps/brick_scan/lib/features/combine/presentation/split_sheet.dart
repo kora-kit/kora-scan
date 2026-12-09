@@ -64,7 +64,10 @@ class _SplitFormState extends ConsumerState<_SplitForm> {
     final combine = ref.watch(provider);
     if (combine.phase == CombinePhase.running) {
       return CombineWorking(
-        combine: combine,
+        label: l10n.combineWorking,
+        done: combine.done,
+        total: combine.total,
+        cancelling: combine.cancelling,
         onCancel: ref.read(provider.notifier).cancel,
       );
     }

@@ -11,7 +11,8 @@ class MemoryCombineRepository implements CombineRepository {
 
   CombineFailure? failure;
   Completer<void>? gate;
-  final merges = <({List<String> documentIds, String title})>[];
+  final merges =
+      <({List<String> documentIds, String? folderId, String title})>[];
   final splits = <({String documentId, List<SplitPart> parts})>[];
   final cancelled = <int>{};
   final _progress = StreamController<CombineProgress>.broadcast();
@@ -60,7 +61,7 @@ class MemoryCombineRepository implements CombineRepository {
   }) async {
     final refused = await _refusal(ticket);
     if (refused != null) return Err(refused);
-    merges.add((documentIds: documentIds, title: title));
+    merges.add((documentIds: documentIds, folderId: folderId, title: title));
     return Ok(_document('merged', folderId, title));
   }
 

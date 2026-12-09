@@ -1833,6 +1833,242 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportViewerClose => 'Close preview';
+
+  @override
+  String exportViewerPosition(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String exportPageOfDocument(int page, String title) {
+    return 'Page $page of $title, preview';
+  }
+
+  @override
+  String get exportMoveUp => 'Move up';
+
+  @override
+  String get exportMoveDown => 'Move down';
+
+  @override
+  String get exportUndo => 'Undo';
+
+  @override
+  String get exportDiscard => 'Discard';
+
+  @override
+  String get exportKeepEditing => 'Keep editing';
+
+  @override
+  String get exportTryAgain => 'Try again';
+
+  @override
+  String get exportToolBusy =>
+      'Another task is running on this document. Try again when it has finished.';
+
+  @override
+  String get exportMergeTitle => 'Merge documents';
+
+  @override
+  String get exportMergeClose => 'Close merge';
+
+  @override
+  String get exportMergeStepChoose => 'Choose';
+
+  @override
+  String get exportMergeStepOrder => 'Order';
+
+  @override
+  String get exportMergeSearch => 'Find documents to merge';
+
+  @override
+  String get exportMergeSearchClear => 'Clear search';
+
+  @override
+  String get exportMergeNoMatch => 'No documents match';
+
+  @override
+  String get exportMergeNoFolder => 'No folder';
+
+  @override
+  String exportMergeFolderLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Folder $name, $_temp0';
+  }
+
+  @override
+  String exportMergeFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportMergeFold => 'Hide';
+
+  @override
+  String get exportMergeUnfold => 'Show';
+
+  @override
+  String exportMergeRowLabel(String title, int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$title, $_temp0, in $folder';
+  }
+
+  @override
+  String exportMergePosition(int position) {
+    String _temp0 = intl.Intl.pluralLogic(
+      position,
+      locale: localeName,
+      other: 'No. $position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportMergeChooseDocument(String title) {
+    return 'Choose $title';
+  }
+
+  @override
+  String exportMergeRemoved(String title) {
+    return '$title was taken out of the merge.';
+  }
+
+  @override
+  String get exportMergeAddMore => 'Add documents';
+
+  @override
+  String get exportMergeTitleLabel => 'Title of the merged document';
+
+  @override
+  String get exportMergeFolder => 'Save in folder';
+
+  @override
+  String exportMergeMoved(int position, int total) {
+    return 'Now $position of $total';
+  }
+
+  @override
+  String exportMergeRemove(String title) {
+    return 'Take $title out of the merge';
+  }
+
+  @override
+  String exportMergeRowMenu(String title) {
+    return 'More for $title';
+  }
+
+  @override
+  String exportMergeReorder(String title) {
+    return 'Reorder $title';
+  }
+
+  @override
+  String exportMergedPage(int page, int total) {
+    return 'Merged page $page of $total, preview';
+  }
+
+  @override
+  String exportMergedPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages in total',
+      one: '1 page in total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportMergePreviewEyebrow => 'Merged order';
+
+  @override
+  String get exportMergeDiscardTitle => 'Discard this merge?';
+
+  @override
+  String get exportMergeDiscardMessage =>
+      'Your choices and order will be lost. Nothing has been changed.';
+
+  @override
+  String get exportMergeDone =>
+      'Merged document made. The originals are unchanged.';
+
+  @override
+  String get exportMergeWorking => 'Copying pages into the merged document';
+
+  @override
+  String get exportMergeChooseTwo => 'Choose at least two documents';
+
+  @override
+  String exportMergeOverLimit(int limit) {
+    return 'A document can hold up to $limit pages. Take a document out to merge.';
+  }
+
+  @override
+  String exportMergeChosen(int count, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'Nothing chosen yet',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages pages',
+      one: '1 page',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String exportMergeAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Merge $count documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportMergeNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Next, order $count documents',
+      one: 'Next',
+      zero: 'Next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportMergeNothingMessage =>
+      'Scan or import another document first, then merge.';
+
+  @override
+  String get exportMergeListUnavailable =>
+      'Your documents could not be listed. Try again.';
+
+  @override
   String get eraseAction => 'Erase';
 
   @override

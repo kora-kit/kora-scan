@@ -31,3 +31,11 @@ final class CombineUnexpected extends CombineFailure {
 
   final String code;
 }
+
+final class CombineListUnavailable extends CombineFailure {
+  const new();
+}
+
+final class CombineBusy extends CombineFailure {
+  const new();
+}
