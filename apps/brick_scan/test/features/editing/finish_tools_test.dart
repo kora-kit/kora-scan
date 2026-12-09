@@ -14,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'editing_harness.dart';
 
 void main() {
-  testWidgets('brightness set on one page can be spread to every page, '
-      'and undo puts the other page back', (tester) async {
+  testWidgets('brightness set on one page and used for every page reaches '
+      'both pages on done, and one undo puts both back', (tester) async {
     final repository = MemoryDocumentRepository();
     final id = await scanOf(repository, 2);
     await pumpEditing(tester, repository, AppRoutes.reviewLocation(id));
@@ -23,18 +23,20 @@ void main() {
     await tapText(tester, l10n.editingBrightness);
     await tester.drag(find.byType(Slider).first, const Offset(80, 0));
     await tester.pumpAndSettle();
-    final first = (await detailOf(repository, id)).pages;
-    expect(first[1].brightness, greaterThan(0));
-    expect(first[0].brightness, 0);
-    await tapText(tester, l10n.adjustEveryPage);
+    await tapText(tester, l10n.adjustLookEveryPage);
+    expect(
+      (await detailOf(repository, id)).pages.map((page) => page.brightness),
+      everyElement(0),
+    );
+    await tapText(tester, l10n.editingDone);
     final spread = (await detailOf(repository, id)).pages;
+    expect(spread[1].brightness, greaterThan(0));
     expect(spread[0].brightness, spread[1].brightness);
-    await tester.tap(find.bySemanticsLabel(l10n.editingClose).last);
-    await tester.pumpAndSettle();
     await tapText(tester, l10n.editingUndo);
-    final undone = (await detailOf(repository, id)).pages;
-    expect(undone[0].brightness, 0);
-    expect(undone[1].brightness, first[1].brightness);
+    expect(
+      (await detailOf(repository, id)).pages.map((page) => page.brightness),
+      everyElement(0),
+    );
   });
 
   testWidgets('a trimmed frame is applied, a frame too small to read is '
@@ -159,22 +161,6 @@ void main() {
       stressed: true,
     );
     expect(find.text(l10n.trimApply), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the brightness sheet fits in dark, right-to-left, doubled '
-      'text', (tester) async {
-    final repository = MemoryDocumentRepository();
-    final id = await scanOf(repository, 2);
-    await pumpEditing(
-      tester,
-      repository,
-      AppRoutes.reviewLocation(id),
-      stressed: true,
-    );
-    await tapText(tester, l10n.editingMore);
-    await tapText(tester, l10n.editingBrightness);
-    expect(find.text(l10n.adjustEveryPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

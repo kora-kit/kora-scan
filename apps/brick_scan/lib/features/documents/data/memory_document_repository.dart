@@ -96,6 +96,7 @@ class MemoryDocumentRepository implements DocumentRepository {
 
   DocumentFailure? loadFailure;
   DocumentFailure? previewFailure;
+  Future<void> Function(LookPreview preview)? beforePreview;
   final List<LookPreview> previews = [];
   static const memoryInkThreshold = 128;
   final Set<String> unreadablePaths;
@@ -495,6 +496,7 @@ class MemoryDocumentRepository implements DocumentRepository {
           : null,
     );
     previews.add(preview);
+    await beforePreview?.call(preview);
     return Ok(preview);
   }
 

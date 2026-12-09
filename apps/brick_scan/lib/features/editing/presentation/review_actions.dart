@@ -1,12 +1,13 @@
+import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/editing/domain/page_edit.dart';
 import 'package:brick_scan/features/editing/presentation/crop_choice.dart';
 import 'package:brick_scan/features/editing/presentation/edit_history.dart';
-import 'package:brick_scan/features/editing/presentation/looks_sheet.dart';
 import 'package:brick_scan/features/editing/presentation/page_tools.dart';
 import 'package:brick_scan/features/editing/presentation/page_tools_menu.dart';
 import 'package:brick_scan/features/editing/presentation/review_toolbar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class ReviewActions {
@@ -46,7 +47,7 @@ final class ReviewActions {
       case StudioAction.crop:
         await chooseCrop(context, ref, documentId: documentId, page: page);
       case StudioAction.look:
-        await LooksSheet.show(context, documentId: documentId, pageId: page.id);
+        await context.push(AppRoutes.lookPath(documentId, page.id));
       case StudioAction.turn || StudioAction.turnLeft:
         await PageTools.rotate(
           ref,

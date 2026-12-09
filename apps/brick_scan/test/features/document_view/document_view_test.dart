@@ -5,6 +5,8 @@ import 'package:brick_scan/features/document_view/data/system_text_outlet.dart';
 import 'package:brick_scan/features/document_view/domain/document_facts.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
 import 'package:brick_scan/features/text/data/memory_text_repository.dart';
 import 'package:brick_scan/features/text/domain/page_line.dart';
 import 'package:brick_scan/features/text/domain/text_summary.dart';
@@ -188,6 +190,31 @@ void main() {
     expect(find.text(l10n.documentInfoImported), findsOneWidget);
     await tester.ensureVisible(find.text(l10n.documentInfoMarkings));
     expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('look in the viewer opens the look editor, done saves the '
+      'look and offers an undo that puts it back', (tester) async {
+    final repository = MemoryDocumentRepository();
+    final scan = await _scan(repository, 2);
+    final id = scan.document.id;
+    Future<PageLook> stored() async =>
+        switch (await repository.getDocument(id)) {
+          Ok(:final value) => value.pages.first.look,
+          Err() => throw StateError('not found'),
+        };
+    await pumpAt(tester, repository, AppRoutes.pageViewLocation(id));
+    await tester.tap(find.bySemanticsLabel(l10n.documentPageLook).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.pageLook(PageLook.greyscale)));
+    await tester.pumpAndSettle();
+    expect(await stored(), PageLook.cleanColour);
+    await tester.tap(find.text(l10n.editingDone));
+    await tester.pumpAndSettle();
+    expect(await stored(), PageLook.greyscale);
+    expect(find.text(l10n.documentLookChanged), findsOneWidget);
+    await tester.tap(find.text(l10n.documentUndo));
+    await tester.pumpAndSettle();
+    expect(await stored(), PageLook.cleanColour);
   });
 
   testWidgets('touching a page opens it and next moves on', (tester) async {

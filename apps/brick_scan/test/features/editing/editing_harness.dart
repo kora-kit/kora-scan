@@ -6,6 +6,7 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
+import 'package:brick_scan/features/editing/presentation/look_editor_screen.dart';
 import 'package:brick_scan/features/editing/presentation/page_grid_screen.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
 import 'package:brick_scan/features/editing/presentation/trim_editor_screen.dart';
@@ -46,6 +47,7 @@ Future<void> pumpEditing(
   String location, {
   MemoryTrashRepository? trash,
   bool stressed = false,
+  bool settle = true,
 }) async {
   final router = GoRouter(
     initialLocation: AppRoutes.vault,
@@ -89,6 +91,13 @@ Future<void> pumpEditing(
         ),
       ),
       GoRoute(
+        path: AppRoutes.look,
+        builder: (context, state) => LookEditorScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.facingSplit,
         builder: (context, state) => FacingSplitScreen(
           documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
@@ -127,7 +136,12 @@ Future<void> pumpEditing(
   );
   await tester.pumpAndSettle();
   unawaitedPush(tester, location);
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
 }
 
 void unawaitedPush(WidgetTester tester, String location) {

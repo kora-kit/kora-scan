@@ -1498,12 +1498,6 @@ abstract class AppLocalizations {
   /// **'Open in browser'**
   String get codesOpen;
 
-  /// No description provided for @pageLookTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a look'**
-  String get pageLookTitle;
-
   /// No description provided for @pageRotate.
   ///
   /// In en, this message translates to:
@@ -5656,12 +5650,6 @@ abstract class AppLocalizations {
   /// **'The trim has to stay inside the page.'**
   String get documentFailureInvalidTrim;
 
-  /// No description provided for @adjustTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Brightness and contrast'**
-  String get adjustTitle;
-
   /// No description provided for @adjustBrightness.
   ///
   /// In en, this message translates to:
@@ -5716,23 +5704,29 @@ abstract class AppLocalizations {
   /// **'Reset contrast'**
   String get adjustResetContrast;
 
-  /// No description provided for @adjustEveryPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Use these settings for every page'**
-  String get adjustEveryPage;
-
   /// No description provided for @adjustLookEveryPage.
   ///
   /// In en, this message translates to:
   /// **'Use this look, brightness and contrast for every page'**
   String get adjustLookEveryPage;
 
-  /// No description provided for @adjustPreviewLabel.
+  /// No description provided for @lookEditorPage.
   ///
   /// In en, this message translates to:
-  /// **'Preview of the page with these settings'**
-  String get adjustPreviewLabel;
+  /// **'Page {number}, look {look}, brightness {brightness}, contrast {contrast}'**
+  String lookEditorPage(int number, String look, int brightness, int contrast);
+
+  /// No description provided for @lookEditorLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks'**
+  String get lookEditorLooks;
+
+  /// No description provided for @lookEditorRendering.
+  ///
+  /// In en, this message translates to:
+  /// **'Making this look'**
+  String get lookEditorRendering;
 
   /// No description provided for @trimApply.
   ///
@@ -5889,18 +5883,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A document needs at least one page. Delete the document instead.'**
   String get editingLastPage;
-
-  /// No description provided for @editingLooksTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Look'**
-  String get editingLooksTitle;
-
-  /// No description provided for @editingLookEveryPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Use this look for every page'**
-  String get editingLookEveryPage;
 
   /// No description provided for @editingSizeEveryPage.
   ///

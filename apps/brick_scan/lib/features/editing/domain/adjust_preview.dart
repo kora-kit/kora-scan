@@ -14,37 +14,6 @@ double _gain(int contrast) {
 double _offset(int brightness) =>
     brightness / adjustmentLimit * _brightnessSpan;
 
-List<double> previewMatrix(Adjustment shown, Adjustment wanted) {
-  final shownGain = _gain(shown.contrast);
-  final scale = shownGain < 0.01 ? 1.0 : _gain(wanted.contrast) / shownGain;
-  final shift =
-      _middle +
-      _offset(wanted.brightness) -
-      scale * (_middle + _offset(shown.brightness));
-  return [
-    scale,
-    0,
-    0,
-    0,
-    shift,
-    0,
-    scale,
-    0,
-    0,
-    shift,
-    0,
-    0,
-    scale,
-    0,
-    shift,
-    0,
-    0,
-    0,
-    1,
-    0,
-  ];
-}
-
 const _inkSteepness = 20000.0;
 
 List<double> lookMatrix(Adjustment wanted, {int? inkThreshold}) {

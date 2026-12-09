@@ -985,9 +985,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codesOpen => 'Open in browser';
 
   @override
-  String get pageLookTitle => 'Choose a look';
-
-  @override
   String get pageRotate => 'Rotate a quarter turn';
 
   @override
@@ -3733,9 +3730,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The trim has to stay inside the page.';
 
   @override
-  String get adjustTitle => 'Brightness and contrast';
-
-  @override
   String get adjustBrightness => 'Brightness';
 
   @override
@@ -3771,14 +3765,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adjustResetContrast => 'Reset contrast';
 
   @override
-  String get adjustEveryPage => 'Use these settings for every page';
-
-  @override
   String get adjustLookEveryPage =>
       'Use this look, brightness and contrast for every page';
 
   @override
-  String get adjustPreviewLabel => 'Preview of the page with these settings';
+  String lookEditorPage(int number, String look, int brightness, int contrast) {
+    return 'Page $number, look $look, brightness $brightness, contrast $contrast';
+  }
+
+  @override
+  String get lookEditorLooks => 'Looks';
+
+  @override
+  String get lookEditorRendering => 'Making this look';
 
   @override
   String get trimApply => 'Apply trim';
@@ -3872,12 +3871,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editingLastPage =>
       'A document needs at least one page. Delete the document instead.';
-
-  @override
-  String get editingLooksTitle => 'Look';
-
-  @override
-  String get editingLookEveryPage => 'Use this look for every page';
 
   @override
   String get editingSizeEveryPage => 'Use this size for every page';

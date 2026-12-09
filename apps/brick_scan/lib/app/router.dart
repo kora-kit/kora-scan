@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/presentation/corner_editor_screen.
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/editing/presentation/look_editor_screen.dart';
 import 'package:brick_scan/features/editing/presentation/page_grid_screen.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
 import 'package:brick_scan/features/editing/presentation/trim_editor_screen.dart';
@@ -41,6 +42,7 @@ abstract final class AppRoutes {
   static const corners = '$document/page/:$pageIdParameter/corners';
   static const backCorners = '$document/page/:$pageIdParameter/back-corners';
   static const trim = '$document/page/:$pageIdParameter/trim';
+  static const look = '$document/page/:$pageIdParameter/look';
   static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const markup = '$document/page/:$pageIdParameter/markup';
   static const erase = '$document/page/:$pageIdParameter/erase';
@@ -141,6 +143,9 @@ abstract final class AppRoutes {
 
   static String trimPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/trim';
+
+  static String lookPath(String documentId, String pageId) =>
+      '${documentPath(documentId)}/page/$pageId/look';
 
   static String backCornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/back-corners';
@@ -331,6 +336,13 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.trim,
       builder: (context, state) => TrimEditorScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.look,
+      builder: (context, state) => LookEditorScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
         pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
       ),
