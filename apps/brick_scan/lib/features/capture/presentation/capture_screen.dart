@@ -80,7 +80,6 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   void _listen() {
-    final l10n = AppLocalizations.of(context);
     final provider = captureControllerProvider(_target);
     ref
       ..listen(provider.select((capture) => capture.opened), (_, opened) {
@@ -88,6 +87,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           context.pushReplacement(
             AppRoutes.reviewLocation(opened, fresh: true),
           );
+        }
+      })
+      ..listen(provider.select((capture) => capture.openedAll), (_, opened) {
+        if (opened != null) {
+          context.pushReplacement(AppRoutes.saveScansLocation(opened));
         }
       })
       ..listen(provider.select((capture) => capture.leftWithDocuments), (
@@ -108,7 +112,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           _controller.outlineChanged(
             live.outline,
             live.hint,
-            l10n.defaultTitle,
+            _flows.title,
             paper: _flows.paper,
           ),
         ),
@@ -122,7 +126,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     _listen();
     final live = capture.phase == CapturePhase.live;
     return PopScope(
-      canPop: capture.pending.isEmpty && capture.cardFront == null,
+      canPop:
+          capture.pending.isEmpty &&
+          capture.cardFront == null &&
+          capture.documentCount == 0,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) unawaited(_flows.close());
       },

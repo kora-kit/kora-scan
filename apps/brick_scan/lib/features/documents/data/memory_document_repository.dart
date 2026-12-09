@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/codes/domain/page_code.dart';
+import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
@@ -232,6 +233,97 @@ class MemoryDocumentRepository implements DocumentRepository {
       return Ok(List.of(pages));
     }
     return const Err(DocumentPageNotFound());
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> setCardLayout(
+    String documentId,
+    CardLayout layout, {
+    required PageSize paper,
+  }) async {
+    final pages = _pages[documentId];
+    if (pages == null) return const Err(DocumentNotFound());
+    if (cardLayoutOf(pages) == layout) return Ok(List.of(pages));
+    final next = switch (layout) {
+      CardLayout.sidePerPage => _sides(pages),
+      CardLayout.oneSheet => _sheets(pages, paper),
+    };
+    if (next.length == pages.length) {
+      return Err(
+        DocumentUnexpected(
+          layout == CardLayout.sidePerPage
+              ? 'scan.page.no_card_back'
+              : 'scan.document.no_card_sides',
+        ),
+      );
+    }
+    final placed = [
+      for (final (position, page) in next.indexed)
+        page.copyWith(position: position),
+    ];
+    _pages[documentId] = placed;
+    _documents[documentId] = _documents[documentId]!.copyWith(
+      pageCount: placed.length,
+    );
+    return Ok(List.of(placed));
+  }
+
+  List<ScanPage> _sides(List<ScanPage> pages) => [
+    for (final page in pages)
+      if (page.card?.back case final back?) ...[
+        page.copyWith(
+          id: _id(),
+          card: null,
+          pageSize: PageSize.idCard,
+          quarterTurns: 0,
+          trim: null,
+        ),
+        page.copyWith(
+          id: _id(),
+          card: null,
+          pageSize: PageSize.idCard,
+          quarterTurns: 0,
+          trim: null,
+          width: back.width,
+          height: back.height,
+          corners: back.corners,
+        ),
+      ] else
+        page,
+  ];
+
+  List<ScanPage> _sheets(List<ScanPage> pages, PageSize paper) {
+    bool side(ScanPage page) =>
+        page.card == null && !page.fromPdf && page.pageSize == PageSize.idCard;
+    final next = <ScanPage>[];
+    var index = 0;
+    while (index < pages.length) {
+      final page = pages[index];
+      final other = pages.elementAtOrNull(index + 1);
+      if (other != null && side(page) && side(other)) {
+        next.add(
+          page.copyWith(
+            id: _id(),
+            pageSize: null,
+            quarterTurns: 0,
+            trim: null,
+            card: PageCard(
+              paper: paper,
+              back: CardBack(
+                width: other.width,
+                height: other.height,
+                corners: other.corners,
+              ),
+            ),
+          ),
+        );
+        index += 2;
+      } else {
+        next.add(page);
+        index += 1;
+      }
+    }
+    return next;
   }
 
   List<PageCode> codes = const [];

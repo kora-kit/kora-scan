@@ -34,7 +34,7 @@ final class CaptureSettingsControllerProvider
 }
 
 String _$captureSettingsControllerHash() =>
-    r'060d9e964f41f578aa0c6b9f9615d62640cdefa4';
+    r'c3a171e151e82ca4648a48ab8b92e002c0fb8a12';
 
 abstract class _$CaptureSettingsController
     extends $AsyncNotifier<CaptureSettings> {

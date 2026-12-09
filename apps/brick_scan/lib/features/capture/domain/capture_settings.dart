@@ -1,3 +1,4 @@
+import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -31,6 +32,7 @@ abstract class CaptureSettings with _$CaptureSettings {
     @Default(true) bool findImportEdges,
     bool? rightPageFirst,
     @Default(false) bool introduced,
+    @Default(CardLayout.oneSheet) CardLayout cardLayout,
   }) = _CaptureSettings;
 }
 

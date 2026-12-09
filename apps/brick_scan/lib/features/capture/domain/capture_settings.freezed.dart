@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CaptureSettings {
 
- bool get autoCapture; SessionMode get session; CaptureGuide get guide; LightMode get light; bool get grid; PageLook get look; bool get findImportEdges; bool? get rightPageFirst; bool get introduced;
+ bool get autoCapture; SessionMode get session; CaptureGuide get guide; LightMode get light; bool get grid; PageLook get look; bool get findImportEdges; bool? get rightPageFirst; bool get introduced; CardLayout get cardLayout;
 /// Create a copy of CaptureSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $CaptureSettingsCopyWith<CaptureSettings> get copyWith => _$CaptureSettingsCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as CaptureSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureSettings&&(identical(other.autoCapture, _this.autoCapture) || other.autoCapture == _this.autoCapture)&&(identical(other.session, _this.session) || other.session == _this.session)&&(identical(other.guide, _this.guide) || other.guide == _this.guide)&&(identical(other.light, _this.light) || other.light == _this.light)&&(identical(other.grid, _this.grid) || other.grid == _this.grid)&&(identical(other.look, _this.look) || other.look == _this.look)&&(identical(other.findImportEdges, _this.findImportEdges) || other.findImportEdges == _this.findImportEdges)&&(identical(other.rightPageFirst, _this.rightPageFirst) || other.rightPageFirst == _this.rightPageFirst)&&(identical(other.introduced, _this.introduced) || other.introduced == _this.introduced));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureSettings&&(identical(other.autoCapture, _this.autoCapture) || other.autoCapture == _this.autoCapture)&&(identical(other.session, _this.session) || other.session == _this.session)&&(identical(other.guide, _this.guide) || other.guide == _this.guide)&&(identical(other.light, _this.light) || other.light == _this.light)&&(identical(other.grid, _this.grid) || other.grid == _this.grid)&&(identical(other.look, _this.look) || other.look == _this.look)&&(identical(other.findImportEdges, _this.findImportEdges) || other.findImportEdges == _this.findImportEdges)&&(identical(other.rightPageFirst, _this.rightPageFirst) || other.rightPageFirst == _this.rightPageFirst)&&(identical(other.introduced, _this.introduced) || other.introduced == _this.introduced)&&(identical(other.cardLayout, _this.cardLayout) || other.cardLayout == _this.cardLayout));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CaptureSettings;
-  return Object.hash(runtimeType,_this.autoCapture,_this.session,_this.guide,_this.light,_this.grid,_this.look,_this.findImportEdges,_this.rightPageFirst,_this.introduced);
+  return Object.hash(runtimeType,_this.autoCapture,_this.session,_this.guide,_this.light,_this.grid,_this.look,_this.findImportEdges,_this.rightPageFirst,_this.introduced,_this.cardLayout);
 }
 
 @override
 String toString() {
   final _this = this as CaptureSettings;
-  return 'CaptureSettings(autoCapture: ${_this.autoCapture}, session: ${_this.session}, guide: ${_this.guide}, light: ${_this.light}, grid: ${_this.grid}, look: ${_this.look}, findImportEdges: ${_this.findImportEdges}, rightPageFirst: ${_this.rightPageFirst}, introduced: ${_this.introduced})';
+  return 'CaptureSettings(autoCapture: ${_this.autoCapture}, session: ${_this.session}, guide: ${_this.guide}, light: ${_this.light}, grid: ${_this.grid}, look: ${_this.look}, findImportEdges: ${_this.findImportEdges}, rightPageFirst: ${_this.rightPageFirst}, introduced: ${_this.introduced}, cardLayout: ${_this.cardLayout})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CaptureSettingsCopyWith<$Res>  {
   factory $CaptureSettingsCopyWith(CaptureSettings value, $Res Function(CaptureSettings) _then) = _$CaptureSettingsCopyWithImpl;
 @useResult
 $Res call({
- bool autoCapture, SessionMode session, CaptureGuide guide, LightMode light, bool grid, PageLook look, bool findImportEdges, bool? rightPageFirst, bool introduced
+ bool autoCapture, SessionMode session, CaptureGuide guide, LightMode light, bool grid, PageLook look, bool findImportEdges, bool? rightPageFirst, bool introduced, CardLayout cardLayout
 });
 
 
@@ -68,7 +68,7 @@ class _$CaptureSettingsCopyWithImpl<$Res>
 
 /// Create a copy of CaptureSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? autoCapture = null,Object? session = null,Object? guide = null,Object? light = null,Object? grid = null,Object? look = null,Object? findImportEdges = null,Object? rightPageFirst = freezed,Object? introduced = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? autoCapture = null,Object? session = null,Object? guide = null,Object? light = null,Object? grid = null,Object? look = null,Object? findImportEdges = null,Object? rightPageFirst = freezed,Object? introduced = null,Object? cardLayout = null,}) {
   return _then(CaptureSettings(
 autoCapture: null == autoCapture ? _self.autoCapture : autoCapture // ignore: cast_nullable_to_non_nullable
 as bool,session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,8 @@ as bool,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_n
 as PageLook,findImportEdges: null == findImportEdges ? _self.findImportEdges : findImportEdges // ignore: cast_nullable_to_non_nullable
 as bool,rightPageFirst: freezed == rightPageFirst ? _self.rightPageFirst : rightPageFirst // ignore: cast_nullable_to_non_nullable
 as bool?,introduced: null == introduced ? _self.introduced : introduced // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,cardLayout: null == cardLayout ? _self.cardLayout : cardLayout // ignore: cast_nullable_to_non_nullable
+as CardLayout,
   ));
 }
 
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool autoCapture,  SessionMode session,  CaptureGuide guide,  LightMode light,  bool grid,  PageLook look,  bool findImportEdges,  bool? rightPageFirst,  bool introduced)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool autoCapture,  SessionMode session,  CaptureGuide guide,  LightMode light,  bool grid,  PageLook look,  bool findImportEdges,  bool? rightPageFirst,  bool introduced,  CardLayout cardLayout)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CaptureSettings() when $default != null:
-return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.grid,_that.look,_that.findImportEdges,_that.rightPageFirst,_that.introduced);case _:
+return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.grid,_that.look,_that.findImportEdges,_that.rightPageFirst,_that.introduced,_that.cardLayout);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.gr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool autoCapture,  SessionMode session,  CaptureGuide guide,  LightMode light,  bool grid,  PageLook look,  bool findImportEdges,  bool? rightPageFirst,  bool introduced)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool autoCapture,  SessionMode session,  CaptureGuide guide,  LightMode light,  bool grid,  PageLook look,  bool findImportEdges,  bool? rightPageFirst,  bool introduced,  CardLayout cardLayout)  $default,) {final _that = this;
 switch (_that) {
 case _CaptureSettings():
-return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.grid,_that.look,_that.findImportEdges,_that.rightPageFirst,_that.introduced);case _:
+return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.grid,_that.look,_that.findImportEdges,_that.rightPageFirst,_that.introduced,_that.cardLayout);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.gr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool autoCapture,  SessionMode session,  CaptureGuide guide,  LightMode light,  bool grid,  PageLook look,  bool findImportEdges,  bool? rightPageFirst,  bool introduced)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool autoCapture,  SessionMode session,  CaptureGuide guide,  LightMode light,  bool grid,  PageLook look,  bool findImportEdges,  bool? rightPageFirst,  bool introduced,  CardLayout cardLayout)?  $default,) {final _that = this;
 switch (_that) {
 case _CaptureSettings() when $default != null:
-return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.grid,_that.look,_that.findImportEdges,_that.rightPageFirst,_that.introduced);case _:
+return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.grid,_that.look,_that.findImportEdges,_that.rightPageFirst,_that.introduced,_that.cardLayout);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.gr
 
 
 class _CaptureSettings implements CaptureSettings {
-  const _CaptureSettings({this.autoCapture = true, this.session = SessionMode.oneDocument, this.guide = CaptureGuide.document, this.light = LightMode.auto, this.grid = false, this.look = PageLook.cleanColour, this.findImportEdges = true, this.rightPageFirst, this.introduced = false});
+  const _CaptureSettings({this.autoCapture = true, this.session = SessionMode.oneDocument, this.guide = CaptureGuide.document, this.light = LightMode.auto, this.grid = false, this.look = PageLook.cleanColour, this.findImportEdges = true, this.rightPageFirst, this.introduced = false, this.cardLayout = CardLayout.oneSheet});
   
 
 @override@JsonKey() final  bool autoCapture;
@@ -232,6 +233,7 @@ class _CaptureSettings implements CaptureSettings {
 @override@JsonKey() final  bool findImportEdges;
 @override final  bool? rightPageFirst;
 @override@JsonKey() final  bool introduced;
+@override@JsonKey() final  CardLayout cardLayout;
 
 /// Create a copy of CaptureSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +245,18 @@ _$CaptureSettingsCopyWith<_CaptureSettings> get copyWith => __$CaptureSettingsCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureSettings&&(identical(other.autoCapture, autoCapture) || other.autoCapture == autoCapture)&&(identical(other.session, session) || other.session == session)&&(identical(other.guide, guide) || other.guide == guide)&&(identical(other.light, light) || other.light == light)&&(identical(other.grid, grid) || other.grid == grid)&&(identical(other.look, look) || other.look == look)&&(identical(other.findImportEdges, findImportEdges) || other.findImportEdges == findImportEdges)&&(identical(other.rightPageFirst, rightPageFirst) || other.rightPageFirst == rightPageFirst)&&(identical(other.introduced, introduced) || other.introduced == introduced));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureSettings&&(identical(other.autoCapture, autoCapture) || other.autoCapture == autoCapture)&&(identical(other.session, session) || other.session == session)&&(identical(other.guide, guide) || other.guide == guide)&&(identical(other.light, light) || other.light == light)&&(identical(other.grid, grid) || other.grid == grid)&&(identical(other.look, look) || other.look == look)&&(identical(other.findImportEdges, findImportEdges) || other.findImportEdges == findImportEdges)&&(identical(other.rightPageFirst, rightPageFirst) || other.rightPageFirst == rightPageFirst)&&(identical(other.introduced, introduced) || other.introduced == introduced)&&(identical(other.cardLayout, cardLayout) || other.cardLayout == cardLayout));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,autoCapture,session,guide,light,grid,look,findImportEdges,rightPageFirst,introduced);
+    return Object.hash(runtimeType,autoCapture,session,guide,light,grid,look,findImportEdges,rightPageFirst,introduced,cardLayout);
 }
 
 @override
 String toString() {
-    return 'CaptureSettings(autoCapture: $autoCapture, session: $session, guide: $guide, light: $light, grid: $grid, look: $look, findImportEdges: $findImportEdges, rightPageFirst: $rightPageFirst, introduced: $introduced)';
+    return 'CaptureSettings(autoCapture: $autoCapture, session: $session, guide: $guide, light: $light, grid: $grid, look: $look, findImportEdges: $findImportEdges, rightPageFirst: $rightPageFirst, introduced: $introduced, cardLayout: $cardLayout)';
 }
 
 
@@ -265,7 +267,7 @@ abstract mixin class _$CaptureSettingsCopyWith<$Res> implements $CaptureSettings
   factory _$CaptureSettingsCopyWith(_CaptureSettings value, $Res Function(_CaptureSettings) _then) = __$CaptureSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- bool autoCapture, SessionMode session, CaptureGuide guide, LightMode light, bool grid, PageLook look, bool findImportEdges, bool? rightPageFirst, bool introduced
+ bool autoCapture, SessionMode session, CaptureGuide guide, LightMode light, bool grid, PageLook look, bool findImportEdges, bool? rightPageFirst, bool introduced, CardLayout cardLayout
 });
 
 
@@ -282,7 +284,7 @@ class __$CaptureSettingsCopyWithImpl<$Res>
 
 /// Create a copy of CaptureSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? autoCapture = null,Object? session = null,Object? guide = null,Object? light = null,Object? grid = null,Object? look = null,Object? findImportEdges = null,Object? rightPageFirst = freezed,Object? introduced = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? autoCapture = null,Object? session = null,Object? guide = null,Object? light = null,Object? grid = null,Object? look = null,Object? findImportEdges = null,Object? rightPageFirst = freezed,Object? introduced = null,Object? cardLayout = null,}) {
   return _then(_CaptureSettings(
 autoCapture: null == autoCapture ? _self.autoCapture : autoCapture // ignore: cast_nullable_to_non_nullable
 as bool,session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
@@ -293,7 +295,8 @@ as bool,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_n
 as PageLook,findImportEdges: null == findImportEdges ? _self.findImportEdges : findImportEdges // ignore: cast_nullable_to_non_nullable
 as bool,rightPageFirst: freezed == rightPageFirst ? _self.rightPageFirst : rightPageFirst // ignore: cast_nullable_to_non_nullable
 as bool?,introduced: null == introduced ? _self.introduced : introduced // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,cardLayout: null == cardLayout ? _self.cardLayout : cardLayout // ignore: cast_nullable_to_non_nullable
+as CardLayout,
   ));
 }
 

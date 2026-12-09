@@ -22,11 +22,24 @@ mixin _Store on _$CaptureController {
 }
 
 mixin _Session on _Store {
+  List<String> get _madeDocuments => [
+    for (final item in state.items)
+      if (item case MadeItem(:final documentId)) documentId,
+  ];
+
+  void _leaveWith(List<String> documents) {
+    state = switch (documents) {
+      [] => state.copyWith(leftWithDocuments: 0),
+      [final only] => state.copyWith(opened: only),
+      _ => state.copyWith(openedAll: documents),
+    };
+  }
+
   Future<void> done(TitleFor titleFor, {required bool rightFirst}) async {
     await commitRemoval();
     final pending = state.pending;
     if (pending.isEmpty) {
-      state = state.copyWith(leftWithDocuments: state.documentCount);
+      _leaveWith(_madeDocuments);
       return;
     }
     final settings = ref.read(captureSettingsControllerProvider.notifier);
@@ -57,14 +70,14 @@ mixin _Session on _Store {
       case Err(:final failure):
         state = state.copyWith(failure: failure);
       case Ok(value: final id):
+        final made = _madeDocuments;
         state = state.copyWith(
           items: state.items.whereType<MadeItem>().toList(),
           retaking: null,
-          opened: documentId == null ? id : null,
-          leftWithDocuments: documentId == null ? null : 0,
         );
         _refreshLibrary();
         unawaited(ref.read(textQueueProvider.notifier).resumePending());
+        _leaveWith(documentId == null ? [...made, id] : const []);
     }
   }
 

@@ -12,6 +12,7 @@ import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/editing/presentation/look_editor_screen.dart';
 import 'package:brick_scan/features/editing/presentation/page_grid_screen.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
+import 'package:brick_scan/features/editing/presentation/save_scans_screen.dart';
 import 'package:brick_scan/features/editing/presentation/trim_editor_screen.dart';
 import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
 import 'package:brick_scan/features/finder/presentation/finder_screen.dart';
@@ -60,6 +61,7 @@ abstract final class AppRoutes {
   static const review = '$document/review';
   static const pages = '$document/pages';
   static const freshParameter = 'fresh';
+  static const saveScans = '/scan/save';
   static const sign = '$document/sign';
   static const signaturePad = '/signature/draw';
   static const signaturePhoto = '/signature/photo';
@@ -212,6 +214,11 @@ abstract final class AppRoutes {
   }) => Uri(
     path: '${documentPath(documentId)}/review',
     queryParameters: {pageIdParameter: ?pageId, if (fresh) freshParameter: '1'},
+  ).toString();
+
+  static String saveScansLocation(List<String> documentIds) => Uri(
+    path: saveScans,
+    queryParameters: {idsParameter: documentIds.join(',')},
   ).toString();
 
   static String pagesPath(String documentId) =>
@@ -367,6 +374,12 @@ GoRouter appRouter(Ref ref) => GoRouter(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
         pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
         fresh: state.uri.queryParameters.containsKey(AppRoutes.freshParameter),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.saveScans,
+      builder: (context, state) => SaveScansScreen(
+        documentIds: state.uri.queryParameters[AppRoutes.idsParameter] ?? '',
       ),
     ),
     GoRoute(

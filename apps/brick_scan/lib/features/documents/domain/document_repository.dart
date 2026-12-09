@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/codes/domain/page_code.dart';
+import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/look_preview.dart';
@@ -46,6 +47,12 @@ abstract interface class DocumentRepository {
     String pageId, {
     required double splitAt,
     required bool rightFirst,
+  });
+
+  Future<Result<List<ScanPage>, DocumentFailure>> setCardLayout(
+    String documentId,
+    CardLayout layout, {
+    required PageSize paper,
   });
 
   Future<Result<List<PageCode>, DocumentFailure>> readCodes(String pageId);

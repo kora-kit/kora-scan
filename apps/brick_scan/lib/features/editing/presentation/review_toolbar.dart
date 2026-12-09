@@ -8,10 +8,16 @@ import 'package:material_ui/material_ui.dart';
 enum StudioAction { crop, look, turn, turnLeft, turnChoice, delete, more }
 
 class ReviewToolbar extends StatelessWidget {
-  const new({required this.page, required this.onAction, super.key});
+  const new({
+    required this.page,
+    required this.onAction,
+    this.trailing,
+    super.key,
+  });
 
   final ScanPage page;
   final ValueChanged<StudioAction> onAction;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -32,31 +38,44 @@ class ReviewToolbar extends StatelessWidget {
         color: tokens.colors.bar,
         border: Border(top: BorderSide(color: tokens.colors.separator)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.md,
-          vertical: tokens.spacing.sm,
-        ),
-        child: Row(
-          children: [
-            for (final (action, icon, label) in items)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: tokens.spacing.xs),
-                child: _Tool(
-                  icon: icon,
-                  label: label,
-                  onPressed: () => onAction(action),
-                  onTurnLeft: action == StudioAction.turn
-                      ? () => onAction(StudioAction.turnLeft)
-                      : null,
-                  onLongPress: action == StudioAction.turn
-                      ? () => onAction(StudioAction.turnChoice)
-                      : null,
-                ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(
+                horizontal: tokens.spacing.md,
+                vertical: tokens.spacing.sm,
               ),
-          ],
-        ),
+              child: Row(
+                children: [
+                  for (final (action, icon, label) in items)
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: tokens.spacing.xs,
+                      ),
+                      child: _Tool(
+                        icon: icon,
+                        label: label,
+                        onPressed: () => onAction(action),
+                        onTurnLeft: action == StudioAction.turn
+                            ? () => onAction(StudioAction.turnLeft)
+                            : null,
+                        onLongPress: action == StudioAction.turn
+                            ? () => onAction(StudioAction.turnChoice)
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (trailing case final trailing?)
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: tokens.spacing.md),
+              child: trailing,
+            ),
+        ],
       ),
     );
   }

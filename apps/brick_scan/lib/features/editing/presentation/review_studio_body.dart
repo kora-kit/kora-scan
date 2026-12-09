@@ -8,21 +8,29 @@ import 'package:brick_scan/features/editing/presentation/edit_history.dart';
 import 'package:brick_scan/features/editing/presentation/edit_undo_bar.dart';
 import 'package:brick_scan/features/editing/presentation/history_buttons.dart';
 import 'package:brick_scan/features/editing/presentation/review_actions.dart';
+import 'package:brick_scan/features/editing/presentation/review_page_pill.dart';
 import 'package:brick_scan/features/editing/presentation/review_pages.dart';
 import 'package:brick_scan/features/editing/presentation/review_strip.dart';
 import 'package:brick_scan/features/editing/presentation/review_toolbar.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
-import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReviewStudioBody extends ConsumerStatefulWidget {
-  const new({required this.detail, this.initialPageId, super.key});
+  const new({
+    required this.detail,
+    this.initialPageId,
+    this.fresh = false,
+    this.trailing,
+    super.key,
+  });
 
   final DocumentDetail detail;
   final String? initialPageId;
+  final bool fresh;
+  final Widget? trailing;
 
   @override
   ConsumerState<ReviewStudioBody> createState() => _ReviewStudioBodyState();
@@ -58,9 +66,14 @@ class _ReviewStudioBodyState extends ConsumerState<ReviewStudioBody> {
     super.dispose();
   }
 
+  bool _plain = false;
+
   void _go(int index) {
     final target = index.clamp(0, _pages.length - 1);
-    setState(() => _index = target);
+    setState(() {
+      _index = target;
+      _plain = false;
+    });
     if (_carousel.hasClients && _carousel.page?.round() != target) {
       _carousel.jumpToPage(target);
     }
@@ -123,15 +136,30 @@ class _ReviewStudioBodyState extends ConsumerState<ReviewStudioBody> {
                   child: PageView.builder(
                     controller: _carousel,
                     itemCount: _pages.length,
-                    onPageChanged: (index) => setState(() => _index = index),
+                    onPageChanged: (index) => setState(() {
+                      _index = index;
+                      _plain = false;
+                    }),
                     itemBuilder: (_, index) => ReviewPaper(
                       page: _pages[index],
+                      plain: _plain && index == _index,
+                      onRemove: widget.fresh && _pages.length > 1
+                          ? () => unawaited(
+                              actions.run(StudioAction.delete, _pages[index]),
+                            )
+                          : null,
                       onTap: () => unawaited(actions.more(_pages[index])),
                     ),
                   ),
                 ),
               ),
-              _PageMeta(page: page, count: _pages.length),
+              ReviewPagePill(
+                page: page,
+                count: _pages.length,
+                plain: _plain,
+                onGo: (step) => _go(_index + step),
+                onPlain: (plain) => setState(() => _plain = plain),
+              ),
               if (_pages.length > 1)
                 ReviewReorderStrip(
                   pages: _pages,
@@ -142,49 +170,12 @@ class _ReviewStudioBodyState extends ConsumerState<ReviewStudioBody> {
               EditUndoBar(documentId: _documentId),
               ReviewToolbar(
                 page: page,
+                trailing: widget.trailing,
                 onAction: (action) => unawaited(actions.run(action, page)),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PageMeta extends StatelessWidget {
-  const new({required this.page, required this.count});
-
-  final ScanPage page;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.brick;
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: tokens.spacing.xs,
-        horizontal: tokens.spacing.md,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: tokens.spacing.xs,
-        runSpacing: tokens.spacing.xxs,
-        children: [
-          BrickBadge(label: l10n.reviewPageOf(page.position + 1, count)),
-          BrickBadge(
-            label: l10n.pageLook(page.look),
-            tone: BrickBadgeTone.info,
-          ),
-          if (page.flattened)
-            BrickBadge(
-              label: l10n.flattenAfterLabel,
-              icon: Icons.waves_outlined,
-            ),
-          if (page.fromPdf)
-            BrickBadge(label: l10n.editingPdfNote, icon: Icons.info_outline),
-        ],
       ),
     );
   }

@@ -10,17 +10,24 @@ import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+Future<MoveTarget?> pickDocumentFolder(
+  BuildContext context,
+  List<ScanDocument> documents, {
+  String? title,
+}) => BrickBottomSheet.show<MoveTarget>(
+  context: context,
+  title:
+      title ?? AppLocalizations.of(context).libraryMoveTitle(documents.length),
+  grouped: true,
+  builder: (_) => _MoveSheet(documents: documents),
+);
+
 Future<void> showMoveDocuments(
   BuildContext context,
   List<ScanDocument> documents,
 ) async {
   if (documents.isEmpty) return;
-  final target = await BrickBottomSheet.show<MoveTarget>(
-    context: context,
-    title: AppLocalizations.of(context).libraryMoveTitle(documents.length),
-    grouped: true,
-    builder: (_) => _MoveSheet(documents: documents),
-  );
+  final target = await pickDocumentFolder(context, documents);
   if (target == null || !context.mounted) return;
   await ProviderScope.containerOf(context)
       .read(libraryActionsProvider.notifier)

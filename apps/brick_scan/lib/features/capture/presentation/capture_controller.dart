@@ -12,6 +12,7 @@ import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
+import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
