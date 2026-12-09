@@ -13,6 +13,8 @@ This is the umbrella spec. Detailed behaviour lives in companion specs, which wi
 | `brick-scan-pdf-tools.md` | Import refusals, merge and split selection, signature placement, export page size, compression to a size, password-protected export, redaction, watermark, text and date stamps, printing |
 | `brick-scan-text.md` | Recognition queue, resume, cancel, search matching, highlight, low confidence, plain-text and Word export, business card to contact file, title suggestions |
 | `brick-scan-data-export.md` | The open versioned archive and its import |
+| `brick-scan-retouch.md` | Version 1.1: the eraser, curved page flattening, highlighting, pen and notes on pages |
+| `brick-scan-photo-finder.md` | Version 1.1: finding document photos in the photo library and importing them |
 
 ## 1. Scope
 
@@ -381,7 +383,7 @@ The milestones of the owner-approved plan, with the features added on 2026-12-09
 | M4 | PDF export, import, merge, split, signature | Compression to a target size (pdf-tools TB6); password-protected export (TB7); watermark (TB8); redaction (TB9); text and date stamps (TB11); printing (TB10); merge, split and signatures made free (B11) |
 | M5 | Recognition queue, search, text layer | Plain-text and Word export (text RB8); business card to contact file (RB9); title suggestions from recognised text (RB7) |
 | M6 | Data export, settings, accessibility sweep, release builds (the unlock is deferred, B11) | App lock (B15); home-screen quick action (B16) |
-| 1.1 | — | Finger and object eraser; curved page flattening; highlighting and drawing on pages; finding document photos in the photo library. All free; specified before they start |
+| 1.1 | — | Finger and object eraser, curved page flattening, highlighting, pen and notes (`brick-scan-retouch.md`); finding document photos in the photo library (`brick-scan-photo-finder.md`). All free |
 
 ### M0 checks still open
 

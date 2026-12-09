@@ -8,7 +8,7 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 In scope: adjusting a page's corners by touch, screen reader and keyboard; choosing a look; rotating; reordering and deleting pages in a document; undoing these edits; and, added on 2026-12-09 for M2, the shadow-free look, splitting a page that shows two facing pages, and page-size presets.
 
-Out of scope: capture (`brick-scan-capture.md`), signatures, stamps and redaction (`brick-scan-pdf-tools.md`), the finger and object eraser, curved page flattening and highlighting or drawing on pages (version 1.1, free, specified later), editing imported PDF pages (an imported PDF's pages can be reordered, rotated and deleted only as whole pages; corners and looks apply to scanned pages).
+Out of scope: capture (`brick-scan-capture.md`), signatures, stamps and redaction (`brick-scan-pdf-tools.md`), the finger and object eraser, curved page flattening and highlighting or drawing on pages (version 1.1, free, `brick-scan-retouch.md`), editing imported PDF pages (an imported PDF's pages can be reordered, rotated and deleted only as whole pages; corners and looks apply to scanned pages).
 
 ## 2. Principles
 

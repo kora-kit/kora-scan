@@ -8,7 +8,7 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 In scope: the camera screen, the camera permission, the live page outline, taking a picture, retaking, the multi-page capture session, what happens when the session is interrupted, and, added on 2026-12-09, automatic capture (M3, moved from version 1.1 by owner decision), batch mode (M3), ID card mode (M3) and QR code reading (M3).
 
-Out of scope: corner adjustment and looks after capture (`brick-scan-page-editing.md`), import from files and photos (`brick-scan-pdf-tools.md` and W2), finding document photos in the photo library (version 1.1).
+Out of scope: corner adjustment and looks after capture (`brick-scan-page-editing.md`), import from files and photos (`brick-scan-pdf-tools.md` and W2), finding document photos in the photo library (version 1.1, `brick-scan-photo-finder.md`).
 
 ## 2. Principles
 

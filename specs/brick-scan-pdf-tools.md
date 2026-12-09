@@ -8,7 +8,7 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 In scope: importing images and PDFs with per-file refusal reasons, PDF and image export with page size, merge, split, and drawn signatures; and, added on 2026-12-09 for M4, compression to a target size, password-protected export, watermark, redaction, text and date stamps, and printing.
 
-Out of scope: editing text or objects inside a PDF, form filling, highlighting and drawing (version 1.1), annotations other than signatures and stamps, certificate-based signatures, password-protected or encrypted input (refused), PDF/A conformance (not in the MVP, owner decision 2026-12-09).
+Out of scope: editing text or objects inside a PDF, form filling, highlighting, pen and notes (version 1.1, `brick-scan-retouch.md`, which also adds a markings switch to TW2), annotations other than signatures and stamps, certificate-based signatures, password-protected or encrypted input (refused), PDF/A conformance (not in the MVP, owner decision 2026-12-09).
 
 ## 2. Principles
 
