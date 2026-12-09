@@ -4,8 +4,8 @@ use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
 use brick_scan_imaging::{
-    ImagingError, InkPoint, RgbImage, RgbaImage, TEXT_INK_HEIGHT, decode_ink, encode_ink, rasterize_ink, render_text,
-    stamp, stamp_turned,
+    ImagingError, InkColour, InkPoint, RgbImage, RgbaImage, TEXT_INK_HEIGHT, decode_ink, encode_ink, rasterize_ink,
+    render_text, stamp, stamp_turned,
 };
 use uuid::Uuid;
 
@@ -44,6 +44,7 @@ pub struct Placement {
 pub struct SaveSignature {
     pub strokes: Vec<Vec<InkPoint>>,
     pub stroke_width: f32,
+    pub ink: InkColour,
 }
 
 impl Command for SaveSignature {
@@ -79,6 +80,7 @@ impl Command for RenderSignature {
 pub struct Drawing {
     pub strokes: Vec<Vec<InkPoint>>,
     pub stroke_width: f32,
+    pub ink: InkColour,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -136,7 +138,7 @@ pub(super) fn save_signature(
     context: &ScanContext,
     command: SaveSignature,
 ) -> Result<Outcome<Signature>, CommandError> {
-    let ink = match rasterize(&command.strokes, command.stroke_width) {
+    let ink = match rasterize(&command.strokes, command.stroke_width, command.ink) {
         Ok(ink) => ink,
         Err(refusal) => return Ok(Err(refusal)),
     };
@@ -144,8 +146,8 @@ pub(super) fn save_signature(
     store_signature::<SaveSignature>(context, &bytes, ink.width(), ink.height()).map(Ok)
 }
 
-fn rasterize(strokes: &[Vec<InkPoint>], stroke_width: f32) -> Outcome<RgbaImage> {
-    match rasterize_ink(strokes, stroke_width, INK_SCALE) {
+fn rasterize(strokes: &[Vec<InkPoint>], stroke_width: f32, ink: InkColour) -> Outcome<RgbaImage> {
+    match rasterize_ink(strokes, stroke_width, INK_SCALE, ink) {
         Ok(ink) => Ok(ink),
         Err(brick_scan_imaging::ImagingError::EmptyDrawing) => Err(Refusal::EmptyDrawing),
         Err(_) => Err(Refusal::InvalidDrawing),
@@ -166,7 +168,7 @@ pub(super) fn preview_drawing(drawing: &Drawing) -> Result<Outcome<DrawnInk>, Co
 }
 
 fn drawn_ink(drawing: &Drawing) -> Outcome<RgbaImage> {
-    rasterize(&drawing.strokes, drawing.stroke_width)
+    rasterize(&drawing.strokes, drawing.stroke_width, drawing.ink)
 }
 
 pub(super) fn store_signature<C: Command>(

@@ -12,6 +12,7 @@ mod frame;
 mod geometry;
 mod hull;
 mod ink;
+mod lift;
 mod look;
 mod marks;
 mod page;
@@ -26,7 +27,7 @@ mod trim;
 
 pub use adjust::{Adjustments, MAX_ADJUSTMENT, MIN_ADJUSTMENT, adjust};
 pub use card::{card_sheet_size, compose_card_sheet};
-pub use decode::{MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, decode};
+pub use decode::{MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, decode, decode_upright};
 pub use detect::detect_page;
 pub use encode::{encode_jpeg, encode_png, fit_within};
 pub use erase::{EraseStroke, erase_coverage, fill_erased};
@@ -35,7 +36,8 @@ pub use flatten::{FlatLine, MAX_FLAT_LINES, Surface, estimate_surface, flatten, 
 pub use frame::{FrameHints, MAX_FRAME_SIDE, assess_frame, find_outline};
 pub use geometry::{MIN_PAGE_AREA_FRACTION, Point, Quad};
 pub use image::{RgbImage, RgbaImage};
-pub use ink::{InkPoint, MAX_INK_POINTS, MAX_INK_SIDE, decode_ink, encode_ink, rasterize_ink};
+pub use ink::{InkColour, InkPoint, MAX_INK_POINTS, MAX_INK_SIDE, decode_ink, encode_ink, rasterize_ink};
+pub use lift::{LiftRegion, LiftedInk, MAX_LIFT_SIDE, lift_ink};
 pub use look::{Look, render_adjusted_look, render_look};
 pub use marks::{PageStroke, draw_strokes};
 pub use page::{Finish, Retouch, render_finished, render_page, straighten};

@@ -6,6 +6,7 @@
 import 'api/document_info.dart';
 import 'api/engine.dart';
 import 'api/finish.dart';
+import 'api/signing.dart';
 import 'api/types.dart';
 
 import 'dart:async';
@@ -74,7 +75,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCorners dco_decode_box_autoadd_scan_corners(dynamic raw);
 
   @protected
+  ScanDrawing dco_decode_box_autoadd_scan_drawing(dynamic raw);
+
+  @protected
   ScanFoundDate dco_decode_box_autoadd_scan_found_date(dynamic raw);
+
+  @protected
+  ScanInkRegion dco_decode_box_autoadd_scan_ink_region(dynamic raw);
 
   @protected
   ScanJobProgress dco_decode_box_autoadd_scan_job_progress(dynamic raw);
@@ -218,7 +225,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCorners? dco_decode_opt_box_autoadd_scan_corners(dynamic raw);
 
   @protected
+  ScanDrawing? dco_decode_opt_box_autoadd_scan_drawing(dynamic raw);
+
+  @protected
   ScanFoundDate? dco_decode_opt_box_autoadd_scan_found_date(dynamic raw);
+
+  @protected
+  ScanInkRegion? dco_decode_opt_box_autoadd_scan_ink_region(dynamic raw);
 
   @protected
   ScanJobProgress? dco_decode_opt_box_autoadd_scan_job_progress(dynamic raw);
@@ -274,6 +287,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanDocumentInfo dco_decode_scan_document_info(dynamic raw);
 
   @protected
+  ScanDrawing dco_decode_scan_drawing(dynamic raw);
+
+  @protected
   ScanDrawnInk dco_decode_scan_drawn_ink(dynamic raw);
 
   @protected
@@ -307,7 +323,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanInkPoint dco_decode_scan_ink_point(dynamic raw);
 
   @protected
+  ScanInkRegion dco_decode_scan_ink_region(dynamic raw);
+
+  @protected
   ScanJobProgress dco_decode_scan_job_progress(dynamic raw);
+
+  @protected
+  ScanLiftedInk dco_decode_scan_lifted_ink(dynamic raw);
 
   @protected
   ScanMarkColour dco_decode_scan_mark_colour(dynamic raw);
@@ -452,7 +474,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCorners sse_decode_box_autoadd_scan_corners(SseDeserializer deserializer);
 
   @protected
+  ScanDrawing sse_decode_box_autoadd_scan_drawing(SseDeserializer deserializer);
+
+  @protected
   ScanFoundDate sse_decode_box_autoadd_scan_found_date(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanInkRegion sse_decode_box_autoadd_scan_ink_region(
     SseDeserializer deserializer,
   );
 
@@ -650,7 +680,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ScanDrawing? sse_decode_opt_box_autoadd_scan_drawing(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanFoundDate? sse_decode_opt_box_autoadd_scan_found_date(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanInkRegion? sse_decode_opt_box_autoadd_scan_ink_region(
     SseDeserializer deserializer,
   );
 
@@ -716,6 +756,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanDocumentInfo sse_decode_scan_document_info(SseDeserializer deserializer);
 
   @protected
+  ScanDrawing sse_decode_scan_drawing(SseDeserializer deserializer);
+
+  @protected
   ScanDrawnInk sse_decode_scan_drawn_ink(SseDeserializer deserializer);
 
   @protected
@@ -753,7 +796,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanInkPoint sse_decode_scan_ink_point(SseDeserializer deserializer);
 
   @protected
+  ScanInkRegion sse_decode_scan_ink_region(SseDeserializer deserializer);
+
+  @protected
   ScanJobProgress sse_decode_scan_job_progress(SseDeserializer deserializer);
+
+  @protected
+  ScanLiftedInk sse_decode_scan_lifted_ink(SseDeserializer deserializer);
 
   @protected
   ScanMarkColour sse_decode_scan_mark_colour(SseDeserializer deserializer);
@@ -925,8 +974,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_scan_drawing(
+    ScanDrawing self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_scan_found_date(
     ScanFoundDate self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_ink_region(
+    ScanInkRegion self,
     SseSerializer serializer,
   );
 
@@ -1177,8 +1238,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_scan_drawing(
+    ScanDrawing? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_scan_found_date(
     ScanFoundDate? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_ink_region(
+    ScanInkRegion? self,
     SseSerializer serializer,
   );
 
@@ -1258,6 +1331,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_scan_drawing(ScanDrawing self, SseSerializer serializer);
+
+  @protected
   void sse_encode_scan_drawn_ink(ScanDrawnInk self, SseSerializer serializer);
 
   @protected
@@ -1306,10 +1382,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_ink_point(ScanInkPoint self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_ink_region(ScanInkRegion self, SseSerializer serializer);
+
+  @protected
   void sse_encode_scan_job_progress(
     ScanJobProgress self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_lifted_ink(ScanLiftedInk self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_mark_colour(

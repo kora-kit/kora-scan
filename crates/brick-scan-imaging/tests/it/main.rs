@@ -8,6 +8,7 @@ mod detection;
 mod erasing;
 mod flattening;
 mod frames;
+mod lifting;
 mod looks;
 mod output;
 mod rectifying;

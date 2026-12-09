@@ -9,6 +9,7 @@ import 'finish.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'signing.dart';
 import 'types.dart';
 
 // These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `folders_at`, `new_document`, `outcome`, `with_ticket`
@@ -207,9 +208,23 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String title,
   });
 
+  Future<ScanSignature> importSignature({
+    required String path,
+    required double strength,
+    required String ink,
+    ScanInkRegion? region,
+  });
+
   Future<ScanArchiveInfo> inspectArchive({required String path});
 
   Future<List<String>> knownPhotos({required List<String> photoIds});
+
+  Future<ScanLiftedInk> liftSignature({
+    required String path,
+    required double strength,
+    required String ink,
+    ScanInkRegion? region,
+  });
 
   Future<List<ScanDeletedDocument>> listDeleted();
 
@@ -282,6 +297,14 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String title,
   });
 
+  Future<ScanDocument> placeSignaturesIn({
+    required BigInt ticket,
+    required String documentId,
+    required List<ScanPlacement> placements,
+    ScanDrawing? drawing,
+    required String title,
+  });
+
   Future<ScanPrintFile> preparePrint({
     required BigInt ticket,
     required String documentId,
@@ -296,6 +319,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanDrawnInk> previewDrawing({
     required List<List<ScanInkPoint>> strokes,
     required double strokeWidth,
+  });
+
+  Future<ScanDrawnInk> previewDrawingIn({
+    required List<List<ScanInkPoint>> strokes,
+    required double strokeWidth,
+    required String ink,
   });
 
   Future<Uint8List> previewErase({
@@ -410,6 +439,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanSignature> saveSignature({
     required List<List<ScanInkPoint>> strokes,
     required double strokeWidth,
+  });
+
+  Future<ScanSignature> saveSignatureIn({
+    required List<List<ScanInkPoint>> strokes,
+    required double strokeWidth,
+    required String ink,
   });
 
   Future<List<ScanSearchHit>> searchText({

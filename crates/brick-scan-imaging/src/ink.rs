@@ -7,7 +7,23 @@ use crate::error::ImagingError;
 
 pub const MAX_INK_POINTS: usize = 20_000;
 pub const MAX_INK_SIDE: u32 = 2000;
-const INK: [u8; 3] = [16, 24, 64];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum InkColour {
+    #[default]
+    Black,
+    Blue,
+}
+
+impl InkColour {
+    pub fn rgb(self) -> [u8; 3] {
+        match self {
+            Self::Black => [18, 18, 24],
+            Self::Blue => [22, 54, 166],
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct InkPoint {
@@ -22,7 +38,12 @@ struct Dot {
     radius: f32,
 }
 
-pub fn rasterize_ink(strokes: &[Vec<InkPoint>], stroke_width: f32, scale: f32) -> Result<RgbaImage, ImagingError> {
+pub fn rasterize_ink(
+    strokes: &[Vec<InkPoint>],
+    stroke_width: f32,
+    scale: f32,
+    colour: InkColour,
+) -> Result<RgbaImage, ImagingError> {
     let count: usize = strokes.iter().map(Vec::len).sum();
     if count == 0 {
         return Err(ImagingError::EmptyDrawing);
@@ -69,9 +90,10 @@ pub fn rasterize_ink(strokes: &[Vec<InkPoint>], stroke_width: f32, scale: f32) -
             }
         }
     }
+    let [red, green, blue] = colour.rgb();
     Ok(RgbaImage::from_fn(width, height, |x, y| {
         let alpha = coverage[y as usize * width as usize + x as usize];
-        Rgba([INK[0], INK[1], INK[2], (alpha * 255.0).round() as u8])
+        Rgba([red, green, blue, (alpha * 255.0).round() as u8])
     }))
 }
 
