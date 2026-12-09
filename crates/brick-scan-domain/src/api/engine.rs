@@ -25,7 +25,7 @@ use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, Ins
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
-use crate::commands::{PreparePrint, RedactDocument, TakePrint};
+use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
@@ -421,6 +421,10 @@ impl ScanEngine {
             .map(|stroke| stroke.into_iter().map(Into::into).collect())
             .collect();
         self.outcome(Drawing { strokes, stroke_width }).map(ScanDrawnInk::from)
+    }
+
+    pub fn preview_stamp(&self, text: String) -> Result<ScanDrawnInk, ScanFailure> {
+        self.outcome(StampText { text }).map(ScanDrawnInk::from)
     }
 
     pub fn list_signatures(&self) -> Result<Vec<ScanSignature>, ScanFailure> {

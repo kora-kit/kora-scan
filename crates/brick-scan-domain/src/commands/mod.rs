@@ -50,7 +50,7 @@ pub use redact::{RedactDocument, RedactionBox};
 pub use refusal::{Outcome, Refusal};
 pub use signature::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
-    Placement, RenderSignature, SaveSignature, Signature,
+    Placement, RenderSignature, SaveSignature, Signature, StampText,
 };
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
@@ -126,6 +126,7 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderSignature| signature::render_signature(&c, command))?;
     let c = context.clone();
     bus.register(move |command: PlaceSignatures| signature::place_signatures(&c, command))?;
+    bus.register(|command: StampText| signature::preview_stamp(&command))?;
     let c = context.clone();
     bus.register(move |command: RedactDocument| redact::redact_document(&c, command))?;
     let c = context.clone();

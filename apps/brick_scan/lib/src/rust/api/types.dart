@@ -682,6 +682,7 @@ class ScanPendingCapture {
 class ScanPlacement {
   final String pageId;
   final String? signatureId;
+  final String? text;
   final double left;
   final double top;
   final double width;
@@ -689,6 +690,7 @@ class ScanPlacement {
   const ScanPlacement({
     required this.pageId,
     this.signatureId,
+    this.text,
     required this.left,
     required this.top,
     required this.width,
@@ -698,6 +700,7 @@ class ScanPlacement {
   int get hashCode =>
       pageId.hashCode ^
       signatureId.hashCode ^
+      text.hashCode ^
       left.hashCode ^
       top.hashCode ^
       width.hashCode;
@@ -709,6 +712,7 @@ class ScanPlacement {
           runtimeType == other.runtimeType &&
           pageId == other.pageId &&
           signatureId == other.signatureId &&
+          text == other.text &&
           left == other.left &&
           top == other.top &&
           width == other.width;

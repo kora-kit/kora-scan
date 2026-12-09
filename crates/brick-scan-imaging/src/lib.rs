@@ -17,6 +17,7 @@ mod rectify;
 mod rotate;
 mod size;
 mod stamp;
+mod text;
 
 pub use card::{card_sheet_size, compose_card_sheet};
 pub use decode::{MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, decode};
@@ -34,3 +35,4 @@ pub use rectify::rectify;
 pub use rotate::rotate_quarter_turns;
 pub use size::{PageSize, fit_to_size};
 pub use stamp::stamp;
+pub use text::{MAX_TEXT_CHARS, TEXT_INK_HEIGHT, render_text};

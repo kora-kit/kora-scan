@@ -184,6 +184,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required double strokeWidth,
   });
 
+  Future<ScanDrawnInk> previewStamp({required String text});
+
   Future<int> purgeDeleted({String? id});
 
   Future<List<ScanCode>> readCodes({required String pageId});

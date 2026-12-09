@@ -15,6 +15,10 @@ pub enum ImagingError {
     InvalidCorners(CornerProblem),
     #[error("the image could not be encoded")]
     Encoding,
+    #[error("the text is empty or too long")]
+    BadTextLength,
+    #[error("the text has a character the bundled font cannot draw")]
+    UnsupportedCharacter,
     #[error("the drawing has no strokes")]
     EmptyDrawing,
     #[error("the drawing has too many points or a value that is not finite")]

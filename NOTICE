@@ -35,3 +35,8 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+The Noto Sans font compiled in for text stamps is Copyright 2022 The Noto
+Project Authors (https://github.com/notofonts/latin-greek-cyrillic) and is
+licensed under the SIL Open Font License, Version 1.1. The licence text is in
+crates/brick-scan-imaging/assets/fonts/OFL.txt.

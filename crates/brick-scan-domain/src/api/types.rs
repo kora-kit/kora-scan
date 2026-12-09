@@ -451,6 +451,7 @@ impl From<Signature> for ScanSignature {
 pub struct ScanPlacement {
     pub page_id: String,
     pub signature_id: Option<String>,
+    pub text: Option<String>,
     pub left: f64,
     pub top: f64,
     pub width: f64,
@@ -461,6 +462,7 @@ impl From<ScanPlacement> for Placement {
         Self {
             page_id: placement.page_id,
             signature_id: placement.signature_id,
+            text: placement.text,
             left: placement.left,
             top: placement.top,
             width: placement.width,

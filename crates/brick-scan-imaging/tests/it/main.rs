@@ -9,3 +9,4 @@ mod looks;
 mod output;
 mod rectifying;
 mod scene;
+mod text;

@@ -262,6 +262,7 @@ fn signing_an_imported_pdf_bakes_only_the_signed_page() {
             vec![ScanPlacement {
                 page_id: pages[1].id.clone(),
                 signature_id: None,
+                text: None,
                 left: 0.6,
                 top: 0.2,
                 width: 0.3,

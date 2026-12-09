@@ -3,7 +3,10 @@ use std::collections::HashMap;
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
-use brick_scan_imaging::{InkPoint, RgbImage, RgbaImage, decode_ink, encode_ink, rasterize_ink, stamp};
+use brick_scan_imaging::{
+    ImagingError, InkPoint, RgbImage, RgbaImage, TEXT_INK_HEIGHT, decode_ink, encode_ink, rasterize_ink, render_text,
+    stamp,
+};
 use uuid::Uuid;
 
 use super::context::ScanContext;
@@ -30,6 +33,7 @@ pub struct Signature {
 pub struct Placement {
     pub page_id: String,
     pub signature_id: Option<String>,
+    pub text: Option<String>,
     pub left: f64,
     pub top: f64,
     pub width: f64,
@@ -85,6 +89,32 @@ pub struct DrawnInk {
 impl Command for Drawing {
     const NAME: &'static str = "scan.signature.preview";
     type Output = Outcome<DrawnInk>;
+}
+
+pub struct StampText {
+    pub text: String,
+}
+
+impl Command for StampText {
+    const NAME: &'static str = "scan.stamp.preview";
+    type Output = Outcome<DrawnInk>;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+enum InkSource {
+    Drawn,
+    Saved(String),
+    Text(String),
+}
+
+impl InkSource {
+    fn of(placement: &Placement) -> Self {
+        match (&placement.text, &placement.signature_id) {
+            (Some(text), _) => Self::Text(text.clone()),
+            (None, Some(id)) => Self::Saved(id.clone()),
+            (None, None) => Self::Drawn,
+        }
+    }
 }
 
 pub struct PlaceSignatures {
@@ -253,23 +283,27 @@ pub(super) fn place_signatures(
         }
         by_page.entry(placement.page_id.as_str()).or_default().push(placement);
     }
-    let mut inks: HashMap<Option<String>, RgbaImage> = HashMap::new();
+    let mut inks: HashMap<InkSource, RgbaImage> = HashMap::new();
     if let Some(drawing) = &command.drawing {
         match drawn_ink(drawing) {
-            Ok(ink) => inks.insert(None, ink),
+            Ok(ink) => inks.insert(InkSource::Drawn, ink),
             Err(refusal) => return Ok(Err(refusal)),
         };
     }
     for placement in &command.placements {
-        let Some(id) = &placement.signature_id else {
+        let source = InkSource::of(placement);
+        if inks.contains_key(&source) {
             continue;
-        };
-        if !inks.contains_key(&placement.signature_id) {
-            match load_ink::<PlaceSignatures>(context, id)? {
-                Ok(ink) => inks.insert(placement.signature_id.clone(), ink),
-                Err(refusal) => return Ok(Err(refusal)),
-            };
         }
+        let ink = match &source {
+            InkSource::Drawn => continue,
+            InkSource::Saved(id) => load_ink::<PlaceSignatures>(context, id)?,
+            InkSource::Text(text) => text_ink(text),
+        };
+        match ink {
+            Ok(ink) => inks.insert(source, ink),
+            Err(refusal) => return Ok(Err(refusal)),
+        };
     }
     Rework {
         context,
@@ -277,7 +311,7 @@ pub(super) fn place_signatures(
         touched: |page: &Page| by_page.contains_key(page.id.as_str()),
         draw: |page: &Page, sheet: &mut RgbImage| {
             for placement in by_page.get(page.id.as_str()).map(Vec::as_slice).unwrap_or_default() {
-                let Some(ink) = inks.get(&placement.signature_id) else {
+                let Some(ink) = inks.get(&InkSource::of(placement)) else {
                     return Err(Refusal::SignatureNotFound);
                 };
                 let Some((left, top, width, height)) = box_on(placement, ink, sheet.width(), sheet.height()) else {
@@ -289,6 +323,27 @@ pub(super) fn place_signatures(
         },
     }
     .document::<PlaceSignatures>(&document, &pages, title)
+}
+
+fn text_ink(text: &str) -> Outcome<RgbaImage> {
+    match render_text(text, TEXT_INK_HEIGHT) {
+        Ok(ink) => Ok(ink),
+        Err(ImagingError::UnsupportedCharacter) => Err(Refusal::StampTextUnsupported),
+        Err(_) => Err(Refusal::StampTextLength),
+    }
+}
+
+pub(super) fn preview_stamp(command: &StampText) -> Result<Outcome<DrawnInk>, CommandError> {
+    let ink = match text_ink(&command.text) {
+        Ok(ink) => ink,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let png = encode_ink(&ink).map_err(|e| CommandError::failed::<StampText>(e.to_string()))?;
+    Ok(Ok(DrawnInk {
+        png,
+        width: ink.width(),
+        height: ink.height(),
+    }))
 }
 
 fn box_on(placement: &Placement, ink: &RgbaImage, page_width: u32, page_height: u32) -> Option<(u32, u32, u32, u32)> {

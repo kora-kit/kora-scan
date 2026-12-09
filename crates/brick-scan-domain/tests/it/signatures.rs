@@ -71,6 +71,7 @@ fn place(
             vec![ScanPlacement {
                 page_id: page.into(),
                 signature_id: Some(signature.into()),
+                text: None,
                 left: at.0,
                 top: at.1,
                 width: at.2,
@@ -196,6 +197,7 @@ fn a_signature_drawn_for_one_use_signs_the_page_and_is_not_kept() {
             vec![ScanPlacement {
                 page_id: page,
                 signature_id: None,
+                text: None,
                 left: 0.2,
                 top: 0.2,
                 width: 0.5,
@@ -222,6 +224,7 @@ fn a_one_use_placement_without_a_drawing_is_refused() {
         vec![ScanPlacement {
             page_id: page,
             signature_id: None,
+            text: None,
             left: 0.2,
             top: 0.2,
             width: 0.5,
