@@ -3573,5 +3573,257 @@
       }
     }
   },
-  "saveScanCompare": "Show without look"
+  "saveScanCompare": "Show without look",
+  "feedbackTitle": "Send feedback",
+  "feedbackRowHint": "Report a problem, suggest an idea or leave a review",
+  "feedbackLead": "Nothing is sent until you pick where it goes, and you see the whole message first.",
+  "feedbackKindLabel": "Kind of feedback",
+  "feedbackKindProblem": "Problem",
+  "feedbackKindIdea": "Idea",
+  "feedbackKindReview": "Review",
+  "feedbackRatingLabel": "Your rating, if you like",
+  "feedbackRatingValue": "{rating} of {most}",
+  "@feedbackRatingValue": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      },
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackAreaLabel": "What is it about?",
+  "feedbackAreaScanning": "Scanning",
+  "feedbackAreaIdCard": "ID card copy",
+  "feedbackAreaEditing": "Editing and looks",
+  "feedbackAreaSign": "Sign",
+  "feedbackAreaText": "Text recognition",
+  "feedbackAreaExport": "Export and share",
+  "feedbackAreaLibrary": "Library and folders",
+  "feedbackAreaImport": "Import",
+  "feedbackAreaTools": "Tools",
+  "feedbackAreaSettings": "Settings",
+  "feedbackAreaOther": "Something else",
+  "feedbackAreaMissing": "Choose what this is about.",
+  "feedbackDescriptionLabel": "Description",
+  "feedbackHintProblem": "What went wrong, and what were you doing just before?",
+  "feedbackHintIdea": "What would you like the app to do?",
+  "feedbackHintReview": "What works well for you, and what does not?",
+  "feedbackDescriptionMissing": "Write a few words so we know what you mean.",
+  "feedbackCharacters": "{used} of {most} characters",
+  "@feedbackCharacters": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackExpectedLabel": "What I expected, if you like",
+  "feedbackExpectedHint": "What should have happened instead?",
+  "feedbackPicturesLabel": "Pictures",
+  "feedbackPicturesDetail": "Up to {most}. Open one to point at something.",
+  "@feedbackPicturesDetail": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackPicturesCount": "{count} of {most}",
+  "@feedbackPicturesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackAddPicture": "Add a picture",
+  "feedbackPictureLabel": "Picture {number}",
+  "@feedbackPictureLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackMarkPicture": "Mark up picture {number}",
+  "@feedbackMarkPicture": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackRemovePicture": "Remove picture {number}",
+  "@feedbackRemovePicture": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackDeviceLabel": "Device details",
+  "feedbackDeviceTitle": "Include device details",
+  "feedbackDeviceOff": "Off. Only what you wrote is sent.",
+  "feedbackDeviceOn": "On. Exactly the text below is added, nothing else.",
+  "feedbackMessageHeading": "Brick Scan feedback",
+  "feedbackMessageKind": "Kind: {kind}",
+  "@feedbackMessageKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackMessageArea": "About: {area}",
+  "@feedbackMessageArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackMessageRating": "Rating: {rating} of {most}",
+  "@feedbackMessageRating": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      },
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackMessageProblem": "What happened:",
+  "feedbackMessageIdea": "The idea:",
+  "feedbackMessageReview": "The review:",
+  "feedbackMessageExpected": "What I expected:",
+  "feedbackMessagePictures": "{count, plural, =1{1 picture attached} other{{count} pictures attached}}",
+  "@feedbackMessagePictures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackMessageDevice": "Device details:",
+  "feedbackDeviceApp": "App: {version} ({build})",
+  "@feedbackDeviceApp": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackDeviceSystem": "System: {platform} {version}",
+  "@feedbackDeviceSystem": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackDeviceLanguage": "Language: {locale}",
+  "@feedbackDeviceLanguage": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackDeviceTextSize": "Text size: {scale}x",
+  "@feedbackDeviceTextSize": {
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSubject": "Brick Scan feedback: {kind}",
+  "@feedbackSubject": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackCheck": "Check and send",
+  "feedbackPreviewTitle": "This is what will be sent",
+  "feedbackPreviewClose": "Keep editing",
+  "feedbackSend": "Send",
+  "feedbackSendHint": "Opens the share sheet. You pick the app that sends it.",
+  "feedbackContactHint": "Send it to {address}",
+  "@feedbackContactHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackIssue": "Open an issue on the project page",
+  "feedbackIssueHint": "Only the kind and a short title go in the link. The message is copied so you can paste it there. Pictures are not included.",
+  "feedbackIssueTitle": "{kind}: {area}",
+  "@feedbackIssueTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSent": "Thank you. Your feedback is on its way.",
+  "feedbackIssueSent": "Message copied. Paste it into the issue.",
+  "feedbackFailureNotShared": "The share sheet could not be opened. Your feedback is still here, so you can try again.",
+  "feedbackFailurePicture": "A picture could not be read. Try another one.",
+  "feedbackFailureFull": "You can attach up to {most} pictures.",
+  "@feedbackFailureFull": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackFailurePage": "The project page could not be opened. The message is copied, so you can paste it somewhere else.",
+  "feedbackDiscardTitle": "Discard this feedback?",
+  "feedbackDiscardMessage": "What you wrote has not been sent.",
+  "feedbackDiscard": "Discard",
+  "feedbackKeepEditing": "Keep editing",
+  "feedbackMarkTitle": "Point at it",
+  "feedbackMarkDone": "Done",
+  "feedbackMarkHint": "Drag on the picture to draw.",
+  "feedbackMarkCanvas": "Picture to mark up",
+  "feedbackMarkShapes": "Shapes",
+  "feedbackMarkBox": "Box",
+  "feedbackMarkArrow": "Arrow",
+  "feedbackMarkHighlight": "Highlighter",
+  "feedbackMarkInks": "Colours",
+  "feedbackInkRed": "Red",
+  "feedbackInkAmber": "Amber",
+  "feedbackInkBlue": "Blue",
+  "feedbackMarkUndo": "Undo the last mark",
+  "feedbackMarkClear": "Remove all marks",
+  "feedbackMarkCount": "{count, plural, =0{No marks yet} =1{1 mark} other{{count} marks}}",
+  "@feedbackMarkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackMarkMissing": "This picture is no longer attached."
 }

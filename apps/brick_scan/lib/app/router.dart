@@ -16,6 +16,8 @@ import 'package:brick_scan/features/editing/presentation/review_studio_screen.da
 import 'package:brick_scan/features/editing/presentation/save_scans_screen.dart';
 import 'package:brick_scan/features/editing/presentation/trim_editor_screen.dart';
 import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
+import 'package:brick_scan/features/feedback/presentation/feedback_screen.dart';
+import 'package:brick_scan/features/feedback/presentation/picture_mark_screen.dart';
 import 'package:brick_scan/features/finder/presentation/finder_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_all_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_screen.dart';
@@ -49,6 +51,15 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const tools = '/tools';
   static const privacy = '/privacy';
+  static const feedback = '/feedback';
+  static const feedbackMark = '/feedback/mark';
+  static const feedbackPictureParameter = 'picture';
+
+  static String feedbackMarkLocation(String pictureId) => Uri(
+    path: feedbackMark,
+    queryParameters: {feedbackPictureParameter: pictureId},
+  ).toString();
+
   static const search = '/search';
   static const finder = '/find';
   static const document = '/document/:$documentIdParameter';
@@ -286,6 +297,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.settings,
       builder: (context, state) => const SettingsScreen(),
     ),
+    ...feedbackRoutes,
     GoRoute(
       path: AppRoutes.tools,
       builder: (context, state) => const ToolsScreen(),
@@ -469,6 +481,20 @@ final signatureRoutes = [
               PhotoSource.camera.name
           ? PhotoSource.camera
           : PhotoSource.image,
+    ),
+  ),
+];
+
+final feedbackRoutes = [
+  GoRoute(
+    path: AppRoutes.feedback,
+    builder: (context, state) => const FeedbackScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.feedbackMark,
+    builder: (context, state) => PictureMarkScreen(
+      pictureId:
+          state.uri.queryParameters[AppRoutes.feedbackPictureParameter] ?? '',
     ),
   ),
 ];
