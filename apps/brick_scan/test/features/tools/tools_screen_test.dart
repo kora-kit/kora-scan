@@ -6,6 +6,7 @@ import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/presentation/session_look.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/library/data/library_providers.dart';
@@ -32,12 +33,24 @@ import 'package:material_ui/material_ui.dart';
 
 final l10n = AppLocalizationsEn();
 
+class _Pictures implements PageImageSource {
+  final picks = <PickedImages>[];
+
+  @override
+  Future<PickedImages> pickImages() async =>
+      picks.isEmpty ? const ImagesNotChosen() : picks.removeAt(0);
+
+  @override
+  Future<void> discardPicked() async {}
+}
+
 class ToolsWorld {
   final documents = MemoryDocumentRepository();
   final pdfs = MemoryPdfImportRepository(
     refusals: {'/in/party.txt': const TextFileCharacters()},
   );
   final textFiles = <PickedPdf>[];
+  final pictures = _Pictures();
   final settings = MemoryCaptureSettingsStore(
     const CaptureSettings(guide: CaptureGuide.book),
   );
@@ -66,6 +79,16 @@ Future<void> pumpTools(
       GoRoute(
         path: AppRoutes.tools,
         builder: (context, state) => const ToolsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.document,
+        builder: (context, state) => _marker(
+          'document-${state.pathParameters[AppRoutes.documentIdParameter]}',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.review,
+        builder: (context, state) => _marker('review-screen'),
       ),
       GoRoute(
         path: AppRoutes.capture,
@@ -108,6 +131,7 @@ Future<void> pumpTools(
         ),
         captureSettingsStoreProvider.overrideWithValue(world.settings),
         pdfImportRepositoryProvider.overrideWithValue(world.pdfs),
+        pageImageSourceProvider.overrideWithValue(world.pictures),
         textFileSourceProvider.overrideWithValue(
           MemoryPdfFileSource(world.textFiles),
         ),
@@ -230,6 +254,27 @@ void main() {
     expect(find.text('redact-${lease.id}'), findsOneWidget);
   });
 
+  testWidgets('bringing pictures in opens the scan they made', (tester) async {
+    final world = ToolsWorld()
+      ..pictures.picks.add(const ImagesChosen(['/in/a.jpg', '/in/b.jpg']));
+    await pumpTools(tester, world);
+    await openTile(tester, ScanTool.importPictures);
+    expect(find.text('review-screen'), findsOneWidget);
+  });
+
+  testWidgets('a tool given pictures from the phone opens on the scan they '
+      'made without asking again', (tester) async {
+    final world = ToolsWorld()
+      ..pictures.picks.add(const ImagesChosen(['/in/a.jpg']));
+    await world.add('Lease');
+    await pumpTools(tester, world);
+    await openTile(tester, ScanTool.blackOut);
+    await tester.tap(find.text(l10n.toolsFromPhotos));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsPickDocument), findsNothing);
+    expect(find.textContaining('redact-'), findsOneWidget);
+  });
+
   testWidgets('a document with one page cannot be chosen for taking out '
       'pages and says why', (tester) async {
     final world = ToolsWorld();
@@ -335,7 +380,7 @@ void main() {
     expect(find.text(l10n.toolsFromFiles), findsOneWidget);
   });
 
-  testWidgets('a text tool says what it does, takes a file and shows the '
+  testWidgets('a text tool says what it does, takes a file and opens the '
       'document it made', (tester) async {
     for (final tool in [ScanTool.textToPdf, ScanTool.markdownToPdf]) {
       final world = ToolsWorld()
@@ -351,7 +396,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(world.pdfs.imported.single.path, '/in/notes.md');
       expect(world.pdfs.imported.single.title, 'notes');
-      expect(find.text(l10n.pdfImportSummary(1, 0)), findsOneWidget);
+      expect(find.text('document-pdf1'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
   });

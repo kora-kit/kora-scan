@@ -42,15 +42,21 @@ Future<void> runScanTool(
   }
   final source = await ToolStartSheet.show(context, tool);
   if (source == null || !context.mounted) return;
+  ScanDocument? brought;
   switch (source) {
     case ToolSource.documents:
       break;
     case ToolSource.photos:
-      await importLibraryPictures(context, ref, null);
+      brought = await pickLibraryPictures(context, ref, null);
     case ToolSource.files:
-      await importLibraryPdfs(context, ref, null);
+      brought = await pickLibraryPdf(context, ref, null);
   }
   if (!context.mounted) return;
+  if (brought != null) {
+    await _openWith(context, ref, tool, brought);
+    return;
+  }
+  if (source != ToolSource.documents) return;
   final pick = await DocumentPickerSheet.show(context, tool);
   if (!context.mounted) return;
   switch (pick) {

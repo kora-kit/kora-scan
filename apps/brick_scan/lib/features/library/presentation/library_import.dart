@@ -1,4 +1,7 @@
+import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
@@ -33,27 +36,50 @@ Future<void> showLibraryImport(
   }
 }
 
-Future<void> importLibraryPictures(
+Future<ScanDocument?> pickLibraryPictures(
   BuildContext context,
   WidgetRef ref,
   String? folderId,
 ) async {
   final l10n = AppLocalizations.of(context);
-  final failure = await ref
-      .read(folderDocumentsControllerProvider(folderId).notifier)
-      .importImages(l10n.defaultTitle);
-  if (failure != null && context.mounted) {
-    BrickToast.show(
-      context,
-      message: l10n.documentFailure(failure),
-      tone: BrickTone.danger,
-      icon: Icons.error_outline,
-      live: true,
-    );
+  final documents = folderDocumentsControllerProvider(folderId);
+  final kept = ref.listenManual(documents, (_, _) {});
+  final Result<ScanDocument?, DocumentFailure> result;
+  try {
+    result = await ref
+        .read(documents.notifier)
+        .importPictures(l10n.defaultTitle);
+  } finally {
+    kept.close();
+  }
+  switch (result) {
+    case Ok(:final value):
+      return value;
+    case Err(:final failure):
+      if (context.mounted) {
+        BrickToast.show(
+          context,
+          message: l10n.documentFailure(failure),
+          tone: BrickTone.danger,
+          icon: Icons.error_outline,
+          live: true,
+        );
+      }
+      return null;
   }
 }
 
-Future<void> importLibraryPdfs(
+Future<void> importLibraryPictures(
+  BuildContext context,
+  WidgetRef ref,
+  String? folderId,
+) async {
+  final made = await pickLibraryPictures(context, ref, folderId);
+  if (made == null || !context.mounted) return;
+  await context.push(AppRoutes.reviewLocation(made.id, fresh: true));
+}
+
+Future<ScanDocument?> pickLibraryPdf(
   BuildContext context,
   WidgetRef ref,
   String? folderId,
@@ -62,9 +88,22 @@ Future<void> importLibraryPdfs(
   final summary = await ref
       .read(pdfImportControllerProvider(folderId).notifier)
       .importPdfs(l10n.pdfImportUntitled);
-  if (summary != null && context.mounted) {
-    await PdfImportSummarySheet.show(context, summary);
+  if (summary == null || !context.mounted) return null;
+  if (summary.imported.length == 1 && summary.refused.isEmpty) {
+    return summary.imported.single;
   }
+  await PdfImportSummarySheet.show(context, summary);
+  return null;
+}
+
+Future<void> importLibraryPdfs(
+  BuildContext context,
+  WidgetRef ref,
+  String? folderId,
+) async {
+  final made = await pickLibraryPdf(context, ref, folderId);
+  if (made == null || !context.mounted) return;
+  await context.push(AppRoutes.documentPath(made.id));
 }
 
 Future<void> importLibraryTextFiles(
@@ -76,7 +115,10 @@ Future<void> importLibraryTextFiles(
   final summary = await ref
       .read(pdfImportControllerProvider(folderId).notifier)
       .importTextFiles(l10n.textImportUntitled);
-  if (summary != null && context.mounted) {
-    await PdfImportSummarySheet.show(context, summary);
+  if (summary == null || !context.mounted) return;
+  if (summary.imported.length == 1 && summary.refused.isEmpty) {
+    await context.push(AppRoutes.documentPath(summary.imported.single.id));
+    return;
   }
+  await PdfImportSummarySheet.show(context, summary);
 }

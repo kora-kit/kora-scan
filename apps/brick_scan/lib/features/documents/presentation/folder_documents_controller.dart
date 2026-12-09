@@ -19,10 +19,18 @@ class FolderDocumentsController extends _$FolderDocumentsController {
     return ref.watch(documentRepositoryProvider).listDocuments(folderId);
   }
 
-  Future<DocumentFailure?> importImages(TitleFor titleFor) async {
+  Future<DocumentFailure?> importImages(TitleFor titleFor) async =>
+      switch (await importPictures(titleFor)) {
+        Ok() => null,
+        Err(:final failure) => failure,
+      };
+
+  Future<Result<ScanDocument?, DocumentFailure>> importPictures(
+    TitleFor titleFor,
+  ) async {
     final source = ref.read(pageImageSourceProvider);
     final picked = await source.pickImages();
-    if (picked is! ImagesChosen) return null;
+    if (picked is! ImagesChosen) return const Ok(null);
     try {
       final result = await ref
           .read(documentRepositoryProvider)
@@ -35,8 +43,8 @@ class FolderDocumentsController extends _$FolderDocumentsController {
       await future;
       unawaited(ref.read(textQueueProvider.notifier).resumePending());
       return switch (result) {
-        Ok() => null,
-        Err(:final failure) => failure,
+        Ok(:final value) => Ok(value),
+        Err(:final failure) => Err(failure),
       };
     } finally {
       await source.discardPicked();
