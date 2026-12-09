@@ -85,7 +85,7 @@ pub(super) fn lookup<C: Command>(context: &ScanContext, page_id: &str, side: u32
     let slot = Slot::for_side(side);
     let (stamp, own, larger) = context.store.command::<C, _>(|store| {
         let connection = store.connection();
-        let stamp = stamp_of(connection, page_id)?;
+        let stamp = page_stamp(connection, page_id)?;
         let own = slot_file(connection, page_id, slot)?;
         let larger = match slot {
             Slot::Thumbnail => slot_file(connection, page_id, Slot::Rendered)?,
@@ -197,7 +197,7 @@ fn read_kept(context: &ScanContext, file: &(String, Vec<u8>), stamp: u64) -> Opt
     })
 }
 
-fn stamp_of(connection: &Connection, page_id: &str) -> Result<u64, StorageError> {
+pub(super) fn page_stamp(connection: &Connection, page_id: &str) -> Result<u64, StorageError> {
     let mut hasher = DefaultHasher::new();
     RENDER_VERSION.hash(&mut hasher);
     hash_rows(connection, &mut hasher, "scan_pages", "id", page_id)?;

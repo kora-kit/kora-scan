@@ -8,7 +8,25 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `adjustments_from`, `trim_problem_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `fmt`, `fmt`, `from`, `from`, `from`
+
+class ScanLookPreview {
+  final Uint8List image;
+  final int? inkThreshold;
+
+  const ScanLookPreview({required this.image, this.inkThreshold});
+
+  @override
+  int get hashCode => image.hashCode ^ inkThreshold.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanLookPreview &&
+          runtimeType == other.runtimeType &&
+          image == other.image &&
+          inkThreshold == other.inkThreshold;
+}
 
 class ScanTrim {
   final double x;

@@ -6,7 +6,7 @@ import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
-
+import 'package:brick_scan/features/documents/domain/look_preview.dart';
 import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
@@ -342,6 +342,37 @@ class BridgeDocumentRepository implements DocumentRepository {
         contrast: contrast,
       );
       return pages.map(_page).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<LookPreview, DocumentFailure>> previewLook(
+    String pageId, {
+    required PageLook look,
+    required int maxSide,
+    LookAdjustment? adjustment,
+  }) {
+    return _guard(() async {
+      final engine = await _engine();
+      final preview = adjustment == null
+          ? await engine.previewPageLookBase(
+              pageId: pageId,
+              look: _lookCode(look),
+              maxSide: maxSide,
+            )
+          : await engine.previewPageLook(
+              pageId: pageId,
+              look: _lookCode(look),
+              brightness: adjustment.brightness,
+              contrast: adjustment.contrast,
+              maxSide: maxSide,
+            );
+      return LookPreview(
+        look: look,
+        image: preview.image,
+        adjustment: adjustment,
+        inkThreshold: preview.inkThreshold,
+      );
     });
   }
 

@@ -36,16 +36,19 @@ void main() {
     await pumpEditing(tester, repository, AppRoutes.reviewLocation(id));
     await tapText(tester, l10n.editingLook);
     await tapText(tester, l10n.pageLook(PageLook.greyscale));
-    await tapText(tester, l10n.editingLookEveryPage);
+    await tapText(tester, l10n.adjustLookEveryPage);
+    expect([
+      for (final page in (await detailOf(repository, id)).pages) page.look,
+    ], before);
+    await tapText(tester, l10n.editingDone);
     final looks = [
       for (final page in (await detailOf(repository, id)).pages) page.look,
     ];
     expect(looks, everyElement(PageLook.greyscale));
-    await tapText(tester, l10n.editingClose);
     await tapText(tester, l10n.editingUndo);
     expect([
       for (final page in (await detailOf(repository, id)).pages) page.look,
-    ], before.take(2).followedBy([PageLook.greyscale]));
+    ], before);
   });
 
   testWidgets('moving a page later from its menu changes the order', (

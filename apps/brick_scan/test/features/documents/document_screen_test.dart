@@ -72,12 +72,19 @@ void main() {
     },
   );
 
-  testWidgets('a chosen look is stored for the page', (tester) async {
+  testWidgets('a look chosen in the look editor is stored for the page on '
+      'done', (tester) async {
     final repository = MemoryDocumentRepository();
     final scan = await _scan(repository, 1);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
     await _pageAction(tester, 1, l10n.pageLookAction(l10n.lookCleanColour));
     await tester.tap(find.text(l10n.lookBlackWhite).last);
+    await tester.pumpAndSettle();
+    expect(
+      (await _detail(repository, scan.id))!.pages.single.look,
+      PageLook.cleanColour,
+    );
+    await tester.tap(find.text(l10n.editingDone));
     await tester.pumpAndSettle();
     expect(
       (await _detail(repository, scan.id))!.pages.single.look,

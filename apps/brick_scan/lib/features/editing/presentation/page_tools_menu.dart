@@ -3,10 +3,8 @@ import 'package:brick_scan/features/codes/presentation/codes_sheet.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/editing/domain/page_edit.dart';
 import 'package:brick_scan/features/editing/domain/page_order.dart';
-import 'package:brick_scan/features/editing/presentation/adjust_sheet.dart';
 import 'package:brick_scan/features/editing/presentation/document_pages.dart';
 import 'package:brick_scan/features/editing/presentation/edit_history.dart';
-import 'package:brick_scan/features/editing/presentation/looks_sheet.dart';
 import 'package:brick_scan/features/editing/presentation/page_size_sheet.dart';
 import 'package:brick_scan/features/editing/presentation/page_tool.dart';
 import 'package:brick_scan/features/editing/presentation/page_tools.dart';
@@ -69,8 +67,8 @@ abstract final class PageToolsMenu {
         await context.push(AppRoutes.cornersPath(documentId, id));
       case PageTool.backCorners:
         await context.push(AppRoutes.backCornersPath(documentId, id));
-      case PageTool.look:
-        await LooksSheet.show(context, documentId: documentId, pageId: id);
+      case PageTool.look || PageTool.brightness:
+        await context.push(AppRoutes.lookPath(documentId, id));
       case PageTool.size:
         await PageSizeSheet.show(context, documentId: documentId, pageId: id);
       case PageTool.turnRight || PageTool.turnLeft:
@@ -117,8 +115,6 @@ abstract final class PageToolsMenu {
         );
       case PageTool.trim:
         await context.push(AppRoutes.trimPath(documentId, id));
-      case PageTool.brightness:
-        await AdjustSheet.show(context, documentId: documentId, pageId: id);
     }
   }
 }

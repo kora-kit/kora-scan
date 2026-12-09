@@ -309,6 +309,20 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required int maxSide,
   });
 
+  Future<ScanLookPreview> previewPageLook({
+    required String pageId,
+    required String look,
+    required int brightness,
+    required int contrast,
+    required int maxSide,
+  });
+
+  Future<ScanLookPreview> previewPageLookBase({
+    required String pageId,
+    required String look,
+    required int maxSide,
+  });
+
   Future<ScanDrawnInk> previewStamp({required String text});
 
   Future<ScanContact> proposeContact({required String documentId});

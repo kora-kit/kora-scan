@@ -16,6 +16,7 @@ import 'package:brick_scan/features/documents/presentation/corner_editor_screen.
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/editing/presentation/look_editor_screen.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
 import 'package:brick_scan/features/library/data/library_providers.dart';
 import 'package:brick_scan/features/library/data/memory_library_repository.dart';
@@ -102,6 +103,13 @@ Future<void> pumpAt(
         builder: (context, state) => TextViewScreen(
           documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
           pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.look,
+        builder: (context, state) => LookEditorScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
         ),
       ),
       GoRoute(

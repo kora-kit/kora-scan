@@ -2,18 +2,14 @@ import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/codes/presentation/codes_sheet.dart';
 import 'package:brick_scan/features/document_view/domain/page_tool.dart';
 import 'package:brick_scan/features/document_view/presentation/document_undo.dart';
-import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
-import 'package:brick_scan/features/documents/presentation/document_controller.dart';
-import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
-import 'package:brick_scan/features/editing/presentation/adjust_sheet.dart';
 import 'package:brick_scan/features/editing/presentation/crop_choice.dart';
+import 'package:brick_scan/features/editing/presentation/edit_history.dart';
 import 'package:brick_scan/features/editing/presentation/page_tools.dart';
 import 'package:brick_scan/features/editing/presentation/page_tools_menu.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
-import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,32 +27,6 @@ Future<void> openPageTools(
   page: page,
   pageCount: pageCount,
 );
-
-Future<PageLook?> openLooks(
-  BuildContext context,
-  WidgetRef ref, {
-  required String documentId,
-  required ScanPage page,
-}) async {
-  final l10n = AppLocalizations.of(context);
-  final look = await BrickActionSheet.show<PageLook>(
-    context: context,
-    title: l10n.pageLookTitle,
-    actions: [
-      for (final look in PageLook.values)
-        BrickSheetAction(
-          value: look,
-          label: l10n.pageLook(look),
-          icon: look == page.look ? Icons.check : null,
-        ),
-    ],
-  );
-  if (look == null || look == page.look) return null;
-  await ref
-      .read(documentControllerProvider(documentId).notifier)
-      .setLook(page.id, look);
-  return look;
-}
 
 Future<void> rotatePage(
   WidgetRef ref, {
@@ -92,20 +62,14 @@ Future<void> runPageTool(
   switch (tool) {
     case PageTool.edit:
       await openReview(context, documentId: id, pageId: page.id);
-    case PageTool.look:
-      final before = page.look;
-      final look = await openLooks(context, ref, documentId: id, page: page);
-      if (look == null) return;
-      undo.offer(
-        l10n.documentLookChanged,
-        () => ref
-            .read(documentControllerProvider(id).notifier)
-            .setLook(page.id, before),
-      );
+    case PageTool.look || PageTool.brightness:
+      final saved = await context.push<bool>(AppRoutes.lookPath(id, page.id));
+      if (saved != true) return;
+      undo.offer(l10n.documentLookChanged, () async {
+        await ref.read(editHistoryProvider(id).notifier).undo();
+      });
     case PageTool.corners:
       await chooseCrop(context, ref, documentId: id, page: page);
-    case PageTool.brightness:
-      await AdjustSheet.show(context, documentId: id, pageId: page.id);
     case PageTool.trim:
       await context.push(AppRoutes.trimPath(id, page.id));
     case PageTool.rotateLeft || PageTool.rotateRight:

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
@@ -11,6 +12,7 @@ import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/page_trim.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
+import 'package:brick_scan/features/editing/domain/adjust_preview.dart';
 import 'package:brick_scan/features/library/data/bridge_library_repository.dart';
 import 'package:brick_scan/features/library/domain/library_failure.dart';
 import 'package:brick_scan/features/library/domain/library_repository.dart';
@@ -56,7 +58,36 @@ List<int> _chunk(String type, List<int> data) {
   ];
 }
 
-Uint8List _greyPage(int width, int height) {
+int _flat(int x, int y) => 200;
+
+int _written(int x, int y) {
+  final word = x > 20 && x < 180 && y > 20 && y < 280 && y % 9 < 3;
+  return word ? 40 + x % 30 : 150 + (x + y) % 90;
+}
+
+Future<ui.Image> _decoded(Uint8List bytes) async {
+  final codec = await ui.instantiateImageCodec(bytes);
+  return (await codec.getNextFrame()).image;
+}
+
+Future<Uint8List> _pixels(ui.Image image, {List<double>? matrix}) async {
+  final recorder = ui.PictureRecorder();
+  final paint = ui.Paint();
+  if (matrix != null) paint.colorFilter = ui.ColorFilter.matrix(matrix);
+  ui.Canvas(recorder).drawImage(image, ui.Offset.zero, paint);
+  final drawn = await recorder.endRecording().toImage(
+    image.width,
+    image.height,
+  );
+  final data = await drawn.toByteData();
+  return data!.buffer.asUint8List();
+}
+
+Uint8List _greyPage(
+  int width,
+  int height, {
+  int Function(int, int) shade = _flat,
+}) {
   final header = ByteData(13)
     ..setUint32(0, width)
     ..setUint32(4, height)
@@ -64,7 +95,7 @@ Uint8List _greyPage(int width, int height) {
   final rows = [
     for (var y = 0; y < height; y++) ...[
       0,
-      for (var x = 0; x < width; x++) 200,
+      for (var x = 0; x < width; x++) shade(x, y),
     ],
   ];
   return Uint8List.fromList([
@@ -253,6 +284,69 @@ void main() {
       TrimProblem.outsidePage,
     );
     expect(_ok(await repository.setTrim(page.id, null)).trim, isNull);
+  });
+
+  test('every look previews without being saved, and the live matrix gives '
+      'the picture the engine makes for the same brightness and '
+      'contrast', () async {
+    final file = File('${directory.path}/written.png')
+      ..writeAsBytesSync(_greyPage(200, 300, shade: _written));
+    final scan = _ok<ScanDocument>(
+      await repository.createFromImages(
+        folderId: null,
+        title: 'Letter',
+        imagePaths: [file.path],
+      ),
+    );
+    final page = _ok<DocumentDetail>(await repository.getDocument(scan.id))
+        .pages
+        .single;
+    _ok(await repository.setCorners(page.id, null));
+    for (final look in PageLook.values) {
+      final base = _ok(
+        await repository.previewLook(page.id, look: look, maxSide: 160),
+      );
+      expect(base.look, look);
+      expect(base.inkThreshold != null, look == PageLook.blackWhite);
+      final tones = await _decoded(base.image);
+      expect(tones.height, 160);
+      for (final wanted in [
+        adjustmentOf(0, 0),
+        adjustmentOf(35, -20),
+        adjustmentOf(-70, 55),
+        adjustmentOf(100, 100),
+        adjustmentOf(-100, -100),
+        adjustmentOf(5, 5),
+      ]) {
+        final exact = _ok(
+          await repository.previewLook(
+            page.id,
+            look: look,
+            maxSide: 160,
+            adjustment: wanted,
+          ),
+        );
+        expect(exact.adjustment, wanted);
+        final engine = await _pixels(await _decoded(exact.image));
+        final live = await _pixels(
+          tones,
+          matrix: lookMatrix(wanted, inkThreshold: base.inkThreshold),
+        );
+        var worst = 0;
+        for (var index = 0; index < engine.length; index++) {
+          final gap = (engine[index] - live[index]).abs();
+          if (gap > worst) worst = gap;
+        }
+        expect(worst, lessThanOrEqualTo(1), reason: '$look $wanted');
+      }
+    }
+    final stored = _ok<DocumentDetail>(await repository.getDocument(scan.id))
+        .pages
+        .single;
+    expect(
+      (stored.look, stored.brightness, stored.contrast),
+      (page.look, 0, 0),
+    );
   });
 
   test('a default title follows removed pages and pins stay put', () async {
