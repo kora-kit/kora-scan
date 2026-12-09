@@ -1833,6 +1833,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportImportedHeader => 'Imported';
+
+  @override
+  String get exportImportAdviceNotSupported =>
+      'Only PDF files can be brought in here. Save the file as a PDF in the app that made it, then try again.';
+
+  @override
+  String get exportImportAdviceDamaged =>
+      'Ask the sender for a new copy of the file.';
+
+  @override
+  String get exportImportAdviceProtected =>
+      'Open it in an app that knows the password, save a copy without a password, and bring that copy in.';
+
+  @override
+  String get exportImportAdviceTooBig =>
+      'Split it into smaller files in another app first, then bring in each part.';
+
+  @override
+  String get exportImportAdviceFolder =>
+      'Go back to the library and import into a folder that still exists.';
+
+  @override
+  String get exportImportAdviceUnexpected =>
+      'Try again. If it keeps happening, the file may use a feature Brick Scan cannot read.';
+
+  @override
   String get exportTurnLeft => 'Turn left';
 
   @override

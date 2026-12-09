@@ -11,4 +11,13 @@ extension PdfImportText on AppLocalizations {
     PdfFolderMissing() => pdfImportFolderMissing,
     PdfUnexpected(:final code) => pdfImportUnexpected(code),
   };
+
+  String pdfImportAdvice(PdfImportFailure failure) => switch (failure) {
+    PdfNotSupported() => exportImportAdviceNotSupported,
+    PdfDamaged() => exportImportAdviceDamaged,
+    PdfProtected() => exportImportAdviceProtected,
+    PdfTooLarge() || PdfTooManyPages() => exportImportAdviceTooBig,
+    PdfFolderMissing() => exportImportAdviceFolder,
+    PdfUnexpected() => exportImportAdviceUnexpected,
+  };
 }

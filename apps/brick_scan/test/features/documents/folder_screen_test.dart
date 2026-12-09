@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
+import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
 import 'package:brick_scan/features/pdf_import/domain/pdf_import_failure.dart';
 import 'package:brick_scan/features/text/data/memory_text_repository.dart';
@@ -125,7 +126,15 @@ void main() {
     expect(find.text(l10n.pdfImportSummary(1, 1)), findsOneWidget);
     expect(find.text('locked.pdf'), findsOneWidget);
     expect(find.text(l10n.pdfImportProtected), findsOneWidget);
+    expect(find.text(l10n.exportImportAdviceProtected), findsNothing);
+    await tester.tap(find.text('locked.pdf'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.exportImportAdviceProtected), findsOneWidget);
     expect(source.discarded, 1);
+    await tester.tap(find.text('Lease 2026'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.pdfImportSummaryTitle), findsNothing);
+    expect(find.byType(DocumentScreen), findsOneWidget);
   });
 
   testWidgets('each scan says how far its text has been read', (tester) async {

@@ -3052,6 +3052,48 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportImportedHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get exportImportedHeader;
+
+  /// No description provided for @exportImportAdviceNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF files can be brought in here. Save the file as a PDF in the app that made it, then try again.'**
+  String get exportImportAdviceNotSupported;
+
+  /// No description provided for @exportImportAdviceDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the sender for a new copy of the file.'**
+  String get exportImportAdviceDamaged;
+
+  /// No description provided for @exportImportAdviceProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it in an app that knows the password, save a copy without a password, and bring that copy in.'**
+  String get exportImportAdviceProtected;
+
+  /// No description provided for @exportImportAdviceTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Split it into smaller files in another app first, then bring in each part.'**
+  String get exportImportAdviceTooBig;
+
+  /// No description provided for @exportImportAdviceFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to the library and import into a folder that still exists.'**
+  String get exportImportAdviceFolder;
+
+  /// No description provided for @exportImportAdviceUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again. If it keeps happening, the file may use a feature Brick Scan cannot read.'**
+  String get exportImportAdviceUnexpected;
+
   /// No description provided for @exportTurnLeft.
   ///
   /// In en, this message translates to:

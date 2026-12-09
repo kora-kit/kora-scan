@@ -1,4 +1,5 @@
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
 import 'package:brick_scan/features/pdf_import/data/pdf_import_providers.dart';
 import 'package:brick_scan/features/pdf_import/domain/pdf_import_failure.dart';
@@ -8,7 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'pdf_import_controller.g.dart';
 
 typedef PdfImportSummary = ({
-  List<String> imported,
+  List<ScanDocument> imported,
   List<({String name, PdfImportFailure failure})> refused,
 });
 
@@ -23,7 +24,7 @@ class PdfImportController extends _$PdfImportController {
     final picked = await source.pickPdfs();
     if (picked.isEmpty) return null;
     state = true;
-    final imported = <String>[];
+    final imported = <ScanDocument>[];
     final refused = <({String name, PdfImportFailure failure})>[];
     try {
       for (final file in picked) {
@@ -36,7 +37,7 @@ class PdfImportController extends _$PdfImportController {
             );
         switch (result) {
           case Ok(:final value):
-            imported.add(value.title);
+            imported.add(value);
           case Err(:final failure):
             refused.add((name: file.name, failure: failure));
         }
