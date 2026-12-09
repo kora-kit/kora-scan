@@ -1,0 +1,364 @@
+use std::fs::{self, File};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+use brick_engine::files::FileKey;
+use brick_engine::sql::{Connection, params};
+use brick_engine::{Command, CommandError, JobContext, StorageError};
+use brick_scan_imaging::Quad;
+use serde::{Deserialize, Serialize};
+use zip::ZipWriter;
+use zip::write::SimpleFileOptions;
+
+use super::combine::original_of;
+use super::context::ScanContext;
+use super::document::{Document, DocumentKind, Page, read_document, read_pages};
+use super::export::{PRODUCER, pdf_bytes, writable_destination};
+use super::folder::{Folder, list_folders};
+use super::refusal::{Outcome, Refusal};
+use super::rows::look_name;
+use super::signature::{Signature, list_signatures};
+use crate::pdf::Paper;
+
+pub const ARCHIVE_FORMAT: &str = "brick-scan-archive";
+pub const ARCHIVE_VERSION: u32 = 1;
+const MILLIS: i64 = 1000;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ArchiveScope {
+    Everything,
+    Folders { ids: Vec<String>, unfiled: bool },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArchiveSummary {
+    pub path: String,
+    pub folders: u32,
+    pub documents: u32,
+    pub pages: u32,
+    pub signatures: u32,
+    pub byte_size: u64,
+}
+
+pub struct ExportArchive {
+    pub scope: ArchiveScope,
+    pub destination: String,
+    pub job: JobContext,
+}
+
+impl Command for ExportArchive {
+    const NAME: &'static str = "scan.data.export";
+    type Output = Outcome<ArchiveSummary>;
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct Manifest {
+    pub(super) format: String,
+    pub(super) version: u32,
+    pub(super) writer: String,
+    pub(super) created: i64,
+    pub(super) counts: Counts,
+    pub(super) folders: Vec<FolderEntry>,
+    pub(super) documents: Vec<String>,
+    pub(super) signatures: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct Counts {
+    pub(super) folders: u32,
+    pub(super) documents: u32,
+    pub(super) pages: u32,
+    pub(super) signatures: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct FolderEntry {
+    pub(super) id: String,
+    pub(super) name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct DocumentEntry {
+    pub(super) id: String,
+    pub(super) folder_id: Option<String>,
+    pub(super) title: String,
+    pub(super) kind: String,
+    pub(super) created: i64,
+    pub(super) changed: i64,
+    pub(super) pages: Vec<PageEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct PageEntry {
+    pub(super) id: String,
+    pub(super) file: String,
+    pub(super) corners: Option<[[f64; 2]; 4]>,
+    pub(super) look: String,
+    pub(super) quarter_turns: u8,
+    pub(super) source_page: Option<u32>,
+}
+
+struct Selection {
+    folders: Vec<Folder>,
+    documents: Vec<(Document, Vec<Page>)>,
+    signatures: Vec<Signature>,
+}
+
+pub(super) fn export_archive(
+    context: &ScanContext,
+    command: ExportArchive,
+) -> Result<Outcome<ArchiveSummary>, CommandError> {
+    let Some(destination) = writable_destination(&command.destination) else {
+        return Ok(Err(Refusal::ExportFailed));
+    };
+    let selection = match select(context, &command.scope)? {
+        Ok(selection) => selection,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let mut partial = destination.as_os_str().to_owned();
+    partial.push(".partial");
+    let partial = PathBuf::from(partial);
+    let written = write_archive(context, &selection, &partial, &command.job);
+    let finished = match written {
+        Ok(Ok(())) => match fs::rename(&partial, &destination) {
+            Ok(()) => Ok(Ok(())),
+            Err(_) => Ok(Err(Refusal::ExportFailed)),
+        },
+        other => other,
+    };
+    if !matches!(finished, Ok(Ok(()))) {
+        let _ = fs::remove_file(&partial);
+    }
+    finished?
+        .map(|()| summary(&destination, &selection))
+        .map_or_else(|r| Ok(Err(r)), |s| Ok(Ok(s)))
+}
+
+fn summary(destination: &Path, selection: &Selection) -> ArchiveSummary {
+    let counts = counts(selection);
+    ArchiveSummary {
+        path: destination.to_string_lossy().into_owned(),
+        folders: counts.folders,
+        documents: counts.documents,
+        pages: counts.pages,
+        signatures: counts.signatures,
+        byte_size: fs::metadata(destination).map_or(0, |m| m.len()),
+    }
+}
+
+fn counts(selection: &Selection) -> Counts {
+    let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+    Counts {
+        folders: count(selection.folders.len()),
+        documents: count(selection.documents.len()),
+        pages: count(selection.documents.iter().map(|(_, pages)| pages.len()).sum()),
+        signatures: count(selection.signatures.len()),
+    }
+}
+
+fn select(context: &ScanContext, scope: &ArchiveScope) -> Result<Outcome<Selection>, CommandError> {
+    let all_folders = list_folders(&context.store)?;
+    let folders: Vec<Folder> = match scope {
+        ArchiveScope::Everything => all_folders,
+        ArchiveScope::Folders { ids, .. } => {
+            if ids.iter().any(|id| !all_folders.iter().any(|f| &f.id == id)) {
+                return Ok(Err(Refusal::FolderNotFound));
+            }
+            all_folders.into_iter().filter(|f| ids.contains(&f.id)).collect()
+        }
+    };
+    let unfiled = match scope {
+        ArchiveScope::Everything => true,
+        ArchiveScope::Folders { unfiled, .. } => *unfiled,
+    };
+    let documents = context.store.command::<ExportArchive, _>(|store| {
+        let connection = store.connection();
+        let mut chosen = Vec::new();
+        for id in document_ids(connection)? {
+            let Some(document) = read_document(connection, &id)? else {
+                continue;
+            };
+            let wanted = match &document.folder_id {
+                Some(folder) => folders.iter().any(|f| &f.id == folder),
+                None => unfiled,
+            };
+            if wanted {
+                let pages = read_pages(connection, &id)?;
+                chosen.push((document, pages));
+            }
+        }
+        Ok(chosen)
+    })?;
+    let signatures = match list_signatures(context)? {
+        Ok(signatures) => signatures,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    Ok(Ok(Selection {
+        folders,
+        documents,
+        signatures,
+    }))
+}
+
+fn document_ids(connection: &Connection) -> Result<Vec<String>, StorageError> {
+    let mut statement = connection.prepare("SELECT id FROM scan_documents ORDER BY created_at, id;")?;
+    let ids = statement
+        .query_map([], |row| row.get(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(ids)
+}
+
+fn write_archive(
+    context: &ScanContext,
+    selection: &Selection,
+    path: &Path,
+    job: &JobContext,
+) -> Result<Outcome<()>, CommandError> {
+    let fail = |e: &dyn std::fmt::Display| CommandError::failed::<ExportArchive>(e.to_string());
+    let Ok(file) = File::create_new(path) else {
+        return Ok(Err(Refusal::ExportFailed));
+    };
+    let mut zip = ZipWriter::new(file);
+    let text = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+    let stored = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    let manifest = Manifest {
+        format: ARCHIVE_FORMAT.to_owned(),
+        version: ARCHIVE_VERSION,
+        writer: PRODUCER.to_owned(),
+        created: super::now().saturating_mul(MILLIS),
+        counts: counts(selection),
+        folders: selection
+            .folders
+            .iter()
+            .map(|f| FolderEntry {
+                id: f.id.clone(),
+                name: f.name.clone(),
+            })
+            .collect(),
+        documents: selection.documents.iter().map(|(d, _)| d.id.clone()).collect(),
+        signatures: selection.signatures.iter().map(|s| s.id.clone()).collect(),
+    };
+    let json = serde_json::to_vec_pretty(&manifest).map_err(|e| fail(&e))?;
+    if put(&mut zip, "manifest.json", text, &json).is_err() {
+        return Ok(Err(Refusal::ExportFailed));
+    }
+    let total = u64::from(manifest.counts.pages) * 2 + u64::from(manifest.counts.signatures);
+    let mut done = 0_u64;
+    for (document, pages) in &selection.documents {
+        let base = format!("documents/{}", document.id);
+        let mut entries = Vec::with_capacity(pages.len());
+        for page in pages {
+            job.advance::<ExportArchive>(done, Some(total))?;
+            let Some(bytes) = original_bytes(context, &page.id)? else {
+                return Ok(Err(Refusal::ImageNotFound));
+            };
+            let file = format!("pages/{}-{}.{}", page.position, page.id, extension(&bytes));
+            if put(&mut zip, &format!("{base}/{file}"), stored, &bytes).is_err() {
+                return Ok(Err(Refusal::ExportFailed));
+            }
+            entries.push(page_entry(page, file));
+            done += 1;
+        }
+        let entry = document_entry(document, entries);
+        let json = serde_json::to_vec_pretty(&entry).map_err(|e| fail(&e))?;
+        if put(&mut zip, &format!("{base}/document.json"), text, &json).is_err() {
+            return Ok(Err(Refusal::ExportFailed));
+        }
+        let pdf = match pdf_bytes::<ExportArchive>(context, &document.title, pages, Paper::FitImage, |step| {
+            job.advance::<ExportArchive>(done + step, Some(total))
+        })? {
+            Ok(pdf) => pdf,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        done += u64::try_from(pages.len()).unwrap_or(u64::MAX);
+        if put(&mut zip, &format!("{base}/export.pdf"), stored, &pdf).is_err() {
+            return Ok(Err(Refusal::ExportFailed));
+        }
+    }
+    for signature in &selection.signatures {
+        job.advance::<ExportArchive>(done, Some(total))?;
+        let Some(bytes) = signature_bytes(context, &signature.id)? else {
+            return Ok(Err(Refusal::SignatureNotFound));
+        };
+        if put(&mut zip, &format!("signatures/{}.png", signature.id), stored, &bytes).is_err() {
+            return Ok(Err(Refusal::ExportFailed));
+        }
+        done += 1;
+    }
+    job.advance::<ExportArchive>(total, Some(total))?;
+    match zip.finish() {
+        Ok(file) if file.sync_all().is_ok() => Ok(Ok(())),
+        _ => Ok(Err(Refusal::ExportFailed)),
+    }
+}
+
+fn put(zip: &mut ZipWriter<File>, name: &str, options: SimpleFileOptions, bytes: &[u8]) -> Result<(), ()> {
+    zip.start_file(name, options).map_err(|_| ())?;
+    zip.write_all(bytes).map_err(|_| ())
+}
+
+fn extension(bytes: &[u8]) -> &'static str {
+    if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
+        "png"
+    } else {
+        "jpg"
+    }
+}
+
+fn page_entry(page: &Page, file: String) -> PageEntry {
+    PageEntry {
+        id: page.id.clone(),
+        file,
+        corners: page.corners.as_ref().map(corner_array),
+        look: look_name(page.look).to_owned(),
+        quarter_turns: page.quarter_turns,
+        source_page: None,
+    }
+}
+
+fn corner_array(quad: &Quad) -> [[f64; 2]; 4] {
+    [quad.top_left, quad.top_right, quad.bottom_right, quad.bottom_left].map(|p| [p.x, p.y])
+}
+
+fn document_entry(document: &Document, pages: Vec<PageEntry>) -> DocumentEntry {
+    DocumentEntry {
+        id: document.id.clone(),
+        folder_id: document.folder_id.clone(),
+        title: document.title.clone(),
+        kind: match document.kind {
+            DocumentKind::Scanned => "scanned",
+            DocumentKind::ImportedPdf => "imported_pdf",
+        }
+        .to_owned(),
+        created: document.created_at.saturating_mul(MILLIS),
+        changed: document.changed_at.saturating_mul(MILLIS),
+        pages,
+    }
+}
+
+fn original_bytes(context: &ScanContext, page_id: &str) -> Result<Option<Vec<u8>>, CommandError> {
+    let source = context
+        .store
+        .command::<ExportArchive, _>(|store| original_of(store.connection(), page_id))?;
+    read_sealed(context, source)
+}
+
+fn signature_bytes(context: &ScanContext, id: &str) -> Result<Option<Vec<u8>>, CommandError> {
+    let source = context.store.command::<ExportArchive, _>(|store| {
+        let mut statement = store.connection().prepare(
+            "SELECT f.id, f.file_key FROM scan_signatures s JOIN scan_files f ON f.id = s.drawing_file_id \
+             WHERE s.id = ?1;",
+        )?;
+        let mut rows = statement.query_map(params![id], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(rows.next().transpose()?)
+    })?;
+    read_sealed(context, source)
+}
+
+fn read_sealed(context: &ScanContext, source: Option<(String, Vec<u8>)>) -> Result<Option<Vec<u8>>, CommandError> {
+    let Some((file_id, key)) = source else {
+        return Ok(None);
+    };
+    let key = FileKey::from_bytes(&key).map_err(|e| CommandError::failed::<ExportArchive>(e.to_string()))?;
+    Ok(context.files.read_to_vec(&file_id, &key).ok())
+}

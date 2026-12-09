@@ -6,9 +6,9 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 ## 1. Scope
 
-In scope: the camera screen, the camera permission, the live page outline, taking a picture, retaking, the multi-page capture session, and what happens when the session is interrupted.
+In scope: the camera screen, the camera permission, the live page outline, taking a picture, retaking, the multi-page capture session, what happens when the session is interrupted, and, added on 2026-12-09, automatic capture (M3, moved from version 1.1 by owner decision), batch mode (M3), ID card mode (M3) and QR code reading (M3).
 
-Out of scope: corner adjustment and looks after capture (`brick-scan-page-editing.md`), import from files and photos (`brick-scan-pdf-tools.md` and W2), automatic capture (deferred to version 1.1; section 5.6 records its future behaviour so the outline logic does not need to change later).
+Out of scope: corner adjustment and looks after capture (`brick-scan-page-editing.md`), import from files and photos (`brick-scan-pdf-tools.md` and W2), finding document photos in the photo library (version 1.1).
 
 ## 2. Principles
 
@@ -42,7 +42,7 @@ Out of scope: corner adjustment and looks after capture (`brick-scan-page-editin
 3. After capture, the new page appears at the end of the session tray with its detected corners, or with default corners when none were found (B2.4).
 4. The user can open any page in the tray to adjust it (page-editing spec), retake it, or delete it from the session.
 5. Retake replaces that page in place: its position in the session stays the same and the replaced capture is discarded.
-6. The user finishes the session. All pages, in tray order, become one new document in the destination folder (W1.7). The document title defaults to a title built from the date and time of the first capture in the user's locale; the user can rename it later.
+6. The user finishes the session. All pages, in tray order, become one new document in the destination folder (W1.7). The document title defaults to a title built from the date of the first capture in the user's locale and the page count (MVP B14); the user can rename it later.
 7. The user can cancel the session. With one or more pages captured, the app asks whether to discard them or keep them as a document. Discard removes every stored capture of the session.
 
 ### CW3. Interruption
@@ -92,12 +92,39 @@ Out of scope: corner adjustment and looks after capture (`brick-scan-page-editin
 3. A capture that cannot be decoded is not added, and the message says the picture could not be read.
 4. None of these failures removes pages already in the tray.
 
-### CB6. Automatic capture (version 1.1, not MVP)
+### CB6. Automatic capture (M3)
 
-1. Off by default, turned on by the user in capture settings.
+1. Off by default, turned on by the user with a switch on the capture screen; the choice is remembered between sessions. Turning it off takes effect at once.
 2. Fires only when the outline has been steady (CB2.2) for a settling period and the phone is still. Never fires without an outline.
 3. After it fires, it waits for the outline to be lost and found again before it can fire again, so one page is not captured twice.
 4. The user can always capture by hand while it is on.
+5. Each automatic capture gives the same feedback as a manual one (CB3.2), and its state (on, waiting for a steady page) is announced to the screen reader.
+
+### CB7. Batch mode (M3)
+
+1. The capture screen offers two session modes: one document (the default, CW2) and one document per capture.
+2. In one document per capture, every capture is saved at once as its own new document in the destination folder, with its detected corners or default corners, and a default title (MVP B14). No review step is required; each document can be edited later.
+3. The tray shows how many documents the session has made. Retake and delete in the tray act on that capture's document, and deleting it moves it to Recently deleted (MVP B13).
+4. Automatic capture works in both modes.
+5. The chosen mode is remembered between sessions and is a UI preference.
+
+### CB8. ID card mode (M3)
+
+1. In ID card mode the app asks for the front and then the back of a card, each with its own outline and capture.
+2. Each side is straightened to the ID-1 card proportions (ISO/IEC 7810, about 85.6 by 54 mm), with its own corners that the user can adjust later.
+3. Both sides are placed on one page of the region's default paper size (A4 or US Letter), front above back, each at the card's real size, so the page prints at true size.
+4. The result is one document with one page. Each side's original capture is kept, so its corners and look can be changed again and the page is composed again.
+5. The user can skip the back, which gives a page with the front only.
+6. A passport page uses the ID-3 size preset of page-editing PB7 rather than this mode.
+
+### CB9. QR code reading (M3)
+
+1. When a capture, or a page the user opens, contains one or more QR codes, the app MAY show that codes were found; the user opens them to see their content. Finding codes never interrupts capture.
+2. Decoding runs on the device with no network request, from the page image.
+3. Content is shown as plain text. The user can copy it or share it.
+4. When the content is a web address, the app shows the full address and opens it in the system browser only when the user chooses to; it never opens an address by itself. Other kinds of content (phone numbers, Wi-Fi settings, contact cards) are shown as text and never acted on automatically.
+5. Code contents are untrusted input: they are bounded in length, never executed, and not stored apart from the page image that contains them.
+6. A code that cannot be decoded is reported as unreadable; it is not an error for the page.
 
 ## 6. Commands
 
@@ -114,9 +141,19 @@ A capture session is held as pages stored with no document yet. Finishing calls 
 | `scan.capture.pending` | — | pages stored without a document, in capture order | — |
 | `scan.capture.discard` | pages | — | not found |
 
+Added on 2026-12-09:
+
+| Command | Input | Output | Failures |
+| --- | --- | --- | --- |
+| `scan.capture.save_single` | one captured page, destination folder | new document (batch mode, CB7) | storage full, document limit |
+| `scan.page.compose_id_card` | front capture, back capture or none, paper size | page | invalid corners, not found |
+| `scan.page.read_codes` | page or captured image | list of decoded code contents, possibly empty | damaged |
+
 ## 7. Data (proposal, human-locked)
 
 A captured page before the session finishes is a Page (migration 0004) with no document, plus its session order. The owner decides whether this is a nullable document on Page or a separate pending-capture entity. Pending pages are removed only by finishing, discarding, or the user's choice at next launch.
+
+ID card mode (CB8) needs a page that refers to two source captures, each with its original and corners (MVP section 7, M3 row). Batch mode and QR reading store nothing new.
 
 ## 8. Acceptance checks
 
@@ -128,11 +165,16 @@ A captured page before the session finishes is a Page (migration 0004) with no d
 6. No readable image file exists in the app's storage or cache after a capture is shown (checked with a marker pattern in the captured scene, as in MVP acceptance 9).
 7. A synthetic sequence of preview frames where the page is missing from one frame keeps the outline shown; a sequence where it is missing for the settling period hides it.
 8. The capture screen opened without a camera device offers import and does not show the permission explanation.
+9. With automatic capture on, a synthetic frame sequence with no outline never fires a capture, and a sequence with one steady page fires exactly one.
+10. In batch mode, N captures give N documents of one page each, in the destination folder.
+11. An ID card page made from synthetic front and back cards has two card areas whose proportions match ID-1 within rounding, and each area matches its side.
+12. A generated QR code with known text decodes to that text with the network disabled, and a page with no code returns an empty list.
 
 ## 9. Open questions for the owner
 
-1. Should the default document title be date and time, or "Scan" with a number? Date and time is proposed.
+1. Answered 2026-12-09: the default title is built from the date and the page count (MVP B14).
 2. Should a capture sound be played at all, given platform rules differ by country?
+3. Should automatic capture be on or off by default? The review called for it "with an off switch"; this spec keeps it off by default (MVP B1.4) until the owner says otherwise.
 
 ## 10. Sources
 
@@ -142,5 +184,8 @@ A captured page before the session finishes is a Page (migration 0004) with no d
 | Apple Human Interface Guidelines, privacy and permission requests | Asking at the moment of use with a prior explanation | 2026-12-08 |
 | Android developer documentation, requesting runtime permissions | Denial and "don't ask again" handling | 2026-12-08 |
 | WCAG 2.2 | Announcing state changes, labelled controls | 2026-12-08 |
+| Owner-approved feature review of public store listings, help pages and published reviews | Automatic capture in M3, batch mode, ID card mode, QR code reading | 2026-12-09 |
+| ISO/IEC 7810 (identification card sizes), public summary | ID-1 and ID-3 proportions | 2026-12-09 |
+| ISO/IEC 18004 (QR code), public summary | What a QR code holds | 2026-12-09 |
 
 No competitor application, binary, bundle, source code or screenshot was used.

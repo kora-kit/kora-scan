@@ -12,7 +12,7 @@ use crate::pdf::{Paper, PdfBuilder};
 
 pub const EXPORT_MAX_SIDE: u32 = 3000;
 pub const EXPORT_QUALITY: u8 = 85;
-const PRODUCER: &str = concat!("Brick Scan ", env!("CARGO_PKG_VERSION"));
+pub(super) const PRODUCER: &str = concat!("Brick Scan ", env!("CARGO_PKG_VERSION"));
 
 pub struct ExportPdf {
     pub document_id: String,
@@ -54,22 +54,13 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         return Ok(Err(Refusal::DocumentNotFound));
     };
     let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
-    let mut builder = PdfBuilder::new(paper);
-    for (done, page) in (0_u64..).zip(&pages) {
-        command.job.advance::<ExportPdf>(done, Some(total))?;
-        let original = match load_original::<ExportPdf>(context, &page.id)? {
-            Ok((_, original)) => original,
-            Err(refusal) => return Ok(Err(refusal)),
-        };
-        let Ok(rendered) = render_page(&original, page.corners.as_ref(), page.look, page.quarter_turns) else {
-            return Ok(Err(Refusal::InvalidCorners));
-        };
-        let image = fit_within(&rendered, EXPORT_MAX_SIDE);
-        let jpeg = encode_jpeg(&image, EXPORT_QUALITY).map_err(|e| CommandError::failed::<ExportPdf>(e.to_string()))?;
-        builder.add_jpeg_page(&jpeg, image.width(), image.height());
-    }
+    let bytes = match pdf_bytes::<ExportPdf>(context, &document.title, &pages, paper, |done| {
+        command.job.advance::<ExportPdf>(done, Some(total))
+    })? {
+        Ok(bytes) => bytes,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
     command.job.advance::<ExportPdf>(total, Some(total))?;
-    let bytes = builder.finish(&document.title, PRODUCER);
     if write_whole(&destination, &bytes).is_err() {
         return Ok(Err(Refusal::ExportFailed));
     }
@@ -80,13 +71,33 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
     }))
 }
 
-fn writable_destination(destination: &str) -> Option<PathBuf> {
+pub(super) fn pdf_bytes<C: Command>(
+    context: &ScanContext,
+    title: &str,
+    pages: &[Page],
+    paper: Paper,
+    mut progress: impl FnMut(u64) -> Result<(), CommandError>,
+) -> Result<Outcome<Vec<u8>>, CommandError> {
+    let mut builder = PdfBuilder::new(paper);
+    for (done, page) in (0_u64..).zip(pages) {
+        progress(done)?;
+        let image = match rendered::<C>(context, page)? {
+            Ok(image) => image,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        let jpeg = encode_jpeg(&image, EXPORT_QUALITY).map_err(|e| CommandError::failed::<C>(e.to_string()))?;
+        builder.add_jpeg_page(&jpeg, image.width(), image.height());
+    }
+    Ok(Ok(builder.finish(title, PRODUCER)))
+}
+
+pub(super) fn writable_destination(destination: &str) -> Option<PathBuf> {
     let path = Path::new(destination);
     let parent = path.parent()?;
     (path.is_absolute() && path.file_name().is_some() && parent.is_dir() && !path.exists()).then(|| path.to_path_buf())
 }
 
-fn write_whole(destination: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(super) fn write_whole(destination: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut partial = destination.as_os_str().to_owned();
     partial.push(".partial");
     let partial = PathBuf::from(partial);
@@ -231,7 +242,7 @@ fn write_images(
     Ok(Ok(()))
 }
 
-fn rendered<C: Command>(context: &ScanContext, page: &Page) -> Result<Outcome<RgbImage>, CommandError> {
+pub(super) fn rendered<C: Command>(context: &ScanContext, page: &Page) -> Result<Outcome<RgbImage>, CommandError> {
     let original = match load_original::<C>(context, &page.id)? {
         Ok((_, original)) => original,
         Err(refusal) => return Ok(Err(refusal)),

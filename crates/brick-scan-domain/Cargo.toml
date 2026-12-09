@@ -16,8 +16,11 @@ brick-engine = { workspace = true, features = ["files"] }
 brick-scan-imaging.workspace = true
 flutter_rust_bridge.workspace = true
 pdf-writer.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
+zip.workspace = true
 
 [dev-dependencies]
 image.workspace = true

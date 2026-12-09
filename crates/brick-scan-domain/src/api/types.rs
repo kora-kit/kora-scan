@@ -2,8 +2,8 @@ use brick_engine::EngineError;
 use brick_scan_imaging::{InkPoint, Look, Point, Quad};
 
 use crate::commands::{
-    Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportedImage, NewPage, Page, PendingCapture,
-    Placement, Refusal, Signature, SplitPart,
+    ArchiveSummary, Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportedImage, NewPage, Page,
+    PendingCapture, Placement, Refusal, Signature, SplitPart,
 };
 use crate::ranges::PageRange;
 
@@ -347,6 +347,29 @@ impl From<ScanPlacement> for Placement {
             left: placement.left,
             top: placement.top,
             width: placement.width,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanArchiveSummary {
+    pub path: String,
+    pub folders: u32,
+    pub documents: u32,
+    pub pages: u32,
+    pub signatures: u32,
+    pub byte_size: u64,
+}
+
+impl From<ArchiveSummary> for ScanArchiveSummary {
+    fn from(summary: ArchiveSummary) -> Self {
+        Self {
+            path: summary.path,
+            folders: summary.folders,
+            documents: summary.documents,
+            pages: summary.pages,
+            signatures: summary.signatures,
+            byte_size: summary.byte_size,
         }
     }
 }

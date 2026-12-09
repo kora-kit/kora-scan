@@ -242,7 +242,7 @@ pub(super) fn copy_original<C: Command>(
     Ok(Some(copy))
 }
 
-fn original_of(connection: &Connection, page_id: &str) -> Result<Option<(String, Vec<u8>)>, StorageError> {
+pub(super) fn original_of(connection: &Connection, page_id: &str) -> Result<Option<(String, Vec<u8>)>, StorageError> {
     let mut statement = connection.prepare(
         "SELECT f.id, f.file_key FROM scan_pages p JOIN scan_files f ON f.id = p.original_file_id \
          WHERE p.id = ?1;",

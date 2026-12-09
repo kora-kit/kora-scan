@@ -1,3 +1,4 @@
+mod archive;
 mod capture;
 mod combine;
 mod context;
@@ -15,6 +16,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use brick_engine::{CommandBus, CommandError};
 
+pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use capture::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
 pub use combine::{MergeDocuments, SetUnlock, SplitDocument, SplitPart};
 pub use context::ScanContext;
@@ -93,6 +95,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderSignature| signature::render_signature(&c, command))?;
     let c = context.clone();
     bus.register(move |command: PlaceSignatures| signature::place_signatures(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ExportArchive| archive::export_archive(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ExportPdf| export::export_pdf(&c, command))?;
     let c = context.clone();

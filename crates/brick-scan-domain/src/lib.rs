@@ -16,6 +16,7 @@ pub mod ranges;
 mod schema;
 mod tickets;
 
+pub use commands::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use commands::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
 pub use commands::{
     CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, Document, DocumentDetail, DocumentKind, Folder,

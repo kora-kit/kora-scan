@@ -120,6 +120,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String>? dco_decode_opt_list_String(dynamic raw);
 
   @protected
+  ScanArchiveSummary dco_decode_scan_archive_summary(dynamic raw);
+
+  @protected
   ScanCorners dco_decode_scan_corners(dynamic raw);
 
   @protected
@@ -296,6 +299,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
+
+  @protected
+  ScanArchiveSummary sse_decode_scan_archive_summary(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScanCorners sse_decode_scan_corners(SseDeserializer deserializer);
@@ -509,6 +517,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_archive_summary(
+    ScanArchiveSummary self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_corners(ScanCorners self, SseSerializer serializer);

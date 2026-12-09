@@ -67,6 +67,13 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<void> discardCaptures({required List<String> fileIds});
 
+  Future<ScanArchiveSummary> exportArchive({
+    required BigInt ticket,
+    List<String>? folderIds,
+    required bool includeUnfiled,
+    required String destination,
+  });
+
   Future<List<String>> exportImages({
     required BigInt ticket,
     required String documentId,

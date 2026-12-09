@@ -5,6 +5,7 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::api::types::ScanArchiveSummary;
 use crate::api::types::{
     ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
     ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanPlacement,
@@ -17,6 +18,7 @@ use crate::commands::{
     RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetUnlock, SplitDocument,
     SweepFiles, register,
 };
+use crate::commands::{ArchiveScope, ExportArchive};
 use crate::commands::{DeleteSignature, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
@@ -347,6 +349,30 @@ impl ScanEngine {
                 job,
             })
             .map(ScanDocument::from)
+        })
+    }
+
+    pub fn export_archive(
+        &self,
+        ticket: u64,
+        folder_ids: Option<Vec<String>>,
+        include_unfiled: bool,
+        destination: String,
+    ) -> Result<ScanArchiveSummary, ScanFailure> {
+        let scope = match folder_ids {
+            None => ArchiveScope::Everything,
+            Some(ids) => ArchiveScope::Folders {
+                ids,
+                unfiled: include_unfiled,
+            },
+        };
+        self.with_ticket(ticket, |job| {
+            self.outcome(ExportArchive {
+                scope,
+                destination,
+                job,
+            })
+            .map(ScanArchiveSummary::from)
         })
     }
 
