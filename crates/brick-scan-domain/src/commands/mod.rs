@@ -22,6 +22,7 @@ mod pdf_import;
 mod print;
 mod redact;
 mod refusal;
+mod render_cache;
 mod retouch;
 mod rework;
 mod rows;

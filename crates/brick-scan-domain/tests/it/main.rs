@@ -13,6 +13,7 @@ mod documents;
 mod export;
 mod finder;
 mod flatten;
+mod kept_views;
 mod library;
 mod markup;
 mod pages;

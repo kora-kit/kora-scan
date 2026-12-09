@@ -49,6 +49,7 @@ use crate::tickets::Tickets;
 use crate::{DeleteDocuments, MoveDocuments, RestoreDocuments};
 
 const FILES_FOLDER: &str = "scan-files";
+const CACHE_FOLDER: &str = "scan-cache";
 
 #[frb(opaque)]
 pub struct ScanEngine {
@@ -62,9 +63,11 @@ impl ScanEngine {
         let database = Path::new(&database_path);
         let files_root = database.parent().unwrap_or(Path::new(".")).join(FILES_FOLDER);
         let files = FileStore::open(files_root).map_err(EngineError::from)?;
+        let cache_root = database.parent().unwrap_or(Path::new(".")).join(CACHE_FOLDER);
+        let cache = FileStore::open(cache_root).map_err(EngineError::from)?;
         let engine = Engine::builder()
             .schema(SCAN_SCHEMA)
-            .commands(move |bus, store| register(bus, &ScanContext::new(store.clone(), files)))
+            .commands(move |bus, store| register(bus, &ScanContext::new(store.clone(), files, cache)))
             .open(database, &key)?;
         engine.dispatch(SweepFiles)?;
         engine.dispatch(PurgeExpired { now: now() })?;

@@ -72,7 +72,7 @@ pub(super) fn orphan_document_files(connection: &Connection, document_id: &str) 
 pub(super) fn remove_files(context: &ScanContext, ids: &[String]) -> Result<usize, CommandError> {
     let mut removed = 0;
     for id in ids {
-        if context.files.remove(id).is_err() {
+        if context.files.remove(id).is_err() || context.cache.remove(id).is_err() {
             continue;
         }
         removed += context.store.command::<SweepFiles, _>(|store| {

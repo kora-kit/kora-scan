@@ -7,16 +7,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DocumentQuickTools extends ConsumerWidget {
-  const new({required this.document, required this.folderName, super.key});
+  const new({
+    required this.document,
+    required this.folderName,
+    this.compact = false,
+    super.key,
+  });
 
   final ScanDocument document;
   final String folderName;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Wrap(
-      alignment: WrapAlignment.end,
+      alignment: compact ? WrapAlignment.spaceBetween : WrapAlignment.end,
       children: [
         BrickIconButton(
           icon: Icons.ios_share_rounded,
@@ -24,12 +30,13 @@ class DocumentQuickTools extends ConsumerWidget {
           onPressed: () =>
               runLibraryTool(context, ref, LibraryTool.share, document),
         ),
-        BrickIconButton(
-          icon: Icons.draw_outlined,
-          label: l10n.libraryQuickSign(document.title),
-          onPressed: () =>
-              runLibraryTool(context, ref, LibraryTool.sign, document),
-        ),
+        if (!compact)
+          BrickIconButton(
+            icon: Icons.draw_outlined,
+            label: l10n.libraryQuickSign(document.title),
+            onPressed: () =>
+                runLibraryTool(context, ref, LibraryTool.sign, document),
+          ),
         BrickIconButton(
           icon: Icons.more_horiz_rounded,
           label: l10n.libraryMoreFor(document.title),

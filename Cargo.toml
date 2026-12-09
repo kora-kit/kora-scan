@@ -51,3 +51,19 @@ too_many_arguments = "deny"
 cognitive_complexity = "deny"
 unimplemented = "deny"
 unreachable = "deny"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.brick-scan-imaging]
+opt-level = 3
+
+[profile.dev.package.brick-scan-pdf]
+opt-level = 3
+
+[profile.dev.package.brick-scan-ocr]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

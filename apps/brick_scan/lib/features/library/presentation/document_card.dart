@@ -169,7 +169,11 @@ class _Tile extends StatelessWidget {
           ),
         ),
         if (!selecting)
-          DocumentQuickTools(document: document, folderName: folderName),
+          DocumentQuickTools(
+            document: document,
+            folderName: folderName,
+            compact: true,
+          ),
       ],
     );
   }

@@ -6,7 +6,7 @@ use brick_scan_imaging::{FrameHints, Quad, assess_frame, decode, find_outline};
 use super::context::ScanContext;
 use super::document::{Document, MAX_PAGES, NewPage, folder_exists, insert_page, read_document};
 use super::files::{ORIGINAL_IMAGE, insert_file, remove_files};
-use super::import::stage_original;
+use super::import::{KEPT_PREVIEW_SIDE, stage_original};
 use super::now;
 use super::page::preview;
 use super::refusal::{Outcome, Refusal};
@@ -60,10 +60,13 @@ impl Command for DiscardCaptures {
 }
 
 pub(super) fn add_capture(context: &ScanContext, command: AddCapture) -> Result<Outcome<PendingCapture>, CommandError> {
-    let staged = match stage_original::<AddCapture>(context, &command.path)? {
+    let mut staged = match stage_original::<AddCapture>(context, &command.path)? {
         Ok(staged) => staged,
         Err(refusal) => return Ok(Err(refusal)),
     };
+    if let Some(jpeg) = staged.preview.take() {
+        context.keep_capture_preview(&staged.file_id, jpeg);
+    }
     let capture = PendingCapture {
         file_id: staged.file_id.clone(),
         folder_id: command.folder_id,
@@ -164,6 +167,15 @@ pub(super) fn preview_capture(
     let Some(key) = key else {
         return Ok(Err(Refusal::ImageNotFound));
     };
+    if command.max_side <= KEPT_PREVIEW_SIDE
+        && let Some(kept) = context.capture_preview(&command.file_id)
+        && let Ok(image) = decode(&kept)
+    {
+        if image.width().max(image.height()) <= command.max_side {
+            return Ok(Ok(kept));
+        }
+        return Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?));
+    }
     let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<PreviewCapture>(error.to_string()))?;
     let Ok(bytes) = context.files.read_to_vec(&command.file_id, &key) else {
         return Ok(Err(Refusal::DamagedImage));
@@ -171,6 +183,11 @@ pub(super) fn preview_capture(
     let Ok(image) = decode(&bytes) else {
         return Ok(Err(Refusal::DamagedImage));
     };
+    if command.max_side <= KEPT_PREVIEW_SIDE
+        && let Ok(kept) = preview::<PreviewCapture>(&image, KEPT_PREVIEW_SIDE)
+    {
+        context.keep_capture_preview(&command.file_id, kept);
+    }
     Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?))
 }
 
@@ -191,6 +208,7 @@ pub(super) fn discard_captures(context: &ScanContext, command: DiscardCaptures) 
     if let Err(refusal) = released {
         return Ok(Err(refusal));
     }
+    context.forget_capture_previews(&command.file_ids);
     remove_files(context, &command.file_ids)?;
     Ok(Ok(()))
 }

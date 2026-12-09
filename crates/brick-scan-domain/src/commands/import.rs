@@ -3,7 +3,7 @@ use std::io::Read;
 
 use brick_engine::files::FileSeal;
 use brick_engine::{Command, CommandError};
-use brick_scan_imaging::{ImagingError, MAX_IMAGE_BYTES, Quad, decode, detect_page};
+use brick_scan_imaging::{ImagingError, MAX_IMAGE_BYTES, Quad, decode, detect_page, encode_jpeg, fit_within};
 use uuid::Uuid;
 
 use super::context::ScanContext;
@@ -34,7 +34,11 @@ pub(super) struct Staged {
     pub width: u32,
     pub height: u32,
     pub detected: Option<Quad>,
+    pub preview: Option<Vec<u8>>,
 }
+
+pub(super) const KEPT_PREVIEW_SIDE: u32 = 1280;
+const KEPT_PREVIEW_QUALITY: u8 = 85;
 
 pub(super) fn stage_original<C: Command>(context: &ScanContext, path: &str) -> Result<Outcome<Staged>, CommandError> {
     let bytes = match read_bounded(path) {
@@ -57,6 +61,7 @@ pub(super) fn stage_original<C: Command>(context: &ScanContext, path: &str) -> R
         width: image.width(),
         height: image.height(),
         detected,
+        preview: encode_jpeg(&fit_within(&image, KEPT_PREVIEW_SIDE), KEPT_PREVIEW_QUALITY).ok(),
     }))
 }
 

@@ -5,22 +5,28 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, CommandError, SharedStore};
 use brick_scan_ocr::{BundledRecogniser, Recogniser};
 
+const MAX_KEPT_PREVIEWS: usize = 48;
+
 #[derive(Clone)]
 pub struct ScanContext {
     pub store: SharedStore,
     pub files: FileStore,
+    pub cache: FileStore,
     unclaimed: Arc<Mutex<HashMap<String, (u32, u32)>>>,
     working: Arc<Mutex<HashSet<(&'static str, String)>>>,
+    capture_previews: Arc<Mutex<HashMap<String, Vec<u8>>>>,
     recogniser: Arc<OnceLock<Option<Arc<dyn Recogniser>>>>,
 }
 
 impl ScanContext {
-    pub fn new(store: SharedStore, files: FileStore) -> Self {
+    pub fn new(store: SharedStore, files: FileStore, cache: FileStore) -> Self {
         Self {
             store,
             files,
+            cache,
             unclaimed: Arc::default(),
             working: Arc::default(),
+            capture_previews: Arc::default(),
             recogniser: Arc::default(),
         }
     }
@@ -62,6 +68,27 @@ impl ScanContext {
             unclaimed.remove(id);
         }
         Ok(())
+    }
+
+    pub(super) fn keep_capture_preview(&self, file_id: &str, jpeg: Vec<u8>) {
+        if let Ok(mut previews) = self.capture_previews.lock() {
+            if previews.len() >= MAX_KEPT_PREVIEWS {
+                previews.clear();
+            }
+            previews.insert(file_id.to_owned(), jpeg);
+        }
+    }
+
+    pub(super) fn capture_preview(&self, file_id: &str) -> Option<Vec<u8>> {
+        self.capture_previews.lock().ok()?.get(file_id).cloned()
+    }
+
+    pub(super) fn forget_capture_previews(&self, file_ids: &[String]) {
+        if let Ok(mut previews) = self.capture_previews.lock() {
+            for id in file_ids {
+                previews.remove(id);
+            }
+        }
     }
 
     pub(super) fn begin_work<C: Command>(&self, target: &str) -> Result<Option<Work>, CommandError> {

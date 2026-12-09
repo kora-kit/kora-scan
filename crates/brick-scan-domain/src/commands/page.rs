@@ -17,6 +17,7 @@ use super::markup::shown_marks;
 use super::now;
 use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
 use super::refusal::{Outcome, Refusal};
+use super::render_cache::{Lookup, kept_side, lookup, remember, shrink};
 use super::rows::{corner_values, corners_at, look_from_name, look_name, size_from_name, size_name};
 use super::text::{forget_lost_text, forget_page_text};
 
@@ -469,6 +470,27 @@ pub(super) fn preview<C: Command>(image: &RgbImage, max_side: u32) -> Result<Vec
 }
 
 pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outcome<Vec<u8>>, CommandError> {
+    let side = command.max_side.clamp(1, MAX_PREVIEW_SIDE);
+    let Some(kept_side) = kept_side(side).filter(|_| command.markings) else {
+        return render_fresh(context, &command);
+    };
+    let stamp = match lookup::<RenderPage>(context, &command.page_id, kept_side)? {
+        Lookup::Hit(jpeg) => return Ok(Ok(shrink(jpeg, side))),
+        Lookup::Miss(stamp) => stamp,
+    };
+    let whole = RenderPage {
+        page_id: command.page_id,
+        max_side: kept_side,
+        markings: true,
+    };
+    let rendered = render_fresh(context, &whole)?;
+    if let Ok(jpeg) = &rendered {
+        remember::<RenderPage>(context, &whole.page_id, kept_side, stamp, jpeg);
+    }
+    Ok(rendered.map(|jpeg| shrink(jpeg, side)))
+}
+
+fn render_fresh(context: &ScanContext, command: &RenderPage) -> Result<Outcome<Vec<u8>>, CommandError> {
     let (page, original) = match load_original::<RenderPage>(context, &command.page_id)? {
         Ok(loaded) => loaded,
         Err(refusal) => return Ok(Err(refusal)),
