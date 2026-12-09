@@ -1,3 +1,4 @@
+use brick_scan_domain::api::types::ScanPdfOptions;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -152,10 +153,13 @@ fn exporting_an_imported_pdf_copies_its_pages_with_the_users_edits() {
         .export_pdf(
             engine.new_ticket(),
             document.id,
-            "a4".into(),
             out.to_string_lossy().into_owned(),
-            None,
-            None,
+            ScanPdfOptions {
+                paper: "a4".into(),
+                target_bytes: None,
+                password: None,
+                watermark: None,
+            },
         )
         .unwrap();
     assert_eq!(file.page_count, 2);
@@ -274,10 +278,13 @@ fn signing_an_imported_pdf_bakes_only_the_signed_page() {
         .export_pdf(
             engine.new_ticket(),
             signed.id,
-            "a4".into(),
             out.to_string_lossy().into_owned(),
-            None,
-            None,
+            ScanPdfOptions {
+                paper: "a4".into(),
+                target_bytes: None,
+                password: None,
+                watermark: None,
+            },
         )
         .unwrap();
     let exported = Document::load_mem(&fs::read(out).unwrap()).unwrap();

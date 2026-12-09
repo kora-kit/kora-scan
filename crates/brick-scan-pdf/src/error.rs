@@ -11,6 +11,8 @@ pub enum PdfError {
     TooManyPages { pages: usize, limit: usize },
     #[error("the PDF has no pages")]
     NoPages,
+    #[error("the text is empty, too long or has characters the font cannot show")]
+    UnsupportedText,
     #[error("the password is empty or too long")]
     BadPassword,
     #[error("page {index} does not exist")]

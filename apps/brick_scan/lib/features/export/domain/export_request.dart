@@ -15,11 +15,14 @@ sealed class ExportRequest {
 }
 
 final class PdfExport extends ExportRequest {
-  const new(this.paper, {this.targetBytes, this.password});
+  const new(this.paper, {this.targetBytes, this.password, this.watermark});
+
+  static const maxWatermarkCharacters = 60;
 
   final ExportPaper paper;
   final int? targetBytes;
   final String? password;
+  final String? watermark;
 }
 
 final class ImagesExport extends ExportRequest {

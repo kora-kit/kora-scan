@@ -185,10 +185,8 @@ abstract class RustLibApi extends BaseApi {
     required ScanEngine that,
     required BigInt ticket,
     required String documentId,
-    required String paper,
     required String destination,
-    BigInt? targetBytes,
-    String? password,
+    required ScanPdfOptions options,
   });
 
   Future<ScanCorners?> crateApiEngineScanEngineFindOutline({
@@ -1108,10 +1106,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required ScanEngine that,
     required BigInt ticket,
     required String documentId,
-    required String paper,
     required String destination,
-    BigInt? targetBytes,
-    String? password,
+    required ScanPdfOptions options,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1123,10 +1119,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_u_64(ticket, serializer);
           sse_encode_String(documentId, serializer);
-          sse_encode_String(paper, serializer);
           sse_encode_String(destination, serializer);
-          sse_encode_opt_box_autoadd_u_64(targetBytes, serializer);
-          sse_encode_opt_String(password, serializer);
+          sse_encode_box_autoadd_scan_pdf_options(options, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1139,15 +1133,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_scan_failure,
         ),
         constMeta: kCrateApiEngineScanEngineExportPdfConstMeta,
-        argValues: [
-          that,
-          ticket,
-          documentId,
-          paper,
-          destination,
-          targetBytes,
-          password,
-        ],
+        argValues: [that, ticket, documentId, destination, options],
         apiImpl: this,
       ),
     );
@@ -1156,15 +1142,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiEngineScanEngineExportPdfConstMeta =>
       const TaskConstMeta(
         debugName: "ScanEngine_export_pdf",
-        argNames: [
-          "that",
-          "ticket",
-          "documentId",
-          "paper",
-          "destination",
-          "targetBytes",
-          "password",
-        ],
+        argNames: ["that", "ticket", "documentId", "destination", "options"],
       );
 
   @override
@@ -2744,6 +2722,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScanPdfOptions dco_decode_box_autoadd_scan_pdf_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_pdf_options(raw);
+  }
+
+  @protected
   BigInt dco_decode_box_autoadd_u_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_u_64(raw);
@@ -3223,6 +3207,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScanPdfOptions dco_decode_scan_pdf_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ScanPdfOptions(
+      paper: dco_decode_String(arr[0]),
+      targetBytes: dco_decode_opt_box_autoadd_u_64(arr[1]),
+      password: dco_decode_opt_String(arr[2]),
+      watermark: dco_decode_opt_String(arr[3]),
+    );
+  }
+
+  @protected
   ScanPendingCapture dco_decode_scan_pending_capture(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -3419,6 +3417,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_scan_job_progress(deserializer));
+  }
+
+  @protected
+  ScanPdfOptions sse_decode_box_autoadd_scan_pdf_options(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_pdf_options(deserializer));
   }
 
   @protected
@@ -4063,6 +4069,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScanPdfOptions sse_decode_scan_pdf_options(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_paper = sse_decode_String(deserializer);
+    var var_targetBytes = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_password = sse_decode_opt_String(deserializer);
+    var var_watermark = sse_decode_opt_String(deserializer);
+    return ScanPdfOptions(
+      paper: var_paper,
+      targetBytes: var_targetBytes,
+      password: var_password,
+      watermark: var_watermark,
+    );
+  }
+
+  @protected
   ScanPendingCapture sse_decode_scan_pending_capture(
     SseDeserializer deserializer,
   ) {
@@ -4272,6 +4293,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_scan_job_progress(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_pdf_options(
+    ScanPdfOptions self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_pdf_options(self, serializer);
   }
 
   @protected
@@ -4826,6 +4856,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_scan_pdf_options(
+    ScanPdfOptions self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.paper, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.targetBytes, serializer);
+    sse_encode_opt_String(self.password, serializer);
+    sse_encode_opt_String(self.watermark, serializer);
+  }
+
+  @protected
   void sse_encode_scan_pending_capture(
     ScanPendingCapture self,
     SseSerializer serializer,
@@ -5061,18 +5103,14 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
   Future<ScanExportedFile> exportPdf({
     required BigInt ticket,
     required String documentId,
-    required String paper,
     required String destination,
-    BigInt? targetBytes,
-    String? password,
+    required ScanPdfOptions options,
   }) => RustLib.instance.api.crateApiEngineScanEngineExportPdf(
     that: this,
     ticket: ticket,
     documentId: documentId,
-    paper: paper,
     destination: destination,
-    targetBytes: targetBytes,
-    password: password,
+    options: options,
   );
 
   Future<ScanCorners?> findOutline({

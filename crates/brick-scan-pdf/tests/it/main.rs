@@ -6,3 +6,4 @@ mod inspect;
 mod protect;
 mod render;
 mod shrink;
+mod watermark;

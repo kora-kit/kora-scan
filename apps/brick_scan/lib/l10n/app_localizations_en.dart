@@ -678,6 +678,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The password could not be used. Try a different one.';
 
   @override
+  String get exportWatermark => 'Watermark text (optional)';
+
+  @override
+  String get exportWatermarkHint => 'For example who this copy is for';
+
+  @override
+  String get exportWatermarkTooLong => 'Keep the watermark to 60 characters.';
+
+  @override
+  String get exportFailureWatermarkText =>
+      'The watermark can only use Latin letters, digits and common punctuation for now.';
+
+  @override
   String get exportFailureCancelled => 'The export was stopped.';
 
   @override

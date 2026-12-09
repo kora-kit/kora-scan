@@ -1210,6 +1210,30 @@ abstract class AppLocalizations {
   /// **'The password could not be used. Try a different one.'**
   String get exportFailureBadPassword;
 
+  /// No description provided for @exportWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark text (optional)'**
+  String get exportWatermark;
+
+  /// No description provided for @exportWatermarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example who this copy is for'**
+  String get exportWatermarkHint;
+
+  /// No description provided for @exportWatermarkTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the watermark to 60 characters.'**
+  String get exportWatermarkTooLong;
+
+  /// No description provided for @exportFailureWatermarkText.
+  ///
+  /// In en, this message translates to:
+  /// **'The watermark can only use Latin letters, digits and common punctuation for now.'**
+  String get exportFailureWatermarkText;
+
   /// No description provided for @exportFailureCancelled.
   ///
   /// In en, this message translates to:

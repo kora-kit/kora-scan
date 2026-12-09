@@ -68,6 +68,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanJobProgress dco_decode_box_autoadd_scan_job_progress(dynamic raw);
 
   @protected
+  ScanPdfOptions dco_decode_box_autoadd_scan_pdf_options(dynamic raw);
+
+  @protected
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
 
   @protected
@@ -223,6 +226,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPageRange dco_decode_scan_page_range(dynamic raw);
 
   @protected
+  ScanPdfOptions dco_decode_scan_pdf_options(dynamic raw);
+
+  @protected
   ScanPendingCapture dco_decode_scan_pending_capture(dynamic raw);
 
   @protected
@@ -297,6 +303,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanJobProgress sse_decode_box_autoadd_scan_job_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanPdfOptions sse_decode_box_autoadd_scan_pdf_options(
     SseDeserializer deserializer,
   );
 
@@ -492,6 +503,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPageRange sse_decode_scan_page_range(SseDeserializer deserializer);
 
   @protected
+  ScanPdfOptions sse_decode_scan_pdf_options(SseDeserializer deserializer);
+
+  @protected
   ScanPendingCapture sse_decode_scan_pending_capture(
     SseDeserializer deserializer,
   );
@@ -583,6 +597,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_scan_job_progress(
     ScanJobProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_pdf_options(
+    ScanPdfOptions self,
     SseSerializer serializer,
   );
 
@@ -819,6 +839,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_page_range(ScanPageRange self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_pdf_options(
+    ScanPdfOptions self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_pending_capture(

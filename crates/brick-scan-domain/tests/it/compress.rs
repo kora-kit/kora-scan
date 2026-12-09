@@ -1,3 +1,4 @@
+use brick_scan_domain::api::types::ScanPdfOptions;
 use std::fs;
 use std::path::Path;
 
@@ -45,10 +46,13 @@ fn export(
     engine.export_pdf(
         engine.new_ticket(),
         document.into(),
-        "fit_image".into(),
         out.to_string_lossy().into_owned(),
-        target,
-        None,
+        ScanPdfOptions {
+            paper: "fit_image".into(),
+            target_bytes: target,
+            password: None,
+            watermark: None,
+        },
     )
 }
 

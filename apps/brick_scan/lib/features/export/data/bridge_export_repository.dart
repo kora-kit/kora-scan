@@ -39,15 +39,19 @@ class BridgeExportRepository implements ExportRepository {
     required String destination,
     int? targetBytes,
     String? password,
+    String? watermark,
   }) {
     return _guard(() async {
       final file = await (await _engine()).exportPdf(
         ticket: BigInt.from(ticket),
         documentId: documentId,
-        paper: paper.code,
         destination: destination,
-        targetBytes: targetBytes == null ? null : BigInt.from(targetBytes),
-        password: password,
+        options: rust.ScanPdfOptions(
+          paper: paper.code,
+          targetBytes: targetBytes == null ? null : BigInt.from(targetBytes),
+          password: password,
+          watermark: watermark,
+        ),
       );
       return (
         pageCount: file.pageCount,
@@ -85,6 +89,7 @@ class BridgeExportRepository implements ExportRepository {
         'scan.job.busy' => const ExportBusy(),
         'scan.export.target_too_small' => const ExportTargetTooSmall(),
         'scan.export.bad_password' => const ExportBadPassword(),
+        'scan.export.watermark_text' => const ExportWatermarkText(),
         'scan.document.not_found' => const ExportDocumentMissing(),
         'scan.image.not_found' ||
         'scan.image.damaged' ||

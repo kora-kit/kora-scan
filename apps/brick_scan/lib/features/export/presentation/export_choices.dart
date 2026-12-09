@@ -15,7 +15,9 @@ class ExportChoices extends StatelessWidget {
     required this.onPaper,
     required this.onFormat,
     required this.onLimit,
+    required this.onWatermark,
     this.limitError,
+    this.watermarkError,
     super.key,
   });
 
@@ -26,7 +28,9 @@ class ExportChoices extends StatelessWidget {
   final ValueChanged<ExportPaper> onPaper;
   final ValueChanged<ImageFileFormat> onFormat;
   final ValueChanged<String> onLimit;
+  final ValueChanged<String> onWatermark;
   final String? limitError;
+  final String? watermarkError;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,8 @@ class ExportChoices extends StatelessWidget {
             onPaper: onPaper,
             onLimit: onLimit,
             limitError: limitError,
+            onWatermark: onWatermark,
+            watermarkError: watermarkError,
           ),
           ExportKind.images => BrickSegmentedChoice<ImageFileFormat>(
             segments: [
@@ -85,12 +91,16 @@ class _PdfChoices extends StatelessWidget {
     required this.onPaper,
     required this.onLimit,
     required this.limitError,
+    required this.onWatermark,
+    required this.watermarkError,
   });
 
   final ExportPaper paper;
   final ValueChanged<ExportPaper> onPaper;
   final ValueChanged<String> onLimit;
   final String? limitError;
+  final ValueChanged<String> onWatermark;
+  final String? watermarkError;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +131,13 @@ class _PdfChoices extends StatelessWidget {
           errorText: limitError,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: onLimit,
+        ),
+        SizedBox(height: context.brick.spacing.md),
+        BrickInput(
+          label: l10n.exportWatermark,
+          hint: l10n.exportWatermarkHint,
+          errorText: watermarkError,
+          onChanged: onWatermark,
         ),
       ],
     );

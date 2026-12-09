@@ -820,10 +820,8 @@ fn wire__crate__api__engine__ScanEngine_export_pdf_impl(
                 );
             let api_ticket = <u64>::sse_decode(&mut deserializer);
             let api_document_id = <String>::sse_decode(&mut deserializer);
-            let api_paper = <String>::sse_decode(&mut deserializer);
             let api_destination = <String>::sse_decode(&mut deserializer);
-            let api_target_bytes = <Option<u64>>::sse_decode(&mut deserializer);
-            let api_password = <Option<String>>::sse_decode(&mut deserializer);
+            let api_options = <crate::api::types::ScanPdfOptions>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
@@ -842,10 +840,8 @@ fn wire__crate__api__engine__ScanEngine_export_pdf_impl(
                         &*api_that_guard,
                         api_ticket,
                         api_document_id,
-                        api_paper,
                         api_destination,
-                        api_target_bytes,
-                        api_password,
+                        api_options,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -3248,6 +3244,22 @@ impl SseDecode for crate::api::types::ScanPageRange {
     }
 }
 
+impl SseDecode for crate::api::types::ScanPdfOptions {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_paper = <String>::sse_decode(deserializer);
+        let mut var_targetBytes = <Option<u64>>::sse_decode(deserializer);
+        let mut var_password = <Option<String>>::sse_decode(deserializer);
+        let mut var_watermark = <Option<String>>::sse_decode(deserializer);
+        return crate::api::types::ScanPdfOptions {
+            paper: var_paper,
+            target_bytes: var_targetBytes,
+            password: var_password,
+            watermark: var_watermark,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::ScanPendingCapture {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3859,6 +3871,24 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanPageRange {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanPageRange {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanPageRange> for crate::api::types::ScanPageRange {
     fn into_into_dart(self) -> crate::api::types::ScanPageRange {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ScanPdfOptions {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.paper.into_into_dart().into_dart(),
+            self.target_bytes.into_into_dart().into_dart(),
+            self.password.into_into_dart().into_dart(),
+            self.watermark.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanPdfOptions {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanPdfOptions> for crate::api::types::ScanPdfOptions {
+    fn into_into_dart(self) -> crate::api::types::ScanPdfOptions {
         self
     }
 }
@@ -4483,6 +4513,16 @@ impl SseEncode for crate::api::types::ScanPageRange {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.first, serializer);
         <u32>::sse_encode(self.last, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ScanPdfOptions {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.paper, serializer);
+        <Option<u64>>::sse_encode(self.target_bytes, serializer);
+        <Option<String>>::sse_encode(self.password, serializer);
+        <Option<String>>::sse_encode(self.watermark, serializer);
     }
 }
 

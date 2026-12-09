@@ -6,7 +6,8 @@ use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::types::{
-    ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanRestored,
+    ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
+    ScanRestored,
 };
 use crate::api::types::{
     ScanCardSide, ScanCode, ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder,
@@ -308,19 +309,18 @@ impl ScanEngine {
         &self,
         ticket: u64,
         document_id: String,
-        paper: String,
         destination: String,
-        target_bytes: Option<u64>,
-        password: Option<String>,
+        options: ScanPdfOptions,
     ) -> Result<ScanExportedFile, ScanFailure> {
         let guard = self.engine.begin_job(self.tickets.sink(ticket));
         let result = if self.tickets.attach(ticket, &guard) {
             self.outcome(ExportPdf {
                 document_id,
-                paper,
+                paper: options.paper,
                 destination,
-                target_bytes,
-                password,
+                target_bytes: options.target_bytes,
+                password: options.password,
+                watermark: options.watermark,
                 job: guard.context(),
             })
             .map(ScanExportedFile::from)

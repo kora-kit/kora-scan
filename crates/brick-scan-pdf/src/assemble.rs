@@ -74,7 +74,7 @@ pub fn assemble(sources: &[&[u8]], picks: &[PickedPage]) -> Result<Vec<u8>, PdfE
     Ok(bytes)
 }
 
-fn flatten(document: &mut Document, page_id: ObjectId, quarter_turns: u8) -> Result<(), PdfError> {
+pub(crate) fn flatten(document: &mut Document, page_id: ObjectId, quarter_turns: u8) -> Result<(), PdfError> {
     let mut inherited = Dictionary::new();
     let mut parent = parent_of(document.get_dictionary(page_id).map_err(|_| PdfError::Damaged)?);
     let mut depth = 0;

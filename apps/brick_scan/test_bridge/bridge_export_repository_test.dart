@@ -170,4 +170,40 @@ void main() {
       expect(File('${directory.path}/open.pdf').existsSync(), isFalse);
     },
   );
+
+  test('a watermark is written into the PDF or refused by name', () async {
+    final out = '${directory.path}/marked.pdf';
+    final made = await exports.exportPdf(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      paper: ExportPaper.a4,
+      destination: out,
+      watermark: 'DRAFT',
+    );
+    final plain = await exports.exportPdf(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      paper: ExportPaper.a4,
+      destination: '${directory.path}/plain.pdf',
+    );
+    expect(
+      (made as Ok<MadePdf, ExportFailure>).value.byteSize,
+      greaterThan((plain as Ok<MadePdf, ExportFailure>).value.byteSize),
+    );
+    final refused = await exports.exportPdf(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      paper: ExportPaper.a4,
+      destination: '${directory.path}/none.pdf',
+      watermark: '機密',
+    );
+    expect(
+      refused,
+      isA<Err<MadePdf, ExportFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<ExportWatermarkText>(),
+      ),
+    );
+  });
 }

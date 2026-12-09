@@ -30,6 +30,10 @@ final class ExportBadPassword extends ExportFailure {
   const new();
 }
 
+final class ExportWatermarkText extends ExportFailure {
+  const new();
+}
+
 final class ExportUnexpected extends ExportFailure {
   const new(this.code);
 

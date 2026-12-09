@@ -35,6 +35,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   ExportPaper? _paper;
   ImageFileFormat _format = ImageFileFormat.jpeg;
   SizeLimit _limit = const NoSizeLimit();
+  String _watermark = '';
   bool _protect = false;
   String _password = '';
   String _repeat = '';
@@ -43,10 +44,14 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   PasswordProblem? get _passwordProblem =>
       _protect ? passwordProblem(_password, _repeat) : null;
 
+  bool get _watermarkTooLong =>
+      _watermark.trim().characters.length > PdfExport.maxWatermarkCharacters;
+
   bool get _blocked =>
       _kind == ExportKind.pdf &&
       (_limit is UnreadableSizeLimit ||
           _limit is TooSmallSizeLimit ||
+          _watermarkTooLong ||
           _passwordProblem != null);
 
   ExportPaper get _chosenPaper =>
@@ -61,6 +66,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
         _ => null,
       },
       password: _protect ? _password : null,
+      watermark: _watermark.trim().isEmpty ? null : _watermark.trim(),
     ),
     ExportKind.images => ImagesExport(_format),
   };
@@ -125,6 +131,10 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
             onPaper: (paper) => setState(() => _paper = paper),
             onFormat: (format) => setState(() => _format = format),
             onLimit: (text) => setState(() => _limit = SizeLimit.parse(text)),
+            onWatermark: (text) => setState(() => _watermark = text),
+            watermarkError: _watermarkTooLong
+                ? l10n.exportWatermarkTooLong
+                : null,
             limitError: switch (_limit) {
               UnreadableSizeLimit() => l10n.exportSizeLimitUnreadable,
               TooSmallSizeLimit() => l10n.exportSizeLimitTooSmall,

@@ -19,6 +19,7 @@ class MemoryExportRepository implements ExportRepository {
       String destination,
       int? targetBytes,
       bool protected,
+      String? watermark,
     })
   >
   exports = [];
@@ -52,6 +53,7 @@ class MemoryExportRepository implements ExportRepository {
     required String destination,
     int? targetBytes,
     String? password,
+    String? watermark,
   }) async {
     await gate?.future;
     if (cancelled.contains(ticket)) return const Err(ExportCancelled());
@@ -63,6 +65,7 @@ class MemoryExportRepository implements ExportRepository {
       destination: destination,
       targetBytes: targetBytes,
       protected: password != null,
+      watermark: watermark,
     ));
     final over = targetBytes != null && targetBytes < smallestBytes;
     return Ok((

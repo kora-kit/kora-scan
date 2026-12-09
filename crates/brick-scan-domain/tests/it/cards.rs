@@ -1,3 +1,4 @@
+use brick_scan_domain::api::types::ScanPdfOptions;
 use std::path::Path;
 
 use brick_scan_domain::api::engine::ScanEngine;
@@ -102,10 +103,13 @@ fn a_card_page_shows_the_front_above_the_back_on_paper() {
         .export_pdf(
             engine.new_ticket(),
             document,
-            "fit_image".into(),
             out.to_string_lossy().into_owned(),
-            None,
-            None,
+            ScanPdfOptions {
+                paper: "fit_image".into(),
+                target_bytes: None,
+                password: None,
+                watermark: None,
+            },
         )
         .unwrap();
     let pdf = Document::load(&out).unwrap();

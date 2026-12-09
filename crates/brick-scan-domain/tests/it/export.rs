@@ -1,3 +1,4 @@
+use brick_scan_domain::api::types::ScanPdfOptions;
 use std::path::Path;
 
 use brick_scan_domain::api::engine::ScanEngine;
@@ -25,10 +26,13 @@ fn export(engine: &ScanEngine, document: &str, paper: &str, destination: &Path) 
         .export_pdf(
             ticket,
             document.into(),
-            paper.into(),
             destination.to_string_lossy().into_owned(),
-            None,
-            None,
+            ScanPdfOptions {
+                paper: paper.into(),
+                target_bytes: None,
+                password: None,
+                watermark: None,
+            },
         )
         .map(|file| file.page_count)
         .map_err(|failure| failure.code)
@@ -138,10 +142,13 @@ fn a_cancelled_export_leaves_no_file() {
     let result = engine.export_pdf(
         ticket,
         document,
-        "a4".into(),
         out.to_string_lossy().into_owned(),
-        None,
-        None,
+        ScanPdfOptions {
+            paper: "a4".into(),
+            target_bytes: None,
+            password: None,
+            watermark: None,
+        },
     );
     assert_eq!(failure_code(result), "command.cancelled");
     let left: Vec<_> = std::fs::read_dir(dir.path())

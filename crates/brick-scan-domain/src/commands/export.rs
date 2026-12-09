@@ -7,7 +7,7 @@ use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within};
 use super::card::render_whole;
 use super::compress::{MIN_TARGET_BYTES, sized_pdf};
 use super::context::ScanContext;
-use brick_scan_pdf::{MAX_PASSWORD_BYTES, PdfError, PickedPage, Shrink, assemble, protect, shrink_images};
+use brick_scan_pdf::{MAX_PASSWORD_BYTES, PdfError, PickedPage, Shrink, assemble, protect, shrink_images, watermark};
 
 use super::document::{Document, Page, read_document, read_pages};
 use super::page::load_original;
@@ -25,6 +25,7 @@ pub struct ExportPdf {
     pub destination: String,
     pub target_bytes: Option<u64>,
     pub password: Option<String>,
+    pub watermark: Option<String>,
     pub job: JobContext,
 }
 
@@ -83,6 +84,14 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
     let (bytes, over_target) = match made {
         Ok(made) => made,
         Err(refusal) => return Ok(Err(refusal)),
+    };
+    let bytes = match command.watermark.as_deref() {
+        Some(text) => match watermark(&bytes, text) {
+            Ok(marked) => marked,
+            Err(PdfError::UnsupportedText) => return Ok(Err(Refusal::WatermarkText)),
+            Err(_) => return Ok(Err(Refusal::ExportFailed)),
+        },
+        None => bytes,
     };
     let bytes = match command.password.as_deref() {
         Some(password) => match locked(&bytes, password) {

@@ -14,6 +14,7 @@ mod protect;
 mod signatures;
 mod trash;
 mod upgrade;
+mod watermark;
 
 use brick_scan_domain::api::engine::ScanEngine;
 use brick_scan_domain::{MAX_FOLDER_NAME_CHARS, SCAN_SCHEMA};

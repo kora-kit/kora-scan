@@ -314,6 +314,14 @@ pub struct ScanExportedFile {
     pub over_target: bool,
 }
 
+#[derive(Clone)]
+pub struct ScanPdfOptions {
+    pub paper: String,
+    pub target_bytes: Option<u64>,
+    pub password: Option<String>,
+    pub watermark: Option<String>,
+}
+
 impl From<ExportedFile> for ScanExportedFile {
     fn from(file: ExportedFile) -> Self {
         Self {

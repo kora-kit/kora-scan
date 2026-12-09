@@ -1,3 +1,4 @@
+use brick_scan_domain::api::types::ScanPdfOptions;
 use std::fs;
 
 use brick_scan_domain::api::types::ScanNewPage;
@@ -21,10 +22,13 @@ fn a_password_export_cannot_be_read_without_the_password() {
         .export_pdf(
             engine.new_ticket(),
             document,
-            "a4".into(),
             out.to_string_lossy().into_owned(),
-            None,
-            Some("tulip-7".into()),
+            ScanPdfOptions {
+                paper: "a4".into(),
+                target_bytes: None,
+                password: Some("tulip-7".into()),
+                watermark: None,
+            },
         )
         .unwrap();
     assert_eq!(file.page_count, 2);
@@ -44,10 +48,13 @@ fn an_empty_password_is_refused_and_nothing_unprotected_is_written() {
     let refused = engine.export_pdf(
         engine.new_ticket(),
         document,
-        "a4".into(),
         out.to_string_lossy().into_owned(),
-        None,
-        Some(String::new()),
+        ScanPdfOptions {
+            paper: "a4".into(),
+            target_bytes: None,
+            password: Some(String::new()),
+            watermark: None,
+        },
     );
     assert_eq!(failure_code(refused), "scan.export.bad_password");
     assert!(!out.exists());
@@ -63,10 +70,13 @@ fn a_size_limit_counts_the_encrypted_file() {
             .export_pdf(
                 engine.new_ticket(),
                 document.clone(),
-                "a4".into(),
                 dir.path().join(name).to_string_lossy().into_owned(),
-                target,
-                password,
+                ScanPdfOptions {
+                    paper: "a4".into(),
+                    target_bytes: target,
+                    password,
+                    watermark: None,
+                },
             )
             .unwrap()
     };

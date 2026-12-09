@@ -6,7 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'export_harness.dart';
 
 Future<void> _limit(WidgetTester tester, String text) async {
-  await tester.enterText(find.byType(BrickInput), text);
+  await tester.enterText(
+    find.ancestor(
+      of: find.text(exportL10n.exportSizeLimit),
+      matching: find.byType(BrickInput),
+    ),
+    text,
+  );
   await tester.pumpAndSettle();
 }
 
