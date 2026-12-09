@@ -6,6 +6,7 @@ import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
@@ -109,6 +110,43 @@ class BridgeCaptureRepository implements CaptureRepository {
   }
 
   @override
+  Future<Result<String, CaptureFailure>> finishCard({
+    required String? folderId,
+    required String title,
+    required PageSize paper,
+    required CapturedPage front,
+    required CapturedPage? back,
+  }) {
+    return _guard(() async {
+      final document = await (await _engine()).createCardDocument(
+        folderId: folderId,
+        title: title,
+        paper: paper == PageSize.letter ? 'letter' : 'a4',
+        front: _side(front),
+        back: back == null ? null : _side(back),
+      );
+      return document.id;
+    });
+  }
+
+  static rust.ScanCardSide _side(CapturedPage page) =>
+      rust.ScanCardSide(fileId: page.fileId, corners: _corners(page.detected));
+
+  static rust.ScanCorners? _corners(PageCorners? c) => switch (c) {
+    final c? => rust.ScanCorners(
+      topLeftX: c.topLeft.dx,
+      topLeftY: c.topLeft.dy,
+      topRightX: c.topRight.dx,
+      topRightY: c.topRight.dy,
+      bottomRightX: c.bottomRight.dx,
+      bottomRightY: c.bottomRight.dy,
+      bottomLeftX: c.bottomLeft.dx,
+      bottomLeftY: c.bottomLeft.dy,
+    ),
+    null => null,
+  };
+
+  @override
   Future<Result<String, CaptureFailure>> finish({
     required String? folderId,
     required String title,
@@ -122,19 +160,7 @@ class BridgeCaptureRepository implements CaptureRepository {
           for (final page in pages)
             rust.ScanNewPage(
               fileId: page.fileId,
-              corners: switch (page.detected) {
-                final c? => rust.ScanCorners(
-                  topLeftX: c.topLeft.dx,
-                  topLeftY: c.topLeft.dy,
-                  topRightX: c.topRight.dx,
-                  topRightY: c.topRight.dy,
-                  bottomRightX: c.bottomRight.dx,
-                  bottomRightY: c.bottomRight.dy,
-                  bottomLeftX: c.bottomLeft.dx,
-                  bottomLeftY: c.bottomLeft.dy,
-                ),
-                null => null,
-              },
+              corners: _corners(page.detected),
               look: 'clean_colour',
               quarterTurns: 0,
             ),

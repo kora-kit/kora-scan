@@ -60,7 +60,7 @@ PageCorners _corners(WidgetTester tester, _Opened opened) {
     tester.element(find.byType(CornerEditorScreen)),
   );
   final state = container.read(
-    cornerEditorControllerProvider(opened.doc, opened.page),
+    cornerEditorControllerProvider(opened.doc, opened.page, false),
   );
   return (state.value! as Ok<CornerEditorState, Object>).value.corners;
 }

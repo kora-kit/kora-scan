@@ -1,6 +1,6 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
-import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
+import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:brick_scan/features/vault/presentation/folder_actions.dart';

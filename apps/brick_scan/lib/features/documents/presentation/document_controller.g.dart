@@ -152,7 +152,7 @@ final class DocumentControllerProvider
 }
 
 String _$documentControllerHash() =>
-    r'3fcb8166a0652c18bf2644f951873348e9ebf388';
+    r'ee22d6c6b587c6624af43c3b82b4264cd617cdc3';
 
 final class DocumentControllerFamily extends $Family
     with

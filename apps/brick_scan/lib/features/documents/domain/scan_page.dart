@@ -1,3 +1,4 @@
+import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
@@ -17,5 +18,6 @@ abstract class ScanPage with _$ScanPage {
     required int quarterTurns,
     @Default(false) bool fromPdf,
     PageSize? pageSize,
+    PageCard? card,
   }) = _ScanPage;
 }

@@ -26,6 +26,7 @@ class _CornerCanvasState extends ConsumerState<CornerCanvas> {
     cornerEditorControllerProvider(
       widget.documentId,
       widget.editor.page.id,
+      widget.editor.back,
     ).notifier,
   );
 

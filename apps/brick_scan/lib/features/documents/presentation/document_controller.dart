@@ -54,7 +54,7 @@ class DocumentController extends _$DocumentController {
     final pages = switch (state.value) {
       Ok(:final value) when everyPage => [
         for (final page in value.pages)
-          if (!page.fromPdf) page.id,
+          if (!page.fromPdf && page.card == null) page.id,
       ],
       _ => [pageId],
     };

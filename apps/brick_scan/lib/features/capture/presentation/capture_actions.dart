@@ -10,6 +10,7 @@ class CaptureLiveActions extends StatelessWidget {
     required this.onCancelRetake,
     required this.onFinish,
     required this.onDone,
+    required this.onSkipBack,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class CaptureLiveActions extends StatelessWidget {
   final VoidCallback onCancelRetake;
   final VoidCallback onFinish;
   final VoidCallback onDone;
+  final VoidCallback onSkipBack;
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +31,12 @@ class CaptureLiveActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BrickButton(
-          label: retaking == null
-              ? l10n.captureShutter
-              : l10n.captureRetakeShutter(retaking + 1),
+          label: switch ((retaking, capture.idCard, capture.pages.length)) {
+            (final index?, _, _) => l10n.captureRetakeShutter(index + 1),
+            (null, true, 0) => l10n.captureCardFront,
+            (null, true, _) => l10n.captureCardBack,
+            (null, false, _) => l10n.captureShutter,
+          },
           icon: Icons.photo_camera_outlined,
           loading: capture.storing,
           expand: true,
@@ -44,6 +49,15 @@ class CaptureLiveActions extends StatelessWidget {
             variant: BrickButtonVariant.secondary,
             expand: true,
             onPressed: onCancelRetake,
+          ),
+        ] else if (capture.idCard && capture.pages.isNotEmpty) ...[
+          SizedBox(height: spacing.sm),
+          BrickButton(
+            label: l10n.captureCardSkipBack,
+            variant: BrickButtonVariant.secondary,
+            icon: Icons.skip_next,
+            expand: true,
+            onPressed: capture.storing ? null : onSkipBack,
           ),
         ] else if (capture.perCapture && capture.pages.isNotEmpty) ...[
           SizedBox(height: spacing.sm),

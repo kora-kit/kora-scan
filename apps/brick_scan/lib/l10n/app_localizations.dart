@@ -646,6 +646,18 @@ abstract class AppLocalizations {
   /// **'Adjust corners'**
   String get pageAdjustCorners;
 
+  /// No description provided for @pageAdjustFrontCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust front corners'**
+  String get pageAdjustFrontCorners;
+
+  /// No description provided for @pageAdjustBackCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust back corners'**
+  String get pageAdjustBackCorners;
+
   /// No description provided for @cornerConfirm.
   ///
   /// In en, this message translates to:
@@ -873,6 +885,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move to Recently deleted'**
   String get captureMoveToRecentlyDeleted;
+
+  /// No description provided for @captureModeIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get captureModeIdCard;
+
+  /// No description provided for @captureCardFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the front'**
+  String get captureCardFront;
+
+  /// No description provided for @captureCardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the back'**
+  String get captureCardBack;
+
+  /// No description provided for @captureCardSkipBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the back'**
+  String get captureCardSkipBack;
+
+  /// No description provided for @captureCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the card on a plain surface. The front and back go on one page at real size.'**
+  String get captureCardHint;
 
   /// No description provided for @captureShutter.
   ///

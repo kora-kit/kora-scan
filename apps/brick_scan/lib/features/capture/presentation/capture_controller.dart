@@ -4,44 +4,20 @@ import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_mode.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
+import 'package:brick_scan/features/capture/presentation/capture_state.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'capture_controller.freezed.dart';
+export 'package:brick_scan/features/capture/presentation/capture_state.dart';
+
 part 'capture_controller.g.dart';
-
-const maxCapturedPages = 200;
-
-enum CapturePhase { starting, explaining, live, paused, denied, unavailable }
-
-@freezed
-abstract class CaptureState with _$CaptureState {
-  const factory({
-    @Default(CapturePhase.starting) CapturePhase phase,
-    @Default([]) List<CapturedPage> pages,
-    @Default(CaptureMode.oneDocument) CaptureMode mode,
-    @Default([]) List<String> documentIds,
-    int? retaking,
-    @Default(false) bool storing,
-    CaptureFailure? failure,
-    String? folderId,
-  }) = _CaptureState;
-
-  const new _();
-
-  bool get full => retaking == null && pages.length >= maxCapturedPages;
-
-  DateTime? get startedAt => pages.firstOrNull?.capturedAt;
-
-  bool get perCapture => mode == CaptureMode.documentPerCapture;
-
-  bool get modeLocked => pages.isNotEmpty || storing;
-}
+part 'made_documents.dart';
 
 @riverpod
-class CaptureController extends _$CaptureController {
+class CaptureController extends _$CaptureController with _MadeDocuments {
   @override
   CaptureState build(String? folderId) {
     ref.watch(pageCameraProvider);
@@ -103,7 +79,10 @@ class CaptureController extends _$CaptureController {
     await ref.read(captureModeStoreProvider).write(mode);
   }
 
-  Future<void> capture(TitleFor titleFor) async {
+  Future<void> capture(
+    TitleFor titleFor, {
+    PageSize paper = PageSize.a4,
+  }) async {
     if (state.storing || state.full || state.phase != CapturePhase.live) {
       return;
     }
@@ -120,6 +99,9 @@ class CaptureController extends _$CaptureController {
           await (state.perCapture
               ? _storeAsDocument(path, titleFor)
               : _store(path));
+          if (state.idCard && state.pages.length == 2) {
+            await finishCard(titleFor, paper: paper);
+          }
         } finally {
           await _camera.forget(path);
         }
@@ -148,48 +130,13 @@ class CaptureController extends _$CaptureController {
     }
   }
 
-  Future<void> _storeAsDocument(String path, TitleFor titleFor) async {
-    final captures = ref.read(captureRepositoryProvider);
-    final stored = await captures.store(path, folderId: state.folderId);
-    if (stored case Err(:final failure)) {
-      state = state.copyWith(storing: false, failure: failure);
-      return;
+  Future<void> finishCard(
+    TitleFor titleFor, {
+    PageSize paper = PageSize.a4,
+  }) async {
+    if (state.pages case [final front, ...final rest]) {
+      await _makeCard(front, rest.firstOrNull, titleFor, paper);
     }
-    final page = (stored as Ok<CapturedPage, CaptureFailure>).value;
-    final made = await captures.finish(
-      folderId: state.folderId,
-      title: titleFor(page.capturedAt, 1),
-      pages: [page],
-    );
-    switch (made) {
-      case Err(:final failure):
-        await captures.discard([page.fileId]);
-        state = state.copyWith(storing: false, failure: failure);
-      case Ok(value: final documentId):
-        await _placeDocument(page, documentId);
-    }
-  }
-
-  Future<void> _placeDocument(CapturedPage page, String documentId) async {
-    final retaking = state.retaking;
-    final pages = [...state.pages];
-    final ids = [...state.documentIds];
-    if (retaking != null && retaking < ids.length) {
-      final replaced = ids[retaking];
-      pages[retaking] = page;
-      ids[retaking] = documentId;
-      await ref.read(captureRepositoryProvider).moveToRecentlyDeleted(replaced);
-    } else {
-      pages.add(page);
-      ids.add(documentId);
-    }
-    state = state.copyWith(
-      pages: pages,
-      documentIds: ids,
-      storing: false,
-      retaking: null,
-    );
-    ref.invalidate(folderDocumentsControllerProvider);
   }
 
   void retake(int index) => state = state.copyWith(retaking: index);
@@ -240,10 +187,3 @@ class CaptureController extends _$CaptureController {
     ref.invalidate(pendingCaptureCountProvider);
   }
 }
-
-@riverpod
-Future<int> pendingCaptureCount(Ref ref) async =>
-    switch (await ref.read(captureRepositoryProvider).pending()) {
-      Ok(:final value) => value.length,
-      Err() => 0,
-    };

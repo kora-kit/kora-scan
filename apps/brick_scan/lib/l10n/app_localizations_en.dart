@@ -335,6 +335,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageAdjustCorners => 'Adjust corners';
 
   @override
+  String get pageAdjustFrontCorners => 'Adjust front corners';
+
+  @override
+  String get pageAdjustBackCorners => 'Adjust back corners';
+
+  @override
   String get cornerConfirm => 'Use these corners';
 
   @override
@@ -464,6 +470,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureMoveToRecentlyDeleted => 'Move to Recently deleted';
+
+  @override
+  String get captureModeIdCard => 'ID card';
+
+  @override
+  String get captureCardFront => 'Take the front';
+
+  @override
+  String get captureCardBack => 'Take the back';
+
+  @override
+  String get captureCardSkipBack => 'Skip the back';
+
+  @override
+  String get captureCardHint =>
+      'Place the card on a plain surface. The front and back go on one page at real size.';
 
   @override
   String get captureShutter => 'Take picture';

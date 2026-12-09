@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
 
+import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
@@ -215,6 +216,41 @@ class BridgeDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<Result<Uint8List, DocumentFailure>> renderBackOriginal(
+    String pageId,
+    int maxSide,
+  ) {
+    return _guard(
+      () async => await (await _engine()).renderBackOriginal(
+        pageId: pageId,
+        maxSide: maxSide,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PageCorners?, DocumentFailure>> detectBackEdges(String pageId) {
+    return _guard(() async {
+      final corners = await (await _engine()).detectBackEdges(pageId: pageId);
+      return corners == null ? null : _corners(corners);
+    });
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setBackCorners(
+    String pageId,
+    PageCorners? corners,
+  ) {
+    return _guard(() async {
+      final page = await (await _engine()).setBackCorners(
+        pageId: pageId,
+        corners: corners == null ? null : _scanCorners(corners),
+      );
+      return _page(page);
+    });
+  }
+
+  @override
   Future<Result<PageCorners?, DocumentFailure>> detectEdges(String pageId) {
     return _guard(() async {
       final found = await (await _engine()).detectEdges(pageId: pageId);
@@ -306,6 +342,23 @@ class BridgeDocumentRepository implements DocumentRepository {
     fromPdf: page.fromPdf,
     pageSize: switch (page.pageSize) {
       final code? => _size(code),
+      null => null,
+    },
+    card: switch (page.card) {
+      final card? => PageCard(
+        paper: _size(card.paper) ?? PageSize.a4,
+        back: switch (card.back) {
+          final back? => CardBack(
+            width: back.width,
+            height: back.height,
+            corners: switch (back.corners) {
+              final corners? => _corners(corners),
+              null => null,
+            },
+          ),
+          null => null,
+        },
+      ),
       null => null,
     },
   );

@@ -171,3 +171,37 @@ final class MadeDocumentPreviewFamily extends $Family
   @override
   String toString() => r'madeDocumentPreviewProvider';
 }
+
+@ProviderFor(pendingCaptureCount)
+final pendingCaptureCountProvider = PendingCaptureCountProvider._();
+
+final class PendingCaptureCountProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  PendingCaptureCountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pendingCaptureCountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pendingCaptureCountHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    return pendingCaptureCount(ref);
+  }
+}
+
+String _$pendingCaptureCountHash() =>
+    r'd091ea1c800cbb63141b383cfeaba1fcb5dd4a82';

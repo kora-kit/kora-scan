@@ -180,6 +180,8 @@
   },
   "documentFailureInvalidCorners": "These corners can’t be used for this page.",
   "pageAdjustCorners": "Adjust corners",
+  "pageAdjustFrontCorners": "Adjust front corners",
+  "pageAdjustBackCorners": "Adjust back corners",
   "cornerConfirm": "Use these corners",
   "cornerResetDetected": "Reset to detected edges",
   "cornerWholeImage": "Use the whole picture",
@@ -242,6 +244,11 @@
     }
   },
   "captureMoveToRecentlyDeleted": "Move to Recently deleted",
+  "captureModeIdCard": "ID card",
+  "captureCardFront": "Take the front",
+  "captureCardBack": "Take the back",
+  "captureCardSkipBack": "Skip the back",
+  "captureCardHint": "Place the card on a plain surface. The front and back go on one page at real size.",
   "captureShutter": "Take picture",
   "captureRetakeShutter": "Retake page {number}",
   "@captureRetakeShutter": {

@@ -79,6 +79,14 @@ Future<void> pumpAt(
           pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
         ),
       ),
+      GoRoute(
+        path: AppRoutes.backCorners,
+        builder: (context, state) => CornerEditorScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
+          back: true,
+        ),
+      ),
     ],
   );
   await tester.pumpWidget(

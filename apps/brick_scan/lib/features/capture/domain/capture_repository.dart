@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 
 abstract interface class CaptureRepository {
   Future<Result<CapturedPage, CaptureFailure>> store(
@@ -23,6 +24,14 @@ abstract interface class CaptureRepository {
   );
 
   Future<Result<void, CaptureFailure>> moveToRecentlyDeleted(String documentId);
+
+  Future<Result<String, CaptureFailure>> finishCard({
+    required String? folderId,
+    required String title,
+    required PageSize paper,
+    required CapturedPage front,
+    required CapturedPage? back,
+  });
 
   Future<Result<String, CaptureFailure>> finish({
     required String? folderId,

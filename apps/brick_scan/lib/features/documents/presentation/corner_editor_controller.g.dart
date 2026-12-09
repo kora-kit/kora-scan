@@ -20,7 +20,7 @@ final class CornerEditorControllerProvider
         > {
   CornerEditorControllerProvider._({
     required CornerEditorControllerFamily super.from,
-    required (String, String) super.argument,
+    required (String, String, bool) super.argument,
   }) : super(
          retry: null,
          name: r'cornerEditorControllerProvider',
@@ -56,7 +56,7 @@ final class CornerEditorControllerProvider
 }
 
 String _$cornerEditorControllerHash() =>
-    r'4f47db7390e60b8beee078c6209b255f3b560973';
+    r'591c6f3a57da3ad6223372038f88bfdfe0bce3e2';
 
 final class CornerEditorControllerFamily extends $Family
     with
@@ -65,7 +65,7 @@ final class CornerEditorControllerFamily extends $Family
           AsyncValue<Result<CornerEditorState, DocumentFailure>>,
           Result<CornerEditorState, DocumentFailure>,
           FutureOr<Result<CornerEditorState, DocumentFailure>>,
-          (String, String)
+          (String, String, bool)
         > {
   CornerEditorControllerFamily._()
     : super(
@@ -76,11 +76,14 @@ final class CornerEditorControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  CornerEditorControllerProvider call(String documentId, String pageId) =>
-      CornerEditorControllerProvider._(
-        argument: (documentId, pageId),
-        from: this,
-      );
+  CornerEditorControllerProvider call(
+    String documentId,
+    String pageId,
+    bool back,
+  ) => CornerEditorControllerProvider._(
+    argument: (documentId, pageId, back),
+    from: this,
+  );
 
   @override
   String toString() => r'cornerEditorControllerProvider';
@@ -88,13 +91,15 @@ final class CornerEditorControllerFamily extends $Family
 
 abstract class _$CornerEditorController
     extends $AsyncNotifier<Result<CornerEditorState, DocumentFailure>> {
-  late final _$args = ref.$arg as (String, String);
+  late final _$args = ref.$arg as (String, String, bool);
   String get documentId => _$args.$1;
   String get pageId => _$args.$2;
+  bool get back => _$args.$3;
 
   FutureOr<Result<CornerEditorState, DocumentFailure>> build(
     String documentId,
     String pageId,
+    bool back,
   );
   @$mustCallSuper
   @override
@@ -116,6 +121,9 @@ abstract class _$CornerEditorController
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, () => build(_$args.$1, _$args.$2));
+    return element.handleCreate(
+      ref,
+      () => build(_$args.$1, _$args.$2, _$args.$3),
+    );
   }
 }

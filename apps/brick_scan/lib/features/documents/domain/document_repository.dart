@@ -72,6 +72,18 @@ abstract interface class DocumentRepository {
 
   Future<Result<PageCorners?, DocumentFailure>> detectEdges(String pageId);
 
+  Future<Result<Uint8List, DocumentFailure>> renderBackOriginal(
+    String pageId,
+    int maxSide,
+  );
+
+  Future<Result<PageCorners?, DocumentFailure>> detectBackEdges(String pageId);
+
+  Future<Result<ScanPage, DocumentFailure>> setBackCorners(
+    String pageId,
+    PageCorners? corners,
+  );
+
   Future<Result<ScanPage, DocumentFailure>> setCorners(
     String pageId,
     PageCorners? corners,

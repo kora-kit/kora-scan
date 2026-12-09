@@ -24,6 +24,7 @@ enum CornerStep { small, large }
 abstract class CornerEditorState with _$CornerEditorState {
   const factory({
     required ScanPage page,
+    required bool back,
     required Uint8List original,
     required PageCorners? detected,
     required PageCorners corners,
@@ -37,19 +38,26 @@ class CornerEditorController extends _$CornerEditorController {
   Future<Result<CornerEditorState, DocumentFailure>> build(
     String documentId,
     String pageId,
+    bool back,
   ) async {
     final repository = ref.read(documentRepositoryProvider);
     final detail = await repository.getDocument(documentId);
-    final original = await repository.renderOriginal(pageId, _originalSide);
-    final detected = await repository.detectEdges(pageId);
+    final original = back
+        ? await repository.renderBackOriginal(pageId, _originalSide)
+        : await repository.renderOriginal(pageId, _originalSide);
+    final detected = back
+        ? await repository.detectBackEdges(pageId)
+        : await repository.detectEdges(pageId);
     switch ((detail, original, detected)) {
       case (Ok(value: final detail), Ok(value: final bytes), Ok(:final value)):
-        final page = detail.pages.where((p) => p.id == pageId).firstOrNull;
+        final found = detail.pages.where((p) => p.id == pageId).firstOrNull;
+        final page = back ? _asBack(found) : found;
         if (page == null) return const Err(DocumentPageNotFound());
         return Ok(
           _withCorners(
             CornerEditorState(
               page: page,
+              back: back,
               original: bytes,
               detected: value,
               corners: PageCorners.wholeImage(page.width, page.height),
@@ -66,6 +74,15 @@ class CornerEditorController extends _$CornerEditorController {
         return Err(failure);
     }
   }
+
+  ScanPage? _asBack(ScanPage? page) => switch (page?.card?.back) {
+    final side? => page?.copyWith(
+      width: side.width,
+      height: side.height,
+      corners: side.corners,
+    ),
+    null => null,
+  };
 
   CornerEditorState _withCorners(CornerEditorState state, PageCorners next) {
     final page = state.page;
@@ -118,9 +135,11 @@ class CornerEditorController extends _$CornerEditorController {
   Future<DocumentFailure?> confirm() async {
     final current = state.value;
     if (current is! Ok<CornerEditorState, DocumentFailure>) return null;
-    final result = await ref
-        .read(documentRepositoryProvider)
-        .setCorners(pageId, current.value.corners);
+    final repository = ref.read(documentRepositoryProvider);
+    final corners = current.value.corners;
+    final result = back
+        ? await repository.setBackCorners(pageId, corners)
+        : await repository.setCorners(pageId, corners);
     if (result case Err(:final failure)) return failure;
     ref.invalidate(documentControllerProvider(documentId));
     return null;

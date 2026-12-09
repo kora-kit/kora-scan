@@ -6,6 +6,7 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
 
+import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
@@ -313,6 +314,51 @@ class MemoryDocumentRepository implements DocumentRepository {
     );
     return known ? Ok(detected) : const Err(DocumentPageNotFound());
   }
+
+  @override
+  Future<Result<Uint8List, DocumentFailure>> renderBackOriginal(
+    String pageId,
+    int maxSide,
+  ) async =>
+      _back(pageId) == null ? const Err(DocumentPageNotFound()) : Ok(blankPage);
+
+  @override
+  Future<Result<PageCorners?, DocumentFailure>> detectBackEdges(
+    String pageId,
+  ) async =>
+      _back(pageId) == null ? const Err(DocumentPageNotFound()) : Ok(detected);
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setBackCorners(
+    String pageId,
+    PageCorners? corners,
+  ) async {
+    final back = _back(pageId);
+    if (back == null) return const Err(DocumentPageNotFound());
+    if (corners != null &&
+        cornerProblem(back.width, back.height, corners) != null) {
+      return const Err(DocumentInvalidCorners());
+    }
+    return _changePage(
+      pageId,
+      (page) => page.copyWith(
+        card: page.card?.copyWith(back: back.copyWith(corners: corners)),
+      ),
+    );
+  }
+
+  void makeCard(String documentId, PageCard card) {
+    final pages = _pages[documentId];
+    if (pages == null || pages.isEmpty) return;
+    pages[0] = pages[0].copyWith(card: card);
+  }
+
+  CardBack? _back(String pageId) => _pages.values
+      .expand((pages) => pages)
+      .where((page) => page.id == pageId)
+      .firstOrNull
+      ?.card
+      ?.back;
 
   @override
   Future<Result<ScanPage, DocumentFailure>> setCorners(

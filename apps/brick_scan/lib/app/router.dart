@@ -20,6 +20,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const document = '/document/:$documentIdParameter';
   static const corners = '$document/page/:$pageIdParameter/corners';
+  static const backCorners = '$document/page/:$pageIdParameter/back-corners';
   static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const sign = '$document/sign';
   static const documentIdParameter = 'id';
@@ -45,6 +46,9 @@ abstract final class AppRoutes {
 
   static String cornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/corners';
+
+  static String backCornersPath(String documentId, String pageId) =>
+      '${documentPath(documentId)}/page/$pageId/back-corners';
 
   static String facingSplitPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/split';
@@ -102,6 +106,14 @@ GoRouter appRouter(Ref ref) => GoRouter(
       builder: (context, state) => CornerEditorScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
         pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.backCorners,
+      builder: (context, state) => CornerEditorScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+        back: true,
       ),
     ),
   ],

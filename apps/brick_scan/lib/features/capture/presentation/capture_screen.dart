@@ -8,8 +8,10 @@ import 'package:brick_scan/features/capture/presentation/capture_controller.dart
 import 'package:brick_scan/features/capture/presentation/capture_failure_text.dart';
 import 'package:brick_scan/features/capture/presentation/capture_mode_choice.dart';
 import 'package:brick_scan/features/capture/presentation/capture_tray.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
+import 'package:brick_scan/features/export/domain/export_paper.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,10 +107,23 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     }
   }
 
+  PageSize get _cardPaper => switch (ExportPaper.defaultFor(
+    Localizations.localeOf(context).countryCode,
+  )) {
+    ExportPaper.letter => PageSize.letter,
+    _ => PageSize.a4,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final capture = ref.watch(captureControllerProvider(widget.folderId));
+    ref.listen(
+      captureControllerProvider(widget.folderId).select((c) => c.madeCard),
+      (_, made) {
+        if (made != null) context.pushReplacement(AppRoutes.documentPath(made));
+      },
+    );
     final failure = capture.failure;
     return PopScope(
       canPop: capture.pages.isEmpty || capture.perCapture,
@@ -117,24 +132,34 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       },
       child: BrickScaffold(
         title: l10n.captureScreenTitle,
-        banner: failure == null
-            ? capture.full
-                  ? BrickStatusBanner(
-                      message: l10n.captureFull,
-                      tone: BrickTone.warning,
-                      icon: Icons.info_outline,
-                    )
-                  : null
-            : BrickStatusBanner(
-                message: l10n.captureFailure(failure),
-                tone: BrickTone.danger,
-                icon: Icons.error_outline,
-              ),
+        banner: switch ((failure, capture.full, capture.idCard)) {
+          (final failure?, _, _) => BrickStatusBanner(
+            message: l10n.captureFailure(failure),
+            tone: BrickTone.danger,
+            icon: Icons.error_outline,
+          ),
+          (null, true, _) => BrickStatusBanner(
+            message: l10n.captureFull,
+            tone: BrickTone.warning,
+            icon: Icons.info_outline,
+          ),
+          (null, false, true) when capture.phase == CapturePhase.live =>
+            BrickStatusBanner(
+              message: l10n.captureCardHint,
+              icon: Icons.badge_outlined,
+            ),
+          _ => null,
+        },
         primaryAction: capture.phase == CapturePhase.live
             ? CaptureLiveActions(
                 capture: capture,
                 onCapture: () => _controller.capture(
                   AppLocalizations.of(context).defaultTitle,
+                  paper: _cardPaper,
+                ),
+                onSkipBack: () => _controller.finishCard(
+                  AppLocalizations.of(context).defaultTitle,
+                  paper: _cardPaper,
                 ),
                 onCancelRetake: _controller.cancelRetake,
                 onFinish: _finish,

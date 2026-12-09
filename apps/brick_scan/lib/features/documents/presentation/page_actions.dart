@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 enum _PageAction {
   corners,
+  backCorners,
   look,
   size,
   split,
@@ -47,24 +48,34 @@ Future<void> showPageActions(
       if (!page.fromPdf) ...[
         BrickSheetAction(
           value: _PageAction.corners,
-          label: l10n.pageAdjustCorners,
+          label: page.card == null
+              ? l10n.pageAdjustCorners
+              : l10n.pageAdjustFrontCorners,
           icon: Icons.crop,
         ),
+        if (page.card?.back != null)
+          BrickSheetAction(
+            value: _PageAction.backCorners,
+            label: l10n.pageAdjustBackCorners,
+            icon: Icons.flip_to_back,
+          ),
         BrickSheetAction(
           value: _PageAction.look,
           label: l10n.pageLookAction(l10n.pageLook(page.look)),
           icon: Icons.tune,
         ),
-        BrickSheetAction(
-          value: _PageAction.size,
-          label: l10n.pageSizeAction(l10n.pageSize(page.pageSize)),
-          icon: Icons.aspect_ratio,
-        ),
-        BrickSheetAction(
-          value: _PageAction.split,
-          label: l10n.facingSplitAction,
-          icon: Icons.vertical_split_outlined,
-        ),
+        if (page.card == null) ...[
+          BrickSheetAction(
+            value: _PageAction.size,
+            label: l10n.pageSizeAction(l10n.pageSize(page.pageSize)),
+            icon: Icons.aspect_ratio,
+          ),
+          BrickSheetAction(
+            value: _PageAction.split,
+            label: l10n.facingSplitAction,
+            icon: Icons.vertical_split_outlined,
+          ),
+        ],
       ],
       BrickSheetAction(
         value: _PageAction.codes,
@@ -101,6 +112,8 @@ Future<void> showPageActions(
   switch (action) {
     case _PageAction.corners:
       await context.push(AppRoutes.cornersPath(documentId, page.id));
+    case _PageAction.backCorners:
+      await context.push(AppRoutes.backCornersPath(documentId, page.id));
     case _PageAction.look:
       final look = await _chooseLook(context, page.look);
       if (look != null) await controller.setLook(page.id, look);

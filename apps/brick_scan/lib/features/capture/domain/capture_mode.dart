@@ -1,4 +1,4 @@
-enum CaptureMode { oneDocument, documentPerCapture }
+enum CaptureMode { oneDocument, documentPerCapture, idCard }
 
 abstract interface class CaptureModeStore {
   Future<CaptureMode> read();

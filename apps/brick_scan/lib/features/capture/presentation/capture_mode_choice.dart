@@ -27,6 +27,11 @@ class CaptureModeChoice extends ConsumerWidget {
           label: l10n.captureModeDocumentPerCapture,
           icon: Icons.library_books_outlined,
         ),
+        BrickSegment(
+          value: CaptureMode.idCard,
+          label: l10n.captureModeIdCard,
+          icon: Icons.badge_outlined,
+        ),
       ],
       selected: capture.mode,
       onChanged: capture.modeLocked ? null : controller.chooseMode,

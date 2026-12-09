@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CornerEditorState {
 
- ScanPage get page; Uint8List get original; PageCorners? get detected; PageCorners get corners; CornerProblem? get problem;
+ ScanPage get page; bool get back; Uint8List get original; PageCorners? get detected; PageCorners get corners; CornerProblem? get problem;
 /// Create a copy of CornerEditorState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $CornerEditorStateCopyWith<CornerEditorState> get copyWith => _$CornerEditorStat
 @override
 bool operator ==(Object other) {
   final _this = this as CornerEditorState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CornerEditorState&&(identical(other.page, _this.page) || other.page == _this.page)&&const DeepCollectionEquality().equals(other.original, _this.original)&&(identical(other.detected, _this.detected) || other.detected == _this.detected)&&(identical(other.corners, _this.corners) || other.corners == _this.corners)&&(identical(other.problem, _this.problem) || other.problem == _this.problem));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CornerEditorState&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.back, _this.back) || other.back == _this.back)&&const DeepCollectionEquality().equals(other.original, _this.original)&&(identical(other.detected, _this.detected) || other.detected == _this.detected)&&(identical(other.corners, _this.corners) || other.corners == _this.corners)&&(identical(other.problem, _this.problem) || other.problem == _this.problem));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CornerEditorState;
-  return Object.hash(runtimeType,_this.page,const DeepCollectionEquality().hash(_this.original),_this.detected,_this.corners,_this.problem);
+  return Object.hash(runtimeType,_this.page,_this.back,const DeepCollectionEquality().hash(_this.original),_this.detected,_this.corners,_this.problem);
 }
 
 @override
 String toString() {
   final _this = this as CornerEditorState;
-  return 'CornerEditorState(page: ${_this.page}, original: ${_this.original}, detected: ${_this.detected}, corners: ${_this.corners}, problem: ${_this.problem})';
+  return 'CornerEditorState(page: ${_this.page}, back: ${_this.back}, original: ${_this.original}, detected: ${_this.detected}, corners: ${_this.corners}, problem: ${_this.problem})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CornerEditorStateCopyWith<$Res>  {
   factory $CornerEditorStateCopyWith(CornerEditorState value, $Res Function(CornerEditorState) _then) = _$CornerEditorStateCopyWithImpl;
 @useResult
 $Res call({
- ScanPage page, Uint8List original, PageCorners? detected, PageCorners corners, CornerProblem? problem
+ ScanPage page, bool back, Uint8List original, PageCorners? detected, PageCorners corners, CornerProblem? problem
 });
 
 
@@ -68,10 +68,11 @@ class _$CornerEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of CornerEditorState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? page = null,Object? original = null,Object? detected = freezed,Object? corners = null,Object? problem = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? page = null,Object? back = null,Object? original = null,Object? detected = freezed,Object? corners = null,Object? problem = freezed,}) {
   return _then(CornerEditorState(
 page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as ScanPage,original: null == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
+as ScanPage,back: null == back ? _self.back : back // ignore: cast_nullable_to_non_nullable
+as bool,original: null == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
 as Uint8List,detected: freezed == detected ? _self.detected : detected // ignore: cast_nullable_to_non_nullable
 as PageCorners?,corners: null == corners ? _self.corners : corners // ignore: cast_nullable_to_non_nullable
 as PageCorners,problem: freezed == problem ? _self.problem : problem // ignore: cast_nullable_to_non_nullable
@@ -190,10 +191,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScanPage page,  Uint8List original,  PageCorners? detected,  PageCorners corners,  CornerProblem? problem)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScanPage page,  bool back,  Uint8List original,  PageCorners? detected,  PageCorners corners,  CornerProblem? problem)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CornerEditorState() when $default != null:
-return $default(_that.page,_that.original,_that.detected,_that.corners,_that.problem);case _:
+return $default(_that.page,_that.back,_that.original,_that.detected,_that.corners,_that.problem);case _:
   return orElse();
 
 }
@@ -211,10 +212,10 @@ return $default(_that.page,_that.original,_that.detected,_that.corners,_that.pro
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScanPage page,  Uint8List original,  PageCorners? detected,  PageCorners corners,  CornerProblem? problem)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScanPage page,  bool back,  Uint8List original,  PageCorners? detected,  PageCorners corners,  CornerProblem? problem)  $default,) {final _that = this;
 switch (_that) {
 case _CornerEditorState():
-return $default(_that.page,_that.original,_that.detected,_that.corners,_that.problem);case _:
+return $default(_that.page,_that.back,_that.original,_that.detected,_that.corners,_that.problem);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -231,10 +232,10 @@ return $default(_that.page,_that.original,_that.detected,_that.corners,_that.pro
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScanPage page,  Uint8List original,  PageCorners? detected,  PageCorners corners,  CornerProblem? problem)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScanPage page,  bool back,  Uint8List original,  PageCorners? detected,  PageCorners corners,  CornerProblem? problem)?  $default,) {final _that = this;
 switch (_that) {
 case _CornerEditorState() when $default != null:
-return $default(_that.page,_that.original,_that.detected,_that.corners,_that.problem);case _:
+return $default(_that.page,_that.back,_that.original,_that.detected,_that.corners,_that.problem);case _:
   return null;
 
 }
@@ -246,10 +247,11 @@ return $default(_that.page,_that.original,_that.detected,_that.corners,_that.pro
 
 
 class _CornerEditorState implements CornerEditorState {
-  const _CornerEditorState({required this.page, required this.original, required this.detected, required this.corners, required this.problem});
+  const _CornerEditorState({required this.page, required this.back, required this.original, required this.detected, required this.corners, required this.problem});
   
 
 @override final  ScanPage page;
+@override final  bool back;
 @override final  Uint8List original;
 @override final  PageCorners? detected;
 @override final  PageCorners corners;
@@ -265,18 +267,18 @@ _$CornerEditorStateCopyWith<_CornerEditorState> get copyWith => __$CornerEditorS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CornerEditorState&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other.original, original)&&(identical(other.detected, detected) || other.detected == detected)&&(identical(other.corners, corners) || other.corners == corners)&&(identical(other.problem, problem) || other.problem == problem));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CornerEditorState&&(identical(other.page, page) || other.page == page)&&(identical(other.back, back) || other.back == back)&&const DeepCollectionEquality().equals(other.original, original)&&(identical(other.detected, detected) || other.detected == detected)&&(identical(other.corners, corners) || other.corners == corners)&&(identical(other.problem, problem) || other.problem == problem));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,page,const DeepCollectionEquality().hash(original),detected,corners,problem);
+    return Object.hash(runtimeType,page,back,const DeepCollectionEquality().hash(original),detected,corners,problem);
 }
 
 @override
 String toString() {
-    return 'CornerEditorState(page: $page, original: $original, detected: $detected, corners: $corners, problem: $problem)';
+    return 'CornerEditorState(page: $page, back: $back, original: $original, detected: $detected, corners: $corners, problem: $problem)';
 }
 
 
@@ -287,7 +289,7 @@ abstract mixin class _$CornerEditorStateCopyWith<$Res> implements $CornerEditorS
   factory _$CornerEditorStateCopyWith(_CornerEditorState value, $Res Function(_CornerEditorState) _then) = __$CornerEditorStateCopyWithImpl;
 @override @useResult
 $Res call({
- ScanPage page, Uint8List original, PageCorners? detected, PageCorners corners, CornerProblem? problem
+ ScanPage page, bool back, Uint8List original, PageCorners? detected, PageCorners corners, CornerProblem? problem
 });
 
 
@@ -304,10 +306,11 @@ class __$CornerEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of CornerEditorState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? page = null,Object? original = null,Object? detected = freezed,Object? corners = null,Object? problem = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? page = null,Object? back = null,Object? original = null,Object? detected = freezed,Object? corners = null,Object? problem = freezed,}) {
   return _then(_CornerEditorState(
 page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as ScanPage,original: null == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
+as ScanPage,back: null == back ? _self.back : back // ignore: cast_nullable_to_non_nullable
+as bool,original: null == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
 as Uint8List,detected: freezed == detected ? _self.detected : detected // ignore: cast_nullable_to_non_nullable
 as PageCorners?,corners: null == corners ? _self.corners : corners // ignore: cast_nullable_to_non_nullable
 as PageCorners,problem: freezed == problem ? _self.problem : problem // ignore: cast_nullable_to_non_nullable

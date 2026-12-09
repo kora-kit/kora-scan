@@ -20,3 +20,10 @@ Future<Result<Uint8List, CaptureFailure>> madeDocumentPreview(
   Ref ref,
   String documentId,
 ) => ref.read(captureRepositoryProvider).previewDocument(documentId, _traySide);
+
+@riverpod
+Future<int> pendingCaptureCount(Ref ref) async =>
+    switch (await ref.read(captureRepositoryProvider).pending()) {
+      Ok(:final value) => value.length,
+      Err() => 0,
+    };

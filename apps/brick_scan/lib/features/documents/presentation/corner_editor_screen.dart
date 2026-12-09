@@ -11,10 +11,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CornerEditorScreen extends ConsumerStatefulWidget {
-  const new({required this.documentId, required this.pageId, super.key});
+  const new({
+    required this.documentId,
+    required this.pageId,
+    this.back = false,
+    super.key,
+  });
 
   final String documentId;
   final String pageId;
+  final bool back;
 
   @override
   ConsumerState<CornerEditorScreen> createState() => _CornerEditorScreenState();
@@ -25,7 +31,11 @@ class _CornerEditorScreenState extends ConsumerState<CornerEditorScreen> {
   bool _saving = false;
 
   CornerEditorControllerProvider get _provider =>
-      cornerEditorControllerProvider(widget.documentId, widget.pageId);
+      cornerEditorControllerProvider(
+        widget.documentId,
+        widget.pageId,
+        widget.back,
+      );
 
   Future<void> _confirm() async {
     setState(() => _saving = true);
@@ -52,7 +62,7 @@ class _CornerEditorScreenState extends ConsumerState<CornerEditorScreen> {
     final failure = _failure;
     final problem = loaded?.problem;
     return BrickScaffold(
-      title: l10n.pageAdjustCorners,
+      title: widget.back ? l10n.pageAdjustBackCorners : l10n.pageAdjustCorners,
       banner: failure != null
           ? BrickStatusBanner(
               message: l10n.documentFailure(failure),
@@ -108,7 +118,11 @@ class _Editor extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final spacing = context.brick.spacing;
     final controller = ref.read(
-      cornerEditorControllerProvider(documentId, editor.page.id).notifier,
+      cornerEditorControllerProvider(
+        documentId,
+        editor.page.id,
+        editor.back,
+      ).notifier,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

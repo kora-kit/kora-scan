@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 
 class MemoryCaptureRepository implements CaptureRepository {
   new({
@@ -92,6 +93,27 @@ class MemoryCaptureRepository implements CaptureRepository {
     if (!_kept(documentId)) return const Err(CaptureNotFound());
     movedToRecentlyDeleted.add(documentId);
     return const Ok(null);
+  }
+
+  final List<({PageSize paper, String front, String? back})> cards = [];
+
+  @override
+  Future<Result<String, CaptureFailure>> finishCard({
+    required String? folderId,
+    required String title,
+    required PageSize paper,
+    required CapturedPage front,
+    required CapturedPage? back,
+  }) async {
+    final made = await finish(
+      folderId: folderId,
+      title: title,
+      pages: [front, ?back],
+    );
+    if (made case Ok()) {
+      cards.add((paper: paper, front: front.fileId, back: back?.fileId));
+    }
+    return made;
   }
 
   @override
