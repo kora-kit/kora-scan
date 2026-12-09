@@ -425,6 +425,13 @@
       }
     }
   },
+  "printMenu": "Print",
+  "printTitle": "Print",
+  "printPreparing": "Getting the pages ready to print",
+  "printPageUnreadable": "A page could not be read, so nothing was sent to print.",
+  "printNotPrepared": "The pages could not be prepared. Check that there is free space and try again.",
+  "printUnavailable": "Printing is not available on this device.",
+  "printClose": "Close",
   "redactMenu": "Redact",
   "redactTitle": "Redact",
   "redactWorking": "Making the redacted copy",

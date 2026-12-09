@@ -811,6 +811,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get printMenu => 'Print';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get printPreparing => 'Getting the pages ready to print';
+
+  @override
+  String get printPageUnreadable =>
+      'A page could not be read, so nothing was sent to print.';
+
+  @override
+  String get printNotPrepared =>
+      'The pages could not be prepared. Check that there is free space and try again.';
+
+  @override
+  String get printUnavailable => 'Printing is not available on this device.';
+
+  @override
+  String get printClose => 'Close';
+
+  @override
   String get redactMenu => 'Redact';
 
   @override

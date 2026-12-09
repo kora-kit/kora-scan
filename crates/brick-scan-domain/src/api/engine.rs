@@ -7,14 +7,13 @@ use flutter_rust_bridge::frb;
 
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
-    ScanRedactionBox, ScanRestored,
+    ScanPrintFile, ScanRedactionBox, ScanRestored,
 };
 use crate::api::types::{
     ScanCardSide, ScanCode, ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder,
     ScanImportedImage, ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture,
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
-use crate::commands::RedactDocument;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -26,6 +25,7 @@ use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, Ins
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
+use crate::commands::{PreparePrint, RedactDocument, TakePrint};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
@@ -483,6 +483,21 @@ impl ScanEngine {
             })
             .map(ScanDocument::from)
         })
+    }
+
+    pub fn prepare_print(&self, ticket: u64, document_id: String, paper: String) -> Result<ScanPrintFile, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(PreparePrint {
+                document_id,
+                paper,
+                job,
+            })
+            .map(ScanPrintFile::from)
+        })
+    }
+
+    pub fn take_print(&self, file_id: String) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(TakePrint { file_id })
     }
 
     pub fn export_archive(

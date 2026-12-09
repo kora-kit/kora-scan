@@ -3,8 +3,8 @@ use brick_scan_imaging::{FoundCode, InkPoint, Look, PageSize, Point, Quad};
 
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
-    ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, RedactionBox, Refusal,
-    Restored, Signature, SplitPart,
+    ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
+    RedactionBox, Refusal, Restored, Signature, SplitPart,
 };
 use crate::ranges::PageRange;
 
@@ -312,6 +312,23 @@ pub struct ScanExportedFile {
     pub page_count: u32,
     pub byte_size: u64,
     pub over_target: bool,
+}
+
+#[derive(Clone)]
+pub struct ScanPrintFile {
+    pub file_id: String,
+    pub page_count: u32,
+    pub byte_size: u64,
+}
+
+impl From<PrintFile> for ScanPrintFile {
+    fn from(file: PrintFile) -> Self {
+        Self {
+            file_id: file.file_id,
+            page_count: file.page_count,
+            byte_size: file.byte_size,
+        }
+    }
 }
 
 #[derive(Clone)]

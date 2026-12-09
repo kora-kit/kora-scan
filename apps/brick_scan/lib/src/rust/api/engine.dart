@@ -168,6 +168,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String title,
   });
 
+  Future<ScanPrintFile> preparePrint({
+    required BigInt ticket,
+    required String documentId,
+    required String paper,
+  });
+
   Future<Uint8List> previewCapture({
     required String fileId,
     required int maxSide,
@@ -249,6 +255,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required double splitAt,
     required bool rightFirst,
   });
+
+  Future<Uint8List> takePrint({required String fileId});
 
   ScanJobProgress? ticketProgress({required BigInt ticket});
 }

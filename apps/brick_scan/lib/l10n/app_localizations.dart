@@ -1438,6 +1438,48 @@ abstract class AppLocalizations {
   /// **'Something went wrong ({code}). Nothing was created.'**
   String combineUnexpected(String code);
 
+  /// No description provided for @printMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get printMenu;
+
+  /// No description provided for @printTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get printTitle;
+
+  /// No description provided for @printPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the pages ready to print'**
+  String get printPreparing;
+
+  /// No description provided for @printPageUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A page could not be read, so nothing was sent to print.'**
+  String get printPageUnreadable;
+
+  /// No description provided for @printNotPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'The pages could not be prepared. Check that there is free space and try again.'**
+  String get printNotPrepared;
+
+  /// No description provided for @printUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printing is not available on this device.'**
+  String get printUnavailable;
+
+  /// No description provided for @printClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get printClose;
+
   /// No description provided for @redactMenu.
   ///
   /// In en, this message translates to:

@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
+import 'package:brick_scan/features/print/presentation/print_sheet.dart';
 import 'package:brick_scan/features/trash/domain/deleted_scan.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -12,7 +13,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _DocumentAction { export, sign, redact, merge, split, rename, delete }
+enum _DocumentAction {
+  export,
+  print,
+  sign,
+  redact,
+  merge,
+  split,
+  rename,
+  delete,
+}
 
 Future<void> showDocumentActions(
   BuildContext context,
@@ -28,6 +38,11 @@ Future<void> showDocumentActions(
         value: _DocumentAction.export,
         label: l10n.exportMenu,
         icon: Icons.ios_share,
+      ),
+      BrickSheetAction(
+        value: _DocumentAction.print,
+        label: l10n.printMenu,
+        icon: Icons.print_outlined,
       ),
       BrickSheetAction(
         value: _DocumentAction.sign,
@@ -67,6 +82,8 @@ Future<void> showDocumentActions(
   switch (action) {
     case _DocumentAction.export:
       await ExportSheet.show(context, document);
+    case _DocumentAction.print:
+      await PrintSheet.show(context, document);
     case _DocumentAction.sign:
       await context.push(AppRoutes.signPath(document.id));
     case _DocumentAction.redact:

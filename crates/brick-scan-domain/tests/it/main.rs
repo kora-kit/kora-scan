@@ -10,6 +10,7 @@ mod documents;
 mod export;
 mod pages;
 mod pdf_import;
+mod print;
 mod protect;
 mod redact;
 mod signatures;
