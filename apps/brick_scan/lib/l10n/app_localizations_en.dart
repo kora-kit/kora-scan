@@ -1658,23 +1658,157 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signatureDelete => 'Delete';
 
   @override
-  String get signaturePadTitle => 'Draw your signature';
-
-  @override
-  String get signaturePadHint =>
-      'Sign with your finger or a stylus. It is saved encrypted on this device for next time.';
-
-  @override
   String get signaturePadLabel => 'Signature drawing area';
 
   @override
   String get signaturePadClear => 'Clear';
 
   @override
-  String get signaturePadSave => 'Save and use';
+  String get signaturePadBaseline => 'Sign above the line';
 
   @override
-  String get signaturePadUseOnce => 'Use once without saving';
+  String get signaturePadCancel => 'Cancel';
+
+  @override
+  String get signaturePadUndo => 'Undo last stroke';
+
+  @override
+  String get signaturePadKeep => 'Save';
+
+  @override
+  String get signaturePadOnce => 'Use once';
+
+  @override
+  String get signaturePadWeightFine => 'Fine';
+
+  @override
+  String get signaturePadWeightMedium => 'Medium';
+
+  @override
+  String get signaturePadWeightBold => 'Bold';
+
+  @override
+  String get signatureInkBlack => 'Black';
+
+  @override
+  String get signatureInkBlue => 'Blue';
+
+  @override
+  String get signatureFromPhoto => 'From a photo';
+
+  @override
+  String get signaturePhotoSourceTitle => 'Signature from a photo';
+
+  @override
+  String get signaturePhotoSourceMessage =>
+      'Sign on plain paper with a dark pen. The paper is removed and only the ink is kept.';
+
+  @override
+  String get signaturePhotoTake => 'Take a photo';
+
+  @override
+  String get signaturePhotoChoose => 'Choose an image';
+
+  @override
+  String get signaturePhotoTitle => 'Signature from a photo';
+
+  @override
+  String get signaturePhotoIntroTitle => 'Photograph your signature';
+
+  @override
+  String get signaturePhotoIntroMessage =>
+      'The camera is used only to take this picture. It stays on this device.';
+
+  @override
+  String get signaturePhotoIntroContinue => 'Open the camera';
+
+  @override
+  String get signaturePhotoOpening => 'Opening the camera';
+
+  @override
+  String get signaturePhotoDeniedTitle => 'The camera is not allowed';
+
+  @override
+  String get signaturePhotoDeniedMessage =>
+      'Allow the camera in the system settings, or choose an image you already have.';
+
+  @override
+  String get signaturePhotoUnavailableTitle => 'No camera to use';
+
+  @override
+  String get signaturePhotoUnavailableMessage =>
+      'Choose an image you already have instead.';
+
+  @override
+  String get signaturePhotoTryAgain => 'Try again';
+
+  @override
+  String get signaturePhotoAim => 'Fill the frame with your signature';
+
+  @override
+  String get signaturePhotoShutter => 'Take the photo';
+
+  @override
+  String get signaturePhotoShotFailed =>
+      'The photo could not be taken. Try again.';
+
+  @override
+  String get signaturePhotoNothingChosen => 'No image was chosen.';
+
+  @override
+  String get signaturePhotoLifting => 'Finding your signature';
+
+  @override
+  String get signaturePhotoPreview => 'Your signature without the paper';
+
+  @override
+  String get signaturePhotoStrength => 'Strength';
+
+  @override
+  String get signaturePhotoStrengthLabel => 'How much faint ink is kept';
+
+  @override
+  String signaturePhotoStrengthValue(int percent) {
+    return '$percent percent';
+  }
+
+  @override
+  String get signaturePhotoCropHint => 'Drag an edge inwards to trim it.';
+
+  @override
+  String get signaturePhotoCropLeft => 'Trim the left edge';
+
+  @override
+  String get signaturePhotoCropTop => 'Trim the top edge';
+
+  @override
+  String get signaturePhotoCropRight => 'Trim the right edge';
+
+  @override
+  String get signaturePhotoCropBottom => 'Trim the bottom edge';
+
+  @override
+  String get signaturePhotoCropReset => 'Undo trimming';
+
+  @override
+  String get signaturePhotoRetake => 'Retake';
+
+  @override
+  String get signaturePhotoChooseAnother => 'Choose another';
+
+  @override
+  String get signaturePhotoSave => 'Save signature';
+
+  @override
+  String get signNoInk =>
+      'No pen strokes were found. Use a darker pen on plain paper, move closer, or raise the strength.';
+
+  @override
+  String get signPhotoUnreadable =>
+      'This image could not be read. Use a JPEG or PNG picture.';
+
+  @override
+  String get signPhotoTooLarge => 'This image is too large to use.';
 
   @override
   String get stampAdd => 'Add text';

@@ -2674,18 +2674,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get signatureDelete;
 
-  /// No description provided for @signaturePadTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Draw your signature'**
-  String get signaturePadTitle;
-
-  /// No description provided for @signaturePadHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign with your finger or a stylus. It is saved encrypted on this device for next time.'**
-  String get signaturePadHint;
-
   /// No description provided for @signaturePadLabel.
   ///
   /// In en, this message translates to:
@@ -2698,17 +2686,281 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get signaturePadClear;
 
-  /// No description provided for @signaturePadSave.
+  /// No description provided for @signaturePadBaseline.
   ///
   /// In en, this message translates to:
-  /// **'Save and use'**
-  String get signaturePadSave;
+  /// **'Sign above the line'**
+  String get signaturePadBaseline;
 
-  /// No description provided for @signaturePadUseOnce.
+  /// No description provided for @signaturePadCancel.
   ///
   /// In en, this message translates to:
-  /// **'Use once without saving'**
-  String get signaturePadUseOnce;
+  /// **'Cancel'**
+  String get signaturePadCancel;
+
+  /// No description provided for @signaturePadUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last stroke'**
+  String get signaturePadUndo;
+
+  /// No description provided for @signaturePadKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get signaturePadKeep;
+
+  /// No description provided for @signaturePadOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Use once'**
+  String get signaturePadOnce;
+
+  /// No description provided for @signaturePadWeightFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine'**
+  String get signaturePadWeightFine;
+
+  /// No description provided for @signaturePadWeightMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get signaturePadWeightMedium;
+
+  /// No description provided for @signaturePadWeightBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get signaturePadWeightBold;
+
+  /// No description provided for @signatureInkBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get signatureInkBlack;
+
+  /// No description provided for @signatureInkBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get signatureInkBlue;
+
+  /// No description provided for @signatureFromPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'From a photo'**
+  String get signatureFromPhoto;
+
+  /// No description provided for @signaturePhotoSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature from a photo'**
+  String get signaturePhotoSourceTitle;
+
+  /// No description provided for @signaturePhotoSourceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign on plain paper with a dark pen. The paper is removed and only the ink is kept.'**
+  String get signaturePhotoSourceMessage;
+
+  /// No description provided for @signaturePhotoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get signaturePhotoTake;
+
+  /// No description provided for @signaturePhotoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image'**
+  String get signaturePhotoChoose;
+
+  /// No description provided for @signaturePhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature from a photo'**
+  String get signaturePhotoTitle;
+
+  /// No description provided for @signaturePhotoIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph your signature'**
+  String get signaturePhotoIntroTitle;
+
+  /// No description provided for @signaturePhotoIntroMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is used only to take this picture. It stays on this device.'**
+  String get signaturePhotoIntroMessage;
+
+  /// No description provided for @signaturePhotoIntroContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the camera'**
+  String get signaturePhotoIntroContinue;
+
+  /// No description provided for @signaturePhotoOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the camera'**
+  String get signaturePhotoOpening;
+
+  /// No description provided for @signaturePhotoDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not allowed'**
+  String get signaturePhotoDeniedTitle;
+
+  /// No description provided for @signaturePhotoDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the camera in the system settings, or choose an image you already have.'**
+  String get signaturePhotoDeniedMessage;
+
+  /// No description provided for @signaturePhotoUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera to use'**
+  String get signaturePhotoUnavailableTitle;
+
+  /// No description provided for @signaturePhotoUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image you already have instead.'**
+  String get signaturePhotoUnavailableMessage;
+
+  /// No description provided for @signaturePhotoTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get signaturePhotoTryAgain;
+
+  /// No description provided for @signaturePhotoAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the frame with your signature'**
+  String get signaturePhotoAim;
+
+  /// No description provided for @signaturePhotoShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the photo'**
+  String get signaturePhotoShutter;
+
+  /// No description provided for @signaturePhotoShotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be taken. Try again.'**
+  String get signaturePhotoShotFailed;
+
+  /// No description provided for @signaturePhotoNothingChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No image was chosen.'**
+  String get signaturePhotoNothingChosen;
+
+  /// No description provided for @signaturePhotoLifting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your signature'**
+  String get signaturePhotoLifting;
+
+  /// No description provided for @signaturePhotoPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your signature without the paper'**
+  String get signaturePhotoPreview;
+
+  /// No description provided for @signaturePhotoStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get signaturePhotoStrength;
+
+  /// No description provided for @signaturePhotoStrengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How much faint ink is kept'**
+  String get signaturePhotoStrengthLabel;
+
+  /// No description provided for @signaturePhotoStrengthValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} percent'**
+  String signaturePhotoStrengthValue(int percent);
+
+  /// No description provided for @signaturePhotoCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag an edge inwards to trim it.'**
+  String get signaturePhotoCropHint;
+
+  /// No description provided for @signaturePhotoCropLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim the left edge'**
+  String get signaturePhotoCropLeft;
+
+  /// No description provided for @signaturePhotoCropTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim the top edge'**
+  String get signaturePhotoCropTop;
+
+  /// No description provided for @signaturePhotoCropRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim the right edge'**
+  String get signaturePhotoCropRight;
+
+  /// No description provided for @signaturePhotoCropBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim the bottom edge'**
+  String get signaturePhotoCropBottom;
+
+  /// No description provided for @signaturePhotoCropReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo trimming'**
+  String get signaturePhotoCropReset;
+
+  /// No description provided for @signaturePhotoRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get signaturePhotoRetake;
+
+  /// No description provided for @signaturePhotoChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another'**
+  String get signaturePhotoChooseAnother;
+
+  /// No description provided for @signaturePhotoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save signature'**
+  String get signaturePhotoSave;
+
+  /// No description provided for @signNoInk.
+  ///
+  /// In en, this message translates to:
+  /// **'No pen strokes were found. Use a darker pen on plain paper, move closer, or raise the strength.'**
+  String get signNoInk;
+
+  /// No description provided for @signPhotoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This image could not be read. Use a JPEG or PNG picture.'**
+  String get signPhotoUnreadable;
+
+  /// No description provided for @signPhotoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This image is too large to use.'**
+  String get signPhotoTooLarge;
 
   /// No description provided for @stampAdd.
   ///

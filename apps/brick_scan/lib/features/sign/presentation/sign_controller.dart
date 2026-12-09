@@ -150,6 +150,7 @@ class SignController extends _$SignController {
           ? state.drawn?.strokes
           : null,
       title: title,
+      style: state.drawn?.style ?? const InkStyle(),
     );
     unawaited(watching.cancel());
     state = switch (result) {

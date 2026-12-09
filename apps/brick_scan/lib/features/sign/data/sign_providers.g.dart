@@ -49,3 +49,44 @@ final class SignRepositoryProvider
 }
 
 String _$signRepositoryHash() => r'932320d3882b96294b55c45d953d65c6af71914a';
+
+@ProviderFor(screenPosture)
+final screenPostureProvider = ScreenPostureProvider._();
+
+final class ScreenPostureProvider
+    extends $FunctionalProvider<ScreenPosture, ScreenPosture, ScreenPosture>
+    with $Provider<ScreenPosture> {
+  ScreenPostureProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'screenPostureProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$screenPostureHash();
+
+  @$internal
+  @override
+  $ProviderElement<ScreenPosture> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ScreenPosture create(Ref ref) {
+    return screenPosture(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ScreenPosture value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ScreenPosture>(value),
+    );
+  }
+}
+
+String _$screenPostureHash() => r'd69326e7fa2d9bf8ee9d68095e0cc970cb501cf7';
