@@ -4,7 +4,9 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 
 class MemoryCaptureRepository implements CaptureRepository {
@@ -96,6 +98,18 @@ class MemoryCaptureRepository implements CaptureRepository {
   }
 
   final List<({PageSize paper, String front, String? back})> cards = [];
+  PageCorners? outline;
+  int framesRead = 0;
+  Future<void>? reading;
+
+  @override
+  Future<Result<PageCorners?, CaptureFailure>> findOutline(
+    PreviewFrame frame,
+  ) async {
+    framesRead++;
+    await reading;
+    return Ok(outline);
+  }
 
   @override
   Future<Result<String, CaptureFailure>> finishCard({

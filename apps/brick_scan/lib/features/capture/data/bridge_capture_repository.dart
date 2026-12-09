@@ -5,6 +5,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
@@ -107,6 +108,29 @@ class BridgeCaptureRepository implements CaptureRepository {
     return _guard(
       () async => await (await _engine()).deleteDocument(id: documentId),
     );
+  }
+
+  @override
+  Future<Result<PageCorners?, CaptureFailure>> findOutline(PreviewFrame frame) {
+    return _guard(() async {
+      final found = await (await _engine()).findOutline(
+        luma: frame.luma,
+        width: frame.width,
+        height: frame.height,
+        rowStride: frame.rowStride,
+      );
+      return found == null
+          ? null
+          : turnFractions(
+              PageCorners(
+                topLeft: Offset(found.topLeftX, found.topLeftY),
+                topRight: Offset(found.topRightX, found.topRightY),
+                bottomRight: Offset(found.bottomRightX, found.bottomRightY),
+                bottomLeft: Offset(found.bottomLeftX, found.bottomLeftY),
+              ),
+              frame.quarterTurns,
+            );
+    });
   }
 
   @override

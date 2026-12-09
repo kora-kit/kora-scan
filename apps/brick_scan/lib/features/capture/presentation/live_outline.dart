@@ -1,0 +1,41 @@
+import 'dart:async';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/capture/data/capture_providers.dart';
+import 'package:brick_scan/features/capture/domain/outline_tracker.dart';
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'live_outline.g.dart';
+
+@riverpod
+class LiveOutline extends _$LiveOutline {
+  final _tracker = OutlineTracker();
+  bool _busy = false;
+
+  @override
+  OutlineView build() {
+    final subscription = ref.watch(pageCameraProvider).frames().listen(_read);
+    ref.onDispose(subscription.cancel);
+    return const OutlineView();
+  }
+
+  void _read(PreviewFrame frame) {
+    if (_busy) return;
+    _busy = true;
+    unawaited(_detect(frame));
+  }
+
+  Future<void> _detect(PreviewFrame frame) async {
+    final found = await ref.read(captureRepositoryProvider).findOutline(frame);
+    _busy = false;
+    if (!ref.mounted) return;
+    final view = _tracker.feed(switch (found) {
+      Ok(:final value) => value,
+      Err() => null,
+    });
+    if (view.status != state.status || view.corners != state.corners) {
+      state = view;
+    }
+  }
+}

@@ -1,7 +1,7 @@
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Quad, decode};
+use brick_scan_imaging::{Quad, decode, find_outline};
 
 use super::context::ScanContext;
 use super::document::{MAX_PAGES, folder_exists};
@@ -269,4 +269,25 @@ fn insert_pending(connection: &Connection, capture: &PendingCapture, position: i
         ],
     )?;
     Ok(())
+}
+
+pub struct FindOutline {
+    pub luma: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+    pub row_stride: u32,
+}
+
+impl Command for FindOutline {
+    const NAME: &'static str = "scan.capture.find_outline";
+    type Output = Option<Quad>;
+}
+
+pub(super) fn find_frame_outline(command: &FindOutline) -> Result<Option<Quad>, CommandError> {
+    Ok(find_outline(
+        &command.luma,
+        command.width,
+        command.height,
+        command.row_stride,
+    ))
 }

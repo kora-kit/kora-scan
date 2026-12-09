@@ -4,6 +4,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/data/bridge_capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
@@ -156,6 +157,33 @@ void main() {
         0xD8,
       ]);
       expect(_ok<List<CapturedPage>>(await captures.pending()), isEmpty);
+    },
+  );
+
+  test(
+    'a sideways preview frame is outlined upright in preview fractions',
+    () async {
+      final captures = reopen();
+      const width = 640;
+      const height = 480;
+      final luma = Uint8List(width * height)..fillRange(0, width * height, 30);
+      for (var y = 96; y < 384; y++) {
+        luma.fillRange(y * width + 64, y * width + 256, 230);
+      }
+      final found = await captures.findOutline(
+        PreviewFrame(
+          luma: luma,
+          width: width,
+          height: height,
+          rowStride: width,
+          quarterTurns: 1,
+        ),
+      );
+      final corners = (found as Ok<PageCorners?, CaptureFailure>).value!;
+      expect(corners.topLeft.dx, closeTo(0.2, 0.03));
+      expect(corners.topLeft.dy, closeTo(0.1, 0.03));
+      expect(corners.bottomRight.dx, closeTo(0.8, 0.03));
+      expect(corners.bottomRight.dy, closeTo(0.4, 0.03));
     },
   );
 }

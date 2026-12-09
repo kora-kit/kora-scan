@@ -8,6 +8,7 @@ import 'package:brick_scan/features/capture/presentation/capture_controller.dart
 import 'package:brick_scan/features/capture/presentation/capture_failure_text.dart';
 import 'package:brick_scan/features/capture/presentation/capture_mode_choice.dart';
 import 'package:brick_scan/features/capture/presentation/capture_tray.dart';
+import 'package:brick_scan/features/capture/presentation/live_outline_overlay.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
@@ -219,7 +220,9 @@ class _Live extends ConsumerWidget {
         Expanded(
           child: ClipRRect(
             borderRadius: tokens.radius.card,
-            child: ref.read(pageCameraProvider).preview(),
+            child: ref
+                .read(pageCameraProvider)
+                .preview(overlay: const LiveOutlineOverlay()),
           ),
         ),
         if (capture.pages.isNotEmpty) ...[

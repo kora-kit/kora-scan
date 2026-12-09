@@ -101,6 +101,13 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String destination,
   });
 
+  Future<ScanCorners?> findOutline({
+    required List<int> luma,
+    required int width,
+    required int height,
+    required int rowStride,
+  });
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportReport> importArchive({

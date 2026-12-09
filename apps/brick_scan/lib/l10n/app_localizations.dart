@@ -916,6 +916,24 @@ abstract class AppLocalizations {
   /// **'Place the card on a plain surface. The front and back go on one page at real size.'**
   String get captureCardHint;
 
+  /// No description provided for @outlineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No page in view'**
+  String get outlineNone;
+
+  /// No description provided for @outlineFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page found'**
+  String get outlineFound;
+
+  /// No description provided for @outlineSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Page steady'**
+  String get outlineSteady;
+
   /// No description provided for @captureShutter.
   ///
   /// In en, this message translates to:

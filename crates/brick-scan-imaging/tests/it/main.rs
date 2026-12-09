@@ -4,6 +4,7 @@ mod cards;
 mod codes;
 mod decoding;
 mod detection;
+mod frames;
 mod looks;
 mod output;
 mod rectifying;

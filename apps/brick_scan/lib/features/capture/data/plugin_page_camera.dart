@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PluginPageCamera implements PageCamera {
   CameraController? _controller;
+  StreamController<PreviewFrame>? _frames;
 
   static const _deniedCodes = {
     'CameraAccessDenied',
@@ -41,7 +44,7 @@ class PluginPageCamera implements PageCamera {
       back,
       ResolutionPreset.ultraHigh,
       enableAudio: false,
-      imageFormatGroup: ImageFormatGroup.jpeg,
+      imageFormatGroup: ImageFormatGroup.yuv420,
     );
     try {
       await controller.initialize();
@@ -56,21 +59,73 @@ class PluginPageCamera implements PageCamera {
   }
 
   @override
-  Widget preview() {
+  Widget preview({Widget? overlay}) {
     final controller = _controller;
     return controller == null
         ? const SizedBox.shrink()
-        : CameraPreview(controller);
+        : CameraPreview(controller, child: overlay);
+  }
+
+  @override
+  Stream<PreviewFrame> frames() {
+    late final StreamController<PreviewFrame> frames;
+    frames = StreamController<PreviewFrame>(
+      onListen: _startFrames,
+      onCancel: () => _stopFrames(frames),
+    );
+    unawaited(_frames?.close());
+    _frames = frames;
+    return frames.stream;
+  }
+
+  Future<void> _startFrames() async {
+    final controller = _controller;
+    if (controller == null || controller.value.isStreamingImages) return;
+    final turns = controller.description.sensorOrientation ~/ 90;
+    try {
+      await controller.startImageStream((image) {
+        final luma = image.planes.firstOrNull;
+        final frames = _frames;
+        if (luma == null || frames == null || frames.isPaused) return;
+        frames.add(
+          PreviewFrame(
+            luma: luma.bytes,
+            width: image.width,
+            height: image.height,
+            rowStride: luma.bytesPerRow,
+            quarterTurns: turns,
+          ),
+        );
+      });
+    } on CameraException {
+      return;
+    }
+  }
+
+  Future<void> _stopFrames(StreamController<PreviewFrame> frames) async {
+    if (_frames != frames) return;
+    _frames = null;
+    final controller = _controller;
+    if (controller == null || !controller.value.isStreamingImages) return;
+    try {
+      await controller.stopImageStream();
+    } on CameraException {
+      return;
+    }
   }
 
   @override
   Future<CameraShot> takePicture() async {
     final controller = _controller;
     if (controller == null) return const ShotFailed();
+    final streaming = _frames != null;
+    if (streaming) await _pauseFrames(controller);
     try {
       return ShotTaken((await controller.takePicture()).path);
     } on CameraException {
       return const ShotFailed();
+    } finally {
+      if (streaming && _controller == controller) await _startFrames();
     }
   }
 
@@ -80,10 +135,21 @@ class PluginPageCamera implements PageCamera {
     if (file.existsSync()) await file.delete();
   }
 
+  Future<void> _pauseFrames(CameraController controller) async {
+    if (!controller.value.isStreamingImages) return;
+    try {
+      await controller.stopImageStream();
+    } on CameraException {
+      return;
+    }
+  }
+
   @override
   Future<void> close() async {
     final controller = _controller;
     _controller = null;
+    unawaited(_frames?.close());
+    _frames = null;
     await controller?.dispose();
   }
 }

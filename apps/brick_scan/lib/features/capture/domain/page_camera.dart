@@ -1,3 +1,4 @@
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum CameraOpening { ready, denied, unavailable }
@@ -21,7 +22,9 @@ abstract interface class PageCamera {
 
   Future<CameraOpening> open();
 
-  Widget preview();
+  Widget preview({Widget? overlay});
+
+  Stream<PreviewFrame> frames();
 
   Future<CameraShot> takePicture();
 

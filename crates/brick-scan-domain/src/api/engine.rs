@@ -21,7 +21,7 @@ use crate::commands::{
     SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
-use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal};
+use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::ranges::parse_ranges;
@@ -234,6 +234,24 @@ impl ScanEngine {
 
     pub fn detect_edges(&self, page_id: String) -> Result<Option<ScanCorners>, ScanFailure> {
         Ok(self.outcome(DetectEdges { page_id })?.map(ScanCorners::from))
+    }
+
+    pub fn find_outline(
+        &self,
+        luma: Vec<u8>,
+        width: u32,
+        height: u32,
+        row_stride: u32,
+    ) -> Result<Option<ScanCorners>, ScanFailure> {
+        Ok(self
+            .engine
+            .dispatch(FindOutline {
+                luma,
+                width,
+                height,
+                row_stride,
+            })?
+            .map(ScanCorners::from))
     }
 
     pub fn add_capture(

@@ -22,7 +22,7 @@ use brick_engine::{CommandBus, CommandError};
 
 pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use archive_import::{ArchiveInfo, ImportArchive, ImportReport, InspectArchive, MAX_ARCHIVE_ENTRIES, RefusedItem};
-pub use capture::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
+pub use capture::{AddCapture, DiscardCaptures, FindOutline, PendingCapture, PendingCaptures, PreviewCapture};
 pub use card::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal, SetBackCorners};
 pub use combine::{MergeDocuments, SplitDocument, SplitPart};
 pub use context::ScanContext;
@@ -81,6 +81,7 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: SetLook| page::set_look(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ReadCodes| page::read_codes(&c, &command))?;
+    bus.register(|command: FindOutline| capture::find_frame_outline(&command))?;
     let c = context.clone();
     bus.register(move |command: CreateCardDocument| card::create_card_document(&c, command))?;
     let c = context.clone();

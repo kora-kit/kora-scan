@@ -127,3 +127,28 @@ fn an_unreadable_capture_stores_nothing() {
     assert!(engine.pending_captures().unwrap().is_empty());
     assert!(stored_files(&dir).is_empty());
 }
+
+#[test]
+fn a_preview_frame_is_outlined_in_fractions_without_storing_anything() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = crate::open(&dir, 3).unwrap();
+    let (width, height) = (640_u32, 480_u32);
+    let mut luma = vec![30_u8; (width * height) as usize];
+    for y in 96..384 {
+        for x in 160..480 {
+            luma[(y * width + x) as usize] = 230;
+        }
+    }
+    let outline = engine
+        .find_outline(luma.clone(), width, height, width)
+        .unwrap()
+        .unwrap();
+    assert!((outline.top_left_x - 0.25).abs() < 0.03 && (outline.bottom_right_y - 0.8).abs() < 0.03);
+    assert!(
+        engine
+            .find_outline(luma[..100].to_vec(), width, height, width)
+            .unwrap()
+            .is_none()
+    );
+    assert!(engine.pending_captures().unwrap().is_empty());
+}

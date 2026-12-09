@@ -488,6 +488,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Place the card on a plain surface. The front and back go on one page at real size.';
 
   @override
+  String get outlineNone => 'No page in view';
+
+  @override
+  String get outlineFound => 'Page found';
+
+  @override
+  String get outlineSteady => 'Page steady';
+
+  @override
   String get captureShutter => 'Take picture';
 
   @override

@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
 import 'package:brick_scan/features/capture/data/preferences_capture_mode_store.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
@@ -41,8 +42,14 @@ class FakeCamera implements PageCamera {
     return opening;
   }
 
+  final frameSink = StreamController<PreviewFrame>.broadcast();
+
   @override
-  Widget preview() => const SizedBox.expand();
+  Widget preview({Widget? overlay}) =>
+      Stack(children: [const SizedBox.expand(), ?overlay]);
+
+  @override
+  Stream<PreviewFrame> frames() => frameSink.stream;
 
   @override
   Future<CameraShot> takePicture() async {

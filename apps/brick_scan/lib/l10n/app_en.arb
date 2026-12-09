@@ -249,6 +249,9 @@
   "captureCardBack": "Take the back",
   "captureCardSkipBack": "Skip the back",
   "captureCardHint": "Place the card on a plain surface. The front and back go on one page at real size.",
+  "outlineNone": "No page in view",
+  "outlineFound": "Page found",
+  "outlineSteady": "Page steady",
   "captureShutter": "Take picture",
   "captureRetakeShutter": "Retake page {number}",
   "@captureRetakeShutter": {
