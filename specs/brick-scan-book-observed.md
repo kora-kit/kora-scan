@@ -43,8 +43,8 @@ Not reachable in this session: pinch zoom and lens switching (adb sends one fing
 | C3.36 | Level mark | preview centre | none | C10.11 on, phone held over a flat page | gap. A mark shows how far the phone is from parallel to the page and turns into a "level" state when it is; it never blocks the shutter (OBB5) | hidden when the phone is upright (pointing at a wall) | live region "Phone level" when it becomes level |
 | C3.37 | Status pill | centred over the outline | none | automatic capture on | a short pill in the middle of the outline says what the scanner needs: still looking, or hold still. It replaces the status band for these two states while an outline exists (refines CBB2 stage table) | — | live region, polite, on change only |
 | C3.38 | Shutter ring fill | round the shutter | none | automatic capture on, page steady | the ring fills round the shutter while the page stays steady and empties if it moves (as CBB2). The ring's resting colour also shows whether automatic capture is on: neutral when on, accent when off (OBB1.3) | — | the switch value C3.15 is the alternative |
-| C3.39 | Picture flies to the stack | preview to stack | none | a picture was taken | gap in detail. The straightened page, already cropped to its outline, appears where the page was in the preview, then shrinks and travels to the page stack at the bottom trailing corner, where the count rises by one. If no outline was found at the moment of capture, the whole picture makes the same journey instead. Reduced motion: the image fades into the stack without travelling (OBB6) | — | announcement "Picture taken, page N" (C3.10) |
-| C3.40 | Page stack | bottom trailing corner of the preview | tap | at least one page | the newest page's thumbnail with a count badge and a small "edit" label; tapping opens the review screen E2 at the newest page (the tray C4 is reached from E2's page strip, OBB7) | hidden with no pages | button "Pages in this scan, N, open review" |
+| C3.39 | Picture flies to the stack | preview to stack | none | a picture was taken | gap in detail. The straightened page, already cropped to its outline, appears where the page was in the preview, then shrinks and travels to Brick's page stack, the tray thumbnail at the bottom leading corner (C3.12; trailing in right-to-left), where the count rises by one. If no outline was found at the moment of capture, the whole picture makes the same journey instead. Reduced motion: the image fades into the stack without travelling (OBB6) | — | announcement "Picture taken, page N" (C3.10) |
+| C3.40 | Page stack | bottom leading corner, the tray thumbnail C3.12 (the observed app had it trailing) | tap | at least one page | the newest page's thumbnail with a count badge and a small "edit" label; tapping opens the review screen E2 at the newest page (the tray C4 is reached from E2's page strip, OBB7) | hidden with no pages | button "Pages in this scan, N, open review" |
 | C3.41 | Bottom bar after the first page | bottom | none | at least one page in a multi-page session | the mode chips and the single or multi-page switch hide; the bar becomes: discard all (leading), shutter, done (trailing, accent). The current mode's name stays as a label above the bar | — | — |
 | C3.42 | Discard all | bottom bar, leading | tap | at least one page | a confirmation asks whether to throw away every page of this scan, with keep scanning (default focus) and discard N pages (destructive). Discard removes the session captures (`scan.capture.discard`) and the viewfinder returns to its empty state (OBB7.3) | — | button "Discard this scan" |
 | C3.43 | Single or multi-page switch | above the mode chips | tap | no pages yet | gap. Two segments: one page (the picture goes straight to review E2 and the session ends) and several pages (the session continues, C3.41). Remembered as a preference (OBB7.1). This is separate from C3.16 one-document-per-capture | hidden once a page is taken | segmented control "Pages per scan" |
@@ -94,6 +94,7 @@ Layout: top bar with back, the title (kind of card and date, OBB10) with a renam
 | E2.36 | Use for every page | above the look strip | tap | two or more pages | a check that applies the chosen look to every page of the session (E3 "use this look for every page" brought onto E2) | hidden with one page | checkbox "Use this look for every page" |
 | E2.37 | Tool bar | bottom, scrolls | tap | none | retake, turn left, adjust corners, copy text, sign, page grid; save stays fixed at the trailing end, outside the scrolling part | — | toolbar |
 | E2.38 | Title | top bar | tap the pencil | none | the rename sheet opens over the keyboard with the whole title selected, a clear button, cancel and save, and a link to naming patterns (OBB12) | — | button "Rename", value is the title |
+| E2.39 | Save details | above the save button, or a sheet from save | tap | none | gap, owner request 2026-12-09. Before anything is stored, done in C3 always lands here, and the user can change the file name (E2.38) and the format the document is kept and shared as by default: PDF with all pages, PDF with each picture as a page (ID copies: each side its own page, C5.17), or pictures. Save stores the document and opens D1 | PDF by default | button "Save options", value is name and format |
 
 ### D1. Document view: additional rows
 
@@ -240,6 +241,17 @@ Branch: no outline at the moment of capture, the whole picture flies to the stac
 
 1. Every row shows a check box at the trailing edge. Tapping it starts selection with that row selected; long press keeps working (L6.5).
 2. Opening or sharing a document MUST NOT reorder the list unless the list is sorted by last opened. differs: in the observed app merely opening the share sheet moved the document to the top of recents.
+
+### OBB15. Owner-reported BrickScan problems, 2026-12-09
+
+The owner tried the current BrickScan build with a card in document mode and reported:
+
+1. MUST: document mode outlines any page-like rectangle, including an ID-1 card on a busy background, not only A4-sized pages. Today the outline appears only in ID card mode. The card guide changes framing and output, never whether a card can be found.
+2. MUST: automatic capture must not loop on an unchanged page (OBB1.4); the owner saw it keep firing.
+3. MUST: each automatic or manual capture shows the picture travelling into the tray (OBB6).
+4. MUST: done never saves straight away; it opens the review studio E2 with name and format (E2.39).
+5. MUST: an ID copy can be saved as one sheet with both sides or as a PDF with each side as its own page (C5.17).
+6. MUST: the home list offers selection with bulk actions from each row (L2.31, L6.14 to L6.17).
 
 ## 7. Commands
 
