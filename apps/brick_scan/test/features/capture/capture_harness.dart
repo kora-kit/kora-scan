@@ -150,6 +150,7 @@ Future<void> pumpCapture(
   WidgetTester tester,
   CaptureWorld world, {
   bool stressed = false,
+  bool reducedMotion = false,
   String? documentId,
 }) async {
   final router = GoRouter(
@@ -197,6 +198,11 @@ Future<void> pumpCapture(
                   textDirection: TextDirection.rtl,
                   child: child!,
                 ),
+              )
+            : reducedMotion
+            ? (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: child!,
               )
             : null,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

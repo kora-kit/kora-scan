@@ -378,7 +378,7 @@ $CapturedPageCopyWith<$Res> get page {
 /// @nodoc
 mixin _$CaptureState {
 
- CapturePhase get phase; List<TrayItem> get items; CapturedPage? get cardFront; int? get retaking; bool get storing; CaptureFailure? get failure; String? get folderId; String? get documentId; String? get opened; int? get leftWithDocuments; TorchStatus get torch; bool get lit; ZoomRange get zoomRange; double get zoom; Offset? get focus; bool get focusHeld; CaptureNote? get note; ({int index, TrayItem item,})? get removed; int get covered; List<PageCode> get codes; bool get autoPaused; int get shutters; ({CapturedPage page, int serial,})? get shot;
+ CapturePhase get phase; List<TrayItem> get items; CapturedPage? get cardFront; int? get retaking; bool get storing; CaptureFailure? get failure; String? get folderId; String? get documentId; String? get opened; int? get leftWithDocuments; TorchStatus get torch; bool get lit; ZoomRange get zoomRange; double get zoom; Offset? get focus; bool get focusHeld; CaptureNote? get note; ({int index, TrayItem item,})? get removed; int get covered; List<PageCode> get codes; bool get autoPaused; int get shutters; ({String? documentId, CapturedPage page, int serial,})? get shot;
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -414,7 +414,7 @@ abstract mixin class $CaptureStateCopyWith<$Res>  {
   factory $CaptureStateCopyWith(CaptureState value, $Res Function(CaptureState) _then) = _$CaptureStateCopyWithImpl;
 @useResult
 $Res call({
- CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes, bool autoPaused, int shutters, ({CapturedPage page, int serial,})? shot
+ CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes, bool autoPaused, int shutters, ({String? documentId, CapturedPage page, int serial,})? shot
 });
 
 
@@ -456,7 +456,7 @@ as int,codes: null == codes ? _self.codes : codes // ignore: cast_nullable_to_no
 as List<PageCode>,autoPaused: null == autoPaused ? _self.autoPaused : autoPaused // ignore: cast_nullable_to_non_nullable
 as bool,shutters: null == shutters ? _self.shutters : shutters // ignore: cast_nullable_to_non_nullable
 as int,shot: freezed == shot ? _self.shot : shot // ignore: cast_nullable_to_non_nullable
-as ({CapturedPage page, int serial,})?,
+as ({String? documentId, CapturedPage page, int serial,})?,
   ));
 }
 /// Create a copy of CaptureState
@@ -553,7 +553,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({CapturedPage page, int serial,})? shot)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({String? documentId, CapturedPage page, int serial,})? shot)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
 return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes,_that.autoPaused,_that.shutters,_that.shot);case _:
@@ -574,7 +574,7 @@ return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.sto
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({CapturedPage page, int serial,})? shot)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({String? documentId, CapturedPage page, int serial,})? shot)  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState():
 return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes,_that.autoPaused,_that.shutters,_that.shot);case _:
@@ -594,7 +594,7 @@ return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.sto
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({CapturedPage page, int serial,})? shot)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({String? documentId, CapturedPage page, int serial,})? shot)?  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
 return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes,_that.autoPaused,_that.shutters,_that.shot);case _:
@@ -646,7 +646,7 @@ class _CaptureState extends CaptureState {
 
 @override@JsonKey() final  bool autoPaused;
 @override@JsonKey() final  int shutters;
-@override final  ({CapturedPage page, int serial,})? shot;
+@override final  ({String? documentId, CapturedPage page, int serial,})? shot;
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
@@ -680,7 +680,7 @@ abstract mixin class _$CaptureStateCopyWith<$Res> implements $CaptureStateCopyWi
   factory _$CaptureStateCopyWith(_CaptureState value, $Res Function(_CaptureState) _then) = __$CaptureStateCopyWithImpl;
 @override @useResult
 $Res call({
- CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes, bool autoPaused, int shutters, ({CapturedPage page, int serial,})? shot
+ CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes, bool autoPaused, int shutters, ({String? documentId, CapturedPage page, int serial,})? shot
 });
 
 
@@ -722,7 +722,7 @@ as int,codes: null == codes ? _self._codes : codes // ignore: cast_nullable_to_n
 as List<PageCode>,autoPaused: null == autoPaused ? _self.autoPaused : autoPaused // ignore: cast_nullable_to_non_nullable
 as bool,shutters: null == shutters ? _self.shutters : shutters // ignore: cast_nullable_to_non_nullable
 as int,shot: freezed == shot ? _self.shot : shot // ignore: cast_nullable_to_non_nullable
-as ({CapturedPage page, int serial,})?,
+as ({String? documentId, CapturedPage page, int serial,})?,
   ));
 }
 

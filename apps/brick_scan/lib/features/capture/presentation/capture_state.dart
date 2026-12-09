@@ -55,7 +55,7 @@ abstract class CaptureState with _$CaptureState {
     @Default([]) List<PageCode> codes,
     @Default(false) bool autoPaused,
     @Default(0) int shutters,
-    ({int serial, CapturedPage page})? shot,
+    ({int serial, CapturedPage page, String? documentId})? shot,
   }) = _CaptureState;
 
   const new _();

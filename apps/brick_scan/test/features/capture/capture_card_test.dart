@@ -73,7 +73,11 @@ void main() {
     await pumpCapture(tester, world);
     await tester.tap(control(l10n.captureShutter));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.captureGuideIdCard));
+    await tester.fling(
+      find.byKey(FakeCamera.previewKey),
+      const Offset(-200, 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.captureSaveFirstConfirm));
     await tester.pumpAndSettle();

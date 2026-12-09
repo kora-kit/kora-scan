@@ -72,7 +72,7 @@ mixin _MadeDocuments on _Store {
       items: items,
       storing: false,
       retaking: null,
-      shot: _shot(page),
+      shot: _shot(page, documentId: documentId),
     );
   }
 

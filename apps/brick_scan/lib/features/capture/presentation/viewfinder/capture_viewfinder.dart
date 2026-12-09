@@ -8,6 +8,7 @@ import 'package:brick_scan/features/capture/presentation/capture_flows.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
 import 'package:brick_scan/features/capture/presentation/live_outline.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/capture_bottom_bar.dart';
+import 'package:brick_scan/features/capture/presentation/viewfinder/capture_flights.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/capture_guide_extras.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/capture_keys.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/capture_mode_row.dart';
@@ -46,78 +47,113 @@ class CaptureViewfinder extends ConsumerWidget {
     final shutter = capture.full || !idle ? null : flows.shutter;
     return CaptureKeys(
       onShutter: shutter,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CaptureTopBar(
-            capture: capture,
-            light: settings.light,
-            dark: live.hint == CaptureHint.dark,
-            onClose: () => unawaited(flows.close()),
-            onLight: () => unawaited(controller.cycleLight()),
-            onSettings: () => unawaited(flows.openSettings()),
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: spacing.sm),
-              child: ClipRRect(
-                borderRadius: context.brick.radius.card,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CaptureStage(
-                      preview: (overlay) => ref
-                          .read(pageCameraProvider)
-                          .preview(overlay: overlay),
-                      aspectRatio: () =>
-                          ref.read(pageCameraProvider).previewAspectRatio,
-                      capture: capture,
-                      settings: settings,
-                      onFocus: (point) => unawaited(controller.focusAt(point)),
-                      onHoldFocus: (point) =>
-                          unawaited(controller.holdFocusAt(point)),
-                      onZoom: (level) => unawaited(controller.zoomTo(level)),
-                      onSwipe: (leading) =>
-                          flows.swipeGuide(leading: leading, guides: guides),
-                    ),
-                    _Overlays(
-                      flows: flows,
-                      settings: settings,
-                      live: live,
-                      onDismiss: controller.dismissNote,
-                    ),
-                  ],
+      child: CaptureFlights(
+        target: target,
+        aspectRatio: () => ref.read(pageCameraProvider).previewAspectRatio,
+        builder: (context, anchors) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CaptureTopBar(
+              capture: capture,
+              light: settings.light,
+              dark: live.hint == CaptureHint.dark,
+              onClose: () => unawaited(flows.close()),
+              onLight: () => unawaited(controller.cycleLight()),
+              onSettings: () => unawaited(flows.openSettings()),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: spacing.sm),
+                child: _StageFrame(
+                  key: anchors.stage,
+                  flows: flows,
+                  settings: settings,
+                  live: live,
+                  guides: guides,
                 ),
               ),
             ),
-          ),
-          SizedBox(height: spacing.sm),
-          CaptureGuideChips(
-            guide: settings.guide,
-            guides: guides,
-            onChanged: idle
-                ? (guide) => unawaited(flows.chooseGuide(guide))
-                : null,
-          ),
-          SizedBox(height: spacing.xs),
-          CaptureSwitches(
-            settings: settings,
-            showSession: !capture.addingToDocument,
-            onAuto: (on) => unawaited(flows.setAuto(on: on)),
-            onSession: (on) => unawaited(flows.setSeparate(on: on)),
-          ),
-          Padding(
-            padding: EdgeInsets.all(spacing.md),
-            child: CaptureBottomBar(
-              capture: capture,
+            SizedBox(height: spacing.sm),
+            if (capture.pending.isEmpty)
+              CaptureGuideChips(
+                guide: settings.guide,
+                guides: guides,
+                onChanged: idle
+                    ? (guide) => unawaited(flows.chooseGuide(guide))
+                    : null,
+              )
+            else
+              CaptureGuideName(guide: settings.guide),
+            SizedBox(height: spacing.xs),
+            CaptureSwitches(
               settings: settings,
-              steadiness: live.outline.fresh ? live.outline.steadiness : 0,
-              onShutter: () => unawaited(flows.shutter()),
-              onTray: () => unawaited(flows.openPages()),
-              onImport: () => unawaited(flows.importIntoScan()),
-              onDone: () => unawaited(flows.done()),
-              onUndo: () => unawaited(controller.undoRemove()),
+              showSession: !capture.addingToDocument && capture.pending.isEmpty,
+              onAuto: (on) => unawaited(flows.setAuto(on: on)),
+              onSession: (on) => unawaited(flows.setSeparate(on: on)),
             ),
+            Padding(
+              padding: EdgeInsets.all(spacing.md),
+              child: CaptureBottomBar(
+                capture: capture,
+                settings: settings,
+                steadiness: live.outline.fresh ? live.outline.steadiness : 0,
+                anchors: anchors,
+                onShutter: () => unawaited(flows.shutter()),
+                onTray: () => unawaited(flows.openPages()),
+                onImport: () => unawaited(flows.importIntoScan()),
+                onDiscard: () => unawaited(flows.discardScan()),
+                onDone: () => unawaited(flows.done()),
+                onUndo: () => unawaited(controller.undoRemove()),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StageFrame extends ConsumerWidget {
+  const new({
+    required this.flows,
+    required this.settings,
+    required this.live,
+    required this.guides,
+    super.key,
+  });
+
+  final CaptureFlows flows;
+  final CaptureSettings settings;
+  final LiveView live;
+  final List<CaptureGuide> guides;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final target = flows.target;
+    final capture = ref.watch(captureControllerProvider(target));
+    final controller = ref.read(captureControllerProvider(target).notifier);
+    return ClipRRect(
+      borderRadius: context.brick.radius.card,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CaptureStage(
+            preview: (overlay) =>
+                ref.read(pageCameraProvider).preview(overlay: overlay),
+            aspectRatio: () => ref.read(pageCameraProvider).previewAspectRatio,
+            capture: capture,
+            settings: settings,
+            onFocus: (point) => unawaited(controller.focusAt(point)),
+            onHoldFocus: (point) => unawaited(controller.holdFocusAt(point)),
+            onZoom: (level) => unawaited(controller.zoomTo(level)),
+            onSwipe: (leading) =>
+                flows.swipeGuide(leading: leading, guides: guides),
+          ),
+          _Overlays(
+            flows: flows,
+            settings: settings,
+            live: live,
+            onDismiss: controller.dismissNote,
           ),
         ],
       ),

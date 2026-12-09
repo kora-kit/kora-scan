@@ -14,8 +14,10 @@ mixin _Store on _$CaptureController {
     return stored;
   }
 
-  ({int serial, CapturedPage page}) _shot(CapturedPage page) =>
-      (serial: state.shutters, page: page);
+  ({int serial, CapturedPage page, String? documentId}) _shot(
+    CapturedPage page, {
+    String? documentId,
+  }) => (serial: state.shutters, page: page, documentId: documentId);
 
   void _refreshLibrary() {
     ref
