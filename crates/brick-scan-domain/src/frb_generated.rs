@@ -822,6 +822,7 @@ fn wire__crate__api__engine__ScanEngine_export_pdf_impl(
             let api_document_id = <String>::sse_decode(&mut deserializer);
             let api_paper = <String>::sse_decode(&mut deserializer);
             let api_destination = <String>::sse_decode(&mut deserializer);
+            let api_target_bytes = <Option<u64>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
@@ -842,6 +843,7 @@ fn wire__crate__api__engine__ScanEngine_export_pdf_impl(
                         api_document_id,
                         api_paper,
                         api_destination,
+                        api_target_bytes,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -2873,6 +2875,17 @@ impl SseDecode for Option<crate::api::types::ScanJobProgress> {
     }
 }
 
+impl SseDecode for Option<u64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<Vec<String>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3079,10 +3092,12 @@ impl SseDecode for crate::api::types::ScanExportedFile {
         let mut var_path = <String>::sse_decode(deserializer);
         let mut var_pageCount = <u32>::sse_decode(deserializer);
         let mut var_byteSize = <u64>::sse_decode(deserializer);
+        let mut var_overTarget = <bool>::sse_decode(deserializer);
         return crate::api::types::ScanExportedFile {
             path: var_path,
             page_count: var_pageCount,
             byte_size: var_byteSize,
+            over_target: var_overTarget,
         };
     }
 }
@@ -3672,6 +3687,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanExportedFile {
             self.path.into_into_dart().into_dart(),
             self.page_count.into_into_dart().into_dart(),
             self.byte_size.into_into_dart().into_dart(),
+            self.over_target.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4227,6 +4243,16 @@ impl SseEncode for Option<crate::api::types::ScanJobProgress> {
     }
 }
 
+impl SseEncode for Option<u64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u64>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<Vec<String>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4364,6 +4390,7 @@ impl SseEncode for crate::api::types::ScanExportedFile {
         <String>::sse_encode(self.path, serializer);
         <u32>::sse_encode(self.page_count, serializer);
         <u64>::sse_encode(self.byte_size, serializer);
+        <bool>::sse_encode(self.over_target, serializer);
     }
 }
 

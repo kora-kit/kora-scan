@@ -8,6 +8,7 @@ extension ExportFailureText on AppLocalizations {
     ExportDocumentMissing() => exportFailureMissing,
     ExportPageUnreadable() => exportFailureUnreadable,
     ExportNotWritten() => exportFailureNotWritten,
+    ExportTargetTooSmall() => exportFailureTargetTooSmall,
     ExportUnexpected(:final code) => exportFailureUnexpected(code),
   };
 }

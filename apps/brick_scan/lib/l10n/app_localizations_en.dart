@@ -605,6 +605,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportCancel => 'Stop';
 
   @override
+  String get exportSizeLimit => 'Size limit in MB (optional)';
+
+  @override
+  String get exportSizeLimitHint => 'For example 2';
+
+  @override
+  String get exportSizeLimitUnreadable =>
+      'Type a number of megabytes, or leave this empty.';
+
+  @override
+  String get exportSizeLimitTooSmall => 'The smallest limit is 0.05 MB.';
+
+  @override
+  String get exportOverTargetTitle => 'Over the size limit';
+
+  @override
+  String exportOverTargetMessage(double limit, double size) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 2,
+        );
+    final String limitString = limitNumberFormat.format(limit);
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 2,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return 'The PDF could not be made smaller than $limitString MB and still be readable. The smallest file is $sizeString MB. Share it anyway?';
+  }
+
+  @override
+  String get exportOverTargetShare => 'Share it';
+
+  @override
+  String get exportOverTargetCancel => 'Don\'t share';
+
+  @override
+  String get exportFailureTargetTooSmall =>
+      'That size limit is too small for any readable PDF.';
+
+  @override
   String get exportFailureCancelled => 'The export was stopped.';
 
   @override

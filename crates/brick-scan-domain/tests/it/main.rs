@@ -5,6 +5,7 @@ mod capture;
 mod cards;
 mod codes;
 mod combine;
+mod compress;
 mod documents;
 mod export;
 mod pages;

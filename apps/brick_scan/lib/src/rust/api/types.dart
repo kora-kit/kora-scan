@@ -327,15 +327,21 @@ class ScanExportedFile {
   final String path;
   final int pageCount;
   final BigInt byteSize;
+  final bool overTarget;
 
   const ScanExportedFile({
     required this.path,
     required this.pageCount,
     required this.byteSize,
+    required this.overTarget,
   });
 
   @override
-  int get hashCode => path.hashCode ^ pageCount.hashCode ^ byteSize.hashCode;
+  int get hashCode =>
+      path.hashCode ^
+      pageCount.hashCode ^
+      byteSize.hashCode ^
+      overTarget.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -344,7 +350,8 @@ class ScanExportedFile {
           runtimeType == other.runtimeType &&
           path == other.path &&
           pageCount == other.pageCount &&
-          byteSize == other.byteSize;
+          byteSize == other.byteSize &&
+          overTarget == other.overTarget;
 }
 
 class ScanFailure implements FrbException {

@@ -5,8 +5,9 @@ use brick_engine::{Command, CommandError, JobContext};
 use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within};
 
 use super::card::render_whole;
+use super::compress::{MIN_TARGET_BYTES, sized_pdf};
 use super::context::ScanContext;
-use brick_scan_pdf::{PickedPage, assemble};
+use brick_scan_pdf::{PickedPage, Shrink, assemble, shrink_images};
 
 use super::document::{Document, Page, read_document, read_pages};
 use super::page::load_original;
@@ -22,6 +23,7 @@ pub struct ExportPdf {
     pub document_id: String,
     pub paper: String,
     pub destination: String,
+    pub target_bytes: Option<u64>,
     pub job: JobContext,
 }
 
@@ -30,6 +32,7 @@ pub struct ExportedFile {
     pub path: String,
     pub page_count: u32,
     pub byte_size: u64,
+    pub over_target: bool,
 }
 
 impl Command for ExportPdf {
@@ -58,10 +61,19 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         return Ok(Err(Refusal::DocumentNotFound));
     };
     let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
-    let bytes = match pdf_bytes::<ExportPdf>(context, &document, &pages, paper, |done| {
-        command.job.advance::<ExportPdf>(done, Some(total))
-    })? {
-        Ok(bytes) => bytes,
+    let made = match command.target_bytes {
+        Some(target) if target < MIN_TARGET_BYTES => return Ok(Err(Refusal::TargetTooSmall)),
+        Some(target) => sized_pdf::<ExportPdf>(context, &document, &pages, paper, target, |done, total| {
+            command.job.advance::<ExportPdf>(done, Some(total))
+        })?
+        .map(|sized| (sized.bytes, !sized.reached)),
+        None => pdf_bytes::<ExportPdf>(context, &document, &pages, paper, |done| {
+            command.job.advance::<ExportPdf>(done, Some(total))
+        })?
+        .map(|bytes| (bytes, false)),
+    };
+    let (bytes, over_target) = match made {
+        Ok(made) => made,
         Err(refusal) => return Ok(Err(refusal)),
     };
     command.job.advance::<ExportPdf>(total, Some(total))?;
@@ -72,21 +84,42 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         path: destination.to_string_lossy().into_owned(),
         page_count: u32::try_from(pages.len()).unwrap_or(u32::MAX),
         byte_size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
+        over_target,
     }))
 }
+
+pub(super) const FULL_SIZE: Shrink = Shrink {
+    max_side: EXPORT_MAX_SIDE,
+    quality: EXPORT_QUALITY,
+};
 
 pub(super) fn pdf_bytes<C: Command>(
     context: &ScanContext,
     document: &Document,
     pages: &[Page],
     paper: Paper,
+    progress: impl FnMut(u64) -> Result<(), CommandError>,
+) -> Result<Outcome<Vec<u8>>, CommandError> {
+    pdf_bytes_at::<C>(context, document, pages, paper, FULL_SIZE, progress)
+}
+
+pub(super) fn pdf_bytes_at<C: Command>(
+    context: &ScanContext,
+    document: &Document,
+    pages: &[Page],
+    paper: Paper,
+    shrink: Shrink,
     mut progress: impl FnMut(u64) -> Result<(), CommandError>,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
     if pages.iter().all(|page| page.source_page.is_none()) {
-        return scanned_pdf::<C>(context, &document.title, pages, paper, progress);
+        return scanned_pdf::<C>(context, &document.title, pages, paper, shrink, progress);
     }
     let source = match source_pdf::<C>(context, &document.id)? {
-        Ok(source) => source,
+        Ok(source) if shrink == FULL_SIZE => source,
+        Ok(source) => match shrink_images(&source, shrink) {
+            Ok(smaller) => smaller,
+            Err(error) => return Ok(Err(refusal_for(error))),
+        },
         Err(refusal) => return Ok(Err(refusal)),
     };
     let scanned_pages: Vec<Page> = pages
@@ -97,7 +130,7 @@ pub(super) fn pdf_bytes<C: Command>(
     let scanned = if scanned_pages.is_empty() {
         Vec::new()
     } else {
-        match scanned_pdf::<C>(context, &document.title, &scanned_pages, paper, &mut progress)? {
+        match scanned_pdf::<C>(context, &document.title, &scanned_pages, paper, shrink, &mut progress)? {
             Ok(bytes) => bytes,
             Err(refusal) => return Ok(Err(refusal)),
         }
@@ -130,6 +163,7 @@ fn scanned_pdf<C: Command>(
     title: &str,
     pages: &[Page],
     paper: Paper,
+    shrink: Shrink,
     mut progress: impl FnMut(u64) -> Result<(), CommandError>,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
     let mut builder = PdfBuilder::new(paper);
@@ -139,7 +173,8 @@ fn scanned_pdf<C: Command>(
             Ok(image) => image,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        let jpeg = encode_jpeg(&image, EXPORT_QUALITY).map_err(|e| CommandError::failed::<C>(e.to_string()))?;
+        let image = fit_within(&image, shrink.max_side);
+        let jpeg = encode_jpeg(&image, shrink.quality).map_err(|e| CommandError::failed::<C>(e.to_string()))?;
         let physical = page
             .card
             .as_ref()

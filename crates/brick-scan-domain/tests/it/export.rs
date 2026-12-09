@@ -27,6 +27,7 @@ fn export(engine: &ScanEngine, document: &str, paper: &str, destination: &Path) 
             document.into(),
             paper.into(),
             destination.to_string_lossy().into_owned(),
+            None,
         )
         .map(|file| file.page_count)
         .map_err(|failure| failure.code)
@@ -133,7 +134,7 @@ fn a_cancelled_export_leaves_no_file() {
     let out = dir.path().join("lease.pdf");
     let ticket = engine.new_ticket();
     assert!(engine.cancel_ticket(ticket));
-    let result = engine.export_pdf(ticket, document, "a4".into(), out.to_string_lossy().into_owned());
+    let result = engine.export_pdf(ticket, document, "a4".into(), out.to_string_lossy().into_owned(), None);
     assert_eq!(failure_code(result), "command.cancelled");
     let left: Vec<_> = std::fs::read_dir(dir.path())
         .unwrap()

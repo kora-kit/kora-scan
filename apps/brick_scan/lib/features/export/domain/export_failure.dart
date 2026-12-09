@@ -22,6 +22,10 @@ final class ExportNotWritten extends ExportFailure {
   const new();
 }
 
+final class ExportTargetTooSmall extends ExportFailure {
+  const new();
+}
+
 final class ExportUnexpected extends ExportFailure {
   const new(this.code);
 

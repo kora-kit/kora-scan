@@ -7,11 +7,19 @@ import 'package:brick_scan/features/export/domain/export_repository.dart';
 import 'package:brick_scan/features/export/domain/export_request.dart';
 
 class MemoryExportRepository implements ExportRepository {
-  new({this.pageCount = 1, this.failure});
+  new({this.pageCount = 1, this.failure, this.smallestBytes = 900000});
 
   final int pageCount;
+  final int smallestBytes;
   final ExportFailure? failure;
-  final List<({String documentId, ExportPaper paper, String destination})>
+  final List<
+    ({
+      String documentId,
+      ExportPaper paper,
+      String destination,
+      int? targetBytes,
+    })
+  >
   exports = [];
   final List<({String documentId, ImageFileFormat format, String folder})>
   imageExports = [];
@@ -36,11 +44,12 @@ class MemoryExportRepository implements ExportRepository {
   }
 
   @override
-  Future<Result<int, ExportFailure>> exportPdf({
+  Future<Result<MadePdf, ExportFailure>> exportPdf({
     required int ticket,
     required String documentId,
     required ExportPaper paper,
     required String destination,
+    int? targetBytes,
   }) async {
     await gate?.future;
     if (cancelled.contains(ticket)) return const Err(ExportCancelled());
@@ -50,8 +59,14 @@ class MemoryExportRepository implements ExportRepository {
       documentId: documentId,
       paper: paper,
       destination: destination,
+      targetBytes: targetBytes,
     ));
-    return Ok(pageCount);
+    final over = targetBytes != null && targetBytes < smallestBytes;
+    return Ok((
+      pageCount: pageCount,
+      byteSize: targetBytes == null || over ? smallestBytes : targetBytes,
+      overTarget: over,
+    ));
   }
 
   @override

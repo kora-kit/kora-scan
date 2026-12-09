@@ -310,6 +310,7 @@ impl ScanEngine {
         document_id: String,
         paper: String,
         destination: String,
+        target_bytes: Option<u64>,
     ) -> Result<ScanExportedFile, ScanFailure> {
         let guard = self.engine.begin_job(self.tickets.sink(ticket));
         let result = if self.tickets.attach(ticket, &guard) {
@@ -317,6 +318,7 @@ impl ScanEngine {
                 document_id,
                 paper,
                 destination,
+                target_bytes,
                 job: guard.context(),
             })
             .map(ScanExportedFile::from)

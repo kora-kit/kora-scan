@@ -15,9 +15,10 @@ sealed class ExportRequest {
 }
 
 final class PdfExport extends ExportRequest {
-  const new(this.paper);
+  const new(this.paper, {this.targetBytes});
 
   final ExportPaper paper;
+  final int? targetBytes;
 }
 
 final class ImagesExport extends ExportRequest {

@@ -14,6 +14,8 @@ class ExportChoices extends StatelessWidget {
     required this.onKind,
     required this.onPaper,
     required this.onFormat,
+    required this.onLimit,
+    this.limitError,
     super.key,
   });
 
@@ -23,6 +25,8 @@ class ExportChoices extends StatelessWidget {
   final ValueChanged<ExportKind> onKind;
   final ValueChanged<ExportPaper> onPaper;
   final ValueChanged<ImageFileFormat> onFormat;
+  final ValueChanged<String> onLimit;
+  final String? limitError;
 
   @override
   Widget build(BuildContext context) {
@@ -49,20 +53,11 @@ class ExportChoices extends StatelessWidget {
         ),
         SizedBox(height: context.brick.spacing.md),
         switch (kind) {
-          ExportKind.pdf => BrickSegmentedChoice<ExportPaper>(
-            segments: [
-              BrickSegment(value: ExportPaper.a4, label: l10n.exportPaperA4),
-              BrickSegment(
-                value: ExportPaper.letter,
-                label: l10n.exportPaperLetter,
-              ),
-              BrickSegment(
-                value: ExportPaper.fitImage,
-                label: l10n.exportPaperFit,
-              ),
-            ],
-            selected: paper,
-            onChanged: onPaper,
+          ExportKind.pdf => _PdfChoices(
+            paper: paper,
+            onPaper: onPaper,
+            onLimit: onLimit,
+            limitError: limitError,
           ),
           ExportKind.images => BrickSegmentedChoice<ImageFileFormat>(
             segments: [
@@ -79,6 +74,54 @@ class ExportChoices extends StatelessWidget {
             onChanged: onFormat,
           ),
         },
+      ],
+    );
+  }
+}
+
+class _PdfChoices extends StatelessWidget {
+  const new({
+    required this.paper,
+    required this.onPaper,
+    required this.onLimit,
+    required this.limitError,
+  });
+
+  final ExportPaper paper;
+  final ValueChanged<ExportPaper> onPaper;
+  final ValueChanged<String> onLimit;
+  final String? limitError;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BrickSegmentedChoice<ExportPaper>(
+          segments: [
+            BrickSegment(value: ExportPaper.a4, label: l10n.exportPaperA4),
+            BrickSegment(
+              value: ExportPaper.letter,
+              label: l10n.exportPaperLetter,
+            ),
+            BrickSegment(
+              value: ExportPaper.fitImage,
+              label: l10n.exportPaperFit,
+            ),
+          ],
+          selected: paper,
+          onChanged: onPaper,
+        ),
+        SizedBox(height: context.brick.spacing.md),
+        BrickInput(
+          label: l10n.exportSizeLimit,
+          hint: l10n.exportSizeLimitHint,
+          errorText: limitError,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: onLimit,
+        ),
       ],
     );
   }

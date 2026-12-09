@@ -5,6 +5,8 @@ import 'package:brick_scan/features/export/domain/export_request.dart';
 
 typedef ExportProgress = ({int done, int total});
 
+typedef MadePdf = ({int pageCount, int byteSize, bool overTarget});
+
 abstract interface class ExportRepository {
   Future<int> newTicket();
 
@@ -12,11 +14,12 @@ abstract interface class ExportRepository {
 
   Future<void> cancel(int ticket);
 
-  Future<Result<int, ExportFailure>> exportPdf({
+  Future<Result<MadePdf, ExportFailure>> exportPdf({
     required int ticket,
     required String documentId,
     required ExportPaper paper,
     required String destination,
+    int? targetBytes,
   });
 
   Future<Result<List<String>, ExportFailure>> exportImages({

@@ -13,7 +13,7 @@ part 'export_controller.g.dart';
 
 const pdfMimeType = 'application/pdf';
 
-enum ExportPhase { idle, running, sharing, done }
+enum ExportPhase { idle, running, overTarget, sharing, done }
 
 @freezed
 abstract class ExportState with _$ExportState {
@@ -24,6 +24,8 @@ abstract class ExportState with _$ExportState {
     @Default(false) bool cancelling,
     int? ticket,
     ExportFailure? failure,
+    int? smallestBytes,
+    int? targetBytes,
   }) = _ExportState;
 }
 
@@ -31,6 +33,8 @@ abstract class ExportState with _$ExportState {
 class ExportController extends _$ExportController {
   @override
   ExportState build(String documentId) => const ExportState();
+
+  ({List<String> paths, String mimeType, String folder})? _held;
 
   Future<void> export({
     required String title,
@@ -50,14 +54,24 @@ class ExportController extends _$ExportController {
         state = state.copyWith(done: step.done, total: step.total);
       }
     });
+    var holding = false;
     try {
       final result = await _run(ticket, title, request, folder);
       unawaited(watching.cancel());
       switch (result) {
-        case Ok(value: (final paths, final mimeType)):
-          state = state.copyWith(phase: ExportPhase.sharing);
-          await target.share(paths, mimeType: mimeType);
-          state = state.copyWith(phase: ExportPhase.done);
+        case Ok(value: (final paths, final mimeType, final smallest?)):
+          holding = true;
+          _held = (paths: paths, mimeType: mimeType, folder: folder);
+          state = ExportState(
+            phase: ExportPhase.overTarget,
+            smallestBytes: smallest,
+            targetBytes: switch (request) {
+              PdfExport(:final targetBytes) => targetBytes,
+              ImagesExport() => null,
+            },
+          );
+        case Ok(value: (final paths, final mimeType, null)):
+          await _share(paths, mimeType);
         case Err(failure: ExportCancelled()):
           state = const ExportState();
         case Err(:final failure):
@@ -65,11 +79,35 @@ class ExportController extends _$ExportController {
       }
     } finally {
       unawaited(watching.cancel());
-      await target.release(folder);
+      if (!holding) await target.release(folder);
     }
   }
 
-  Future<Result<(List<String>, String), ExportFailure>> _run(
+  Future<void> shareSmallest() async {
+    final held = _held;
+    if (held == null || state.phase != ExportPhase.overTarget) return;
+    _held = null;
+    try {
+      await _share(held.paths, held.mimeType);
+    } finally {
+      await ref.read(exportTargetProvider).release(held.folder);
+    }
+  }
+
+  Future<void> dropSmallest() async {
+    final held = _held;
+    _held = null;
+    state = const ExportState();
+    if (held != null) await ref.read(exportTargetProvider).release(held.folder);
+  }
+
+  Future<void> _share(List<String> paths, String mimeType) async {
+    state = state.copyWith(phase: ExportPhase.sharing);
+    await ref.read(exportTargetProvider).share(paths, mimeType: mimeType);
+    state = state.copyWith(phase: ExportPhase.done);
+  }
+
+  Future<Result<(List<String>, String, int?), ExportFailure>> _run(
     int ticket,
     String title,
     ExportRequest request,
@@ -77,16 +115,21 @@ class ExportController extends _$ExportController {
   ) async {
     final repository = ref.read(exportRepositoryProvider);
     switch (request) {
-      case PdfExport(:final paper):
+      case PdfExport(:final paper, :final targetBytes):
         final path = '$folder/${exportFileName(title, 'pdf')}';
         final result = await repository.exportPdf(
           ticket: ticket,
           documentId: documentId,
           paper: paper,
           destination: path,
+          targetBytes: targetBytes,
         );
         return switch (result) {
-          Ok() => Ok(([path], pdfMimeType)),
+          Ok(:final value) => Ok((
+            [path],
+            pdfMimeType,
+            value.overTarget ? value.byteSize : null,
+          )),
           Err(:final failure) => Err(failure),
         };
       case ImagesExport(:final format):
@@ -98,7 +141,7 @@ class ExportController extends _$ExportController {
           baseName: exportBaseName(title),
         );
         return switch (result) {
-          Ok(value: final paths) => Ok((paths, format.mimeType)),
+          Ok(value: final paths) => Ok((paths, format.mimeType, null)),
           Err(:final failure) => Err(failure),
         };
     }

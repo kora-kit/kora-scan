@@ -104,6 +104,7 @@ fn a_card_page_shows_the_front_above_the_back_on_paper() {
             document,
             "fit_image".into(),
             out.to_string_lossy().into_owned(),
+            None,
         )
         .unwrap();
     let pdf = Document::load(&out).unwrap();

@@ -99,6 +99,7 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String documentId,
     required String paper,
     required String destination,
+    BigInt? targetBytes,
   });
 
   Future<ScanCorners?> findOutline({

@@ -32,11 +32,12 @@ class BridgeExportRepository implements ExportRepository {
   }
 
   @override
-  Future<Result<int, ExportFailure>> exportPdf({
+  Future<Result<MadePdf, ExportFailure>> exportPdf({
     required int ticket,
     required String documentId,
     required ExportPaper paper,
     required String destination,
+    int? targetBytes,
   }) {
     return _guard(() async {
       final file = await (await _engine()).exportPdf(
@@ -44,8 +45,13 @@ class BridgeExportRepository implements ExportRepository {
         documentId: documentId,
         paper: paper.code,
         destination: destination,
+        targetBytes: targetBytes == null ? null : BigInt.from(targetBytes),
       );
-      return file.pageCount;
+      return (
+        pageCount: file.pageCount,
+        byteSize: file.byteSize.toInt(),
+        overTarget: file.overTarget,
+      );
     });
   }
 
@@ -75,6 +81,7 @@ class BridgeExportRepository implements ExportRepository {
       return Err(switch (failure.code) {
         'command.cancelled' => const ExportCancelled(),
         'scan.job.busy' => const ExportBusy(),
+        'scan.export.target_too_small' => const ExportTargetTooSmall(),
         'scan.document.not_found' => const ExportDocumentMissing(),
         'scan.image.not_found' ||
         'scan.image.damaged' ||

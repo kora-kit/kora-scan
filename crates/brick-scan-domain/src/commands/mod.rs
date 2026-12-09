@@ -3,6 +3,7 @@ mod archive_import;
 mod capture;
 mod card;
 mod combine;
+mod compress;
 mod context;
 mod document;
 mod export;

@@ -1102,6 +1102,60 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get exportCancel;
 
+  /// No description provided for @exportSizeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Size limit in MB (optional)'**
+  String get exportSizeLimit;
+
+  /// No description provided for @exportSizeLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example 2'**
+  String get exportSizeLimitHint;
+
+  /// No description provided for @exportSizeLimitUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a number of megabytes, or leave this empty.'**
+  String get exportSizeLimitUnreadable;
+
+  /// No description provided for @exportSizeLimitTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The smallest limit is 0.05 MB.'**
+  String get exportSizeLimitTooSmall;
+
+  /// No description provided for @exportOverTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the size limit'**
+  String get exportOverTargetTitle;
+
+  /// No description provided for @exportOverTargetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF could not be made smaller than {limit} MB and still be readable. The smallest file is {size} MB. Share it anyway?'**
+  String exportOverTargetMessage(double limit, double size);
+
+  /// No description provided for @exportOverTargetShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it'**
+  String get exportOverTargetShare;
+
+  /// No description provided for @exportOverTargetCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t share'**
+  String get exportOverTargetCancel;
+
+  /// No description provided for @exportFailureTargetTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'That size limit is too small for any readable PDF.'**
+  String get exportFailureTargetTooSmall;
+
   /// No description provided for @exportFailureCancelled.
   ///
   /// In en, this message translates to:

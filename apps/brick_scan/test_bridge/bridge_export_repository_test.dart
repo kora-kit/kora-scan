@@ -8,6 +8,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/data/bridge_export_repository.dart';
 import 'package:brick_scan/features/export/domain/export_failure.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_repository.dart';
 import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
 import 'package:brick_scan/src/rust/frb_generated.dart';
@@ -63,9 +64,39 @@ void main() {
       paper: ExportPaper.a4,
       destination: out,
     );
-    expect(result, isA<Ok<int, ExportFailure>>());
-    expect((result as Ok<int, ExportFailure>).value, 2);
+    final made = (result as Ok<MadePdf, ExportFailure>).value;
+    expect(made.pageCount, 2);
+    expect(made.byteSize, File(out).lengthSync());
+    expect(made.overTarget, isFalse);
     expect(String.fromCharCodes(File(out).readAsBytesSync().take(5)), '%PDF-');
+  });
+
+  test('a size limit is passed through and a useless one is refused', () async {
+    final out = '${directory.path}/small.pdf';
+    final refused = await exports.exportPdf(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      paper: ExportPaper.a4,
+      destination: out,
+      targetBytes: 1000,
+    );
+    expect(
+      refused,
+      isA<Err<MadePdf, ExportFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<ExportTargetTooSmall>(),
+      ),
+    );
+    final made = await exports.exportPdf(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      paper: ExportPaper.a4,
+      destination: out,
+      targetBytes: 20000000,
+    );
+    expect((made as Ok<MadePdf, ExportFailure>).value.overTarget, isFalse);
+    expect(File(out).lengthSync(), lessThanOrEqualTo(20000000));
   });
 
   test('image export writes one file per page in the folder', () async {
@@ -97,7 +128,7 @@ void main() {
     );
     expect(
       result,
-      isA<Err<int, ExportFailure>>().having(
+      isA<Err<MadePdf, ExportFailure>>().having(
         (e) => e.failure,
         'failure',
         isA<ExportCancelled>(),

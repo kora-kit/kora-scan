@@ -318,6 +318,21 @@
     }
   },
   "exportCancel": "Stop",
+  "exportSizeLimit": "Size limit in MB (optional)",
+  "exportSizeLimitHint": "For example 2",
+  "exportSizeLimitUnreadable": "Type a number of megabytes, or leave this empty.",
+  "exportSizeLimitTooSmall": "The smallest limit is 0.05 MB.",
+  "exportOverTargetTitle": "Over the size limit",
+  "exportOverTargetMessage": "The PDF could not be made smaller than {limit} MB and still be readable. The smallest file is {size} MB. Share it anyway?",
+  "@exportOverTargetMessage": {
+    "placeholders": {
+      "limit": {"type": "double", "format": "decimalPatternDigits", "optionalParameters": {"decimalDigits": 2}},
+      "size": {"type": "double", "format": "decimalPatternDigits", "optionalParameters": {"decimalDigits": 2}}
+    }
+  },
+  "exportOverTargetShare": "Share it",
+  "exportOverTargetCancel": "Don't share",
+  "exportFailureTargetTooSmall": "That size limit is too small for any readable PDF.",
   "exportFailureCancelled": "The export was stopped.",
   "exportFailureBusy": "This document is already being exported.",
   "exportFailureMissing": "This document no longer exists.",

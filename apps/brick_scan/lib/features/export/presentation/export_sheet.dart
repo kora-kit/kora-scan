@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
 import 'package:brick_scan/features/export/domain/export_request.dart';
+import 'package:brick_scan/features/export/domain/size_limit.dart';
 import 'package:brick_scan/features/export/presentation/export_choices.dart';
 import 'package:brick_scan/features/export/presentation/export_controller.dart';
 import 'package:brick_scan/features/export/presentation/export_failure_text.dart';
@@ -29,15 +32,41 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   ExportKind _kind = ExportKind.pdf;
   ExportPaper? _paper;
   ImageFileFormat _format = ImageFileFormat.jpeg;
+  SizeLimit _limit = const NoSizeLimit();
 
   ExportPaper get _chosenPaper =>
       _paper ??
       ExportPaper.defaultFor(Localizations.localeOf(context).countryCode);
 
   ExportRequest get _request => switch (_kind) {
-    ExportKind.pdf => PdfExport(_chosenPaper),
+    ExportKind.pdf => PdfExport(
+      _chosenPaper,
+      targetBytes: switch (_limit) {
+        SizeLimitBytes(:final bytes) => bytes,
+        _ => null,
+      },
+    ),
     ExportKind.images => ImagesExport(_format),
   };
+
+  Future<void> _offerSmallest(ExportState export) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(
+      exportControllerProvider(widget.document.id).notifier,
+    );
+    final keep = await BrickConfirmSheet.show(
+      context: context,
+      title: l10n.exportOverTargetTitle,
+      message: l10n.exportOverTargetMessage(
+        (export.targetBytes ?? 0) / bytesPerMegabyte,
+        (export.smallestBytes ?? 0) / bytesPerMegabyte,
+      ),
+      confirmLabel: l10n.exportOverTargetShare,
+      cancelLabel: l10n.exportOverTargetCancel,
+      destructive: false,
+    );
+    await (keep ? controller.shareSmallest() : controller.dropSmallest());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +74,10 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
     final provider = exportControllerProvider(widget.document.id);
     ref.listen(provider, (previous, next) {
       if (next.phase == ExportPhase.done) Navigator.of(context).pop();
+      if (next.phase == ExportPhase.overTarget &&
+          previous?.phase != ExportPhase.overTarget) {
+        unawaited(_offerSmallest(next));
+      }
     });
     final export = ref.watch(provider);
     final controller = ref.read(provider.notifier);
@@ -75,16 +108,26 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
             onKind: (kind) => setState(() => _kind = kind),
             onPaper: (paper) => setState(() => _paper = paper),
             onFormat: (format) => setState(() => _format = format),
+            onLimit: (text) => setState(() => _limit = SizeLimit.parse(text)),
+            limitError: switch (_limit) {
+              UnreadableSizeLimit() => l10n.exportSizeLimitUnreadable,
+              TooSmallSizeLimit() => l10n.exportSizeLimitTooSmall,
+              NoSizeLimit() || SizeLimitBytes() => null,
+            },
           ),
           SizedBox(height: spacing.lg),
           BrickButton(
             label: l10n.exportAction,
             icon: Icons.ios_share,
             expand: true,
-            onPressed: () => controller.export(
-              title: widget.document.title,
-              request: _request,
-            ),
+            onPressed: switch ((_kind, _limit)) {
+              (ExportKind.pdf, UnreadableSizeLimit() || TooSmallSizeLimit()) =>
+                null,
+              _ => () => controller.export(
+                title: widget.document.title,
+                request: _request,
+              ),
+            },
           ),
         ],
       ],

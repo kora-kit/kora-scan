@@ -4,3 +4,4 @@ mod assemble;
 mod fixtures;
 mod inspect;
 mod render;
+mod shrink;

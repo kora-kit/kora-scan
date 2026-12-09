@@ -311,6 +311,7 @@ pub struct ScanExportedFile {
     pub path: String,
     pub page_count: u32,
     pub byte_size: u64,
+    pub over_target: bool,
 }
 
 impl From<ExportedFile> for ScanExportedFile {
@@ -319,6 +320,7 @@ impl From<ExportedFile> for ScanExportedFile {
             path: file.path,
             page_count: file.page_count,
             byte_size: file.byte_size,
+            over_target: file.over_target,
         }
     }
 }
