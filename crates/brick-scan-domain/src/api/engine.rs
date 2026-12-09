@@ -7,7 +7,8 @@ use flutter_rust_bridge::frb;
 
 use crate::api::types::{
     ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
-    ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanSplitPart, look_from_code,
+    ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanPlacement,
+    ScanSignature, ScanSplitPart, look_from_code,
 };
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
@@ -16,6 +17,7 @@ use crate::commands::{
     RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetUnlock, SplitDocument,
     SweepFiles, register,
 };
+use crate::commands::{DeleteSignature, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
@@ -299,6 +301,52 @@ impl ScanEngine {
                 job,
             })
             .map(|documents| documents.into_iter().map(ScanDocument::from).collect())
+        })
+    }
+
+    pub fn save_signature(
+        &self,
+        strokes: Vec<Vec<ScanInkPoint>>,
+        stroke_width: f32,
+    ) -> Result<ScanSignature, ScanFailure> {
+        let strokes = strokes
+            .into_iter()
+            .map(|stroke| stroke.into_iter().map(Into::into).collect())
+            .collect();
+        Ok(self.outcome(SaveSignature { strokes, stroke_width })?.into())
+    }
+
+    pub fn list_signatures(&self) -> Result<Vec<ScanSignature>, ScanFailure> {
+        Ok(self
+            .outcome(ListSignatures)?
+            .into_iter()
+            .map(ScanSignature::from)
+            .collect())
+    }
+
+    pub fn delete_signature(&self, id: String) -> Result<(), ScanFailure> {
+        self.outcome(DeleteSignature { id })
+    }
+
+    pub fn render_signature(&self, id: String) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(RenderSignature { id })
+    }
+
+    pub fn place_signatures(
+        &self,
+        ticket: u64,
+        document_id: String,
+        placements: Vec<ScanPlacement>,
+        title: String,
+    ) -> Result<ScanDocument, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(PlaceSignatures {
+                document_id,
+                placements: placements.into_iter().map(Into::into).collect(),
+                title,
+                job,
+            })
+            .map(ScanDocument::from)
         })
     }
 

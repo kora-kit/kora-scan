@@ -61,6 +61,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String pageId,
   });
 
+  Future<void> deleteSignature({required String id});
+
   Future<ScanCorners?> detectEdges({required String pageId});
 
   Future<void> discardCaptures({required List<String> fileIds});
@@ -89,6 +91,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<ScanFolder>> listFolders();
 
+  Future<List<ScanSignature>> listSignatures();
+
   Future<ScanDocument> mergeDocuments({
     required BigInt ticket,
     required List<String> documentIds,
@@ -115,6 +119,13 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<ScanPendingCapture>> pendingCaptures();
 
+  Future<ScanDocument> placeSignatures({
+    required BigInt ticket,
+    required String documentId,
+    required List<ScanPlacement> placements,
+    required String title,
+  });
+
   Future<Uint8List> previewCapture({
     required String fileId,
     required int maxSide,
@@ -134,6 +145,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<Uint8List> renderPage({required String pageId, required int maxSide});
 
+  Future<Uint8List> renderSignature({required String id});
+
   Future<List<ScanPage>> reorderPages({
     required String documentId,
     required List<String> pageIds,
@@ -142,6 +155,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanPage> rotatePage({
     required String pageId,
     required int quarterTurns,
+  });
+
+  Future<ScanSignature> saveSignature({
+    required List<List<ScanInkPoint>> strokes,
+    required double strokeWidth,
   });
 
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});

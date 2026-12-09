@@ -59,6 +59,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanJobProgress dco_decode_box_autoadd_scan_job_progress(dynamic raw);
 
   @protected
+  double dco_decode_f_32(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
 
   @protected
@@ -66,6 +69,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<List<ScanInkPoint>> dco_decode_list_list_scan_ink_point(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -80,6 +86,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanFolder> dco_decode_list_scan_folder(dynamic raw);
 
   @protected
+  List<ScanInkPoint> dco_decode_list_scan_ink_point(dynamic raw);
+
+  @protected
   List<ScanNewPage> dco_decode_list_scan_new_page(dynamic raw);
 
   @protected
@@ -90,6 +99,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanPendingCapture> dco_decode_list_scan_pending_capture(dynamic raw);
+
+  @protected
+  List<ScanPlacement> dco_decode_list_scan_placement(dynamic raw);
+
+  @protected
+  List<ScanSignature> dco_decode_list_scan_signature(dynamic raw);
 
   @protected
   List<ScanSplitPart> dco_decode_list_scan_split_part(dynamic raw);
@@ -128,6 +143,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanImportedImage dco_decode_scan_imported_image(dynamic raw);
 
   @protected
+  ScanInkPoint dco_decode_scan_ink_point(dynamic raw);
+
+  @protected
   ScanJobProgress dco_decode_scan_job_progress(dynamic raw);
 
   @protected
@@ -141,6 +159,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPendingCapture dco_decode_scan_pending_capture(dynamic raw);
+
+  @protected
+  ScanPlacement dco_decode_scan_placement(dynamic raw);
+
+  @protected
+  ScanSignature dco_decode_scan_signature(dynamic raw);
 
   @protected
   ScanSplitPart dco_decode_scan_split_part(dynamic raw);
@@ -193,6 +217,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  double sse_decode_f_32(SseDeserializer deserializer);
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
@@ -200,6 +227,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<List<ScanInkPoint>> sse_decode_list_list_scan_ink_point(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -216,6 +248,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanFolder> sse_decode_list_scan_folder(SseDeserializer deserializer);
 
   @protected
+  List<ScanInkPoint> sse_decode_list_scan_ink_point(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanNewPage> sse_decode_list_scan_new_page(SseDeserializer deserializer);
 
   @protected
@@ -228,6 +265,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanPendingCapture> sse_decode_list_scan_pending_capture(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ScanPlacement> sse_decode_list_scan_placement(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ScanSignature> sse_decode_list_scan_signature(
     SseDeserializer deserializer,
   );
 
@@ -278,6 +325,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ScanInkPoint sse_decode_scan_ink_point(SseDeserializer deserializer);
+
+  @protected
   ScanJobProgress sse_decode_scan_job_progress(SseDeserializer deserializer);
 
   @protected
@@ -293,6 +343,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPendingCapture sse_decode_scan_pending_capture(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanPlacement sse_decode_scan_placement(SseDeserializer deserializer);
+
+  @protected
+  ScanSignature sse_decode_scan_signature(SseDeserializer deserializer);
 
   @protected
   ScanSplitPart sse_decode_scan_split_part(SseDeserializer deserializer);
@@ -355,6 +411,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_f_32(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
@@ -362,6 +421,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_list_scan_ink_point(
+    List<List<ScanInkPoint>> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
@@ -385,6 +450,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_ink_point(
+    List<ScanInkPoint> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_new_page(
     List<ScanNewPage> self,
     SseSerializer serializer,
@@ -402,6 +473,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_scan_pending_capture(
     List<ScanPendingCapture> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_placement(
+    List<ScanPlacement> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_signature(
+    List<ScanSignature> self,
     SseSerializer serializer,
   );
 
@@ -460,6 +543,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_scan_ink_point(ScanInkPoint self, SseSerializer serializer);
+
+  @protected
   void sse_encode_scan_job_progress(
     ScanJobProgress self,
     SseSerializer serializer,
@@ -479,6 +565,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanPendingCapture self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_placement(ScanPlacement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_signature(ScanSignature self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_split_part(ScanSplitPart self, SseSerializer serializer);

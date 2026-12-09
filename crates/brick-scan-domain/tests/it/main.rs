@@ -5,6 +5,7 @@ mod combine;
 mod documents;
 mod export;
 mod pages;
+mod signatures;
 
 use brick_scan_domain::api::engine::ScanEngine;
 use brick_scan_domain::{MAX_FOLDER_NAME_CHARS, SCAN_SCHEMA};

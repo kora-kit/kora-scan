@@ -57,9 +57,9 @@ struct Planned {
     pages: Vec<Page>,
 }
 
-struct Built {
-    document: Document,
-    pages: Vec<(NewPage, (u32, u32))>,
+pub(super) struct Built {
+    pub(super) document: Document,
+    pub(super) pages: Vec<(NewPage, (u32, u32))>,
 }
 
 pub(super) fn set_unlock(context: &ScanContext, command: SetUnlock) -> Result<(), CommandError> {
@@ -215,7 +215,7 @@ fn copy_all<C: Command>(
     Ok(Ok(built))
 }
 
-fn copy_original<C: Command>(
+pub(super) fn copy_original<C: Command>(
     context: &ScanContext,
     page_id: &str,
     copied: &mut Vec<String>,
@@ -251,7 +251,7 @@ fn original_of(connection: &Connection, page_id: &str) -> Result<Option<(String,
     Ok(rows.next().transpose()?)
 }
 
-fn store_all<C: Command>(context: &ScanContext, built: &[Built]) -> Result<Outcome<()>, CommandError> {
+pub(super) fn store_all<C: Command>(context: &ScanContext, built: &[Built]) -> Result<Outcome<()>, CommandError> {
     context.store.command::<C, _>(|store| {
         store.transaction(|tx| {
             for item in built {

@@ -23,6 +23,11 @@ pub enum Refusal {
     NeedsUnlock,
     TooFewDocuments,
     InvalidRange,
+    EmptyDrawing,
+    InvalidDrawing,
+    SignatureNotFound,
+    SignatureOutOfBounds,
+    NoPlacements,
 }
 
 impl Refusal {
@@ -50,6 +55,11 @@ impl Refusal {
             Self::NeedsUnlock => "scan.unlock.needed",
             Self::TooFewDocuments => "scan.pdf.too_few_documents",
             Self::InvalidRange => "scan.pdf.invalid_range",
+            Self::EmptyDrawing => "scan.signature.empty",
+            Self::InvalidDrawing => "scan.signature.invalid_drawing",
+            Self::SignatureNotFound => "scan.signature.not_found",
+            Self::SignatureOutOfBounds => "scan.signature.out_of_bounds",
+            Self::NoPlacements => "scan.signature.no_placements",
         }
     }
 }

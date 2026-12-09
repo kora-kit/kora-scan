@@ -24,5 +24,9 @@ pub use commands::{
     ScanContext, SweepFiles, register,
 };
 pub use commands::{DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook};
+pub use commands::{
+    DeleteSignature, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures, Placement, RenderSignature,
+    SaveSignature, Signature,
+};
 pub use commands::{MergeDocuments, SetUnlock, SplitDocument, SplitPart};
 pub use schema::SCAN_SCHEMA;

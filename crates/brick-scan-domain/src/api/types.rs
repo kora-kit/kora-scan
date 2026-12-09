@@ -1,9 +1,9 @@
 use brick_engine::EngineError;
-use brick_scan_imaging::{Look, Point, Quad};
+use brick_scan_imaging::{InkPoint, Look, Point, Quad};
 
 use crate::commands::{
     Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportedImage, NewPage, Page, PendingCapture,
-    Refusal, SplitPart,
+    Placement, Refusal, Signature, SplitPart,
 };
 use crate::ranges::PageRange;
 
@@ -290,6 +290,63 @@ impl From<ScanSplitPart> for SplitPart {
                 last: part.last,
             },
             title: part.title,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ScanInkPoint {
+    pub x: f32,
+    pub y: f32,
+    pub pressure: f32,
+}
+
+impl From<ScanInkPoint> for InkPoint {
+    fn from(point: ScanInkPoint) -> Self {
+        Self {
+            x: point.x,
+            y: point.y,
+            pressure: point.pressure,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanSignature {
+    pub id: String,
+    pub width: u32,
+    pub height: u32,
+    pub created_at: i64,
+}
+
+impl From<Signature> for ScanSignature {
+    fn from(signature: Signature) -> Self {
+        Self {
+            id: signature.id,
+            width: signature.width,
+            height: signature.height,
+            created_at: signature.created_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ScanPlacement {
+    pub page_id: String,
+    pub signature_id: String,
+    pub left: f64,
+    pub top: f64,
+    pub width: f64,
+}
+
+impl From<ScanPlacement> for Placement {
+    fn from(placement: ScanPlacement) -> Self {
+        Self {
+            page_id: placement.page_id,
+            signature_id: placement.signature_id,
+            left: placement.left,
+            top: placement.top,
+            width: placement.width,
         }
     }
 }

@@ -9,6 +9,7 @@ mod import;
 mod page;
 mod refusal;
 mod rows;
+mod signature;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -32,6 +33,10 @@ pub use page::{
     SetLook,
 };
 pub use refusal::{Outcome, Refusal};
+pub use signature::{
+    DeleteSignature, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures, Placement, RenderSignature,
+    SaveSignature, Signature,
+};
 
 pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), CommandError> {
     let c = context.clone();
@@ -78,6 +83,16 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: MergeDocuments| combine::merge_documents(&c, command))?;
     let c = context.clone();
     bus.register(move |command: SplitDocument| combine::split_document(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SaveSignature| signature::save_signature(&c, command))?;
+    let c = context.clone();
+    bus.register(move |_: ListSignatures| signature::list_signatures(&c))?;
+    let c = context.clone();
+    bus.register(move |command: DeleteSignature| signature::delete_signature(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RenderSignature| signature::render_signature(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: PlaceSignatures| signature::place_signatures(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ExportPdf| export::export_pdf(&c, command))?;
     let c = context.clone();

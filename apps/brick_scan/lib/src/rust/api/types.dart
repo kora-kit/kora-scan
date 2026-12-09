@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanCorners {
   final double topLeftX;
@@ -212,6 +212,30 @@ class ScanImportedImage {
           detected == other.detected;
 }
 
+class ScanInkPoint {
+  final double x;
+  final double y;
+  final double pressure;
+
+  const ScanInkPoint({
+    required this.x,
+    required this.y,
+    required this.pressure,
+  });
+
+  @override
+  int get hashCode => x.hashCode ^ y.hashCode ^ pressure.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanInkPoint &&
+          runtimeType == other.runtimeType &&
+          x == other.x &&
+          y == other.y &&
+          pressure == other.pressure;
+}
+
 class ScanJobProgress {
   final BigInt done;
   final BigInt total;
@@ -359,6 +383,69 @@ class ScanPendingCapture {
           height == other.height &&
           detected == other.detected &&
           capturedAt == other.capturedAt;
+}
+
+class ScanPlacement {
+  final String pageId;
+  final String signatureId;
+  final double left;
+  final double top;
+  final double width;
+
+  const ScanPlacement({
+    required this.pageId,
+    required this.signatureId,
+    required this.left,
+    required this.top,
+    required this.width,
+  });
+
+  @override
+  int get hashCode =>
+      pageId.hashCode ^
+      signatureId.hashCode ^
+      left.hashCode ^
+      top.hashCode ^
+      width.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanPlacement &&
+          runtimeType == other.runtimeType &&
+          pageId == other.pageId &&
+          signatureId == other.signatureId &&
+          left == other.left &&
+          top == other.top &&
+          width == other.width;
+}
+
+class ScanSignature {
+  final String id;
+  final int width;
+  final int height;
+  final PlatformInt64 createdAt;
+
+  const ScanSignature({
+    required this.id,
+    required this.width,
+    required this.height,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ width.hashCode ^ height.hashCode ^ createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanSignature &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          width == other.width &&
+          height == other.height &&
+          createdAt == other.createdAt;
 }
 
 class ScanSplitPart {
