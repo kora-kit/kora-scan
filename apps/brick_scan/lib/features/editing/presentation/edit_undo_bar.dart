@@ -9,9 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditUndoBar extends ConsumerStatefulWidget {
-  const new({required this.documentId, super.key});
+  const new({required this.documentId, this.failuresOnly = false, super.key});
 
   final String documentId;
+  final bool failuresOnly;
 
   @override
   ConsumerState<EditUndoBar> createState() => _EditUndoBarState();
@@ -47,7 +48,7 @@ class _EditUndoBarState extends ConsumerState<EditUndoBar> {
     final failure = history.failure;
     final message = failure != null
         ? l10n.documentFailure(failure)
-        : step != null && latest != null
+        : !widget.failuresOnly && step != null && latest != null
         ? l10n.editStep(step, latest.kind)
         : null;
     return AnimatedSwitcher(

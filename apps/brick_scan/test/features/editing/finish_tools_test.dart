@@ -32,7 +32,8 @@ void main() {
     final spread = (await detailOf(repository, id)).pages;
     expect(spread[1].brightness, greaterThan(0));
     expect(spread[0].brightness, spread[1].brightness);
-    await tapText(tester, l10n.editingUndo);
+    await tester.tap(find.byIcon(Icons.undo_rounded));
+    await tester.pumpAndSettle();
     expect(
       (await detailOf(repository, id)).pages.map((page) => page.brightness),
       everyElement(0),

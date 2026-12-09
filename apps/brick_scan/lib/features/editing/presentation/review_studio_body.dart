@@ -167,7 +167,7 @@ class _ReviewStudioBodyState extends ConsumerState<ReviewStudioBody> {
                   onOpen: _go,
                   onMove: (from, to) => unawaited(actions.move(from, to)),
                 ),
-              EditUndoBar(documentId: _documentId),
+              EditUndoBar(documentId: _documentId, failuresOnly: true),
               ReviewToolbar(
                 page: page,
                 trailing: widget.trailing,

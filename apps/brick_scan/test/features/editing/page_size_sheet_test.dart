@@ -3,6 +3,7 @@ import 'package:brick_scan/features/documents/data/memory_document_repository.da
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'editing_harness.dart';
 
@@ -25,7 +26,8 @@ void main() {
     expect(sized.map((p) => p.pageSize), [null, PageSize.a4]);
     await tester.tap(find.bySemanticsLabel(l10n.editingClose).last);
     await tester.pumpAndSettle();
-    await tapText(tester, l10n.editingUndo);
+    await tester.tap(find.byIcon(Icons.undo_rounded));
+    await tester.pumpAndSettle();
     final undone = (await detailOf(repository, id)).pages;
     expect(undone.map((p) => p.pageSize), [null, null]);
   });

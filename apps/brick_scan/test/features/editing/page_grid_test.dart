@@ -24,7 +24,8 @@ void main() {
     await tapText(tester, l10n.editingTurnRight);
     final turned = (await detailOf(repository, id)).pages;
     expect(turned.map((p) => p.quarterTurns), [1, 0, 1]);
-    await tapText(tester, l10n.editingUndo);
+    await tester.tap(find.byIcon(Icons.undo_rounded));
+    await tester.pumpAndSettle();
     final back = (await detailOf(repository, id)).pages;
     expect(back.map((p) => p.quarterTurns), [0, 0, 0]);
   });

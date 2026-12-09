@@ -70,4 +70,39 @@ void main() {
     expect(world.documents.documentById(b.id)?.pinnedAt, isNotNull);
     expect(find.text(l10n.libraryPinnedNotice(2)), findsOneWidget);
   });
+
+  testWidgets('a notice can be swiped away, leaves by itself after a while, '
+      'and changes nothing when it goes', (tester) async {
+    final world = LibraryWorld();
+    final a = await world.add('Lease');
+    final b = await world.add('Receipt');
+    await pumpLibrary(tester, world);
+    Future<void> pinBoth() async {
+      await tester.longPress(find.text('Lease'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Receipt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(l10n.libraryPinCount(2)).first);
+      await tester.pumpAndSettle();
+    }
+
+    await pinBoth();
+    final notice = find.text(l10n.libraryPinnedNotice(2));
+    expect(notice, findsOneWidget);
+    await tester.drag(notice, const Offset(600, 0));
+    await tester.pumpAndSettle();
+    expect(notice, findsNothing);
+    expect(world.documents.documentById(a.id)?.pinnedAt, isNotNull);
+    await tester.longPress(find.text('Lease'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Receipt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(l10n.libraryUnpinCount(2)).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.libraryUnpinnedNotice(2)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.libraryUnpinnedNotice(2)), findsNothing);
+    expect(world.documents.documentById(b.id)?.pinnedAt, isNull);
+  });
 }

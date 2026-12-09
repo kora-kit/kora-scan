@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/features/library/domain/library_failure.dart';
@@ -54,19 +56,31 @@ class LibraryBanners extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (notice != null) _NoticeBanner(notice: notice),
+        if (notice != null)
+          _Passing(
+            key: ValueKey(notice),
+            fades: notice is! NoticeFailed && notice is! NoticeFolderFailed,
+            onGone: ref.read(libraryNoticeBoardProvider.notifier).clear,
+            child: _NoticeBanner(notice: notice),
+          ),
         if (pending > 0) ...[
           SizedBox(height: spacing.xs),
-          _UnfinishedBanner(count: pending),
+          _Passing(
+            key: ValueKey(('unfinished', pending)),
+            child: _UnfinishedBanner(count: pending),
+          ),
         ],
         if (reading != null) ...[
           SizedBox(height: spacing.xs),
-          Semantics(
-            liveRegion: true,
-            child: BrickStatusBanner(
-              message: AppLocalizations.of(context)
-                  .libraryReading(reading.done, reading.total),
-              icon: Icons.text_snippet_outlined,
+          _Passing(
+            key: ValueKey(('reading', reading.total)),
+            child: Semantics(
+              liveRegion: true,
+              child: BrickStatusBanner(
+                message: AppLocalizations.of(context)
+                    .libraryReading(reading.done, reading.total),
+                icon: Icons.text_snippet_outlined,
+              ),
             ),
           ),
         ],
@@ -136,4 +150,49 @@ class _UnfinishedBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Passing extends StatefulWidget {
+  const new({required this.child, this.onGone, this.fades = false, super.key});
+
+  final Widget child;
+  final VoidCallback? onGone;
+  final bool fades;
+
+  @override
+  State<_Passing> createState() => _PassingState();
+}
+
+class _PassingState extends State<_Passing> {
+  Timer? _timer;
+  bool _gone = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    if (!widget.fades || MediaQuery.accessibleNavigationOf(context)) return;
+    _timer = Timer(context.brick.motion.celebrate * 6, _leave);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _leave() {
+    if (!mounted) return;
+    setState(() => _gone = true);
+    widget.onGone?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) => _gone
+      ? const SizedBox.shrink()
+      : Dismissible(
+          key: ValueKey(widget.key),
+          onDismissed: (_) => _leave(),
+          child: widget.child,
+        );
 }

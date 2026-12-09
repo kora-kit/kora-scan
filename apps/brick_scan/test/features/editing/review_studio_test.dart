@@ -9,21 +9,24 @@ import 'package:material_ui/material_ui.dart';
 import 'editing_harness.dart';
 
 void main() {
-  testWidgets('a turn made in the studio is undone from the undo bar', (
-    tester,
-  ) async {
-    final repository = MemoryDocumentRepository();
-    final id = await scanOf(repository, 2);
-    await pumpEditing(tester, repository, AppRoutes.reviewLocation(id));
-    await tapText(tester, l10n.editingTurnRight);
-    expect((await detailOf(repository, id)).pages.last.quarterTurns, 1);
-    expect(find.text(l10n.editingKindRotate), findsOneWidget);
-    await tapText(tester, l10n.editingUndo);
-    expect((await detailOf(repository, id)).pages.last.quarterTurns, 0);
-    await tester.tap(find.byIcon(Icons.redo_rounded));
-    await tester.pumpAndSettle();
-    expect((await detailOf(repository, id)).pages.last.quarterTurns, 1);
-  });
+  testWidgets(
+    'a turn made in the studio shows no notice and is undone from the top',
+    (tester) async {
+      final repository = MemoryDocumentRepository();
+      final id = await scanOf(repository, 2);
+      await pumpEditing(tester, repository, AppRoutes.reviewLocation(id));
+      await tapText(tester, l10n.editingTurnRight);
+      expect((await detailOf(repository, id)).pages.last.quarterTurns, 1);
+      expect(find.text(l10n.editingKindRotate), findsNothing);
+      expect(find.text(l10n.editingUndo), findsNothing);
+      await tester.tap(find.byIcon(Icons.undo_rounded));
+      await tester.pumpAndSettle();
+      expect((await detailOf(repository, id)).pages.last.quarterTurns, 0);
+      await tester.tap(find.byIcon(Icons.redo_rounded));
+      await tester.pumpAndSettle();
+      expect((await detailOf(repository, id)).pages.last.quarterTurns, 1);
+    },
+  );
 
   testWidgets('a look used for every page is taken back by one undo', (
     tester,
@@ -45,7 +48,8 @@ void main() {
       for (final page in (await detailOf(repository, id)).pages) page.look,
     ];
     expect(looks, everyElement(PageLook.greyscale));
-    await tapText(tester, l10n.editingUndo);
+    await tester.tap(find.byIcon(Icons.undo_rounded));
+    await tester.pumpAndSettle();
     expect([
       for (final page in (await detailOf(repository, id)).pages) page.look,
     ], before);
@@ -65,7 +69,8 @@ void main() {
     await tapText(tester, l10n.editingMore);
     await tapText(tester, l10n.pageMoveLater);
     expect((await detailOf(repository, id)).pages[1].id, first);
-    await tapText(tester, l10n.editingUndo);
+    await tester.tap(find.byIcon(Icons.undo_rounded));
+    await tester.pumpAndSettle();
     expect((await detailOf(repository, id)).pages.first.id, first);
   });
 

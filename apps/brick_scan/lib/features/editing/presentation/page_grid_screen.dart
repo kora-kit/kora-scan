@@ -123,7 +123,7 @@ class _PageGridScreenState extends ConsumerState<PageGridScreen> {
                 ),
               ),
             ),
-            EditUndoBar(documentId: widget.documentId),
+            EditUndoBar(documentId: widget.documentId, failuresOnly: true),
             if (_selecting)
               SelectionBar(
                 actions: PageGridActions(
