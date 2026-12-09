@@ -192,6 +192,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageSizePassport => 'Passport page';
 
   @override
+  String get facingSplitAction => 'Split facing pages';
+
+  @override
+  String get facingSplitTitle => 'Split facing pages';
+
+  @override
+  String get facingSplitConfirm => 'Split into two pages';
+
+  @override
+  String get facingSplitLine => 'Split line';
+
+  @override
+  String facingSplitPosition(int percent) {
+    return '$percent% from the left';
+  }
+
+  @override
+  String get facingSplitLeftFirst => 'Left page first';
+
+  @override
+  String get facingSplitRightFirst => 'Right page first';
+
+  @override
+  String get facingSplitLoading => 'Loading the page';
+
+  @override
+  String get facingSplitNoPreview => 'The page could not be shown';
+
+  @override
   String get pageLookTitle => 'Choose a look';
 
   @override

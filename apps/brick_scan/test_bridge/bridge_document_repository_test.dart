@@ -78,7 +78,16 @@ void main() {
     expect(reordered.map((p) => p.id), [pages[1].id, pages[0].id]);
     final preview = _ok(await repository.renderPage(page, 256));
     expect(preview.take(2), [0xFF, 0xD8]);
-    expect(_ok(await repository.listDocuments(null)).single.pageCount, 2);
+    final split = _ok(
+      await repository.splitFacingPages(
+        pages[1].id,
+        splitAt: 0.5,
+        rightFirst: false,
+      ),
+    );
+    expect(split, hasLength(3));
+    expect(split.map((p) => p.id), isNot(contains(pages[1].id)));
+    expect(_ok(await repository.listDocuments(null)).single.pageCount, 3);
   });
 
   test('a file that is not an image is refused and nothing is kept', () async {

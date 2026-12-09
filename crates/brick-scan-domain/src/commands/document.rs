@@ -271,14 +271,15 @@ pub(super) fn insert_page(
     position: usize,
     page: &NewPage,
     (width, height): (u32, u32),
-) -> Result<(), StorageError> {
+) -> Result<String, StorageError> {
+    let id = Uuid::now_v7().to_string();
     let [a, b, c, d, e, f, g, h] = corner_values(page.corners);
     connection.execute(
         "INSERT INTO scan_pages (id, document_id, position, original_file_id, width, height, \
          top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
          look, quarter_turns, page_size) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17);",
         params![
-            Uuid::now_v7().to_string(),
+            id,
             document_id,
             i64::try_from(position).unwrap_or(i64::MAX),
             page.file_id,
@@ -301,7 +302,7 @@ pub(super) fn insert_page(
         "UPDATE scan_files SET state = 'complete' WHERE id = ?1;",
         params![page.file_id],
     )?;
-    Ok(())
+    Ok(id)
 }
 
 pub(super) fn list_documents(

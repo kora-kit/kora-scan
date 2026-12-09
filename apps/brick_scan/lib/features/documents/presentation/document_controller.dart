@@ -64,6 +64,17 @@ class DocumentController extends _$DocumentController {
     }
   }
 
+  Future<DocumentFailure?> splitFacingPages(
+    String pageId, {
+    required double splitAt,
+    required bool rightFirst,
+  }) => _apply(
+    ref
+        .read(documentRepositoryProvider)
+        .splitFacingPages(pageId, splitAt: splitAt, rightFirst: rightFirst),
+    notify: false,
+  );
+
   Future<void> rotate(String pageId) =>
       _apply(ref.read(documentRepositoryProvider).rotatePage(pageId));
 

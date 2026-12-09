@@ -39,6 +39,12 @@ abstract interface class DocumentRepository {
     PageSize? size,
   );
 
+  Future<Result<List<ScanPage>, DocumentFailure>> splitFacingPages(
+    String pageId, {
+    required double splitAt,
+    required bool rightFirst,
+  });
+
   Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId);
 
   Future<Result<List<ScanPage>, DocumentFailure>> reorderPages(

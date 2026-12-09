@@ -18,7 +18,7 @@ use crate::commands::{
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
     MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder,
     RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetPageSize, SplitDocument,
-    SweepFiles, register,
+    SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
@@ -152,6 +152,20 @@ impl ScanEngine {
     pub fn set_page_size(&self, page_id: String, size: Option<String>) -> Result<ScanPage, ScanFailure> {
         let size = size.as_deref().map(size_from_code).transpose()?;
         Ok(self.outcome(SetPageSize { page_id, size })?.into())
+    }
+
+    pub fn split_facing_pages(
+        &self,
+        page_id: String,
+        split_at: f64,
+        right_first: bool,
+    ) -> Result<Vec<ScanPage>, ScanFailure> {
+        let pages = self.outcome(SplitFacingPages {
+            page_id,
+            split_at,
+            right_first,
+        })?;
+        Ok(pages.into_iter().map(ScanPage::from).collect())
     }
 
     pub fn rotate_page(&self, page_id: String, quarter_turns: u8) -> Result<ScanPage, ScanFailure> {

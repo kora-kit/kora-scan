@@ -208,5 +208,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required List<ScanSplitPart> parts,
   });
 
+  Future<List<ScanPage>> splitFacingPages({
+    required String pageId,
+    required double splitAt,
+    required bool rightFirst,
+  });
+
   ScanJobProgress? ticketProgress({required BigInt ticket});
 }

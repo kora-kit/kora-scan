@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _PageAction { corners, look, size, rotate, earlier, later, delete }
+enum _PageAction { corners, look, size, split, rotate, earlier, later, delete }
 
 enum _SizeScope { page, everyPage }
 
@@ -48,6 +48,11 @@ Future<void> showPageActions(
           value: _PageAction.size,
           label: l10n.pageSizeAction(l10n.pageSize(page.pageSize)),
           icon: Icons.aspect_ratio,
+        ),
+        BrickSheetAction(
+          value: _PageAction.split,
+          label: l10n.facingSplitAction,
+          icon: Icons.vertical_split_outlined,
         ),
       ],
       BrickSheetAction(
@@ -95,6 +100,8 @@ Future<void> showPageActions(
         choice.size,
         everyPage: scope == _SizeScope.everyPage,
       );
+    case _PageAction.split:
+      await context.push(AppRoutes.facingSplitPath(documentId, page.id));
     case _PageAction.rotate:
       await controller.rotate(page.id);
     case _PageAction.earlier:

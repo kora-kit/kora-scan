@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/data/memory_document_repository.da
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
+import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
 import 'package:brick_scan/features/pdf_import/data/pdf_import_providers.dart';
@@ -59,6 +60,13 @@ Future<void> pumpAt(
         path: AppRoutes.document,
         builder: (context, state) => DocumentScreen(
           documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.facingSplit,
+        builder: (context, state) => FacingSplitScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
         ),
       ),
       GoRoute(

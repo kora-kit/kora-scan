@@ -382,6 +382,60 @@ abstract class AppLocalizations {
   /// **'Passport page'**
   String get pageSizePassport;
 
+  /// No description provided for @facingSplitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Split facing pages'**
+  String get facingSplitAction;
+
+  /// No description provided for @facingSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split facing pages'**
+  String get facingSplitTitle;
+
+  /// No description provided for @facingSplitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Split into two pages'**
+  String get facingSplitConfirm;
+
+  /// No description provided for @facingSplitLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Split line'**
+  String get facingSplitLine;
+
+  /// No description provided for @facingSplitPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% from the left'**
+  String facingSplitPosition(int percent);
+
+  /// No description provided for @facingSplitLeftFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Left page first'**
+  String get facingSplitLeftFirst;
+
+  /// No description provided for @facingSplitRightFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Right page first'**
+  String get facingSplitRightFirst;
+
+  /// No description provided for @facingSplitLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the page'**
+  String get facingSplitLoading;
+
+  /// No description provided for @facingSplitNoPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be shown'**
+  String get facingSplitNoPreview;
+
   /// No description provided for @pageLookTitle.
   ///
   /// In en, this message translates to:

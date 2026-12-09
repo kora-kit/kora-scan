@@ -224,3 +224,101 @@ fn a_size_preset_reshapes_the_page_and_can_be_taken_back() {
         "scan.page.unknown_size"
     );
 }
+
+fn two_tone(engine: &ScanEngine, dir: &tempfile::TempDir, across: bool) -> ScanDocumentDetail {
+    let image = image::RgbImage::from_fn(200, 160, |x, y| {
+        let first = if across { x < 100 } else { y < 80 };
+        image::Rgb(if first { [200, 30, 30] } else { [30, 30, 200] })
+    });
+    let path = dir.path().join(format!("tone-{across}.png"));
+    image.save(&path).unwrap();
+    let imported = engine.import_image(path.to_string_lossy().into_owned()).unwrap();
+    let page = brick_scan_domain::api::types::ScanNewPage {
+        file_id: imported.file_id,
+        corners: None,
+        look: "original".into(),
+        quarter_turns: 0,
+    };
+    let document = engine.create_document(None, "Book".into(), vec![page]).unwrap();
+    engine.get_document(document.id).unwrap()
+}
+
+fn tone(engine: &ScanEngine, page: &str) -> &'static str {
+    let image = decode(&engine.render_page(page.into(), 400).unwrap()).unwrap();
+    let (mut red, mut blue) = (0_u64, 0_u64);
+    for p in image.pixels() {
+        if p.0[0] > p.0[2] {
+            red += 1;
+        } else {
+            blue += 1;
+        }
+    }
+    if red > 9 * blue {
+        "red"
+    } else if blue > 9 * red {
+        "blue"
+    } else {
+        "mixed"
+    }
+}
+
+#[test]
+fn splitting_facing_pages_puts_both_halves_in_place_in_reading_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let book = two_tone(&engine, &dir, true);
+    let id = book.document.id.clone();
+    let halves = engine.split_facing_pages(book.pages[0].id.clone(), 0.5, false).unwrap();
+    assert_eq!(halves.len(), 2);
+    assert_eq!(
+        halves.iter().map(|p| tone(&engine, &p.id)).collect::<Vec<_>>(),
+        ["red", "blue"]
+    );
+    assert_eq!(engine.list_documents(None).unwrap()[0].page_count, 2);
+    let right_first = engine.split_facing_pages(halves[0].id.clone(), 0.5, true).unwrap();
+    assert_eq!(right_first.len(), 3);
+    assert_eq!(right_first[2].id, halves[1].id);
+    assert_eq!(engine.get_document(id).unwrap().pages.len(), 3);
+}
+
+#[test]
+fn a_turned_page_splits_along_its_shown_width() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let book = two_tone(&engine, &dir, false);
+    let page = book.pages[0].id.clone();
+    engine.rotate_page(page.clone(), 1).unwrap();
+    let halves = engine.split_facing_pages(page, 0.5, false).unwrap();
+    assert_eq!(
+        halves.iter().map(|p| tone(&engine, &p.id)).collect::<Vec<_>>(),
+        ["blue", "red"]
+    );
+    assert!(halves.iter().all(|p| p.quarter_turns == 1));
+}
+
+#[test]
+fn deleting_one_half_keeps_the_other_halfs_capture() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let book = two_tone(&engine, &dir, true);
+    let id = book.document.id.clone();
+    let halves = engine.split_facing_pages(book.pages[0].id.clone(), 0.5, false).unwrap();
+    engine.delete_page(id, halves[0].id.clone()).unwrap();
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    assert_eq!(tone(&engine, &halves[1].id), "blue");
+}
+
+#[test]
+fn splitting_refuses_a_line_at_the_edge() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let book = two_tone(&engine, &dir, true);
+    for at in [0.0, 0.99, f64::NAN] {
+        assert_eq!(
+            failure_code(engine.split_facing_pages(book.pages[0].id.clone(), at, false)),
+            "scan.page.invalid_corners"
+        );
+    }
+    assert_eq!(engine.get_document(book.document.id.clone()).unwrap().pages.len(), 1);
+}

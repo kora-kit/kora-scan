@@ -3,10 +3,12 @@ use std::collections::HashSet;
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Look, PageSize, Quad, RgbImage, decode, detect_page, encode_jpeg, fit_within, render_page};
+use brick_scan_imaging::{
+    Look, PageSize, Point, Quad, RgbImage, decode, detect_page, encode_jpeg, fit_within, render_page,
+};
 
 use super::context::ScanContext;
-use super::document::{Page, read_pages};
+use super::document::{MAX_PAGES, NewPage, Page, insert_page, read_pages};
 use super::files::remove_files;
 use super::now;
 use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
@@ -45,6 +47,19 @@ impl Command for SetPageSize {
     const NAME: &'static str = "scan.page.set_size";
     type Output = Outcome<Page>;
 }
+
+pub struct SplitFacingPages {
+    pub page_id: String,
+    pub split_at: f64,
+    pub right_first: bool,
+}
+
+impl Command for SplitFacingPages {
+    const NAME: &'static str = "scan.page.split_facing";
+    type Output = Outcome<Vec<Page>>;
+}
+
+pub const MIN_SPLIT_AT: f64 = 0.05;
 
 pub struct RotatePage {
     pub page_id: String,
@@ -299,9 +314,7 @@ pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<
                 .flatten()
                 .collect::<Vec<_>>();
             tx.execute("DELETE FROM scan_pages WHERE id = ?1;", params![command.page_id])?;
-            for id in &files {
-                tx.execute("UPDATE scan_files SET state = 'orphaned' WHERE id = ?1;", params![id])?;
-            }
+            let files = orphan_unused(tx, files)?;
             let order: Vec<String> = pages
                 .into_iter()
                 .map(|p| p.id)
@@ -396,4 +409,109 @@ pub(super) fn render_original(
 
 pub(super) fn detect_edges(context: &ScanContext, command: DetectEdges) -> Result<Outcome<Option<Quad>>, CommandError> {
     Ok(load_original::<DetectEdges>(context, &command.page_id)?.map(|(_, original)| detect_page(&original)))
+}
+
+fn orphan_unused(connection: &Connection, files: Vec<String>) -> Result<Vec<String>, StorageError> {
+    let mut orphaned = Vec::with_capacity(files.len());
+    for id in files {
+        let changed = connection.execute(
+            "UPDATE scan_files SET state = 'orphaned' WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM scan_pages \
+             WHERE original_file_id = ?1 OR rendered_file_id = ?1 OR thumbnail_file_id = ?1);",
+            params![id],
+        )?;
+        if changed > 0 {
+            orphaned.push(id);
+        }
+    }
+    Ok(orphaned)
+}
+
+pub(super) fn split_facing_pages(
+    context: &ScanContext,
+    command: SplitFacingPages,
+) -> Result<Outcome<Vec<Page>>, CommandError> {
+    if !command.split_at.is_finite() || !(MIN_SPLIT_AT..=1.0 - MIN_SPLIT_AT).contains(&command.split_at) {
+        return Ok(Err(Refusal::InvalidCorners));
+    }
+    context.store.command::<SplitFacingPages, _>(|store| {
+        store.transaction(|tx| {
+            let Some(stored) = read_page(tx, &command.page_id)? else {
+                return Ok(Err(Refusal::PageNotFound));
+            };
+            let page = stored.page;
+            let Some((file_id, _)) = stored.original else {
+                return Ok(Err(Refusal::ImportedPdfPage));
+            };
+            let pages = read_pages(tx, &stored.document_id)?;
+            if pages.len() >= MAX_PAGES {
+                return Ok(Err(Refusal::TooManyPages));
+            }
+            let quad = page
+                .corners
+                .unwrap_or_else(|| Quad::full_image(page.width, page.height));
+            let halves = facing_halves(&quad, page.quarter_turns, command.split_at);
+            if halves
+                .iter()
+                .any(|half| half.validate(page.width, page.height).is_err())
+            {
+                return Ok(Err(Refusal::InvalidCorners));
+            }
+            let end = pages.len();
+            let mut made = Vec::with_capacity(2);
+            for (offset, half) in halves.into_iter().enumerate() {
+                let new = NewPage {
+                    file_id: file_id.clone(),
+                    corners: Some(half),
+                    look: page.look,
+                    quarter_turns: page.quarter_turns,
+                    page_size: page.page_size,
+                };
+                made.push(insert_page(
+                    tx,
+                    &stored.document_id,
+                    end + offset,
+                    &new,
+                    (page.width, page.height),
+                )?);
+            }
+            if command.right_first {
+                made.reverse();
+            }
+            tx.execute("DELETE FROM scan_pages WHERE id = ?1;", params![page.id])?;
+            let order: Vec<String> = pages
+                .iter()
+                .flat_map(|p| {
+                    if p.id == page.id {
+                        made.clone()
+                    } else {
+                        vec![p.id.clone()]
+                    }
+                })
+                .collect();
+            place_pages(tx, &stored.document_id, &order)?;
+            tx.execute(
+                "UPDATE scan_documents SET page_count = ?2 WHERE id = ?1;",
+                params![stored.document_id, i64::try_from(order.len()).unwrap_or(i64::MAX)],
+            )?;
+            Ok(Ok(read_pages(tx, &stored.document_id)?))
+        })
+    })
+}
+
+fn facing_halves(quad: &Quad, quarter_turns: u8, split_at: f64) -> [Quad; 2] {
+    let turns = usize::from(quarter_turns % 4);
+    let original = quad.corners();
+    let shown: [Point; 4] = std::array::from_fn(|i| original[(i + 4 - turns) % 4]);
+    let [top_left, top_right, bottom_right, bottom_left] = shown;
+    let along =
+        |from: Point, to: Point| Point::new(from.x + (to.x - from.x) * split_at, from.y + (to.y - from.y) * split_at);
+    let (top, bottom) = (along(top_left, top_right), along(bottom_left, bottom_right));
+    let unturn = |corners: [Point; 4]| {
+        let [a, b, c, d]: [Point; 4] = std::array::from_fn(|j| corners[(j + turns) % 4]);
+        Quad::new(a, b, c, d)
+    };
+    [
+        unturn([top_left, top, bottom, bottom_left]),
+        unturn([top, top_right, bottom_right, bottom]),
+    ]
 }

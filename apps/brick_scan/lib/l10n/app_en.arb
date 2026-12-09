@@ -115,6 +115,22 @@
   "pageSizeLetter": "US Letter",
   "pageSizeIdCard": "ID card",
   "pageSizePassport": "Passport page",
+  "facingSplitAction": "Split facing pages",
+  "facingSplitTitle": "Split facing pages",
+  "facingSplitConfirm": "Split into two pages",
+  "facingSplitLine": "Split line",
+  "facingSplitPosition": "{percent}% from the left",
+  "@facingSplitPosition": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "facingSplitLeftFirst": "Left page first",
+  "facingSplitRightFirst": "Right page first",
+  "facingSplitLoading": "Loading the page",
+  "facingSplitNoPreview": "The page could not be shown",
   "pageLookTitle": "Choose a look",
   "pageRotate": "Rotate a quarter turn",
   "pageMoveEarlier": "Move earlier",

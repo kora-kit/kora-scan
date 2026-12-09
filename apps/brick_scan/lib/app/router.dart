@@ -1,6 +1,7 @@
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
+import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
@@ -19,6 +20,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const document = '/document/:$documentIdParameter';
   static const corners = '$document/page/:$pageIdParameter/corners';
+  static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const sign = '$document/sign';
   static const documentIdParameter = 'id';
   static const pageIdParameter = 'page';
@@ -43,6 +45,9 @@ abstract final class AppRoutes {
 
   static String cornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/corners';
+
+  static String facingSplitPath(String documentId, String pageId) =>
+      '${documentPath(documentId)}/page/$pageId/split';
 }
 
 @Riverpod(keepAlive: true)
@@ -83,6 +88,13 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.sign,
       builder: (context, state) => SignScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.facingSplit,
+      builder: (context, state) => FacingSplitScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
       ),
     ),
     GoRoute(

@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1160379380;
+  int get rustContentHash => -78540181;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -353,6 +353,13 @@ abstract class RustLibApi extends BaseApi {
     required BigInt ticket,
     required String documentId,
     required List<ScanSplitPart> parts,
+  });
+
+  Future<List<ScanPage>> crateApiEngineScanEngineSplitFacingPages({
+    required ScanEngine that,
+    required String pageId,
+    required double splitAt,
+    required bool rightFirst,
   });
 
   ScanJobProgress? crateApiEngineScanEngineTicketProgress({
@@ -2278,6 +2285,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<ScanPage>> crateApiEngineScanEngineSplitFacingPages({
+    required ScanEngine that,
+    required String pageId,
+    required double splitAt,
+    required bool rightFirst,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_f_64(splitAt, serializer);
+          sse_encode_bool(rightFirst, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 49,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineSplitFacingPagesConstMeta,
+        argValues: [that, pageId, splitAt, rightFirst],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineSplitFacingPagesConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_split_facing_pages",
+        argNames: ["that", "pageId", "splitAt", "rightFirst"],
+      );
+
+  @override
   ScanJobProgress? crateApiEngineScanEngineTicketProgress({
     required ScanEngine that,
     required BigInt ticket,
@@ -2291,7 +2340,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_64(ticket, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_scan_job_progress,
@@ -4559,6 +4608,17 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
     ticket: ticket,
     documentId: documentId,
     parts: parts,
+  );
+
+  Future<List<ScanPage>> splitFacingPages({
+    required String pageId,
+    required double splitAt,
+    required bool rightFirst,
+  }) => RustLib.instance.api.crateApiEngineScanEngineSplitFacingPages(
+    that: this,
+    pageId: pageId,
+    splitAt: splitAt,
+    rightFirst: rightFirst,
   );
 
   ScanJobProgress? ticketProgress({required BigInt ticket}) => RustLib

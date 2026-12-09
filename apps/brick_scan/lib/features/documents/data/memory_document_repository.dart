@@ -190,6 +190,34 @@ class MemoryDocumentRepository implements DocumentRepository {
   ) async => _changePage(pageId, (page) => page.copyWith(pageSize: size));
 
   @override
+  Future<Result<List<ScanPage>, DocumentFailure>> splitFacingPages(
+    String pageId, {
+    required double splitAt,
+    required bool rightFirst,
+  }) async {
+    for (final pages in _pages.values) {
+      final index = pages.indexWhere((page) => page.id == pageId);
+      if (index < 0) continue;
+      final page = pages[index];
+      if (page.fromPdf) return const Err(DocumentPdfPageFixed());
+      if (splitAt < 0.05 || splitAt > 0.95) {
+        return const Err(DocumentInvalidCorners());
+      }
+      pages
+        ..removeAt(index)
+        ..insertAll(index, [
+          page.copyWith(id: _id()),
+          page.copyWith(id: _id()),
+        ]);
+      for (final (position, item) in pages.indexed) {
+        pages[position] = item.copyWith(position: position);
+      }
+      return Ok(List.of(pages));
+    }
+    return const Err(DocumentPageNotFound());
+  }
+
+  @override
   Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId) async =>
       _changePage(
         pageId,

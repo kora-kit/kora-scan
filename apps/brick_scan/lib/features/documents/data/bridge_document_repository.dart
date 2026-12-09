@@ -120,6 +120,22 @@ class BridgeDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<Result<List<ScanPage>, DocumentFailure>> splitFacingPages(
+    String pageId, {
+    required double splitAt,
+    required bool rightFirst,
+  }) {
+    return _guard(() async {
+      final pages = await (await _engine()).splitFacingPages(
+        pageId: pageId,
+        splitAt: splitAt,
+        rightFirst: rightFirst,
+      );
+      return pages.map(_page).toList();
+    });
+  }
+
+  @override
   Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId) {
     return _guard(() async {
       return _page(
