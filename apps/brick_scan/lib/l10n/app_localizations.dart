@@ -8275,6 +8275,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show without look'**
   String get saveScanCompare;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem, suggest an idea or leave a review'**
+  String get feedbackRowHint;
+
+  /// No description provided for @feedbackLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent until you pick where it goes, and you see the whole message first.'**
+  String get feedbackLead;
+
+  /// No description provided for @feedbackKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of feedback'**
+  String get feedbackKindLabel;
+
+  /// No description provided for @feedbackKindProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get feedbackKindProblem;
+
+  /// No description provided for @feedbackKindIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get feedbackKindIdea;
+
+  /// No description provided for @feedbackKindReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get feedbackKindReview;
+
+  /// No description provided for @feedbackRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating, if you like'**
+  String get feedbackRatingLabel;
+
+  /// No description provided for @feedbackRatingValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} of {most}'**
+  String feedbackRatingValue(int rating, int most);
+
+  /// No description provided for @feedbackAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get feedbackAreaLabel;
+
+  /// No description provided for @feedbackAreaScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning'**
+  String get feedbackAreaScanning;
+
+  /// No description provided for @feedbackAreaIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card copy'**
+  String get feedbackAreaIdCard;
+
+  /// No description provided for @feedbackAreaEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing and looks'**
+  String get feedbackAreaEditing;
+
+  /// No description provided for @feedbackAreaSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get feedbackAreaSign;
+
+  /// No description provided for @feedbackAreaText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text recognition'**
+  String get feedbackAreaText;
+
+  /// No description provided for @feedbackAreaExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and share'**
+  String get feedbackAreaExport;
+
+  /// No description provided for @feedbackAreaLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library and folders'**
+  String get feedbackAreaLibrary;
+
+  /// No description provided for @feedbackAreaImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get feedbackAreaImport;
+
+  /// No description provided for @feedbackAreaTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get feedbackAreaTools;
+
+  /// No description provided for @feedbackAreaSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get feedbackAreaSettings;
+
+  /// No description provided for @feedbackAreaOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get feedbackAreaOther;
+
+  /// No description provided for @feedbackAreaMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what this is about.'**
+  String get feedbackAreaMissing;
+
+  /// No description provided for @feedbackDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get feedbackDescriptionLabel;
+
+  /// No description provided for @feedbackHintProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong, and what were you doing just before?'**
+  String get feedbackHintProblem;
+
+  /// No description provided for @feedbackHintIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like the app to do?'**
+  String get feedbackHintIdea;
+
+  /// No description provided for @feedbackHintReview.
+  ///
+  /// In en, this message translates to:
+  /// **'What works well for you, and what does not?'**
+  String get feedbackHintReview;
+
+  /// No description provided for @feedbackDescriptionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a few words so we know what you mean.'**
+  String get feedbackDescriptionMissing;
+
+  /// No description provided for @feedbackCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {most} characters'**
+  String feedbackCharacters(int used, int most);
+
+  /// No description provided for @feedbackExpectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What I expected, if you like'**
+  String get feedbackExpectedLabel;
+
+  /// No description provided for @feedbackExpectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What should have happened instead?'**
+  String get feedbackExpectedHint;
+
+  /// No description provided for @feedbackPicturesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get feedbackPicturesLabel;
+
+  /// No description provided for @feedbackPicturesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {most}. Open one to point at something.'**
+  String feedbackPicturesDetail(int most);
+
+  /// No description provided for @feedbackPicturesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {most}'**
+  String feedbackPicturesCount(int count, int most);
+
+  /// No description provided for @feedbackAddPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a picture'**
+  String get feedbackAddPicture;
+
+  /// No description provided for @feedbackPictureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture {number}'**
+  String feedbackPictureLabel(int number);
+
+  /// No description provided for @feedbackMarkPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark up picture {number}'**
+  String feedbackMarkPicture(int number);
+
+  /// No description provided for @feedbackRemovePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture {number}'**
+  String feedbackRemovePicture(int number);
+
+  /// No description provided for @feedbackDeviceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Device details'**
+  String get feedbackDeviceLabel;
+
+  /// No description provided for @feedbackDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Include device details'**
+  String get feedbackDeviceTitle;
+
+  /// No description provided for @feedbackDeviceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Only what you wrote is sent.'**
+  String get feedbackDeviceOff;
+
+  /// No description provided for @feedbackDeviceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On. Exactly the text below is added, nothing else.'**
+  String get feedbackDeviceOn;
+
+  /// No description provided for @feedbackMessageHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan feedback'**
+  String get feedbackMessageHeading;
+
+  /// No description provided for @feedbackMessageKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind: {kind}'**
+  String feedbackMessageKind(String kind);
+
+  /// No description provided for @feedbackMessageArea.
+  ///
+  /// In en, this message translates to:
+  /// **'About: {area}'**
+  String feedbackMessageArea(String area);
+
+  /// No description provided for @feedbackMessageRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating: {rating} of {most}'**
+  String feedbackMessageRating(int rating, int most);
+
+  /// No description provided for @feedbackMessageProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened:'**
+  String get feedbackMessageProblem;
+
+  /// No description provided for @feedbackMessageIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'The idea:'**
+  String get feedbackMessageIdea;
+
+  /// No description provided for @feedbackMessageReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The review:'**
+  String get feedbackMessageReview;
+
+  /// No description provided for @feedbackMessageExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'What I expected:'**
+  String get feedbackMessageExpected;
+
+  /// No description provided for @feedbackMessagePictures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 picture attached} other{{count} pictures attached}}'**
+  String feedbackMessagePictures(int count);
+
+  /// No description provided for @feedbackMessageDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device details:'**
+  String get feedbackMessageDevice;
+
+  /// No description provided for @feedbackDeviceApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App: {version} ({build})'**
+  String feedbackDeviceApp(String version, String build);
+
+  /// No description provided for @feedbackDeviceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System: {platform} {version}'**
+  String feedbackDeviceSystem(String platform, String version);
+
+  /// No description provided for @feedbackDeviceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language: {locale}'**
+  String feedbackDeviceLanguage(String locale);
+
+  /// No description provided for @feedbackDeviceTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size: {scale}x'**
+  String feedbackDeviceTextSize(String scale);
+
+  /// No description provided for @feedbackSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan feedback: {kind}'**
+  String feedbackSubject(String kind);
+
+  /// No description provided for @feedbackCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and send'**
+  String get feedbackCheck;
+
+  /// No description provided for @feedbackPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what will be sent'**
+  String get feedbackPreviewTitle;
+
+  /// No description provided for @feedbackPreviewClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get feedbackPreviewClose;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the share sheet. You pick the app that sends it.'**
+  String get feedbackSendHint;
+
+  /// No description provided for @feedbackContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it to {address}'**
+  String feedbackContactHint(String address);
+
+  /// No description provided for @feedbackIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an issue on the project page'**
+  String get feedbackIssue;
+
+  /// No description provided for @feedbackIssueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the kind and a short title go in the link. The message is copied so you can paste it there. Pictures are not included.'**
+  String get feedbackIssueHint;
+
+  /// No description provided for @feedbackIssueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {area}'**
+  String feedbackIssueTitle(String kind, String area);
+
+  /// No description provided for @feedbackSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your feedback is on its way.'**
+  String get feedbackSent;
+
+  /// No description provided for @feedbackIssueSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied. Paste it into the issue.'**
+  String get feedbackIssueSent;
+
+  /// No description provided for @feedbackFailureNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'The share sheet could not be opened. Your feedback is still here, so you can try again.'**
+  String get feedbackFailureNotShared;
+
+  /// No description provided for @feedbackFailurePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'A picture could not be read. Try another one.'**
+  String get feedbackFailurePicture;
+
+  /// No description provided for @feedbackFailureFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach up to {most} pictures.'**
+  String feedbackFailureFull(int most);
+
+  /// No description provided for @feedbackFailurePage.
+  ///
+  /// In en, this message translates to:
+  /// **'The project page could not be opened. The message is copied, so you can paste it somewhere else.'**
+  String get feedbackFailurePage;
+
+  /// No description provided for @feedbackDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this feedback?'**
+  String get feedbackDiscardTitle;
+
+  /// No description provided for @feedbackDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote has not been sent.'**
+  String get feedbackDiscardMessage;
+
+  /// No description provided for @feedbackDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get feedbackDiscard;
+
+  /// No description provided for @feedbackKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get feedbackKeepEditing;
+
+  /// No description provided for @feedbackMarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at it'**
+  String get feedbackMarkTitle;
+
+  /// No description provided for @feedbackMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get feedbackMarkDone;
+
+  /// No description provided for @feedbackMarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag on the picture to draw.'**
+  String get feedbackMarkHint;
+
+  /// No description provided for @feedbackMarkCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture to mark up'**
+  String get feedbackMarkCanvas;
+
+  /// No description provided for @feedbackMarkShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Shapes'**
+  String get feedbackMarkShapes;
+
+  /// No description provided for @feedbackMarkBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Box'**
+  String get feedbackMarkBox;
+
+  /// No description provided for @feedbackMarkArrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow'**
+  String get feedbackMarkArrow;
+
+  /// No description provided for @feedbackMarkHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get feedbackMarkHighlight;
+
+  /// No description provided for @feedbackMarkInks.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get feedbackMarkInks;
+
+  /// No description provided for @feedbackInkRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get feedbackInkRed;
+
+  /// No description provided for @feedbackInkAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get feedbackInkAmber;
+
+  /// No description provided for @feedbackInkBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get feedbackInkBlue;
+
+  /// No description provided for @feedbackMarkUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last mark'**
+  String get feedbackMarkUndo;
+
+  /// No description provided for @feedbackMarkClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all marks'**
+  String get feedbackMarkClear;
+
+  /// No description provided for @feedbackMarkCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No marks yet} =1{1 mark} other{{count} marks}}'**
+  String feedbackMarkCount(int count);
+
+  /// No description provided for @feedbackMarkMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is no longer attached.'**
+  String get feedbackMarkMissing;
 }
 
 class _AppLocalizationsDelegate

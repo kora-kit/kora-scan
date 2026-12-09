@@ -99,6 +99,13 @@ class SettingsSections extends ConsumerWidget {
               subtitle: l10n.libraryPrivacyOpen,
               onTap: () => context.push(AppRoutes.privacy),
             ),
+            BrickListItem(
+              icon: Icons.rate_review_outlined,
+              hue: BrickHue.amber,
+              title: l10n.feedbackTitle,
+              subtitle: l10n.feedbackRowHint,
+              onTap: () => context.push(AppRoutes.feedback),
+            ),
           ],
         ),
       ],

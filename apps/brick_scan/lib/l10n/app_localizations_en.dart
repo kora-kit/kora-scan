@@ -5399,4 +5399,341 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveScanCompare => 'Show without look';
+
+  @override
+  String get feedbackTitle => 'Send feedback';
+
+  @override
+  String get feedbackRowHint =>
+      'Report a problem, suggest an idea or leave a review';
+
+  @override
+  String get feedbackLead =>
+      'Nothing is sent until you pick where it goes, and you see the whole message first.';
+
+  @override
+  String get feedbackKindLabel => 'Kind of feedback';
+
+  @override
+  String get feedbackKindProblem => 'Problem';
+
+  @override
+  String get feedbackKindIdea => 'Idea';
+
+  @override
+  String get feedbackKindReview => 'Review';
+
+  @override
+  String get feedbackRatingLabel => 'Your rating, if you like';
+
+  @override
+  String feedbackRatingValue(int rating, int most) {
+    return '$rating of $most';
+  }
+
+  @override
+  String get feedbackAreaLabel => 'What is it about?';
+
+  @override
+  String get feedbackAreaScanning => 'Scanning';
+
+  @override
+  String get feedbackAreaIdCard => 'ID card copy';
+
+  @override
+  String get feedbackAreaEditing => 'Editing and looks';
+
+  @override
+  String get feedbackAreaSign => 'Sign';
+
+  @override
+  String get feedbackAreaText => 'Text recognition';
+
+  @override
+  String get feedbackAreaExport => 'Export and share';
+
+  @override
+  String get feedbackAreaLibrary => 'Library and folders';
+
+  @override
+  String get feedbackAreaImport => 'Import';
+
+  @override
+  String get feedbackAreaTools => 'Tools';
+
+  @override
+  String get feedbackAreaSettings => 'Settings';
+
+  @override
+  String get feedbackAreaOther => 'Something else';
+
+  @override
+  String get feedbackAreaMissing => 'Choose what this is about.';
+
+  @override
+  String get feedbackDescriptionLabel => 'Description';
+
+  @override
+  String get feedbackHintProblem =>
+      'What went wrong, and what were you doing just before?';
+
+  @override
+  String get feedbackHintIdea => 'What would you like the app to do?';
+
+  @override
+  String get feedbackHintReview =>
+      'What works well for you, and what does not?';
+
+  @override
+  String get feedbackDescriptionMissing =>
+      'Write a few words so we know what you mean.';
+
+  @override
+  String feedbackCharacters(int used, int most) {
+    return '$used of $most characters';
+  }
+
+  @override
+  String get feedbackExpectedLabel => 'What I expected, if you like';
+
+  @override
+  String get feedbackExpectedHint => 'What should have happened instead?';
+
+  @override
+  String get feedbackPicturesLabel => 'Pictures';
+
+  @override
+  String feedbackPicturesDetail(int most) {
+    return 'Up to $most. Open one to point at something.';
+  }
+
+  @override
+  String feedbackPicturesCount(int count, int most) {
+    return '$count of $most';
+  }
+
+  @override
+  String get feedbackAddPicture => 'Add a picture';
+
+  @override
+  String feedbackPictureLabel(int number) {
+    return 'Picture $number';
+  }
+
+  @override
+  String feedbackMarkPicture(int number) {
+    return 'Mark up picture $number';
+  }
+
+  @override
+  String feedbackRemovePicture(int number) {
+    return 'Remove picture $number';
+  }
+
+  @override
+  String get feedbackDeviceLabel => 'Device details';
+
+  @override
+  String get feedbackDeviceTitle => 'Include device details';
+
+  @override
+  String get feedbackDeviceOff => 'Off. Only what you wrote is sent.';
+
+  @override
+  String get feedbackDeviceOn =>
+      'On. Exactly the text below is added, nothing else.';
+
+  @override
+  String get feedbackMessageHeading => 'Brick Scan feedback';
+
+  @override
+  String feedbackMessageKind(String kind) {
+    return 'Kind: $kind';
+  }
+
+  @override
+  String feedbackMessageArea(String area) {
+    return 'About: $area';
+  }
+
+  @override
+  String feedbackMessageRating(int rating, int most) {
+    return 'Rating: $rating of $most';
+  }
+
+  @override
+  String get feedbackMessageProblem => 'What happened:';
+
+  @override
+  String get feedbackMessageIdea => 'The idea:';
+
+  @override
+  String get feedbackMessageReview => 'The review:';
+
+  @override
+  String get feedbackMessageExpected => 'What I expected:';
+
+  @override
+  String feedbackMessagePictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures attached',
+      one: '1 picture attached',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedbackMessageDevice => 'Device details:';
+
+  @override
+  String feedbackDeviceApp(String version, String build) {
+    return 'App: $version ($build)';
+  }
+
+  @override
+  String feedbackDeviceSystem(String platform, String version) {
+    return 'System: $platform $version';
+  }
+
+  @override
+  String feedbackDeviceLanguage(String locale) {
+    return 'Language: $locale';
+  }
+
+  @override
+  String feedbackDeviceTextSize(String scale) {
+    return 'Text size: ${scale}x';
+  }
+
+  @override
+  String feedbackSubject(String kind) {
+    return 'Brick Scan feedback: $kind';
+  }
+
+  @override
+  String get feedbackCheck => 'Check and send';
+
+  @override
+  String get feedbackPreviewTitle => 'This is what will be sent';
+
+  @override
+  String get feedbackPreviewClose => 'Keep editing';
+
+  @override
+  String get feedbackSend => 'Send';
+
+  @override
+  String get feedbackSendHint =>
+      'Opens the share sheet. You pick the app that sends it.';
+
+  @override
+  String feedbackContactHint(String address) {
+    return 'Send it to $address';
+  }
+
+  @override
+  String get feedbackIssue => 'Open an issue on the project page';
+
+  @override
+  String get feedbackIssueHint =>
+      'Only the kind and a short title go in the link. The message is copied so you can paste it there. Pictures are not included.';
+
+  @override
+  String feedbackIssueTitle(String kind, String area) {
+    return '$kind: $area';
+  }
+
+  @override
+  String get feedbackSent => 'Thank you. Your feedback is on its way.';
+
+  @override
+  String get feedbackIssueSent => 'Message copied. Paste it into the issue.';
+
+  @override
+  String get feedbackFailureNotShared =>
+      'The share sheet could not be opened. Your feedback is still here, so you can try again.';
+
+  @override
+  String get feedbackFailurePicture =>
+      'A picture could not be read. Try another one.';
+
+  @override
+  String feedbackFailureFull(int most) {
+    return 'You can attach up to $most pictures.';
+  }
+
+  @override
+  String get feedbackFailurePage =>
+      'The project page could not be opened. The message is copied, so you can paste it somewhere else.';
+
+  @override
+  String get feedbackDiscardTitle => 'Discard this feedback?';
+
+  @override
+  String get feedbackDiscardMessage => 'What you wrote has not been sent.';
+
+  @override
+  String get feedbackDiscard => 'Discard';
+
+  @override
+  String get feedbackKeepEditing => 'Keep editing';
+
+  @override
+  String get feedbackMarkTitle => 'Point at it';
+
+  @override
+  String get feedbackMarkDone => 'Done';
+
+  @override
+  String get feedbackMarkHint => 'Drag on the picture to draw.';
+
+  @override
+  String get feedbackMarkCanvas => 'Picture to mark up';
+
+  @override
+  String get feedbackMarkShapes => 'Shapes';
+
+  @override
+  String get feedbackMarkBox => 'Box';
+
+  @override
+  String get feedbackMarkArrow => 'Arrow';
+
+  @override
+  String get feedbackMarkHighlight => 'Highlighter';
+
+  @override
+  String get feedbackMarkInks => 'Colours';
+
+  @override
+  String get feedbackInkRed => 'Red';
+
+  @override
+  String get feedbackInkAmber => 'Amber';
+
+  @override
+  String get feedbackInkBlue => 'Blue';
+
+  @override
+  String get feedbackMarkUndo => 'Undo the last mark';
+
+  @override
+  String get feedbackMarkClear => 'Remove all marks';
+
+  @override
+  String feedbackMarkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marks',
+      one: '1 mark',
+      zero: 'No marks yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedbackMarkMissing => 'This picture is no longer attached.';
 }
