@@ -2337,4 +2337,313 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewMeta(String page, String size, String look) {
     return '$page · $size · $look';
   }
+
+  @override
+  String get editingUndo => 'Undo';
+
+  @override
+  String get editingRedo => 'Redo';
+
+  @override
+  String editingUndone(String what) {
+    return 'Undone: $what';
+  }
+
+  @override
+  String editingRedone(String what) {
+    return 'Redone: $what';
+  }
+
+  @override
+  String get editingKindLook => 'Look changed';
+
+  @override
+  String get editingKindSize => 'Page size changed';
+
+  @override
+  String get editingKindRotate => 'Page turned';
+
+  @override
+  String get editingKindCorners => 'Corners changed';
+
+  @override
+  String get editingKindOrder => 'Pages moved';
+
+  @override
+  String get editingKindFlatten => 'Flattening changed';
+
+  @override
+  String get editingTurnRight => 'Turn right';
+
+  @override
+  String get editingTurnLeft => 'Turn left';
+
+  @override
+  String get editingTurnHalf => 'Turn upside down';
+
+  @override
+  String get editingTrim => 'Trim edges';
+
+  @override
+  String get editingBrightness => 'Brightness and contrast';
+
+  @override
+  String editingUnavailable(String tool) {
+    return '$tool (not available yet)';
+  }
+
+  @override
+  String get editingUnavailableReason =>
+      'This tool needs a storage update that is not in this version yet. Nothing was changed.';
+
+  @override
+  String editingNotForPdf(String tool) {
+    return '$tool (not for PDF pages)';
+  }
+
+  @override
+  String get editingNotForPdfReason =>
+      'This page comes from a PDF. PDF pages can be turned, moved, marked up and deleted; the other tools need a scanned page.';
+
+  @override
+  String editingNotForCard(String tool) {
+    return '$tool (not for ID card pages)';
+  }
+
+  @override
+  String get editingNotForCardReason =>
+      'This page holds both sides of a card, so it keeps the card’s size and is not split, erased or flattened.';
+
+  @override
+  String get editingArrangePages => 'Arrange pages';
+
+  @override
+  String get editingLastPage =>
+      'A document needs at least one page. Delete the document instead.';
+
+  @override
+  String get editingLooksTitle => 'Look';
+
+  @override
+  String get editingLookEveryPage => 'Use this look for every page';
+
+  @override
+  String get editingSizeEveryPage => 'Use this size for every page';
+
+  @override
+  String editingEveryProgress(int done, int total) {
+    return '$done of $total pages';
+  }
+
+  @override
+  String get editingStop => 'Stop';
+
+  @override
+  String get editingSizeTitle => 'Page size';
+
+  @override
+  String get editingSizeAutomaticDetail => 'Follows the corners of the page';
+
+  @override
+  String editingSizeMillimetres(String width, String height) {
+    return '$width × $height mm';
+  }
+
+  @override
+  String editingSizeInches(String width, String height) {
+    return '$width × $height in';
+  }
+
+  @override
+  String get editingDiscardTitle => 'Discard your changes?';
+
+  @override
+  String get editingDiscardMessage =>
+      'The changes you made here have not been applied to the page yet.';
+
+  @override
+  String get editingKeepEditing => 'Keep editing';
+
+  @override
+  String get editingDiscard => 'Discard changes';
+
+  @override
+  String get editingApplyChanges => 'Apply changes';
+
+  @override
+  String get editingSessionTitle => 'Keep the pages you just scanned?';
+
+  @override
+  String editingSessionMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Discarding removes the $count pages you just scanned from this device. This can’t be undone.',
+      one: 'Discarding removes the page you just scanned from this device. This can’t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingSaveAsDocument => 'Save as document';
+
+  @override
+  String editingDiscardPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard $count pages',
+      one: 'Discard 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingCancel => 'Cancel';
+
+  @override
+  String get editingClose => 'Close';
+
+  @override
+  String get editingNoEdges =>
+      'No edges were found in this picture, so there is nothing to reset to.';
+
+  @override
+  String get editingCornersHint =>
+      'Drag a corner or an edge. Tap a corner to move it with the arrow buttons.';
+
+  @override
+  String editingCornerChosen(String corner) {
+    return '$corner chosen';
+  }
+
+  @override
+  String get editingNudgePad => 'Move the chosen corner';
+
+  @override
+  String get editingSave => 'Save';
+
+  @override
+  String get editingDone => 'Done';
+
+  @override
+  String get editingCrop => 'Crop';
+
+  @override
+  String get editingLook => 'Look';
+
+  @override
+  String get editingTurn => 'Turn';
+
+  @override
+  String get editingDelete => 'Delete';
+
+  @override
+  String get editingMore => 'More';
+
+  @override
+  String editingPageAnnounce(int number, int count, String look) {
+    return 'Page $number of $count, $look';
+  }
+
+  @override
+  String get editingPdfNote =>
+      'This page comes from a PDF, so fewer tools are offered.';
+
+  @override
+  String get editingPreviousPage => 'Previous page';
+
+  @override
+  String get editingNextPage => 'Next page';
+
+  @override
+  String editingGridTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingSelect => 'Select';
+
+  @override
+  String get editingSelectAll => 'Select all';
+
+  @override
+  String get editingClearSelection => 'Clear selection';
+
+  @override
+  String editingSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get editingMoveTo => 'Move to';
+
+  @override
+  String get editingMoveToTitle => 'Move to position';
+
+  @override
+  String editingMoveToLabel(int count) {
+    return 'New position, 1 to $count';
+  }
+
+  @override
+  String editingMoveToInvalid(int count) {
+    return 'Enter a number from 1 to $count.';
+  }
+
+  @override
+  String get editingMove => 'Move';
+
+  @override
+  String editingDeletePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count pages',
+      one: 'Delete 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editingDeletePagesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count pages?',
+      one: 'Delete 1 page?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editingDeletePagesMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count pages will be removed from this device. This can’t be undone.',
+      one: 'The page will be removed from this device. This can’t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editingDeleteAllRefused =>
+      'Every page is chosen. A document needs at least one page, so delete the document instead.';
+
+  @override
+  String editingPageTile(int number, String look) {
+    return 'Page $number, $look';
+  }
+
+  @override
+  String get editingKeep => 'Keep';
 }

@@ -1311,5 +1311,237 @@
         "type": "String"
       }
     }
-  }
+  },
+  "editingUndo": "Undo",
+  "editingRedo": "Redo",
+  "editingUndone": "Undone: {what}",
+  "@editingUndone": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "editingRedone": "Redone: {what}",
+  "@editingRedone": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "editingKindLook": "Look changed",
+  "editingKindSize": "Page size changed",
+  "editingKindRotate": "Page turned",
+  "editingKindCorners": "Corners changed",
+  "editingKindOrder": "Pages moved",
+  "editingKindFlatten": "Flattening changed",
+  "editingTurnRight": "Turn right",
+  "editingTurnLeft": "Turn left",
+  "editingTurnHalf": "Turn upside down",
+  "editingTrim": "Trim edges",
+  "editingBrightness": "Brightness and contrast",
+  "editingUnavailable": "{tool} (not available yet)",
+  "@editingUnavailable": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "editingUnavailableReason": "This tool needs a storage update that is not in this version yet. Nothing was changed.",
+  "editingNotForPdf": "{tool} (not for PDF pages)",
+  "@editingNotForPdf": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "editingNotForPdfReason": "This page comes from a PDF. PDF pages can be turned, moved, marked up and deleted; the other tools need a scanned page.",
+  "editingNotForCard": "{tool} (not for ID card pages)",
+  "@editingNotForCard": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "editingNotForCardReason": "This page holds both sides of a card, so it keeps the card’s size and is not split, erased or flattened.",
+  "editingArrangePages": "Arrange pages",
+  "editingLastPage": "A document needs at least one page. Delete the document instead.",
+  "editingLooksTitle": "Look",
+  "editingLookEveryPage": "Use this look for every page",
+  "editingSizeEveryPage": "Use this size for every page",
+  "editingEveryProgress": "{done} of {total} pages",
+  "@editingEveryProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "editingStop": "Stop",
+  "editingSizeTitle": "Page size",
+  "editingSizeAutomaticDetail": "Follows the corners of the page",
+  "editingSizeMillimetres": "{width} × {height} mm",
+  "@editingSizeMillimetres": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "editingSizeInches": "{width} × {height} in",
+  "@editingSizeInches": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "editingDiscardTitle": "Discard your changes?",
+  "editingDiscardMessage": "The changes you made here have not been applied to the page yet.",
+  "editingKeepEditing": "Keep editing",
+  "editingDiscard": "Discard changes",
+  "editingApplyChanges": "Apply changes",
+  "editingSessionTitle": "Keep the pages you just scanned?",
+  "editingSessionMessage": "{count, plural, =1{Discarding removes the page you just scanned from this device. This can’t be undone.} other{Discarding removes the {count} pages you just scanned from this device. This can’t be undone.}}",
+  "@editingSessionMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingSaveAsDocument": "Save as document",
+  "editingDiscardPages": "{count, plural, =1{Discard 1 page} other{Discard {count} pages}}",
+  "@editingDiscardPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingCancel": "Cancel",
+  "editingClose": "Close",
+  "editingNoEdges": "No edges were found in this picture, so there is nothing to reset to.",
+  "editingCornersHint": "Drag a corner or an edge. Tap a corner to move it with the arrow buttons.",
+  "editingCornerChosen": "{corner} chosen",
+  "@editingCornerChosen": {
+    "placeholders": {
+      "corner": {
+        "type": "String"
+      }
+    }
+  },
+  "editingNudgePad": "Move the chosen corner",
+  "editingSave": "Save",
+  "editingDone": "Done",
+  "editingCrop": "Crop",
+  "editingLook": "Look",
+  "editingTurn": "Turn",
+  "editingDelete": "Delete",
+  "editingMore": "More",
+  "editingPageAnnounce": "Page {number} of {count}, {look}",
+  "@editingPageAnnounce": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "look": {
+        "type": "String"
+      }
+    }
+  },
+  "editingPdfNote": "This page comes from a PDF, so fewer tools are offered.",
+  "editingPreviousPage": "Previous page",
+  "editingNextPage": "Next page",
+  "editingGridTitle": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@editingGridTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingSelect": "Select",
+  "editingSelectAll": "Select all",
+  "editingClearSelection": "Clear selection",
+  "editingSelectedCount": "{count} selected",
+  "@editingSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingMoveTo": "Move to",
+  "editingMoveToTitle": "Move to position",
+  "editingMoveToLabel": "New position, 1 to {count}",
+  "@editingMoveToLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingMoveToInvalid": "Enter a number from 1 to {count}.",
+  "@editingMoveToInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingMove": "Move",
+  "editingDeletePages": "{count, plural, =1{Delete 1 page} other{Delete {count} pages}}",
+  "@editingDeletePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingDeletePagesTitle": "{count, plural, =1{Delete 1 page?} other{Delete {count} pages?}}",
+  "@editingDeletePagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingDeletePagesMessage": "{count, plural, =1{The page will be removed from this device. This can’t be undone.} other{{count} pages will be removed from this device. This can’t be undone.}}",
+  "@editingDeletePagesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editingDeleteAllRefused": "Every page is chosen. A document needs at least one page, so delete the document instead.",
+  "editingPageTile": "Page {number}, {look}",
+  "@editingPageTile": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "look": {
+        "type": "String"
+      }
+    }
+  },
+  "editingKeep": "Keep"
 }

@@ -3783,6 +3783,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{page} · {size} · {look}'**
   String reviewMeta(String page, String size, String look);
+
+  /// No description provided for @editingUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get editingUndo;
+
+  /// No description provided for @editingRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get editingRedo;
+
+  /// No description provided for @editingUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone: {what}'**
+  String editingUndone(String what);
+
+  /// No description provided for @editingRedone.
+  ///
+  /// In en, this message translates to:
+  /// **'Redone: {what}'**
+  String editingRedone(String what);
+
+  /// No description provided for @editingKindLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look changed'**
+  String get editingKindLook;
+
+  /// No description provided for @editingKindSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size changed'**
+  String get editingKindSize;
+
+  /// No description provided for @editingKindRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Page turned'**
+  String get editingKindRotate;
+
+  /// No description provided for @editingKindCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners changed'**
+  String get editingKindCorners;
+
+  /// No description provided for @editingKindOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages moved'**
+  String get editingKindOrder;
+
+  /// No description provided for @editingKindFlatten.
+  ///
+  /// In en, this message translates to:
+  /// **'Flattening changed'**
+  String get editingKindFlatten;
+
+  /// No description provided for @editingTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right'**
+  String get editingTurnRight;
+
+  /// No description provided for @editingTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left'**
+  String get editingTurnLeft;
+
+  /// No description provided for @editingTurnHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn upside down'**
+  String get editingTurnHalf;
+
+  /// No description provided for @editingTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim edges'**
+  String get editingTrim;
+
+  /// No description provided for @editingBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness and contrast'**
+  String get editingBrightness;
+
+  /// No description provided for @editingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} (not available yet)'**
+  String editingUnavailable(String tool);
+
+  /// No description provided for @editingUnavailableReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This tool needs a storage update that is not in this version yet. Nothing was changed.'**
+  String get editingUnavailableReason;
+
+  /// No description provided for @editingNotForPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} (not for PDF pages)'**
+  String editingNotForPdf(String tool);
+
+  /// No description provided for @editingNotForPdfReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This page comes from a PDF. PDF pages can be turned, moved, marked up and deleted; the other tools need a scanned page.'**
+  String get editingNotForPdfReason;
+
+  /// No description provided for @editingNotForCard.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} (not for ID card pages)'**
+  String editingNotForCard(String tool);
+
+  /// No description provided for @editingNotForCardReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This page holds both sides of a card, so it keeps the card’s size and is not split, erased or flattened.'**
+  String get editingNotForCardReason;
+
+  /// No description provided for @editingArrangePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange pages'**
+  String get editingArrangePages;
+
+  /// No description provided for @editingLastPage.
+  ///
+  /// In en, this message translates to:
+  /// **'A document needs at least one page. Delete the document instead.'**
+  String get editingLastPage;
+
+  /// No description provided for @editingLooksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get editingLooksTitle;
+
+  /// No description provided for @editingLookEveryPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this look for every page'**
+  String get editingLookEveryPage;
+
+  /// No description provided for @editingSizeEveryPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this size for every page'**
+  String get editingSizeEveryPage;
+
+  /// No description provided for @editingEveryProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} pages'**
+  String editingEveryProgress(int done, int total);
+
+  /// No description provided for @editingStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get editingStop;
+
+  /// No description provided for @editingSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size'**
+  String get editingSizeTitle;
+
+  /// No description provided for @editingSizeAutomaticDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the corners of the page'**
+  String get editingSizeAutomaticDetail;
+
+  /// No description provided for @editingSizeMillimetres.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height} mm'**
+  String editingSizeMillimetres(String width, String height);
+
+  /// No description provided for @editingSizeInches.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height} in'**
+  String editingSizeInches(String width, String height);
+
+  /// No description provided for @editingDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get editingDiscardTitle;
+
+  /// No description provided for @editingDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes you made here have not been applied to the page yet.'**
+  String get editingDiscardMessage;
+
+  /// No description provided for @editingKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get editingKeepEditing;
+
+  /// No description provided for @editingDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get editingDiscard;
+
+  /// No description provided for @editingApplyChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply changes'**
+  String get editingApplyChanges;
+
+  /// No description provided for @editingSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the pages you just scanned?'**
+  String get editingSessionTitle;
+
+  /// No description provided for @editingSessionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discarding removes the page you just scanned from this device. This can’t be undone.} other{Discarding removes the {count} pages you just scanned from this device. This can’t be undone.}}'**
+  String editingSessionMessage(int count);
+
+  /// No description provided for @editingSaveAsDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as document'**
+  String get editingSaveAsDocument;
+
+  /// No description provided for @editingDiscardPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discard 1 page} other{Discard {count} pages}}'**
+  String editingDiscardPages(int count);
+
+  /// No description provided for @editingCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get editingCancel;
+
+  /// No description provided for @editingClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get editingClose;
+
+  /// No description provided for @editingNoEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'No edges were found in this picture, so there is nothing to reset to.'**
+  String get editingNoEdges;
+
+  /// No description provided for @editingCornersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a corner or an edge. Tap a corner to move it with the arrow buttons.'**
+  String get editingCornersHint;
+
+  /// No description provided for @editingCornerChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{corner} chosen'**
+  String editingCornerChosen(String corner);
+
+  /// No description provided for @editingNudgePad.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the chosen corner'**
+  String get editingNudgePad;
+
+  /// No description provided for @editingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get editingSave;
+
+  /// No description provided for @editingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get editingDone;
+
+  /// No description provided for @editingCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get editingCrop;
+
+  /// No description provided for @editingLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get editingLook;
+
+  /// No description provided for @editingTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get editingTurn;
+
+  /// No description provided for @editingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get editingDelete;
+
+  /// No description provided for @editingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get editingMore;
+
+  /// No description provided for @editingPageAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} of {count}, {look}'**
+  String editingPageAnnounce(int number, int count, String look);
+
+  /// No description provided for @editingPdfNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This page comes from a PDF, so fewer tools are offered.'**
+  String get editingPdfNote;
+
+  /// No description provided for @editingPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get editingPreviousPage;
+
+  /// No description provided for @editingNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get editingNextPage;
+
+  /// No description provided for @editingGridTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String editingGridTitle(int count);
+
+  /// No description provided for @editingSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get editingSelect;
+
+  /// No description provided for @editingSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get editingSelectAll;
+
+  /// No description provided for @editingClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get editingClearSelection;
+
+  /// No description provided for @editingSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String editingSelectedCount(int count);
+
+  /// No description provided for @editingMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get editingMoveTo;
+
+  /// No description provided for @editingMoveToTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to position'**
+  String get editingMoveToTitle;
+
+  /// No description provided for @editingMoveToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New position, 1 to {count}'**
+  String editingMoveToLabel(int count);
+
+  /// No description provided for @editingMoveToInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to {count}.'**
+  String editingMoveToInvalid(int count);
+
+  /// No description provided for @editingMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get editingMove;
+
+  /// No description provided for @editingDeletePages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 page} other{Delete {count} pages}}'**
+  String editingDeletePages(int count);
+
+  /// No description provided for @editingDeletePagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 page?} other{Delete {count} pages?}}'**
+  String editingDeletePagesTitle(int count);
+
+  /// No description provided for @editingDeletePagesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The page will be removed from this device. This can’t be undone.} other{{count} pages will be removed from this device. This can’t be undone.}}'**
+  String editingDeletePagesMessage(int count);
+
+  /// No description provided for @editingDeleteAllRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Every page is chosen. A document needs at least one page, so delete the document instead.'**
+  String get editingDeleteAllRefused;
+
+  /// No description provided for @editingPageTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}, {look}'**
+  String editingPageTile(int number, String look);
+
+  /// No description provided for @editingKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get editingKeep;
 }
 
 class _AppLocalizationsDelegate

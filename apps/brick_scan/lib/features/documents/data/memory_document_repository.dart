@@ -379,6 +379,12 @@ class MemoryDocumentRepository implements DocumentRepository {
     pages[0] = pages[0].copyWith(card: card);
   }
 
+  void makePdfPage(String documentId, int position) {
+    final pages = _pages[documentId];
+    if (pages == null || position >= pages.length) return;
+    pages[position] = pages[position].copyWith(fromPdf: true);
+  }
+
   CardBack? _back(String pageId) => _pages.values
       .expand((pages) => pages)
       .where((page) => page.id == pageId)
