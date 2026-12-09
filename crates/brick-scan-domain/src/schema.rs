@@ -63,6 +63,11 @@ pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
             name: "retouch_and_markings",
             sql: include_str!("../migrations/scan/0012_retouch_and_markings.sql"),
         },
+        Migration {
+            version: 13,
+            name: "nesting_pins_and_adjustments",
+            sql: include_str!("../migrations/scan/0013_nesting_pins_and_adjustments.sql"),
+        },
     ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };
