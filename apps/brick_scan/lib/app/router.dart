@@ -1,4 +1,6 @@
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
+import 'package:brick_scan/features/document_view/presentation/page_viewer_screen.dart';
+import 'package:brick_scan/features/document_view/presentation/text_view_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
@@ -39,6 +41,9 @@ abstract final class AppRoutes {
   static const sign = '$document/sign';
   static const redact = '$document/redact';
   static const found = '$document/found';
+  static const pageView = '$document/view';
+  static const documentText = '$document/text';
+  static const findParameter = 'find';
   static const queryParameter = 'q';
   static const documentIdParameter = 'id';
   static const pageIdParameter = 'page';
@@ -72,6 +77,21 @@ abstract final class AppRoutes {
     path: '${documentPath(documentId)}/found',
     queryParameters: {queryParameter: query},
   ).toString();
+
+  static String pageViewLocation(
+    String documentId, {
+    String? pageId,
+    String? find,
+  }) => Uri(
+    path: '${documentPath(documentId)}/view',
+    queryParameters: {pageIdParameter: ?pageId, findParameter: ?find},
+  ).toString();
+
+  static String documentTextLocation(String documentId, {String? pageId}) =>
+      Uri(
+        path: '${documentPath(documentId)}/text',
+        queryParameters: {pageIdParameter: ?pageId},
+      ).toString();
 
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
@@ -158,6 +178,21 @@ GoRouter appRouter(Ref ref) => GoRouter(
       builder: (context, state) => FoundScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
         query: state.uri.queryParameters[AppRoutes.queryParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.pageView,
+      builder: (context, state) => PageViewerScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+        find: state.uri.queryParameters[AppRoutes.findParameter],
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.documentText,
+      builder: (context, state) => TextViewScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
       ),
     ),
     GoRoute(

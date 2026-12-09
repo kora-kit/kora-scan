@@ -15,13 +15,11 @@ final titleIdeasProvider = TitleIdeasFamily._();
 final class TitleIdeasProvider
     extends
         $FunctionalProvider<
-          AsyncValue<({DateTime? date, List<String> headings})>,
-          ({DateTime? date, List<String> headings}),
-          FutureOr<({DateTime? date, List<String> headings})>
+          AsyncValue<TitleIdeas>,
+          TitleIdeas,
+          FutureOr<TitleIdeas>
         >
-    with
-        $FutureModifier<({DateTime? date, List<String> headings})>,
-        $FutureProvider<({DateTime? date, List<String> headings})> {
+    with $FutureModifier<TitleIdeas>, $FutureProvider<TitleIdeas> {
   TitleIdeasProvider._({
     required TitleIdeasFamily super.from,
     required String super.argument,
@@ -45,11 +43,11 @@ final class TitleIdeasProvider
 
   @$internal
   @override
-  $FutureProviderElement<({DateTime? date, List<String> headings})>
-  $createElement($ProviderPointer pointer) => $FutureProviderElement(pointer);
+  $FutureProviderElement<TitleIdeas> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
 
   @override
-  FutureOr<({DateTime? date, List<String> headings})> create(Ref ref) {
+  FutureOr<TitleIdeas> create(Ref ref) {
     final argument = this.argument as String;
     return titleIdeas(ref, argument);
   }
@@ -65,14 +63,10 @@ final class TitleIdeasProvider
   }
 }
 
-String _$titleIdeasHash() => r'a86769d8a970048ee44a8bb2ca8ad5ffa633adf7';
+String _$titleIdeasHash() => r'638051ac04ff97557f5e4f1b806cfa42b6bbdf07';
 
 final class TitleIdeasFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-          FutureOr<({DateTime? date, List<String> headings})>,
-          String
-        > {
+    with $FunctionalFamilyOverride<FutureOr<TitleIdeas>, String> {
   TitleIdeasFamily._()
     : super(
         retry: null,

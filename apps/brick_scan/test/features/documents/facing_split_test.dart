@@ -34,8 +34,7 @@ void main() {
   ) async {
     final (repository, document, _) = await _book();
     await pumpAt(tester, repository, AppRoutes.documentPath(document));
-    await tester.tap(find.text(l10n.pageLabel(1)).first);
-    await tester.pumpAndSettle();
+    await holdPage(tester, 1);
     await tester.tap(find.text(l10n.facingSplitAction));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.facingSplitConfirm));

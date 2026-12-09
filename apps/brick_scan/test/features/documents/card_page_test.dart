@@ -26,8 +26,7 @@ Future<(MemoryDocumentRepository, String)> _card({CardBack? back}) async {
 }
 
 Future<void> _openActions(WidgetTester tester) async {
-  await tester.tap(find.text(l10n.pageLabel(1)).first);
-  await tester.pumpAndSettle();
+  await holdPage(tester, 1);
 }
 
 void main() {
