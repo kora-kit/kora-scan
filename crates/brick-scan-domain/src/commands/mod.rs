@@ -1,3 +1,4 @@
+mod capture;
 mod context;
 mod document;
 mod files;
@@ -11,6 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use brick_engine::{CommandBus, CommandError};
 
+pub use capture::{DiscardCaptures, PreviewCapture};
 pub use context::ScanContext;
 pub use document::{
     CreateDocument, DeleteDocument, Document, DocumentDetail, DocumentKind, GetDocument, ListDocuments, MAX_PAGES,
@@ -66,6 +68,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderOriginal| page::render_original(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DetectEdges| page::detect_edges(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: PreviewCapture| capture::preview_capture(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: DiscardCaptures| capture::discard_captures(&c, command))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
     Ok(())

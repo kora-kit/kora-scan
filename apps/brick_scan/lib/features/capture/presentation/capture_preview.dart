@@ -1,0 +1,16 @@
+import 'dart:typed_data';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/capture/data/capture_providers.dart';
+import 'package:brick_scan/features/capture/domain/capture_failure.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'capture_preview.g.dart';
+
+const _traySide = 256;
+
+@riverpod
+Future<Result<Uint8List, CaptureFailure>> capturePreview(
+  Ref ref,
+  String fileId,
+) => ref.read(captureRepositoryProvider).preview(fileId, _traySide);

@@ -306,7 +306,7 @@ fn load_original<C: Command>(context: &ScanContext, page_id: &str) -> Result<Out
     Ok(Ok((stored.page, original)))
 }
 
-fn preview<C: Command>(image: &RgbImage, max_side: u32) -> Result<Vec<u8>, CommandError> {
+pub(super) fn preview<C: Command>(image: &RgbImage, max_side: u32) -> Result<Vec<u8>, CommandError> {
     let side = max_side.clamp(1, MAX_PREVIEW_SIDE);
     encode_jpeg(&fit_within(image, side), PREVIEW_QUALITY).map_err(|error| CommandError::failed::<C>(error.to_string()))
 }

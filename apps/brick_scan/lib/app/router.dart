@@ -1,3 +1,4 @@
+import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
@@ -10,6 +11,7 @@ part 'router.g.dart';
 abstract final class AppRoutes {
   static const vault = '/';
   static const folder = '/folder';
+  static const capture = '/capture';
   static const document = '/document/:$documentIdParameter';
   static const corners = '$document/page/:$pageIdParameter/corners';
   static const documentIdParameter = 'id';
@@ -22,6 +24,11 @@ abstract final class AppRoutes {
         path: folder,
         queryParameters: {folderNameParameter: name, folderIdParameter: ?id},
       ).toString();
+
+  static String captureLocation(String? folderId) => Uri(
+    path: capture,
+    queryParameters: {folderIdParameter: ?folderId},
+  ).toString();
 
   static String documentPath(String id) => '/document/$id';
 
@@ -41,6 +48,12 @@ GoRouter appRouter(Ref ref) => GoRouter(
       builder: (context, state) => FolderScreen(
         folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
         title: state.uri.queryParameters[AppRoutes.folderNameParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.capture,
+      builder: (context, state) => CaptureScreen(
+        folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
       ),
     ),
     GoRoute(

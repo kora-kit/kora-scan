@@ -9,9 +9,10 @@ use crate::api::types::{
     look_from_code,
 };
 use crate::commands::{
-    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, FolderDocuments, GetDocument,
-    ImportImage, ListDocuments, ListFolders, MoveDocument, NewPage, Outcome, RenameDocument, RenameFolder,
-    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
+    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
+    FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MoveDocument, NewPage, Outcome,
+    PreviewCapture, RenameDocument, RenameFolder, RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext,
+    SetCorners, SetLook, SweepFiles, register,
 };
 use crate::schema::SCAN_SCHEMA;
 
@@ -147,6 +148,14 @@ impl ScanEngine {
 
     pub fn detect_edges(&self, page_id: String) -> Result<Option<ScanCorners>, ScanFailure> {
         Ok(self.outcome(DetectEdges { page_id })?.map(ScanCorners::from))
+    }
+
+    pub fn preview_capture(&self, file_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(PreviewCapture { file_id, max_side })
+    }
+
+    pub fn discard_captures(&self, file_ids: Vec<String>) -> Result<(), ScanFailure> {
+        self.outcome(DiscardCaptures { file_ids })
     }
 
     #[frb(sync)]

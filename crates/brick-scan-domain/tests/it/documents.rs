@@ -30,10 +30,12 @@ pub fn import(engine: &ScanEngine, dir: &Path, name: &str) -> ScanNewPage {
 }
 
 pub fn stored_files(dir: &tempfile::TempDir) -> Vec<Vec<u8>> {
-    fs::read_dir(dir.path().join("scan-files"))
+    let mut files = fs::read_dir(dir.path().join("scan-files"))
         .unwrap()
         .map(|entry| fs::read(entry.unwrap().path()).unwrap())
-        .collect()
+        .collect::<Vec<_>>();
+    files.sort();
+    files
 }
 
 pub fn failure_code<T>(result: Result<T, brick_scan_domain::api::types::ScanFailure>) -> String {

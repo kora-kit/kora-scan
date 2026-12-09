@@ -55,6 +55,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanCorners?> detectEdges({required String pageId});
 
+  Future<void> discardCaptures({required List<String> fileIds});
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportedImage> importImage({required String path});
@@ -72,6 +74,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     databasePath: databasePath,
     key: key,
   );
+
+  Future<Uint8List> previewCapture({
+    required String fileId,
+    required int maxSide,
+  });
 
   Future<ScanDocument> renameDocument({
     required String id,

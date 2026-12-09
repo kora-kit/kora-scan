@@ -53,12 +53,27 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
               tone: BrickTone.danger,
               icon: Icons.error_outline,
             ),
-      primaryAction: BrickButton(
-        label: l10n.documentsImport,
-        icon: Icons.add_photo_alternate_outlined,
-        loading: _importing,
-        expand: true,
-        onPressed: _import,
+      primaryAction: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BrickButton(
+            label: l10n.captureScan,
+            icon: Icons.document_scanner_outlined,
+            expand: true,
+            onPressed: () =>
+                context.push(AppRoutes.captureLocation(widget.folderId)),
+          ),
+          SizedBox(height: context.brick.spacing.sm),
+          BrickButton(
+            label: l10n.documentsImport,
+            variant: BrickButtonVariant.secondary,
+            icon: Icons.add_photo_alternate_outlined,
+            loading: _importing,
+            expand: true,
+            onPressed: _import,
+          ),
+        ],
       ),
       body: BrickAsyncView<List<ScanDocument>>(
         state: _loadState(documents),

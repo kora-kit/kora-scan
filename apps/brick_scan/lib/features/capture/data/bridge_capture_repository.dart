@@ -1,0 +1,106 @@
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/capture/domain/capture_failure.dart';
+import 'package:brick_scan/features/capture/domain/capture_repository.dart';
+import 'package:brick_scan/features/capture/domain/captured_page.dart';
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
+import 'package:brick_scan/src/rust/api/engine.dart' as rust;
+import 'package:brick_scan/src/rust/api/types.dart' as rust;
+
+class BridgeCaptureRepository implements CaptureRepository {
+  const new(this._engine);
+
+  final Future<rust.ScanEngine> Function() _engine;
+
+  @override
+  Future<Result<CapturedPage, CaptureFailure>> store(String imagePath) {
+    return _guard(() async {
+      final image = await (await _engine()).importImage(path: imagePath);
+      return CapturedPage(
+        fileId: image.fileId,
+        detected: switch (image.detected) {
+          final c? => PageCorners(
+            topLeft: Offset(c.topLeftX, c.topLeftY),
+            topRight: Offset(c.topRightX, c.topRightY),
+            bottomRight: Offset(c.bottomRightX, c.bottomRightY),
+            bottomLeft: Offset(c.bottomLeftX, c.bottomLeftY),
+          ),
+          null => null,
+        },
+      );
+    });
+  }
+
+  @override
+  Future<Result<Uint8List, CaptureFailure>> preview(
+    String fileId,
+    int maxSide,
+  ) {
+    return _guard(
+      () async => await (await _engine()).previewCapture(
+        fileId: fileId,
+        maxSide: maxSide,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> discard(List<String> fileIds) {
+    return _guard(
+      () async => await (await _engine()).discardCaptures(fileIds: fileIds),
+    );
+  }
+
+  @override
+  Future<Result<String, CaptureFailure>> finish({
+    required String? folderId,
+    required String title,
+    required List<CapturedPage> pages,
+  }) {
+    return _guard(() async {
+      final document = await (await _engine()).createDocument(
+        folderId: folderId,
+        title: title,
+        pages: [
+          for (final page in pages)
+            rust.ScanNewPage(
+              fileId: page.fileId,
+              corners: switch (page.detected) {
+                final c? => rust.ScanCorners(
+                  topLeftX: c.topLeft.dx,
+                  topLeftY: c.topLeft.dy,
+                  topRightX: c.topRight.dx,
+                  topRightY: c.topRight.dy,
+                  bottomRightX: c.bottomRight.dx,
+                  bottomRightY: c.bottomRight.dy,
+                  bottomLeftX: c.bottomLeft.dx,
+                  bottomLeftY: c.bottomLeft.dy,
+                ),
+                null => null,
+              },
+              look: 'clean_colour',
+              quarterTurns: 0,
+            ),
+        ],
+      );
+      return document.id;
+    });
+  }
+
+  Future<Result<T, CaptureFailure>> _guard<T>(Future<T> Function() call) async {
+    try {
+      return Ok(await call());
+    } on rust.ScanFailure catch (failure) {
+      return Err(switch (failure.code) {
+        'scan.image.file_too_large' ||
+        'scan.image.too_many_pixels' => const CaptureTooLarge(),
+        'scan.image.unsupported' ||
+        'scan.image.damaged' => const CaptureUnreadable(),
+        'scan.image.not_found' => const CaptureNotFound(),
+        final code => CaptureUnexpected(code),
+      });
+    }
+  }
+}

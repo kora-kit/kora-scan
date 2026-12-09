@@ -66,5 +66,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Brick Scan uses the camera to photograph your pages. Pictures stay encrypted on this device and are never uploaded.</string>
 </dict>
 </plist>

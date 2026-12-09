@@ -1,0 +1,161 @@
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
+import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
+import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_image_source.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../documents/harness.dart';
+import 'capture_harness.dart';
+
+void main() {
+  testWidgets('the first scan explains the camera before opening it', (
+    tester,
+  ) async {
+    final world = CaptureWorld()..intro.explained = false;
+    await pumpCapture(tester, world);
+    expect(find.text(l10n.captureIntroTitle), findsOneWidget);
+    expect(world.camera.opened, 0);
+    await tester.tap(find.text(l10n.captureIntroContinue));
+    await tester.pumpAndSettle();
+    expect(world.camera.opened, 1);
+    expect(world.intro.explained, isTrue);
+    expect(find.text(l10n.captureShutter), findsOneWidget);
+  });
+
+  testWidgets('with no camera, import is offered and nothing is explained', (
+    tester,
+  ) async {
+    final world = CaptureWorld()..intro.explained = false;
+    world.camera.hasCamera = false;
+    await pumpCapture(tester, world);
+    expect(find.text(l10n.captureUnavailableTitle), findsOneWidget);
+    expect(find.text(l10n.captureIntroTitle), findsNothing);
+    expect(find.text(l10n.captureImportInstead), findsOneWidget);
+  });
+
+  testWidgets('a denied camera still lets images be imported', (tester) async {
+    final world = CaptureWorld();
+    world.camera.opening = CameraOpening.denied;
+    world.source.picks.add(const ImagesChosen(['/tmp/a.jpg']));
+    await pumpCapture(tester, world);
+    expect(find.text(l10n.captureDeniedTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.captureImportInstead));
+    await tester.pumpAndSettle();
+    expect(find.byType(CaptureScreen), findsNothing);
+    final listed = await world.documents.listDocuments(null);
+    expect(listed, isA<Ok<List<ScanDocument>, DocumentFailure>>());
+    expect(
+      (listed as Ok<List<ScanDocument>, DocumentFailure>).value,
+      hasLength(1),
+    );
+  });
+
+  testWidgets(
+    'n captures finish as one scan in order, titled by the first shot',
+    (tester) async {
+      final world = CaptureWorld();
+      await pumpCapture(tester, world);
+      await shoot(tester, 3);
+      await tester.tap(find.text(l10n.captureFinish(3)));
+      await tester.pumpAndSettle();
+      final scan = world.captures.finished.single;
+      expect(scan.fileIds, ['capture-0', 'capture-1', 'capture-2']);
+      expect(scan.title, l10n.captureDocumentTitle(firstShot, firstShot));
+      expect(find.text('document-1'), findsOneWidget);
+    },
+  );
+
+  testWidgets('every picture file is forgotten once stored', (tester) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 2);
+    expect(world.camera.forgotten, world.camera.paths);
+  });
+
+  testWidgets('retaking page k keeps the count and replaces only page k', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 3);
+    await tester.tap(find.bySemanticsLabel(l10n.pageLabel(2)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.captureRetake));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.captureRetakeShutter(2)));
+    await tester.pumpAndSettle();
+    expect(world.captures.held, {'capture-0', 'capture-3', 'capture-2'});
+    await tester.tap(find.text(l10n.captureFinish(3)));
+    await tester.pumpAndSettle();
+    expect(world.captures.finished.single.fileIds, [
+      'capture-0',
+      'capture-3',
+      'capture-2',
+    ]);
+  });
+
+  testWidgets('a page removed from the tray is discarded', (tester) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 2);
+    await tester.tap(find.bySemanticsLabel(l10n.pageLabel(1)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.captureRemove));
+    await tester.pumpAndSettle();
+    expect(world.captures.held, {'capture-1'});
+    expect(find.text(l10n.captureFinish(1)), findsOneWidget);
+  });
+
+  testWidgets('leaving and discarding leaves nothing stored', (tester) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 2);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.captureLeaveTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.captureDiscardPages));
+    await tester.pumpAndSettle();
+    expect(world.captures.held, isEmpty);
+    expect(world.captures.finished, isEmpty);
+    expect(find.byType(CaptureScreen), findsNothing);
+  });
+
+  testWidgets('a failed shot is explained and the tray is kept', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 1);
+    world.camera.failNext = true;
+    await shoot(tester, 1);
+    expect(find.text(l10n.captureFailureCameraStopped), findsOneWidget);
+    expect(find.text(l10n.captureFinish(1)), findsOneWidget);
+  });
+
+  testWidgets('an unreadable picture is not added and its file is forgotten', (
+    tester,
+  ) async {
+    final world = CaptureWorld()
+      ..captures = MemoryCaptureRepository(
+        unreadablePaths: {'/tmp/shot-0.jpg'},
+      );
+    await pumpCapture(tester, world);
+    await shoot(tester, 1);
+    expect(find.text(l10n.captureFailureUnreadable), findsOneWidget);
+    expect(world.captures.held, isEmpty);
+    expect(world.camera.forgotten, ['/tmp/shot-0.jpg']);
+  });
+
+  testWidgets('the live screen fits in dark, right-to-left, doubled text', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world, stressed: true);
+    await shoot(tester, 2);
+    expect(find.text(l10n.captureFinish(2)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

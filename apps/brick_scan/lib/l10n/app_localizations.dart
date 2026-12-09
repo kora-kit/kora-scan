@@ -597,6 +597,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The corners enclose too little of the picture.'**
   String get cornerProblemTooSmall;
+
+  /// No description provided for @captureScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with camera'**
+  String get captureScan;
+
+  /// No description provided for @captureScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pages'**
+  String get captureScreenTitle;
+
+  /// No description provided for @captureIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the camera to scan'**
+  String get captureIntroTitle;
+
+  /// No description provided for @captureIntroMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan uses the camera to photograph your pages. Pictures are stored encrypted on this device and are never uploaded. You can import images instead.'**
+  String get captureIntroMessage;
+
+  /// No description provided for @captureIntroContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to camera'**
+  String get captureIntroContinue;
+
+  /// No description provided for @captureImportInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Import images instead'**
+  String get captureImportInstead;
+
+  /// No description provided for @captureDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is off for Brick Scan'**
+  String get captureDeniedTitle;
+
+  /// No description provided for @captureDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on camera access for Brick Scan in your device settings, or import images instead.'**
+  String get captureDeniedMessage;
+
+  /// No description provided for @captureUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera can’t be used right now'**
+  String get captureUnavailableTitle;
+
+  /// No description provided for @captureUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera could be opened. You can import images instead.'**
+  String get captureUnavailableMessage;
+
+  /// No description provided for @captureShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Take picture'**
+  String get captureShutter;
+
+  /// No description provided for @captureRetakeShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake page {number}'**
+  String captureRetakeShutter(int number);
+
+  /// No description provided for @captureFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish with {count, plural, =1{1 page} other{{count} pages}}'**
+  String captureFinish(int count);
+
+  /// No description provided for @captureFull.
+  ///
+  /// In en, this message translates to:
+  /// **'A scan can hold up to 200 pages. Finish this scan to keep going.'**
+  String get captureFull;
+
+  /// No description provided for @captureRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get captureRetake;
+
+  /// No description provided for @captureRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from scan'**
+  String get captureRemove;
+
+  /// No description provided for @captureKeepPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this page'**
+  String get captureKeepPage;
+
+  /// No description provided for @captureLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the pages you took?'**
+  String get captureLeaveTitle;
+
+  /// No description provided for @captureKeepAsScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as a scan'**
+  String get captureKeepAsScan;
+
+  /// No description provided for @captureDiscardPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard pages'**
+  String get captureDiscardPages;
+
+  /// No description provided for @captureStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep scanning'**
+  String get captureStay;
+
+  /// No description provided for @captureDocumentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan {date} {time}'**
+  String captureDocumentTitle(DateTime date, DateTime time);
+
+  /// No description provided for @captureFailureUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be read. Try again.'**
+  String get captureFailureUnreadable;
+
+  /// No description provided for @captureFailureTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture is too large to keep.'**
+  String get captureFailureTooLarge;
+
+  /// No description provided for @captureFailureCameraStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera stopped. Try again.'**
+  String get captureFailureCameraStopped;
+
+  /// No description provided for @captureFailureNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is no longer available.'**
+  String get captureFailureNotFound;
+
+  /// No description provided for @captureFailureUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String captureFailureUnexpected(String code);
+
+  /// No description provided for @captureOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the camera'**
+  String get captureOpening;
 }
 
 class _AppLocalizationsDelegate

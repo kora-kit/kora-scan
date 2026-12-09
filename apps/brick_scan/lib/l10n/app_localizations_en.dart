@@ -296,4 +296,112 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cornerProblemTooSmall =>
       'The corners enclose too little of the picture.';
+
+  @override
+  String get captureScan => 'Scan with camera';
+
+  @override
+  String get captureScreenTitle => 'Scan pages';
+
+  @override
+  String get captureIntroTitle => 'Use the camera to scan';
+
+  @override
+  String get captureIntroMessage =>
+      'Brick Scan uses the camera to photograph your pages. Pictures are stored encrypted on this device and are never uploaded. You can import images instead.';
+
+  @override
+  String get captureIntroContinue => 'Continue to camera';
+
+  @override
+  String get captureImportInstead => 'Import images instead';
+
+  @override
+  String get captureDeniedTitle => 'The camera is off for Brick Scan';
+
+  @override
+  String get captureDeniedMessage =>
+      'Turn on camera access for Brick Scan in your device settings, or import images instead.';
+
+  @override
+  String get captureUnavailableTitle => 'The camera can’t be used right now';
+
+  @override
+  String get captureUnavailableMessage =>
+      'No camera could be opened. You can import images instead.';
+
+  @override
+  String get captureShutter => 'Take picture';
+
+  @override
+  String captureRetakeShutter(int number) {
+    return 'Retake page $number';
+  }
+
+  @override
+  String captureFinish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'Finish with $_temp0';
+  }
+
+  @override
+  String get captureFull =>
+      'A scan can hold up to 200 pages. Finish this scan to keep going.';
+
+  @override
+  String get captureRetake => 'Retake';
+
+  @override
+  String get captureRemove => 'Remove from scan';
+
+  @override
+  String get captureKeepPage => 'Keep this page';
+
+  @override
+  String get captureLeaveTitle => 'Keep the pages you took?';
+
+  @override
+  String get captureKeepAsScan => 'Keep as a scan';
+
+  @override
+  String get captureDiscardPages => 'Discard pages';
+
+  @override
+  String get captureStay => 'Keep scanning';
+
+  @override
+  String captureDocumentTitle(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat.jm(localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Scan $dateString $timeString';
+  }
+
+  @override
+  String get captureFailureUnreadable =>
+      'The picture could not be read. Try again.';
+
+  @override
+  String get captureFailureTooLarge => 'The picture is too large to keep.';
+
+  @override
+  String get captureFailureCameraStopped => 'The camera stopped. Try again.';
+
+  @override
+  String get captureFailureNotFound => 'This page is no longer available.';
+
+  @override
+  String captureFailureUnexpected(String code) {
+    return 'Something went wrong ($code).';
+  }
+
+  @override
+  String get captureOpening => 'Opening the camera';
 }
