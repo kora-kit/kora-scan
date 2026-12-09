@@ -85,14 +85,7 @@ class DocumentCard extends ConsumerWidget {
         onTap: selecting
             ? toggle
             : () => runLibraryTool(context, ref, LibraryTool.open, document),
-        onLongPress: selecting
-            ? toggle
-            : () => showDocumentMenu(
-                context,
-                ref,
-                document,
-                folderName: folderName,
-              ),
+        onLongPress: selecting ? toggle : start,
         child: body,
       ),
     );
@@ -129,8 +122,10 @@ class _Row extends StatelessWidget {
             children: [_Texts(document: document, folder: folder)],
           ),
         ),
-        SizedBox(width: spacing.xs),
-        _Check(title: document.title, selected: selected, onSelect: onSelect),
+        if (selecting) ...[
+          SizedBox(width: spacing.xs),
+          _Check(title: document.title, selected: selected, onSelect: onSelect),
+        ],
       ],
     );
   }
@@ -162,11 +157,12 @@ class _Tile extends StatelessWidget {
             document: document,
             large: true,
             badges: [
-              _Check(
-                title: document.title,
-                selected: selected,
-                onSelect: onSelect,
-              ),
+              if (selecting)
+                _Check(
+                  title: document.title,
+                  selected: selected,
+                  onSelect: onSelect,
+                ),
               if (document.pinnedAt != null) const _PinMark(),
             ],
           ),

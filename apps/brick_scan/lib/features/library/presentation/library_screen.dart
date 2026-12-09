@@ -104,7 +104,7 @@ class _Library extends ConsumerWidget {
             banner: const LibraryBanners(),
             primaryAction: selection == null
                 ? null
-                : SelectionBar(selection: selection),
+                : SelectionBar(selection: selection, folderNames: names),
             bottomNavigation: selection == null
                 ? HomeDock(folder: folder, onScan: scan, onImport: import)
                 : null,

@@ -5,6 +5,8 @@ import 'library_harness.dart';
 Future<void> _menu(WidgetTester tester, String title) async {
   await tester.longPress(find.text(title));
   await tester.pumpAndSettle();
+  await tester.tap(find.text(l10n.libraryActionMore));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _reveal(WidgetTester tester, Finder finder) async {
@@ -13,9 +15,7 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _select(WidgetTester tester, List<String> titles) async {
-  await _menu(tester, titles.first);
-  await _reveal(tester, find.text(l10n.librarySelect));
-  await tester.tap(find.text(l10n.librarySelect));
+  await tester.longPress(find.text(titles.first));
   await tester.pumpAndSettle();
   for (final title in titles.skip(1)) {
     await tester.tap(find.text(title));
@@ -40,11 +40,10 @@ void main() {
       l10n.libraryPrint,
       l10n.libraryRename,
       l10n.libraryMove,
-      l10n.librarySelect,
       l10n.libraryDelete,
     ]) {
-      await _reveal(tester, find.text(label));
-      expect(find.text(label), findsOneWidget);
+      await _reveal(tester, find.text(label).last);
+      expect(find.text(label), findsWidgets);
     }
     expect(find.text(l10n.librarySplitNeedsPages), findsNothing);
   });
@@ -67,8 +66,8 @@ void main() {
     final made = await world.add('Tax return', folderId: taxesId);
     await pumpLibrary(tester, world);
     await _menu(tester, 'Tax return');
-    await _reveal(tester, find.text(l10n.libraryDelete));
-    await tester.tap(find.text(l10n.libraryDelete));
+    await _reveal(tester, find.text(l10n.libraryDelete).last);
+    await tester.tap(find.text(l10n.libraryDelete).last);
     await tester.pumpAndSettle();
     expect(find.text(l10n.libraryDeleteOneTitle('Tax return')), findsOneWidget);
     await tester.tap(find.text(l10n.libraryDeleteConfirm).last);
@@ -86,8 +85,8 @@ void main() {
     final made = await world.add('Lease');
     await pumpLibrary(tester, world);
     await _menu(tester, 'Lease');
-    await _reveal(tester, find.text(l10n.libraryDelete));
-    await tester.tap(find.text(l10n.libraryDelete));
+    await _reveal(tester, find.text(l10n.libraryDelete).last);
+    await tester.tap(find.text(l10n.libraryDelete).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.libraryCancel).last);
     await tester.pumpAndSettle();

@@ -610,6 +610,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get libraryActionDelete;
 
+  /// No description provided for @libraryActionMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get libraryActionMore;
+
   /// No description provided for @librarySelected.
   ///
   /// In en, this message translates to:

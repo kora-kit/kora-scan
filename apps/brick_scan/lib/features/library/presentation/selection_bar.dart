@@ -6,6 +6,7 @@ import 'package:brick_scan/features/documents/presentation/document_title_sheet.
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/presentation/delete_documents.dart';
+import 'package:brick_scan/features/library/presentation/document_menu.dart';
 import 'package:brick_scan/features/library/presentation/library_actions.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/move_documents_sheet.dart';
@@ -26,9 +27,25 @@ List<ScanDocument> selectedDocuments(WidgetRef ref, Set<String> ids) {
 }
 
 class SelectionBar extends ConsumerWidget {
-  const new({required this.selection, super.key});
+  const new({required this.selection, required this.folderNames, super.key});
 
   final Set<String> selection;
+  final Map<String?, String> folderNames;
+
+  Future<void> _more(
+    BuildContext context,
+    WidgetRef ref,
+    ScanDocument document,
+  ) async {
+    final selection = ref.read(librarySelectionProvider.notifier);
+    await showDocumentMenu(
+      context,
+      ref,
+      document,
+      folderName: folderNames[document.folderId] ?? '',
+    );
+    selection.end();
+  }
 
   void _explain(BuildContext context, String message) => BrickToast.show(
     context,
@@ -121,6 +138,13 @@ class SelectionBar extends ConsumerWidget {
               ? null
               : () => confirmDeleteDocuments(context, ref, chosen()),
         ),
+        if (count == 1)
+          _Action(
+            icon: Icons.more_horiz_rounded,
+            label: l10n.libraryActionMore,
+            semantic: l10n.libraryMoreFor(chosen().single.title),
+            onPressed: () => _more(context, ref, chosen().single),
+          ),
       ],
     );
   }

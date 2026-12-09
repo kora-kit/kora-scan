@@ -23,9 +23,13 @@ Future<void> _tick(WidgetTester tester, String title) async {
     of: card(title),
     matching: find.byType(BrickCheckbox),
   );
-  await tester.ensureVisible(box);
+  await tester.ensureVisible(card(title));
   await tester.pumpAndSettle();
-  await tester.tap(box);
+  if (box.evaluate().isEmpty) {
+    await tester.longPress(card(title));
+  } else {
+    await tester.tap(box);
+  }
   await tester.pumpAndSettle();
 }
 
@@ -38,20 +42,18 @@ List<String> _order(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('a row check box starts selection with that row ticked', (
+  testWidgets('holding a row starts selection with that row ticked', (
     tester,
   ) async {
     await _three(tester);
-    expect(
-      find.bySemanticsLabel(l10n.librarySelectTitle('Lease')),
-      findsOneWidget,
-    );
+    expect(find.byType(BrickCheckbox), findsNothing);
     await _tick(tester, 'Lease');
+    expect(find.byType(BrickCheckbox), findsNWidgets(3));
     expect(find.text(l10n.librarySelectedCount(1)), findsOneWidget);
     expect(find.bySemanticsLabel(l10n.libraryScan), findsNothing);
   });
 
-  testWidgets('a card check box in the grid starts selection too', (
+  testWidgets('holding a card in the grid starts selection too', (
     tester,
   ) async {
     await _three(tester, view: const LibraryView(layout: LibraryLayout.grid));

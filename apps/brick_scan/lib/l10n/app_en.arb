@@ -238,6 +238,7 @@
   "libraryActionMerge": "Merge",
   "libraryActionShare": "Share",
   "libraryActionDelete": "Delete",
+  "libraryActionMore": "More",
   "librarySelected": "{title}, selected",
   "@librarySelected": {
     "placeholders": {

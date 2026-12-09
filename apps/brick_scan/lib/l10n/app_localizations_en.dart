@@ -378,6 +378,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryActionDelete => 'Delete';
 
   @override
+  String get libraryActionMore => 'More';
+
+  @override
   String librarySelected(String title) {
     return '$title, selected';
   }

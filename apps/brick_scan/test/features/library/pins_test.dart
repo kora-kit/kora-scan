@@ -8,6 +8,8 @@ import 'library_harness.dart';
 Future<void> _choose(WidgetTester tester, String title, String tool) async {
   await tester.longPress(find.text(title));
   await tester.pumpAndSettle();
+  await tester.tap(find.text(l10n.libraryActionMore));
+  await tester.pumpAndSettle();
   await tester.ensureVisible(find.text(tool).last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(tool).last);
@@ -58,7 +60,8 @@ void main() {
     final a = await world.add('Lease');
     final b = await world.add('Receipt');
     await pumpLibrary(tester, world);
-    await _choose(tester, 'Lease', l10n.librarySelect);
+    await tester.longPress(find.text('Lease'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Receipt'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(l10n.libraryPinCount(2)));

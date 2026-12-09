@@ -17,13 +17,7 @@ const List<List<LibraryTool>> _groups = [
     LibraryTool.watermark,
     LibraryTool.print,
   ],
-  [
-    LibraryTool.pin,
-    LibraryTool.rename,
-    LibraryTool.move,
-    LibraryTool.select,
-    LibraryTool.delete,
-  ],
+  [LibraryTool.pin, LibraryTool.rename, LibraryTool.move, LibraryTool.delete],
 ];
 
 Future<void> showDocumentMenu(

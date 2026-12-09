@@ -111,6 +111,8 @@ void main() {
     expect(find.bySemanticsLabel(l10n.libraryMoreFor('Lease')), findsNothing);
     await tester.longPress(find.text('Lease'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.libraryActionMore));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.librarySign));
     await tester.pumpAndSettle();
     expect(find.text('sign-${made.id}'), findsOneWidget);

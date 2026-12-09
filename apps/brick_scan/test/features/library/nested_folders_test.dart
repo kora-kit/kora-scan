@@ -114,6 +114,8 @@ void main() {
     await pumpLibrary(tester, world);
     await tester.longPress(card('Loose'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.libraryActionMore));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(l10n.libraryMove));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.libraryMove));
