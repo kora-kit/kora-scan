@@ -41,7 +41,7 @@ final class LiveOutlineProvider
   }
 }
 
-String _$liveOutlineHash() => r'fc7b6270060dccf196911e8618c960a5b2db95ef';
+String _$liveOutlineHash() => r'7a95b0006f259d25421b534c433907737dd3c4e3';
 
 abstract class _$LiveOutline extends $Notifier<LiveView> {
   LiveView build();

@@ -53,6 +53,9 @@ abstract class CaptureState with _$CaptureState {
     ({int index, TrayItem item})? removed,
     @Default(0) int covered,
     @Default([]) List<PageCode> codes,
+    @Default(false) bool autoPaused,
+    @Default(0) int shutters,
+    ({int serial, CapturedPage page})? shot,
   }) = _CaptureState;
 
   const new _();

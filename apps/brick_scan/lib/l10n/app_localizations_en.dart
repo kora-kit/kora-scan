@@ -4854,6 +4854,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureNextPage => 'Next page';
 
   @override
+  String get captureStillLooking => 'Still looking';
+
+  @override
+  String captureAutoPaused(int count) {
+    return 'Paused after $count pictures in a row';
+  }
+
+  @override
+  String get captureKeepGoing => 'Keep going';
+
+  @override
+  String get captureDiscardScan => 'Discard this scan';
+
+  @override
+  String get captureDiscardScanTitle => 'Discard this scan?';
+
+  @override
+  String captureDiscardScanMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This removes the $count pages you took.',
+      one: 'This removes the 1 page you took.',
+    );
+    return '$_temp0 It cannot be undone.';
+  }
+
+  @override
+  String captureDiscardScanConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard $count pages',
+      one: 'Discard 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get captureCardTurnOver => 'Turn the card over';
 
   @override

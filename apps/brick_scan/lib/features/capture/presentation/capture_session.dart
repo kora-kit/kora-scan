@@ -14,6 +14,9 @@ mixin _Store on _$CaptureController {
     return stored;
   }
 
+  ({int serial, CapturedPage page}) _shot(CapturedPage page) =>
+      (serial: state.shutters, page: page);
+
   void _refreshLibrary() {
     ref
       ..invalidate(folderDocumentsControllerProvider)

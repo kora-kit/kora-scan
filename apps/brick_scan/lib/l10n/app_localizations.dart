@@ -7570,6 +7570,48 @@ abstract class AppLocalizations {
   /// **'Next page'**
   String get captureNextPage;
 
+  /// No description provided for @captureStillLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Still looking'**
+  String get captureStillLooking;
+
+  /// No description provided for @captureAutoPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused after {count} pictures in a row'**
+  String captureAutoPaused(int count);
+
+  /// No description provided for @captureKeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going'**
+  String get captureKeepGoing;
+
+  /// No description provided for @captureDiscardScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this scan'**
+  String get captureDiscardScan;
+
+  /// No description provided for @captureDiscardScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this scan?'**
+  String get captureDiscardScanTitle;
+
+  /// No description provided for @captureDiscardScanMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This removes the 1 page you took.} other{This removes the {count} pages you took.}} It cannot be undone.'**
+  String captureDiscardScanMessage(int count);
+
+  /// No description provided for @captureDiscardScanConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discard 1 page} other{Discard {count} pages}}'**
+  String captureDiscardScanConfirm(int count);
+
   /// No description provided for @captureCardTurnOver.
   ///
   /// In en, this message translates to:

@@ -27,3 +27,6 @@ CaptureSettingsStore captureSettingsStore(Ref ref) =>
 @Riverpod(keepAlive: true)
 CameraIntroStore cameraIntroStore(Ref ref) =>
     const PreferencesCameraIntroStore();
+
+@Riverpod(keepAlive: true)
+DateTime Function() captureClock(Ref ref) => DateTime.now;

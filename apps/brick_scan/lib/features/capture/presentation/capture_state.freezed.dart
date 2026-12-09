@@ -378,7 +378,7 @@ $CapturedPageCopyWith<$Res> get page {
 /// @nodoc
 mixin _$CaptureState {
 
- CapturePhase get phase; List<TrayItem> get items; CapturedPage? get cardFront; int? get retaking; bool get storing; CaptureFailure? get failure; String? get folderId; String? get documentId; String? get opened; int? get leftWithDocuments; TorchStatus get torch; bool get lit; ZoomRange get zoomRange; double get zoom; Offset? get focus; bool get focusHeld; CaptureNote? get note; ({int index, TrayItem item,})? get removed; int get covered; List<PageCode> get codes;
+ CapturePhase get phase; List<TrayItem> get items; CapturedPage? get cardFront; int? get retaking; bool get storing; CaptureFailure? get failure; String? get folderId; String? get documentId; String? get opened; int? get leftWithDocuments; TorchStatus get torch; bool get lit; ZoomRange get zoomRange; double get zoom; Offset? get focus; bool get focusHeld; CaptureNote? get note; ({int index, TrayItem item,})? get removed; int get covered; List<PageCode> get codes; bool get autoPaused; int get shutters; ({CapturedPage page, int serial,})? get shot;
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -390,20 +390,20 @@ $CaptureStateCopyWith<CaptureState> get copyWith => _$CaptureStateCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as CaptureState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.cardFront, _this.cardFront) || other.cardFront == _this.cardFront)&&(identical(other.retaking, _this.retaking) || other.retaking == _this.retaking)&&(identical(other.storing, _this.storing) || other.storing == _this.storing)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.opened, _this.opened) || other.opened == _this.opened)&&(identical(other.leftWithDocuments, _this.leftWithDocuments) || other.leftWithDocuments == _this.leftWithDocuments)&&(identical(other.torch, _this.torch) || other.torch == _this.torch)&&(identical(other.lit, _this.lit) || other.lit == _this.lit)&&(identical(other.zoomRange, _this.zoomRange) || other.zoomRange == _this.zoomRange)&&(identical(other.zoom, _this.zoom) || other.zoom == _this.zoom)&&(identical(other.focus, _this.focus) || other.focus == _this.focus)&&(identical(other.focusHeld, _this.focusHeld) || other.focusHeld == _this.focusHeld)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.covered, _this.covered) || other.covered == _this.covered)&&const DeepCollectionEquality().equals(other.codes, _this.codes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.cardFront, _this.cardFront) || other.cardFront == _this.cardFront)&&(identical(other.retaking, _this.retaking) || other.retaking == _this.retaking)&&(identical(other.storing, _this.storing) || other.storing == _this.storing)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.opened, _this.opened) || other.opened == _this.opened)&&(identical(other.leftWithDocuments, _this.leftWithDocuments) || other.leftWithDocuments == _this.leftWithDocuments)&&(identical(other.torch, _this.torch) || other.torch == _this.torch)&&(identical(other.lit, _this.lit) || other.lit == _this.lit)&&(identical(other.zoomRange, _this.zoomRange) || other.zoomRange == _this.zoomRange)&&(identical(other.zoom, _this.zoom) || other.zoom == _this.zoom)&&(identical(other.focus, _this.focus) || other.focus == _this.focus)&&(identical(other.focusHeld, _this.focusHeld) || other.focusHeld == _this.focusHeld)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.covered, _this.covered) || other.covered == _this.covered)&&const DeepCollectionEquality().equals(other.codes, _this.codes)&&(identical(other.autoPaused, _this.autoPaused) || other.autoPaused == _this.autoPaused)&&(identical(other.shutters, _this.shutters) || other.shutters == _this.shutters)&&(identical(other.shot, _this.shot) || other.shot == _this.shot));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CaptureState;
-  return Object.hashAll([runtimeType,_this.phase,const DeepCollectionEquality().hash(_this.items),_this.cardFront,_this.retaking,_this.storing,_this.failure,_this.folderId,_this.documentId,_this.opened,_this.leftWithDocuments,_this.torch,_this.lit,_this.zoomRange,_this.zoom,_this.focus,_this.focusHeld,_this.note,_this.removed,_this.covered,const DeepCollectionEquality().hash(_this.codes)]);
+  return Object.hashAll([runtimeType,_this.phase,const DeepCollectionEquality().hash(_this.items),_this.cardFront,_this.retaking,_this.storing,_this.failure,_this.folderId,_this.documentId,_this.opened,_this.leftWithDocuments,_this.torch,_this.lit,_this.zoomRange,_this.zoom,_this.focus,_this.focusHeld,_this.note,_this.removed,_this.covered,const DeepCollectionEquality().hash(_this.codes),_this.autoPaused,_this.shutters,_this.shot]);
 }
 
 @override
 String toString() {
   final _this = this as CaptureState;
-  return 'CaptureState(phase: ${_this.phase}, items: ${_this.items}, cardFront: ${_this.cardFront}, retaking: ${_this.retaking}, storing: ${_this.storing}, failure: ${_this.failure}, folderId: ${_this.folderId}, documentId: ${_this.documentId}, opened: ${_this.opened}, leftWithDocuments: ${_this.leftWithDocuments}, torch: ${_this.torch}, lit: ${_this.lit}, zoomRange: ${_this.zoomRange}, zoom: ${_this.zoom}, focus: ${_this.focus}, focusHeld: ${_this.focusHeld}, note: ${_this.note}, removed: ${_this.removed}, covered: ${_this.covered}, codes: ${_this.codes})';
+  return 'CaptureState(phase: ${_this.phase}, items: ${_this.items}, cardFront: ${_this.cardFront}, retaking: ${_this.retaking}, storing: ${_this.storing}, failure: ${_this.failure}, folderId: ${_this.folderId}, documentId: ${_this.documentId}, opened: ${_this.opened}, leftWithDocuments: ${_this.leftWithDocuments}, torch: ${_this.torch}, lit: ${_this.lit}, zoomRange: ${_this.zoomRange}, zoom: ${_this.zoom}, focus: ${_this.focus}, focusHeld: ${_this.focusHeld}, note: ${_this.note}, removed: ${_this.removed}, covered: ${_this.covered}, codes: ${_this.codes}, autoPaused: ${_this.autoPaused}, shutters: ${_this.shutters}, shot: ${_this.shot})';
 }
 
 
@@ -414,7 +414,7 @@ abstract mixin class $CaptureStateCopyWith<$Res>  {
   factory $CaptureStateCopyWith(CaptureState value, $Res Function(CaptureState) _then) = _$CaptureStateCopyWithImpl;
 @useResult
 $Res call({
- CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes
+ CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes, bool autoPaused, int shutters, ({CapturedPage page, int serial,})? shot
 });
 
 
@@ -431,7 +431,7 @@ class _$CaptureStateCopyWithImpl<$Res>
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? items = null,Object? cardFront = freezed,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? folderId = freezed,Object? documentId = freezed,Object? opened = freezed,Object? leftWithDocuments = freezed,Object? torch = null,Object? lit = null,Object? zoomRange = null,Object? zoom = null,Object? focus = freezed,Object? focusHeld = null,Object? note = freezed,Object? removed = freezed,Object? covered = null,Object? codes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? items = null,Object? cardFront = freezed,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? folderId = freezed,Object? documentId = freezed,Object? opened = freezed,Object? leftWithDocuments = freezed,Object? torch = null,Object? lit = null,Object? zoomRange = null,Object? zoom = null,Object? focus = freezed,Object? focusHeld = null,Object? note = freezed,Object? removed = freezed,Object? covered = null,Object? codes = null,Object? autoPaused = null,Object? shutters = null,Object? shot = freezed,}) {
   return _then(CaptureState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CapturePhase,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
@@ -453,7 +453,10 @@ as bool,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_no
 as CaptureNote?,removed: freezed == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
 as ({int index, TrayItem item,})?,covered: null == covered ? _self.covered : covered // ignore: cast_nullable_to_non_nullable
 as int,codes: null == codes ? _self.codes : codes // ignore: cast_nullable_to_non_nullable
-as List<PageCode>,
+as List<PageCode>,autoPaused: null == autoPaused ? _self.autoPaused : autoPaused // ignore: cast_nullable_to_non_nullable
+as bool,shutters: null == shutters ? _self.shutters : shutters // ignore: cast_nullable_to_non_nullable
+as int,shot: freezed == shot ? _self.shot : shot // ignore: cast_nullable_to_non_nullable
+as ({CapturedPage page, int serial,})?,
   ));
 }
 /// Create a copy of CaptureState
@@ -550,10 +553,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({CapturedPage page, int serial,})? shot)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
-return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes);case _:
+return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes,_that.autoPaused,_that.shutters,_that.shot);case _:
   return orElse();
 
 }
@@ -571,10 +574,10 @@ return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.sto
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({CapturedPage page, int serial,})? shot)  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState():
-return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes);case _:
+return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes,_that.autoPaused,_that.shutters,_that.shot);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -591,10 +594,10 @@ return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.sto
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CapturePhase phase,  List<TrayItem> items,  CapturedPage? cardFront,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId,  String? documentId,  String? opened,  int? leftWithDocuments,  TorchStatus torch,  bool lit,  ZoomRange zoomRange,  double zoom,  Offset? focus,  bool focusHeld,  CaptureNote? note,  ({int index, TrayItem item,})? removed,  int covered,  List<PageCode> codes,  bool autoPaused,  int shutters,  ({CapturedPage page, int serial,})? shot)?  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
-return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes);case _:
+return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.storing,_that.failure,_that.folderId,_that.documentId,_that.opened,_that.leftWithDocuments,_that.torch,_that.lit,_that.zoomRange,_that.zoom,_that.focus,_that.focusHeld,_that.note,_that.removed,_that.covered,_that.codes,_that.autoPaused,_that.shutters,_that.shot);case _:
   return null;
 
 }
@@ -606,7 +609,7 @@ return $default(_that.phase,_that.items,_that.cardFront,_that.retaking,_that.sto
 
 
 class _CaptureState extends CaptureState {
-  const _CaptureState({this.phase = CapturePhase.starting,  List<TrayItem> items = const [], this.cardFront, this.retaking, this.storing = false, this.failure, this.folderId, this.documentId, this.opened, this.leftWithDocuments, this.torch = TorchStatus.unknown, this.lit = false, this.zoomRange = ZoomRange.fixed, this.zoom = 1, this.focus, this.focusHeld = false, this.note, this.removed, this.covered = 0,  List<PageCode> codes = const []}): _items = items,_codes = codes,super._();
+  const _CaptureState({this.phase = CapturePhase.starting,  List<TrayItem> items = const [], this.cardFront, this.retaking, this.storing = false, this.failure, this.folderId, this.documentId, this.opened, this.leftWithDocuments, this.torch = TorchStatus.unknown, this.lit = false, this.zoomRange = ZoomRange.fixed, this.zoom = 1, this.focus, this.focusHeld = false, this.note, this.removed, this.covered = 0,  List<PageCode> codes = const [], this.autoPaused = false, this.shutters = 0, this.shot}): _items = items,_codes = codes,super._();
   
 
 @override@JsonKey() final  CapturePhase phase;
@@ -641,6 +644,9 @@ class _CaptureState extends CaptureState {
   return EqualUnmodifiableListView(_codes);
 }
 
+@override@JsonKey() final  bool autoPaused;
+@override@JsonKey() final  int shutters;
+@override final  ({CapturedPage page, int serial,})? shot;
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
@@ -652,18 +658,18 @@ _$CaptureStateCopyWith<_CaptureState> get copyWith => __$CaptureStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureState&&(identical(other.phase, phase) || other.phase == phase)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.cardFront, cardFront) || other.cardFront == cardFront)&&(identical(other.retaking, retaking) || other.retaking == retaking)&&(identical(other.storing, storing) || other.storing == storing)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.opened, opened) || other.opened == opened)&&(identical(other.leftWithDocuments, leftWithDocuments) || other.leftWithDocuments == leftWithDocuments)&&(identical(other.torch, torch) || other.torch == torch)&&(identical(other.lit, lit) || other.lit == lit)&&(identical(other.zoomRange, zoomRange) || other.zoomRange == zoomRange)&&(identical(other.zoom, zoom) || other.zoom == zoom)&&(identical(other.focus, focus) || other.focus == focus)&&(identical(other.focusHeld, focusHeld) || other.focusHeld == focusHeld)&&(identical(other.note, note) || other.note == note)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.covered, covered) || other.covered == covered)&&const DeepCollectionEquality().equals(other.codes, _codes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureState&&(identical(other.phase, phase) || other.phase == phase)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.cardFront, cardFront) || other.cardFront == cardFront)&&(identical(other.retaking, retaking) || other.retaking == retaking)&&(identical(other.storing, storing) || other.storing == storing)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.opened, opened) || other.opened == opened)&&(identical(other.leftWithDocuments, leftWithDocuments) || other.leftWithDocuments == leftWithDocuments)&&(identical(other.torch, torch) || other.torch == torch)&&(identical(other.lit, lit) || other.lit == lit)&&(identical(other.zoomRange, zoomRange) || other.zoomRange == zoomRange)&&(identical(other.zoom, zoom) || other.zoom == zoom)&&(identical(other.focus, focus) || other.focus == focus)&&(identical(other.focusHeld, focusHeld) || other.focusHeld == focusHeld)&&(identical(other.note, note) || other.note == note)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.covered, covered) || other.covered == covered)&&const DeepCollectionEquality().equals(other.codes, _codes)&&(identical(other.autoPaused, autoPaused) || other.autoPaused == autoPaused)&&(identical(other.shutters, shutters) || other.shutters == shutters)&&(identical(other.shot, shot) || other.shot == shot));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,phase,const DeepCollectionEquality().hash(_items),cardFront,retaking,storing,failure,folderId,documentId,opened,leftWithDocuments,torch,lit,zoomRange,zoom,focus,focusHeld,note,removed,covered,const DeepCollectionEquality().hash(_codes)]);
+    return Object.hashAll([runtimeType,phase,const DeepCollectionEquality().hash(_items),cardFront,retaking,storing,failure,folderId,documentId,opened,leftWithDocuments,torch,lit,zoomRange,zoom,focus,focusHeld,note,removed,covered,const DeepCollectionEquality().hash(_codes),autoPaused,shutters,shot]);
 }
 
 @override
 String toString() {
-    return 'CaptureState(phase: $phase, items: $items, cardFront: $cardFront, retaking: $retaking, storing: $storing, failure: $failure, folderId: $folderId, documentId: $documentId, opened: $opened, leftWithDocuments: $leftWithDocuments, torch: $torch, lit: $lit, zoomRange: $zoomRange, zoom: $zoom, focus: $focus, focusHeld: $focusHeld, note: $note, removed: $removed, covered: $covered, codes: $codes)';
+    return 'CaptureState(phase: $phase, items: $items, cardFront: $cardFront, retaking: $retaking, storing: $storing, failure: $failure, folderId: $folderId, documentId: $documentId, opened: $opened, leftWithDocuments: $leftWithDocuments, torch: $torch, lit: $lit, zoomRange: $zoomRange, zoom: $zoom, focus: $focus, focusHeld: $focusHeld, note: $note, removed: $removed, covered: $covered, codes: $codes, autoPaused: $autoPaused, shutters: $shutters, shot: $shot)';
 }
 
 
@@ -674,7 +680,7 @@ abstract mixin class _$CaptureStateCopyWith<$Res> implements $CaptureStateCopyWi
   factory _$CaptureStateCopyWith(_CaptureState value, $Res Function(_CaptureState) _then) = __$CaptureStateCopyWithImpl;
 @override @useResult
 $Res call({
- CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes
+ CapturePhase phase, List<TrayItem> items, CapturedPage? cardFront, int? retaking, bool storing, CaptureFailure? failure, String? folderId, String? documentId, String? opened, int? leftWithDocuments, TorchStatus torch, bool lit, ZoomRange zoomRange, double zoom, Offset? focus, bool focusHeld, CaptureNote? note, ({int index, TrayItem item,})? removed, int covered, List<PageCode> codes, bool autoPaused, int shutters, ({CapturedPage page, int serial,})? shot
 });
 
 
@@ -691,7 +697,7 @@ class __$CaptureStateCopyWithImpl<$Res>
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? items = null,Object? cardFront = freezed,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? folderId = freezed,Object? documentId = freezed,Object? opened = freezed,Object? leftWithDocuments = freezed,Object? torch = null,Object? lit = null,Object? zoomRange = null,Object? zoom = null,Object? focus = freezed,Object? focusHeld = null,Object? note = freezed,Object? removed = freezed,Object? covered = null,Object? codes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? items = null,Object? cardFront = freezed,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? folderId = freezed,Object? documentId = freezed,Object? opened = freezed,Object? leftWithDocuments = freezed,Object? torch = null,Object? lit = null,Object? zoomRange = null,Object? zoom = null,Object? focus = freezed,Object? focusHeld = null,Object? note = freezed,Object? removed = freezed,Object? covered = null,Object? codes = null,Object? autoPaused = null,Object? shutters = null,Object? shot = freezed,}) {
   return _then(_CaptureState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CapturePhase,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
@@ -713,7 +719,10 @@ as bool,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_no
 as CaptureNote?,removed: freezed == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
 as ({int index, TrayItem item,})?,covered: null == covered ? _self.covered : covered // ignore: cast_nullable_to_non_nullable
 as int,codes: null == codes ? _self._codes : codes // ignore: cast_nullable_to_non_nullable
-as List<PageCode>,
+as List<PageCode>,autoPaused: null == autoPaused ? _self.autoPaused : autoPaused // ignore: cast_nullable_to_non_nullable
+as bool,shutters: null == shutters ? _self.shutters : shutters // ignore: cast_nullable_to_non_nullable
+as int,shot: freezed == shot ? _self.shot : shot // ignore: cast_nullable_to_non_nullable
+as ({CapturedPage page, int serial,})?,
   ));
 }
 

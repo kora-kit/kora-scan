@@ -190,3 +190,50 @@ final class CameraIntroStoreProvider
 }
 
 String _$cameraIntroStoreHash() => r'cfe02fd9b1e1f209f9acdbacd6a66627fd0d1882';
+
+@ProviderFor(captureClock)
+final captureClockProvider = CaptureClockProvider._();
+
+final class CaptureClockProvider
+    extends
+        $FunctionalProvider<
+          DateTime Function(),
+          DateTime Function(),
+          DateTime Function()
+        >
+    with $Provider<DateTime Function()> {
+  CaptureClockProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'captureClockProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$captureClockHash();
+
+  @$internal
+  @override
+  $ProviderElement<DateTime Function()> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  DateTime Function() create(Ref ref) {
+    return captureClock(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime Function() value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime Function()>(value),
+    );
+  }
+}
+
+String _$captureClockHash() => r'6bcb44a317c9f5cb5b875eb1ae2a159f4f06523c';

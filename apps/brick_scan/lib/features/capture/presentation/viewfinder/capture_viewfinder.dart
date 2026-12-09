@@ -111,7 +111,7 @@ class CaptureViewfinder extends ConsumerWidget {
             child: CaptureBottomBar(
               capture: capture,
               settings: settings,
-              steadiness: live.outline.steadiness,
+              steadiness: live.outline.fresh ? live.outline.steadiness : 0,
               onShutter: () => unawaited(flows.shutter()),
               onTray: () => unawaited(flows.openPages()),
               onImport: () => unawaited(flows.importIntoScan()),
@@ -175,6 +175,16 @@ class _Overlays extends ConsumerWidget {
               variant: BrickButtonVariant.secondary,
               size: BrickButtonSize.small,
               onPressed: controller.cancelRetake,
+            ),
+          ],
+          if (capture.autoPaused) ...[
+            SizedBox(height: spacing.xs),
+            BrickButton(
+              label: AppLocalizations.of(context).captureKeepGoing,
+              icon: Icons.play_arrow_rounded,
+              variant: BrickButtonVariant.secondary,
+              size: BrickButtonSize.small,
+              onPressed: flows.keepGoing,
             ),
           ],
           if (capture.codes.isNotEmpty) ...[

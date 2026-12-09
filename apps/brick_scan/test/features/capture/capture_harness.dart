@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
@@ -12,6 +13,7 @@ import 'package:brick_scan/features/codes/data/code_providers.dart';
 import 'package:brick_scan/features/codes/data/memory_code_actions.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,6 +121,7 @@ class FakeIntroStore implements CameraIntroStore {
 }
 
 class CaptureWorld {
+  DateTime now = firstShot;
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
   final settings = MemoryCaptureSettingsStore(
@@ -133,6 +136,7 @@ class CaptureWorld {
 
   List<Override> get overrides => [
     pageCameraProvider.overrideWithValue(camera),
+    captureClockProvider.overrideWithValue(() => now),
     cameraIntroStoreProvider.overrideWithValue(intro),
     captureSettingsStoreProvider.overrideWithValue(settings),
     captureRepositoryProvider.overrideWithValue(captures),
@@ -206,6 +210,30 @@ Future<void> pumpCapture(
     router.push<void>(AppRoutes.captureLocation(null, documentId: documentId)),
   );
   await tester.pumpAndSettle();
+}
+
+final _previewFrame = PreviewFrame(
+  luma: Uint8List(16),
+  width: 4,
+  height: 4,
+  rowStride: 4,
+);
+
+const framePeriod = Duration(milliseconds: 100);
+
+Future<void> watch(
+  WidgetTester tester,
+  CaptureWorld world,
+  PageCorners? outline,
+  Duration time,
+) async {
+  world.captures.outline = outline;
+  for (var passed = framePeriod; passed <= time; passed += framePeriod) {
+    world.now = world.now.add(framePeriod);
+    world.camera.frameSink.add(_previewFrame);
+    await tester.pump();
+    await tester.pump();
+  }
 }
 
 Future<void> shoot(WidgetTester tester, int times) async {

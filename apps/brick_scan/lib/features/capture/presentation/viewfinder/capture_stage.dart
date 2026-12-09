@@ -3,6 +3,7 @@ import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/guide_overlay.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/live_outline_overlay.dart';
+import 'package:brick_scan/features/capture/presentation/viewfinder/outline_pill.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/preview_fit.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -89,6 +90,10 @@ class _CaptureStageState extends State<CaptureStage> {
                   fit: StackFit.expand,
                   children: [
                     const LiveOutlineOverlay(),
+                    if (widget.settings.autoCapture &&
+                        !widget.capture.autoPaused &&
+                        !widget.capture.full)
+                      OutlinePill(turnOver: widget.capture.cardFront != null),
                     GuideOverlay(
                       guide: widget.settings.guide,
                       grid: widget.settings.grid,

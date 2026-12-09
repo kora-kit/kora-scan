@@ -68,7 +68,12 @@ mixin _MadeDocuments on _Store {
     } else {
       items.add(item);
     }
-    state = state.copyWith(items: items, storing: false, retaking: null);
+    state = state.copyWith(
+      items: items,
+      storing: false,
+      retaking: null,
+      shot: _shot(page),
+    );
   }
 
   Future<void> _storeBusinessCard(
@@ -102,7 +107,11 @@ mixin _MadeDocuments on _Store {
     final stored = await _keep(path);
     if (stored case Ok(value: final side)) {
       if (front == null) {
-        state = state.copyWith(cardFront: side, storing: false);
+        state = state.copyWith(
+          cardFront: side,
+          storing: false,
+          shot: _shot(side),
+        );
         return;
       }
       await _makeCard(front, side, titleFor, paper, perCapture: perCapture);
