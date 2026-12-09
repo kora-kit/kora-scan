@@ -3052,6 +3052,174 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split into documents'**
+  String get exportSplitTitle;
+
+  /// No description provided for @exportSplitClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close split'**
+  String get exportSplitClose;
+
+  /// No description provided for @exportSplitWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the new documents'**
+  String get exportSplitWorking;
+
+  /// No description provided for @exportSplitMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This document no longer exists.'**
+  String get exportSplitMissing;
+
+  /// No description provided for @exportSplitDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this split?'**
+  String get exportSplitDiscardTitle;
+
+  /// No description provided for @exportSplitDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The ranges and groups you made will be lost. Nothing has been changed.'**
+  String get exportSplitDiscardMessage;
+
+  /// No description provided for @exportSplitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new document made.} other{{count} new documents made.}} The original is unchanged.'**
+  String exportSplitDone(int count);
+
+  /// No description provided for @exportSplitModeRanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Type ranges'**
+  String get exportSplitModeRanges;
+
+  /// No description provided for @exportSplitModePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick pages'**
+  String get exportSplitModePick;
+
+  /// No description provided for @exportSplitModeEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Every page'**
+  String get exportSplitModeEach;
+
+  /// No description provided for @exportSplitRangesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page ranges, for example 1-2, 3-6'**
+  String get exportSplitRangesLabel;
+
+  /// No description provided for @exportSplitRangesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use page numbers from 1 to {count}, with commas between ranges such as 1-2, 3-6.'**
+  String exportSplitRangesInvalid(int count);
+
+  /// No description provided for @exportSplitEachNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page becomes its own document.} other{Each of the {count} pages becomes its own document.}}'**
+  String exportSplitEachNote(int count);
+
+  /// No description provided for @exportSplitPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap or drag over pages to put them in group {number}.'**
+  String exportSplitPickHint(int number);
+
+  /// No description provided for @exportSplitNewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Start group {number}'**
+  String exportSplitNewGroup(int number);
+
+  /// No description provided for @exportSplitPageInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}, in group {number}'**
+  String exportSplitPageInGroup(int page, int number);
+
+  /// No description provided for @exportSplitPageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}, in no group'**
+  String exportSplitPageFree(int page);
+
+  /// No description provided for @exportSplitGroupBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {number}'**
+  String exportSplitGroupBadge(int number);
+
+  /// No description provided for @exportSplitGroupGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Each group must be pages next to each other. Take out the gap or start a new group.'**
+  String get exportSplitGroupGap;
+
+  /// No description provided for @exportSplitEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type ranges or pick pages'**
+  String get exportSplitEmpty;
+
+  /// No description provided for @exportSplitResultHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String exportSplitResultHeader(int count);
+
+  /// No description provided for @exportSplitResultRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Document {number}, {count, plural, =1{page {first}} other{pages {first} to {last}, {count} pages}}'**
+  String exportSplitResultRow(int number, int count, int first, int last);
+
+  /// No description provided for @exportSplitPreviewPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} in document {number}'**
+  String exportSplitPreviewPage(int page, int number);
+
+  /// No description provided for @exportSplitPartPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (page {page})'**
+  String exportSplitPartPage(String title, int page);
+
+  /// No description provided for @exportSplitPartPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (pages {first}-{last})'**
+  String exportSplitPartPages(String title, int first, int last);
+
+  /// No description provided for @exportSplitKeepNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays as it is.'**
+  String get exportSplitKeepNote;
+
+  /// No description provided for @exportSplitTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'A split cannot make more documents than the original has pages.'**
+  String get exportSplitTooMany;
+
+  /// No description provided for @exportSplitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Split} =1{Make 1 document} other{Make {count} documents}}'**
+  String exportSplitAction(int count);
+
   /// No description provided for @exportViewerClose.
   ///
   /// In en, this message translates to:

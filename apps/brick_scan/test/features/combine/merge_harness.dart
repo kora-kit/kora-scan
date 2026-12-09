@@ -3,6 +3,7 @@ import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/combine/data/combine_providers.dart';
 import 'package:brick_scan/features/combine/data/memory_combine_repository.dart';
 import 'package:brick_scan/features/combine/presentation/merge_screen.dart';
+import 'package:brick_scan/features/combine/presentation/split_screen.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
@@ -47,6 +48,20 @@ Future<void> pumpMerge(
   required MemoryCombineRepository combine,
   required List<String> seed,
   bool stressed = false,
+}) => pumpTool(
+  tester,
+  documents: documents,
+  combine: combine,
+  location: AppRoutes.mergeLocation(seed),
+  stressed: stressed,
+);
+
+Future<void> pumpTool(
+  WidgetTester tester, {
+  required MemoryDocumentRepository documents,
+  required MemoryCombineRepository combine,
+  required String location,
+  bool stressed = false,
 }) async {
   tester.view
     ..physicalSize = const Size(1200, 2400)
@@ -60,7 +75,7 @@ Future<void> pumpMerge(
         builder: (context, state) => BrickScaffold(
           body: BrickButton(
             label: 'start',
-            onPressed: () => context.push(AppRoutes.mergeLocation(seed)),
+            onPressed: () => context.push(location),
           ),
         ),
       ),
@@ -68,6 +83,13 @@ Future<void> pumpMerge(
         path: AppRoutes.merge,
         builder: (context, state) => MergeScreen(
           seed: state.uri.queryParameters[AppRoutes.idsParameter] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.split,
+        builder: (context, state) => SplitScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          picked: state.uri.queryParameters[AppRoutes.pagesParameter] ?? '',
         ),
       ),
       GoRoute(

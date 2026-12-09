@@ -1833,6 +1833,152 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportSplitTitle => 'Split into documents';
+
+  @override
+  String get exportSplitClose => 'Close split';
+
+  @override
+  String get exportSplitWorking => 'Making the new documents';
+
+  @override
+  String get exportSplitMissing => 'This document no longer exists.';
+
+  @override
+  String get exportSplitDiscardTitle => 'Discard this split?';
+
+  @override
+  String get exportSplitDiscardMessage =>
+      'The ranges and groups you made will be lost. Nothing has been changed.';
+
+  @override
+  String exportSplitDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new documents made.',
+      one: '1 new document made.',
+    );
+    return '$_temp0 The original is unchanged.';
+  }
+
+  @override
+  String get exportSplitModeRanges => 'Type ranges';
+
+  @override
+  String get exportSplitModePick => 'Pick pages';
+
+  @override
+  String get exportSplitModeEach => 'Every page';
+
+  @override
+  String get exportSplitRangesLabel => 'Page ranges, for example 1-2, 3-6';
+
+  @override
+  String exportSplitRangesInvalid(int count) {
+    return 'Use page numbers from 1 to $count, with commas between ranges such as 1-2, 3-6.';
+  }
+
+  @override
+  String exportSplitEachNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Each of the $count pages becomes its own document.',
+      one: '1 page becomes its own document.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportSplitPickHint(int number) {
+    return 'Tap or drag over pages to put them in group $number.';
+  }
+
+  @override
+  String exportSplitNewGroup(int number) {
+    return 'Start group $number';
+  }
+
+  @override
+  String exportSplitPageInGroup(int page, int number) {
+    return 'Page $page, in group $number';
+  }
+
+  @override
+  String exportSplitPageFree(int page) {
+    return 'Page $page, in no group';
+  }
+
+  @override
+  String exportSplitGroupBadge(int number) {
+    return 'Group $number';
+  }
+
+  @override
+  String get exportSplitGroupGap =>
+      'Each group must be pages next to each other. Take out the gap or start a new group.';
+
+  @override
+  String get exportSplitEmpty => 'Type ranges or pick pages';
+
+  @override
+  String exportSplitResultHeader(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportSplitResultRow(int number, int count, int first, int last) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pages $first to $last, $count pages',
+      one: 'page $first',
+    );
+    return 'Document $number, $_temp0';
+  }
+
+  @override
+  String exportSplitPreviewPage(int page, int number) {
+    return 'Page $page in document $number';
+  }
+
+  @override
+  String exportSplitPartPage(String title, int page) {
+    return '$title (page $page)';
+  }
+
+  @override
+  String exportSplitPartPages(String title, int first, int last) {
+    return '$title (pages $first-$last)';
+  }
+
+  @override
+  String get exportSplitKeepNote => 'The original stays as it is.';
+
+  @override
+  String get exportSplitTooMany =>
+      'A split cannot make more documents than the original has pages.';
+
+  @override
+  String exportSplitAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Make $count documents',
+      one: 'Make 1 document',
+      zero: 'Split',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get exportViewerClose => 'Close preview';
 
   @override

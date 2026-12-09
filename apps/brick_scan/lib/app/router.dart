@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/combine/presentation/merge_screen.dart';
+import 'package:brick_scan/features/combine/presentation/split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
@@ -41,6 +42,8 @@ abstract final class AppRoutes {
   static const redact = '$document/redact';
   static const found = '$document/found';
   static const merge = '/merge';
+  static const split = '$document/split-pages';
+  static const pagesParameter = 'pages';
   static const idsParameter = 'ids';
   static const queryParameter = 'q';
   static const documentIdParameter = 'id';
@@ -82,6 +85,16 @@ abstract final class AppRoutes {
   static String mergeLocation(List<String> documentIds) => Uri(
     path: merge,
     queryParameters: {idsParameter: documentIds.join(',')},
+  ).toString();
+
+  static String splitLocation(
+    String documentId, {
+    List<int> pageNumbers = const [],
+  }) => Uri(
+    path: '${documentPath(documentId)}/split-pages',
+    queryParameters: pageNumbers.isEmpty
+        ? null
+        : {pagesParameter: pageNumbers.join(',')},
   ).toString();
 
   static String redactPath(String documentId) =>
@@ -165,6 +178,13 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.merge,
       builder: (context, state) => MergeScreen(
         seed: state.uri.queryParameters[AppRoutes.idsParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.split,
+      builder: (context, state) => SplitScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        picked: state.uri.queryParameters[AppRoutes.pagesParameter] ?? '',
       ),
     ),
     GoRoute(
