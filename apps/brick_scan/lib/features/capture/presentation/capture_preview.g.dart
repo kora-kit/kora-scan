@@ -89,3 +89,85 @@ final class CapturePreviewFamily extends $Family
   @override
   String toString() => r'capturePreviewProvider';
 }
+
+@ProviderFor(madeDocumentPreview)
+final madeDocumentPreviewProvider = MadeDocumentPreviewFamily._();
+
+final class MadeDocumentPreviewProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Result<Uint8List, CaptureFailure>>,
+          Result<Uint8List, CaptureFailure>,
+          FutureOr<Result<Uint8List, CaptureFailure>>
+        >
+    with
+        $FutureModifier<Result<Uint8List, CaptureFailure>>,
+        $FutureProvider<Result<Uint8List, CaptureFailure>> {
+  MadeDocumentPreviewProvider._({
+    required MadeDocumentPreviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'madeDocumentPreviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$madeDocumentPreviewHash();
+
+  @override
+  String toString() {
+    return r'madeDocumentPreviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Result<Uint8List, CaptureFailure>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Result<Uint8List, CaptureFailure>> create(Ref ref) {
+    final argument = this.argument as String;
+    return madeDocumentPreview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MadeDocumentPreviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$madeDocumentPreviewHash() =>
+    r'37812c2116deda6446712863bdffe28121a0e121';
+
+final class MadeDocumentPreviewFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<Result<Uint8List, CaptureFailure>>,
+          String
+        > {
+  MadeDocumentPreviewFamily._()
+    : super(
+        retry: null,
+        name: r'madeDocumentPreviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  MadeDocumentPreviewProvider call(String documentId) =>
+      MadeDocumentPreviewProvider._(argument: documentId, from: this);
+
+  @override
+  String toString() => r'madeDocumentPreviewProvider';
+}

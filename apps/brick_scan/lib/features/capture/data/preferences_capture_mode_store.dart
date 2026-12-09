@@ -1,0 +1,31 @@
+import 'package:brick_scan/features/capture/domain/capture_mode.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class PreferencesCaptureModeStore implements CaptureModeStore {
+  const new();
+
+  static const _key = 'scan.capture_mode';
+
+  @override
+  Future<CaptureMode> read() async {
+    final name = (await SharedPreferences.getInstance()).getString(_key);
+    return CaptureMode.values.asNameMap()[name] ?? CaptureMode.oneDocument;
+  }
+
+  @override
+  Future<void> write(CaptureMode mode) async {
+    await (await SharedPreferences.getInstance()).setString(_key, mode.name);
+  }
+}
+
+class MemoryCaptureModeStore implements CaptureModeStore {
+  new([this.mode = CaptureMode.oneDocument]);
+
+  CaptureMode mode;
+
+  @override
+  Future<CaptureMode> read() async => mode;
+
+  @override
+  Future<void> write(CaptureMode mode) async => this.mode = mode;
+}

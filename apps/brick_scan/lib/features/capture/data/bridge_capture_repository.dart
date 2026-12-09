@@ -79,6 +79,36 @@ class BridgeCaptureRepository implements CaptureRepository {
   }
 
   @override
+  Future<Result<Uint8List, CaptureFailure>> previewDocument(
+    String documentId,
+    int maxSide,
+  ) async {
+    final document = await _guard(
+      () async => await (await _engine()).getDocument(id: documentId),
+    );
+    return switch (document) {
+      Ok(value: rust.ScanDocumentDetail(pages: [final page, ...])) =>
+        await _guard(
+          () async => await (await _engine()).renderPage(
+            pageId: page.id,
+            maxSide: maxSide,
+          ),
+        ),
+      Ok() => const Err(CaptureNotFound()),
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> moveToRecentlyDeleted(
+    String documentId,
+  ) {
+    return _guard(
+      () async => await (await _engine()).deleteDocument(id: documentId),
+    );
+  }
+
+  @override
   Future<Result<String, CaptureFailure>> finish({
     required String? folderId,
     required String title,
@@ -123,7 +153,8 @@ class BridgeCaptureRepository implements CaptureRepository {
         'scan.image.too_many_pixels' => const CaptureTooLarge(),
         'scan.image.unsupported' ||
         'scan.image.damaged' => const CaptureUnreadable(),
-        'scan.image.not_found' => const CaptureNotFound(),
+        'scan.image.not_found' ||
+        'scan.document.not_found' => const CaptureNotFound(),
         final code => CaptureUnexpected(code),
       });
     }

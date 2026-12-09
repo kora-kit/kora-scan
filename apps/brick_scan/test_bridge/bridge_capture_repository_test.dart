@@ -81,4 +81,26 @@ void main() {
       ),
     );
   });
+
+  test('a document made from one capture previews until it is moved to '
+      'Recently deleted', () async {
+    final repository = reopen();
+    final page = _ok<CapturedPage>(
+      await repository.store(image('a'), folderId: null),
+    );
+    final id = _ok<String>(
+      await repository.finish(folderId: null, title: 'Receipt', pages: [page]),
+    );
+    final preview = _ok<Uint8List>(await repository.previewDocument(id, 64));
+    expect(preview.take(2), [0xFF, 0xD8]);
+    _ok<void>(await repository.moveToRecentlyDeleted(id));
+    expect(
+      await repository.moveToRecentlyDeleted(id),
+      isA<Err<void, CaptureFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<CaptureNotFound>(),
+      ),
+    );
+  });
 }

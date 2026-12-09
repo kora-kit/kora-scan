@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
+import 'package:brick_scan/features/capture/data/preferences_capture_mode_store.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
@@ -76,6 +77,7 @@ class FakeIntroStore implements CameraIntroStore {
 class CaptureWorld {
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
+  final modes = MemoryCaptureModeStore();
   MemoryCaptureRepository captures = MemoryCaptureRepository(
     clock: () => firstShot,
   );
@@ -85,6 +87,7 @@ class CaptureWorld {
   List<Override> get overrides => [
     pageCameraProvider.overrideWithValue(camera),
     cameraIntroStoreProvider.overrideWithValue(intro),
+    captureModeStoreProvider.overrideWithValue(modes),
     captureRepositoryProvider.overrideWithValue(captures),
     documentRepositoryProvider.overrideWithValue(documents),
     pageImageSourceProvider.overrideWithValue(source),

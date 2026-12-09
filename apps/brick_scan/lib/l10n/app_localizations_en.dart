@@ -441,6 +441,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'No camera could be opened. You can import images instead.';
 
   @override
+  String get captureModeOneDocument => 'One document';
+
+  @override
+  String get captureModeDocumentPerCapture => 'Document per picture';
+
+  @override
+  String captureMadeDocument(int number) {
+    return 'Document $number';
+  }
+
+  @override
+  String captureMadeDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Done, $_temp0 saved';
+  }
+
+  @override
+  String get captureMoveToRecentlyDeleted => 'Move to Recently deleted';
+
+  @override
   String get captureShutter => 'Take picture';
 
   @override

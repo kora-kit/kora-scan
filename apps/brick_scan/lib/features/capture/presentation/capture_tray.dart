@@ -10,16 +10,24 @@ import 'package:material_ui/material_ui.dart';
 enum _TrayAction { retake, remove }
 
 class CaptureTray extends ConsumerWidget {
-  const new({required this.folderId, required this.pages, super.key});
+  const new({
+    required this.folderId,
+    required this.pages,
+    this.documentIds = const [],
+    super.key,
+  });
 
   final String? folderId;
   final List<CapturedPage> pages;
+  final List<String> documentIds;
 
   Future<void> _open(BuildContext context, WidgetRef ref, int index) async {
     final l10n = AppLocalizations.of(context);
     final action = await BrickActionSheet.show<_TrayAction>(
       context: context,
-      title: l10n.pageLabel(index + 1),
+      title: documentIds.isEmpty
+          ? l10n.pageLabel(index + 1)
+          : l10n.captureMadeDocument(index + 1),
       actions: [
         BrickSheetAction(
           value: _TrayAction.retake,
@@ -28,7 +36,9 @@ class CaptureTray extends ConsumerWidget {
         ),
         BrickSheetAction(
           value: _TrayAction.remove,
-          label: l10n.captureRemove,
+          label: documentIds.isEmpty
+              ? l10n.captureRemove
+              : l10n.captureMoveToRecentlyDeleted,
           icon: Icons.delete_outline,
           destructive: true,
         ),
@@ -57,6 +67,7 @@ class CaptureTray extends ConsumerWidget {
         itemBuilder: (context, index) => _TrayTile(
           key: ValueKey(pages[index].fileId),
           page: pages[index],
+          documentId: documentIds.elementAtOrNull(index),
           number: index + 1,
           onOpen: () => _open(context, ref, index),
         ),
@@ -68,19 +79,29 @@ class CaptureTray extends ConsumerWidget {
 class _TrayTile extends ConsumerWidget {
   const new({
     required this.page,
+    required this.documentId,
     required this.number,
     required this.onOpen,
     super.key,
   });
 
   final CapturedPage page;
+  final String? documentId;
   final int number;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final label = AppLocalizations.of(context).pageLabel(number);
-    final preview = ref.watch(capturePreviewProvider(page.fileId));
+    final l10n = AppLocalizations.of(context);
+    final documentId = this.documentId;
+    final label = documentId == null
+        ? l10n.pageLabel(number)
+        : l10n.captureMadeDocument(number);
+    final preview = ref.watch(
+      documentId == null
+          ? capturePreviewProvider(page.fileId)
+          : madeDocumentPreviewProvider(documentId),
+    );
     return Semantics(
       button: true,
       label: label,

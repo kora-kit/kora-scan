@@ -9,6 +9,7 @@ class CaptureLiveActions extends StatelessWidget {
     required this.onCapture,
     required this.onCancelRetake,
     required this.onFinish,
+    required this.onDone,
     super.key,
   });
 
@@ -16,6 +17,7 @@ class CaptureLiveActions extends StatelessWidget {
   final VoidCallback onCapture;
   final VoidCallback onCancelRetake;
   final VoidCallback onFinish;
+  final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,15 @@ class CaptureLiveActions extends StatelessWidget {
             variant: BrickButtonVariant.secondary,
             expand: true,
             onPressed: onCancelRetake,
+          ),
+        ] else if (capture.perCapture && capture.pages.isNotEmpty) ...[
+          SizedBox(height: spacing.sm),
+          BrickButton(
+            label: l10n.captureMadeDone(capture.pages.length),
+            variant: BrickButtonVariant.secondary,
+            icon: Icons.check,
+            expand: true,
+            onPressed: capture.storing ? null : onDone,
           ),
         ] else if (capture.pages.isNotEmpty) ...[
           SizedBox(height: spacing.sm),

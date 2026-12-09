@@ -6,6 +6,7 @@ import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/presentation/capture_actions.dart';
 import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_failure_text.dart';
+import 'package:brick_scan/features/capture/presentation/capture_mode_choice.dart';
 import 'package:brick_scan/features/capture/presentation/capture_tray.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
@@ -110,7 +111,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     final capture = ref.watch(captureControllerProvider(widget.folderId));
     final failure = capture.failure;
     return PopScope(
-      canPop: capture.pages.isEmpty,
+      canPop: capture.pages.isEmpty || capture.perCapture,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) unawaited(_leave());
       },
@@ -132,9 +133,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         primaryAction: capture.phase == CapturePhase.live
             ? CaptureLiveActions(
                 capture: capture,
-                onCapture: _controller.capture,
+                onCapture: () => _controller.capture(
+                  AppLocalizations.of(context).defaultTitle,
+                ),
                 onCancelRetake: _controller.cancelRetake,
                 onFinish: _finish,
+                onDone: context.pop,
               )
             : null,
         body: switch (capture.phase) {
@@ -185,6 +189,8 @@ class _Live extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        CaptureModeChoice(folderId: folderId, capture: capture),
+        SizedBox(height: tokens.spacing.sm),
         Expanded(
           child: ClipRRect(
             borderRadius: tokens.radius.card,
@@ -193,7 +199,11 @@ class _Live extends ConsumerWidget {
         ),
         if (capture.pages.isNotEmpty) ...[
           SizedBox(height: tokens.spacing.sm),
-          CaptureTray(folderId: folderId, pages: capture.pages),
+          CaptureTray(
+            folderId: folderId,
+            pages: capture.pages,
+            documentIds: capture.perCapture ? capture.documentIds : const [],
+          ),
         ],
       ],
     );

@@ -69,6 +69,31 @@ class MemoryCaptureRepository implements CaptureRepository {
     return const Ok(null);
   }
 
+  final Set<String> movedToRecentlyDeleted = {};
+
+  final Set<String> _made = {};
+
+  bool _kept(String documentId) =>
+      _made.contains(documentId) &&
+      !movedToRecentlyDeleted.contains(documentId);
+
+  @override
+  Future<Result<Uint8List, CaptureFailure>> previewDocument(
+    String documentId,
+    int maxSide,
+  ) async => _kept(documentId)
+      ? Ok(MemoryDocumentRepository.blankPage)
+      : const Err(CaptureNotFound());
+
+  @override
+  Future<Result<void, CaptureFailure>> moveToRecentlyDeleted(
+    String documentId,
+  ) async {
+    if (!_kept(documentId)) return const Err(CaptureNotFound());
+    movedToRecentlyDeleted.add(documentId);
+    return const Ok(null);
+  }
+
   @override
   Future<Result<String, CaptureFailure>> finish({
     required String? folderId,
@@ -81,6 +106,8 @@ class MemoryCaptureRepository implements CaptureRepository {
     }
     _pending.removeWhere((page) => ids.contains(page.fileId));
     finished.add((folderId: folderId, title: title, fileIds: ids));
-    return Ok('document-${finished.length}');
+    final id = 'document-${finished.length}';
+    _made.add(id);
+    return Ok(id);
   }
 }

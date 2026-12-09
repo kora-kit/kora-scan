@@ -1,8 +1,10 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
+import 'package:brick_scan/features/capture/domain/capture_mode.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -19,6 +21,8 @@ abstract class CaptureState with _$CaptureState {
   const factory({
     @Default(CapturePhase.starting) CapturePhase phase,
     @Default([]) List<CapturedPage> pages,
+    @Default(CaptureMode.oneDocument) CaptureMode mode,
+    @Default([]) List<String> documentIds,
     int? retaking,
     @Default(false) bool storing,
     CaptureFailure? failure,
@@ -30,6 +34,10 @@ abstract class CaptureState with _$CaptureState {
   bool get full => retaking == null && pages.length >= maxCapturedPages;
 
   DateTime? get startedAt => pages.firstOrNull?.capturedAt;
+
+  bool get perCapture => mode == CaptureMode.documentPerCapture;
+
+  bool get modeLocked => pages.isNotEmpty || storing;
 }
 
 @riverpod
@@ -46,6 +54,10 @@ class CaptureController extends _$CaptureController {
     final pending = await ref.read(captureRepositoryProvider).pending();
     if (pending case Ok(value: final pages) when pages.isNotEmpty) {
       state = state.copyWith(pages: pages, folderId: pages.first.folderId);
+    } else {
+      state = state.copyWith(
+        mode: await ref.read(captureModeStoreProvider).read(),
+      );
     }
     if (!await _camera.available()) {
       state = state.copyWith(phase: CapturePhase.unavailable);
@@ -85,7 +97,13 @@ class CaptureController extends _$CaptureController {
     if (state.phase == CapturePhase.paused) await _open();
   }
 
-  Future<void> capture() async {
+  Future<void> chooseMode(CaptureMode mode) async {
+    if (state.modeLocked || mode == state.mode) return;
+    state = state.copyWith(mode: mode);
+    await ref.read(captureModeStoreProvider).write(mode);
+  }
+
+  Future<void> capture(TitleFor titleFor) async {
     if (state.storing || state.full || state.phase != CapturePhase.live) {
       return;
     }
@@ -99,7 +117,9 @@ class CaptureController extends _$CaptureController {
         );
       case ShotTaken(:final path):
         try {
-          await _store(path);
+          await (state.perCapture
+              ? _storeAsDocument(path, titleFor)
+              : _store(path));
         } finally {
           await _camera.forget(path);
         }
@@ -128,23 +148,71 @@ class CaptureController extends _$CaptureController {
     }
   }
 
+  Future<void> _storeAsDocument(String path, TitleFor titleFor) async {
+    final captures = ref.read(captureRepositoryProvider);
+    final stored = await captures.store(path, folderId: state.folderId);
+    if (stored case Err(:final failure)) {
+      state = state.copyWith(storing: false, failure: failure);
+      return;
+    }
+    final page = (stored as Ok<CapturedPage, CaptureFailure>).value;
+    final made = await captures.finish(
+      folderId: state.folderId,
+      title: titleFor(page.capturedAt, 1),
+      pages: [page],
+    );
+    switch (made) {
+      case Err(:final failure):
+        await captures.discard([page.fileId]);
+        state = state.copyWith(storing: false, failure: failure);
+      case Ok(value: final documentId):
+        await _placeDocument(page, documentId);
+    }
+  }
+
+  Future<void> _placeDocument(CapturedPage page, String documentId) async {
+    final retaking = state.retaking;
+    final pages = [...state.pages];
+    final ids = [...state.documentIds];
+    if (retaking != null && retaking < ids.length) {
+      final replaced = ids[retaking];
+      pages[retaking] = page;
+      ids[retaking] = documentId;
+      await ref.read(captureRepositoryProvider).moveToRecentlyDeleted(replaced);
+    } else {
+      pages.add(page);
+      ids.add(documentId);
+    }
+    state = state.copyWith(
+      pages: pages,
+      documentIds: ids,
+      storing: false,
+      retaking: null,
+    );
+    ref.invalidate(folderDocumentsControllerProvider);
+  }
+
   void retake(int index) => state = state.copyWith(retaking: index);
 
   void cancelRetake() => state = state.copyWith(retaking: null);
 
   Future<void> remove(int index) async {
-    final page = state.pages[index];
-    final result = await ref.read(captureRepositoryProvider).discard([
-      page.fileId,
-    ]);
+    final captures = ref.read(captureRepositoryProvider);
+    final result = state.perCapture
+        ? await captures.moveToRecentlyDeleted(state.documentIds[index])
+        : await captures.discard([state.pages[index].fileId]);
     if (result case Err(:final failure)) {
       state = state.copyWith(failure: failure);
       return;
     }
     state = state.copyWith(
       pages: [...state.pages]..removeAt(index),
+      documentIds: state.perCapture
+          ? ([...state.documentIds]..removeAt(index))
+          : state.documentIds,
       retaking: null,
     );
+    if (state.perCapture) ref.invalidate(folderDocumentsControllerProvider);
   }
 
   Future<Result<String, CaptureFailure>> finish(String title) async {

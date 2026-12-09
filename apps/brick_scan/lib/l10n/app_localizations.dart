@@ -844,6 +844,36 @@ abstract class AppLocalizations {
   /// **'No camera could be opened. You can import images instead.'**
   String get captureUnavailableMessage;
 
+  /// No description provided for @captureModeOneDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'One document'**
+  String get captureModeOneDocument;
+
+  /// No description provided for @captureModeDocumentPerCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Document per picture'**
+  String get captureModeDocumentPerCapture;
+
+  /// No description provided for @captureMadeDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document {number}'**
+  String captureMadeDocument(int number);
+
+  /// No description provided for @captureMadeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, {count, plural, =1{1 document} other{{count} documents}} saved'**
+  String captureMadeDone(int count);
+
+  /// No description provided for @captureMoveToRecentlyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Recently deleted'**
+  String get captureMoveToRecentlyDeleted;
+
   /// No description provided for @captureShutter.
   ///
   /// In en, this message translates to:

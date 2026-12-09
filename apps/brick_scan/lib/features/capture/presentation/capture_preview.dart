@@ -14,3 +14,9 @@ Future<Result<Uint8List, CaptureFailure>> capturePreview(
   Ref ref,
   String fileId,
 ) => ref.read(captureRepositoryProvider).preview(fileId, _traySide);
+
+@riverpod
+Future<Result<Uint8List, CaptureFailure>> madeDocumentPreview(
+  Ref ref,
+  String documentId,
+) => ref.read(captureRepositoryProvider).previewDocument(documentId, _traySide);

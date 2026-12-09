@@ -223,6 +223,25 @@
   "captureDeniedMessage": "Turn on camera access for Brick Scan in your device settings, or import images instead.",
   "captureUnavailableTitle": "The camera can’t be used right now",
   "captureUnavailableMessage": "No camera could be opened. You can import images instead.",
+  "captureModeOneDocument": "One document",
+  "captureModeDocumentPerCapture": "Document per picture",
+  "captureMadeDocument": "Document {number}",
+  "@captureMadeDocument": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "captureMadeDone": "Done, {count, plural, =1{1 document} other{{count} documents}} saved",
+  "@captureMadeDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureMoveToRecentlyDeleted": "Move to Recently deleted",
   "captureShutter": "Take picture",
   "captureRetakeShutter": "Retake page {number}",
   "@captureRetakeShutter": {
