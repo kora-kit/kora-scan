@@ -4,6 +4,7 @@ use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point
 use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
 use crate::commands::MovedDocument;
+use crate::commands::MovedFolder;
 use crate::commands::PhotoCheck;
 use crate::commands::PreviewReading;
 use crate::commands::{
@@ -46,6 +47,9 @@ pub struct ScanFolder {
     pub id: String,
     pub name: String,
     pub created_at: i64,
+    pub parent_id: Option<String>,
+    pub depth: u32,
+    pub document_count: u32,
 }
 
 impl From<Folder> for ScanFolder {
@@ -54,6 +58,24 @@ impl From<Folder> for ScanFolder {
             id: folder.id,
             name: folder.name,
             created_at: folder.created_at,
+            parent_id: folder.parent_id,
+            depth: folder.depth,
+            document_count: folder.document_count,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanMovedFolder {
+    pub folder: ScanFolder,
+    pub previous_parent_id: Option<String>,
+}
+
+impl From<MovedFolder> for ScanMovedFolder {
+    fn from(moved: MovedFolder) -> Self {
+        Self {
+            folder: moved.folder.into(),
+            previous_parent_id: moved.previous_parent_id,
         }
     }
 }

@@ -16,7 +16,7 @@ use super::context::ScanContext;
 use super::document::{Document, DocumentKind, Page, read_document, read_pages};
 use super::export::{PRODUCER, pdf_bytes, writable_destination};
 use super::flatten::FLATTEN_ENGINE;
-use super::folder::{Folder, list_folders};
+use super::folder::{Folder, all_folders};
 use super::pdf_import::source_pdf;
 use super::refusal::{Outcome, Refusal};
 use super::retouch::stored_retouch;
@@ -80,6 +80,8 @@ pub(super) struct Counts {
 pub(super) struct FolderEntry {
     pub(super) id: String,
     pub(super) name: String,
+    #[serde(default)]
+    pub(super) parent_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -210,14 +212,14 @@ fn counts(selection: &Selection) -> Counts {
 }
 
 fn select(context: &ScanContext, scope: &ArchiveScope) -> Result<Outcome<Selection>, CommandError> {
-    let all_folders = list_folders(&context.store)?;
+    let every_folder = all_folders(&context.store)?;
     let folders: Vec<Folder> = match scope {
-        ArchiveScope::Everything => all_folders,
+        ArchiveScope::Everything => every_folder,
         ArchiveScope::Folders { ids, .. } => {
-            if ids.iter().any(|id| !all_folders.iter().any(|f| &f.id == id)) {
+            if ids.iter().any(|id| !every_folder.iter().any(|f| &f.id == id)) {
                 return Ok(Err(Refusal::FolderNotFound));
             }
-            all_folders.into_iter().filter(|f| ids.contains(&f.id)).collect()
+            every_folder.into_iter().filter(|f| ids.contains(&f.id)).collect()
         }
     };
     let unfiled = match scope {
@@ -287,6 +289,7 @@ fn write_archive(
             .map(|f| FolderEntry {
                 id: f.id.clone(),
                 name: f.name.clone(),
+                parent_id: f.parent_id.clone(),
             })
             .collect(),
         documents: selection.documents.iter().map(|(d, _)| d.id.clone()).collect(),

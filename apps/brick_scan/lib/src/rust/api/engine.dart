@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'types.dart';
 
-// These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `outcome`, `with_ticket`
+// These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `folders_at`, `outcome`, `with_ticket`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `list_deleted_at`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
@@ -73,6 +73,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<ScanFolder> createFolder({required String name});
+
+  Future<ScanFolder> createFolderIn({required String name, String? parentId});
 
   static ScanCorners defaultCorners({
     required int width,
@@ -202,6 +204,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<ScanSignature>> listSignatures();
 
+  Future<List<ScanFolder>> listSubfolders({String? parentId});
+
   Future<void> markPhotos({
     required List<String> photoIds,
     required bool imported,
@@ -223,6 +227,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required List<String> ids,
     String? folderId,
   });
+
+  Future<ScanMovedFolder> moveFolder({required String id, String? parentId});
 
   BigInt newTicket();
 

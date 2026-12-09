@@ -4,6 +4,7 @@ import 'package:brick_scan/features/library/domain/library_failure.dart';
 import 'package:brick_scan/features/library/presentation/library_actions.dart';
 import 'package:brick_scan/features/library/presentation/library_notice.dart';
 import 'package:brick_scan/features/text/presentation/text_queue.dart';
+import 'package:brick_scan/features/vault/presentation/vault_failure_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,11 @@ extension LibraryNoticeText on AppLocalizations {
     NoticeFolderCreated(:final name) => libraryFolderCreated(name),
     NoticeFolderRenamed(:final name) => libraryFolderRenamed(name),
     NoticeFolderDeleted(:final name) => libraryFolderDeleted(name),
+    NoticeFolderMoved(:final name, :final parentName) => libraryFolderMoved(
+      name,
+      parentName,
+    ),
+    NoticeFolderFailed(:final failure) => vaultFailure(failure),
     NoticeFailed(:final failure) => libraryFailure(failure),
   };
 }
@@ -73,8 +79,11 @@ class _NoticeBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final undoable = notice is NoticeMoved || notice is NoticeDeleted;
-    final failed = notice is NoticeFailed;
+    final undoable = switch (notice) {
+      NoticeMoved() || NoticeDeleted() || NoticeFolderMoved() => true,
+      _ => false,
+    };
+    final failed = notice is NoticeFailed || notice is NoticeFolderFailed;
     final board = ref.read(libraryNoticeBoardProvider.notifier);
     return Semantics(
       liveRegion: true,

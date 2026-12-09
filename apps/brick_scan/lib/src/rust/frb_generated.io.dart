@@ -303,6 +303,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanMovedDocument dco_decode_scan_moved_document(dynamic raw);
 
   @protected
+  ScanMovedFolder dco_decode_scan_moved_folder(dynamic raw);
+
+  @protected
   ScanNewPage dco_decode_scan_new_page(dynamic raw);
 
   @protected
@@ -720,6 +723,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanMovedDocument sse_decode_scan_moved_document(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanMovedFolder sse_decode_scan_moved_folder(SseDeserializer deserializer);
 
   @protected
   ScanNewPage sse_decode_scan_new_page(SseDeserializer deserializer);
@@ -1239,6 +1245,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_scan_moved_document(
     ScanMovedDocument self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_moved_folder(
+    ScanMovedFolder self,
     SseSerializer serializer,
   );
 

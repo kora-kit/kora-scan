@@ -59,7 +59,8 @@ pub use finder::{
 };
 pub use flatten::{Flatten, FlattenReport, FlattenTarget, PreviewFlatten};
 pub use folder::{
-    CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
+    CreateFolder, DeleteFolder, Folder, FolderDocuments, FolderLevel, ListFolders, MAX_FOLDER_DEPTH,
+    MAX_FOLDER_NAME_CHARS, MoveFolder, MovedFolder, RenameFolder,
 };
 pub use import::{ImportImage, ImportedImage};
 pub use library::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
@@ -95,7 +96,9 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     let c = context.clone();
     bus.register(move |command: CreateFolder| folder::create_folder(&c.store, command))?;
     let c = context.clone();
-    bus.register(move |_: ListFolders| folder::list_folders(&c.store))?;
+    bus.register(move |command: ListFolders| folder::list_folders(&c.store, &command))?;
+    let c = context.clone();
+    bus.register(move |command: MoveFolder| folder::move_folder(&c.store, command))?;
     let c = context.clone();
     bus.register(move |command: RenameFolder| folder::rename_folder(&c.store, command))?;
     let c = context.clone();

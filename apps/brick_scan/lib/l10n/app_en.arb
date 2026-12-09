@@ -2977,5 +2977,113 @@
   "captureImportIntoScan": "Pictures are added to this scan. PDFs become their own documents.",
   "captureImportCancel": "Cancel",
   "captureImportPhotos": "From photos",
-  "captureImportFiles": "PDF files"
+  "captureImportFiles": "PDF files",
+  "vaultFailureNameTaken": "A folder with this name is already there.",
+  "vaultFailureTooDeep": "Folders can go only {depth} levels deep.",
+  "@vaultFailureTooDeep": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultFailureIntoItself": "A folder cannot go inside itself or inside a folder it holds.",
+  "libraryNewFolderInside": "New folder inside {name}",
+  "@libraryNewFolderInside": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoveFolder": "Move folder",
+  "libraryMoveFolderTitle": "Move {name}",
+  "@libraryMoveFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryTopLevel": "Top level",
+  "libraryMoveHere": "Move here",
+  "libraryShowInside": "Show folders inside {name}",
+  "@libraryShowInside": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFolderMoved": "Moved {name} to {folder}",
+  "@libraryFolderMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryOpenFolder": "Open {name}",
+  "@libraryOpenFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFolderPath": "Folder path",
+  "librarySubfolderLabel": "Folder {name}, {count, plural, =0{no documents} =1{1 document} other{{count} documents}}",
+  "@librarySubfolderLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@libraryFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteFolderHoldsAll": "The folder {name} holds {documents} and {folders}.",
+  "@libraryDeleteFolderHoldsAll": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "documents": {
+        "type": "String"
+      },
+      "folders": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderMoveUp": "Move everything to {parent}",
+  "@libraryDeleteFolderMoveUp": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderWithEverything": "Delete with everything inside",
+  "libraryCannotHoldFolder": "Folders can go only {depth} levels deep",
+  "@libraryCannotHoldFolder": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryCannotGoInside": "A folder cannot go inside itself"
 }

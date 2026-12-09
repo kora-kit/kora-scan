@@ -8,6 +8,7 @@ use flutter_rust_bridge::frb;
 use crate::api::document_info::ScanDocumentInfo;
 use crate::api::types::ScanFoundLine;
 use crate::api::types::ScanMovedDocument;
+use crate::api::types::ScanMovedFolder;
 use crate::api::types::ScanPreviewReading;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
@@ -39,6 +40,7 @@ use crate::commands::{CheckPhoto, ForgetPhotos, KnownPhotos, MarkPhotos, PhotoMa
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{Flatten, FlattenTarget, GetErase, PreviewErase, PreviewFlatten, SetErase};
+use crate::commands::{FolderLevel, MoveFolder};
 use crate::commands::{GetDocumentInfo, RerecogniseText};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
@@ -79,16 +81,31 @@ impl ScanEngine {
     }
 
     pub fn create_folder(&self, name: String) -> Result<ScanFolder, ScanFailure> {
-        Ok(self.engine.dispatch(CreateFolder { name })?.into())
+        self.create_folder_in(name, None)
+    }
+
+    pub fn create_folder_in(&self, name: String, parent_id: Option<String>) -> Result<ScanFolder, ScanFailure> {
+        Ok(self.outcome(CreateFolder { name, parent_id })?.into())
     }
 
     pub fn list_folders(&self) -> Result<Vec<ScanFolder>, ScanFailure> {
+        self.folders_at(FolderLevel::Every)
+    }
+
+    pub fn list_subfolders(&self, parent_id: Option<String>) -> Result<Vec<ScanFolder>, ScanFailure> {
+        self.folders_at(parent_id.map_or(FolderLevel::Top, FolderLevel::Inside))
+    }
+
+    fn folders_at(&self, level: FolderLevel) -> Result<Vec<ScanFolder>, ScanFailure> {
         Ok(self
-            .engine
-            .dispatch(ListFolders)?
+            .outcome(ListFolders { level })?
             .into_iter()
             .map(ScanFolder::from)
             .collect())
+    }
+
+    pub fn move_folder(&self, id: String, parent_id: Option<String>) -> Result<ScanMovedFolder, ScanFailure> {
+        Ok(self.outcome(MoveFolder { id, parent_id })?.into())
     }
 
     pub fn rename_folder(&self, id: String, name: String) -> Result<ScanFolder, ScanFailure> {

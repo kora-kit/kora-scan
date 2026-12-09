@@ -17,10 +17,12 @@ class LibraryBody extends ConsumerWidget {
     required this.folderNames,
     required this.onScan,
     required this.onImport,
+    this.leading,
     super.key,
   });
 
   final LibraryScope scope;
+  final Widget? leading;
   final Map<String?, String> folderNames;
   final VoidCallback onScan;
   final VoidCallback onImport;
@@ -32,11 +34,13 @@ class LibraryBody extends ConsumerWidget {
     return switch (entries) {
       AsyncData(value: Ok(:final value)) when value.isEmpty => _Empty(
         scope: scope,
+        leading: leading,
         onScan: onScan,
         onImport: onImport,
       ),
       AsyncData(value: Ok(:final value)) => LibraryEntriesView(
         entries: value,
+        leading: leading,
         layout: view?.layout ?? LibraryLayout.list,
         folderNames: folderNames,
         showFolder: scope is EveryDocument,
@@ -80,11 +84,13 @@ class _Placeholders extends StatelessWidget {
 class _Empty extends StatelessWidget {
   const new({
     required this.scope,
+    required this.leading,
     required this.onScan,
     required this.onImport,
   });
 
   final LibraryScope scope;
+  final Widget? leading;
   final VoidCallback onScan;
   final VoidCallback onImport;
 
@@ -100,31 +106,38 @@ class _Empty extends StatelessWidget {
         l10n.libraryFolderEmptyMessage,
       ),
     };
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(spacing.lg),
-      child: BrickEmptyState(
-        icon: Icons.document_scanner_outlined,
-        title: title,
-        message: message,
-        action: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: spacing.sm,
-          runSpacing: spacing.sm,
-          children: [
-            BrickButton(
-              label: l10n.libraryScan,
-              icon: Icons.document_scanner_outlined,
-              onPressed: onScan,
+    final leading = this.leading;
+    return ListView(
+      padding: EdgeInsets.symmetric(vertical: spacing.sm),
+      children: [
+        ?leading,
+        Padding(
+          padding: EdgeInsets.all(spacing.lg),
+          child: BrickEmptyState(
+            icon: Icons.document_scanner_outlined,
+            title: title,
+            message: message,
+            action: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: spacing.sm,
+              runSpacing: spacing.sm,
+              children: [
+                BrickButton(
+                  label: l10n.libraryScan,
+                  icon: Icons.document_scanner_outlined,
+                  onPressed: onScan,
+                ),
+                BrickButton(
+                  label: l10n.libraryImport,
+                  icon: Icons.file_open_outlined,
+                  variant: BrickButtonVariant.secondary,
+                  onPressed: onImport,
+                ),
+              ],
             ),
-            BrickButton(
-              label: l10n.libraryImport,
-              icon: Icons.file_open_outlined,
-              variant: BrickButtonVariant.secondary,
-              onPressed: onImport,
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

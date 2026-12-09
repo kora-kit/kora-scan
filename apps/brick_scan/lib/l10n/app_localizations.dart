@@ -7455,6 +7455,124 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF files'**
   String get captureImportFiles;
+
+  /// No description provided for @vaultFailureNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder with this name is already there.'**
+  String get vaultFailureNameTaken;
+
+  /// No description provided for @vaultFailureTooDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders can go only {depth} levels deep.'**
+  String vaultFailureTooDeep(int depth);
+
+  /// No description provided for @vaultFailureIntoItself.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder cannot go inside itself or inside a folder it holds.'**
+  String get vaultFailureIntoItself;
+
+  /// No description provided for @libraryNewFolderInside.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder inside {name}'**
+  String libraryNewFolderInside(String name);
+
+  /// No description provided for @libraryMoveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move folder'**
+  String get libraryMoveFolder;
+
+  /// No description provided for @libraryMoveFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name}'**
+  String libraryMoveFolderTitle(String name);
+
+  /// No description provided for @libraryTopLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Top level'**
+  String get libraryTopLevel;
+
+  /// No description provided for @libraryMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move here'**
+  String get libraryMoveHere;
+
+  /// No description provided for @libraryShowInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Show folders inside {name}'**
+  String libraryShowInside(String name);
+
+  /// No description provided for @libraryFolderMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {name} to {folder}'**
+  String libraryFolderMoved(String name, String folder);
+
+  /// No description provided for @libraryOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String libraryOpenFolder(String name);
+
+  /// No description provided for @libraryFolderPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder path'**
+  String get libraryFolderPath;
+
+  /// No description provided for @librarySubfolderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder {name}, {count, plural, =0{no documents} =1{1 document} other{{count} documents}}'**
+  String librarySubfolderLabel(String name, int count);
+
+  /// No description provided for @libraryFolderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
+  String libraryFolderCount(int count);
+
+  /// No description provided for @libraryDeleteFolderHoldsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder {name} holds {documents} and {folders}.'**
+  String libraryDeleteFolderHoldsAll(
+    String name,
+    String documents,
+    String folders,
+  );
+
+  /// No description provided for @libraryDeleteFolderMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move everything to {parent}'**
+  String libraryDeleteFolderMoveUp(String parent);
+
+  /// No description provided for @libraryDeleteFolderWithEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete with everything inside'**
+  String get libraryDeleteFolderWithEverything;
+
+  /// No description provided for @libraryCannotHoldFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders can go only {depth} levels deep'**
+  String libraryCannotHoldFolder(int depth);
+
+  /// No description provided for @libraryCannotGoInside.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder cannot go inside itself'**
+  String get libraryCannotGoInside;
 }
 
 class _AppLocalizationsDelegate

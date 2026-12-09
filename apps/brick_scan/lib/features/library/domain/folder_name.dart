@@ -8,6 +8,7 @@ FolderNameProblem? folderNameProblem(
   String name,
   Iterable<ScanFolder> folders, {
   String? exceptId,
+  String? parentId,
 }) {
   final trimmed = name.trim();
   if (trimmed.isEmpty) return FolderNameProblem.empty;
@@ -16,7 +17,10 @@ FolderNameProblem? folderNameProblem(
   }
   final folded = trimmed.toLowerCase();
   final taken = folders.any(
-    (folder) => folder.id != exceptId && folder.name.toLowerCase() == folded,
+    (folder) =>
+        folder.id != exceptId &&
+        folder.parentId == parentId &&
+        folder.name.toLowerCase() == folded,
   );
   return taken ? FolderNameProblem.taken : null;
 }

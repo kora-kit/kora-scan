@@ -13,10 +13,12 @@ class LibraryEntriesView extends StatelessWidget {
     required this.layout,
     required this.folderNames,
     required this.showFolder,
+    this.leading,
     super.key,
   });
 
   final List<LibraryEntry> entries;
+  final Widget? leading;
   final LibraryLayout layout;
   final Map<String?, String> folderNames;
   final bool showFolder;
@@ -43,6 +45,7 @@ class LibraryEntriesView extends StatelessWidget {
     return CustomScrollView(
       key: const PageStorageKey('library-documents'),
       slivers: [
+        if (leading case final leading?) SliverToBoxAdapter(child: leading),
         for (final group in _groups) ...[
           if (group.month case final month?)
             SliverPadding(

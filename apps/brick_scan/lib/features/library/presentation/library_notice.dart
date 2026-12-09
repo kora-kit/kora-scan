@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/library/domain/library_failure.dart';
 import 'package:brick_scan/features/library/domain/library_repository.dart';
+import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_notice.g.dart';
@@ -41,6 +42,26 @@ final class NoticeFolderDeleted extends LibraryNotice {
   const new(this.name);
 
   final String name;
+}
+
+final class NoticeFolderMoved extends LibraryNotice {
+  const new({
+    required this.folderId,
+    required this.previousParentId,
+    required this.name,
+    required this.parentName,
+  });
+
+  final String folderId;
+  final String? previousParentId;
+  final String name;
+  final String parentName;
+}
+
+final class NoticeFolderFailed extends LibraryNotice {
+  const new(this.failure);
+
+  final VaultFailure failure;
 }
 
 final class NoticeFailed extends LibraryNotice {

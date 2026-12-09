@@ -11,16 +11,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FolderNameSheet extends ConsumerStatefulWidget {
-  const new({this.folder, super.key});
+  const new({this.folder, this.parent, super.key});
 
   final ScanFolder? folder;
+  final ScanFolder? parent;
 
-  static Future<ScanFolder?> showCreate(BuildContext context) =>
-      BrickBottomSheet.show<ScanFolder>(
-        context: context,
-        title: AppLocalizations.of(context).libraryNewFolder,
-        builder: (_) => const FolderNameSheet(),
-      );
+  static Future<ScanFolder?> showCreate(
+    BuildContext context, {
+    ScanFolder? parent,
+  }) => BrickBottomSheet.show<ScanFolder>(
+    context: context,
+    title: switch (parent) {
+      null => AppLocalizations.of(context).libraryNewFolder,
+      final parent => AppLocalizations.of(
+        context,
+      ).libraryNewFolderInside(parent.name),
+    },
+    builder: (_) => FolderNameSheet(parent: parent),
+  );
 
   static Future<ScanFolder?> showRename(
     BuildContext context,
@@ -56,8 +64,12 @@ class _FolderNameSheetState extends ConsumerState<FolderNameSheet> {
     _ => const [],
   };
 
-  FolderNameProblem? get _problem =>
-      folderNameProblem(_name.text, _folders, exceptId: widget.folder?.id);
+  FolderNameProblem? get _problem => folderNameProblem(
+    _name.text,
+    _folders,
+    exceptId: widget.folder?.id,
+    parentId: widget.folder?.parentId ?? widget.parent?.id,
+  );
 
   Future<void> _submit() async {
     if (_problem != null) {
@@ -68,7 +80,7 @@ class _FolderNameSheetState extends ConsumerState<FolderNameSheet> {
     final controller = ref.read(vaultControllerProvider.notifier);
     final folder = widget.folder;
     final result = folder == null
-        ? await controller.createFolder(_name.text)
+        ? await controller.createFolder(_name.text, parentId: widget.parent?.id)
         : await controller.renameFolder(folder.id, _name.text);
     if (!mounted) return;
     switch (result) {

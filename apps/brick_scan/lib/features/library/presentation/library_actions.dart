@@ -7,6 +7,8 @@ import 'package:brick_scan/features/library/domain/library_repository.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/library_notice.dart';
 import 'package:brick_scan/features/trash/presentation/trash_controller.dart';
+import 'package:brick_scan/features/vault/domain/scan_folder.dart';
+import 'package:brick_scan/features/vault/presentation/vault_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_actions.g.dart';
@@ -38,8 +40,41 @@ class LibraryActions extends _$LibraryActions {
     return await _settle(result, (_) => NoticeDeleted(ids));
   }
 
+  Future<bool> moveFolder(
+    ScanFolder folder, {
+    required String? parentId,
+    required String parentName,
+  }) async {
+    final result = await ref
+        .read(vaultControllerProvider.notifier)
+        .moveFolder(folder.id, parentId);
+    _refresh();
+    switch (result) {
+      case Ok(:final value):
+        _board.notice = NoticeFolderMoved(
+          folderId: folder.id,
+          previousParentId: value.previousParentId,
+          name: folder.name,
+          parentName: parentName,
+        );
+        return true;
+      case Err(:final failure):
+        _board.notice = NoticeFolderFailed(failure);
+        return false;
+    }
+  }
+
   Future<void> undo(LibraryNotice notice) async {
     switch (notice) {
+      case NoticeFolderMoved(:final folderId, :final previousParentId):
+        final result = await ref
+            .read(vaultControllerProvider.notifier)
+            .moveFolder(folderId, previousParentId);
+        _refresh();
+        _board.notice = switch (result) {
+          Ok() => const NoticeUndone(),
+          Err(:final failure) => NoticeFolderFailed(failure),
+        };
       case NoticeMoved(:final moved):
         final byFolder = <String?, List<String>>{};
         for (final entry in moved) {

@@ -41,7 +41,7 @@ final class LibraryActionsProvider
   }
 }
 
-String _$libraryActionsHash() => r'96c998be31510b29d5bc9fd4726a3395995d836d';
+String _$libraryActionsHash() => r'22b646553b7e1780685bf2af4cdd7180a02aca30';
 
 abstract class _$LibraryActions extends $Notifier<void> {
   void build();

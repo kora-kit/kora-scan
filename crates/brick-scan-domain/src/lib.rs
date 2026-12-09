@@ -35,9 +35,9 @@ pub use commands::{
 };
 pub use commands::{
     CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, Document, DocumentDetail, DocumentKind, Folder,
-    FolderDocuments, GetDocument, ImportImage, ImportedImage, ListDocuments, ListFolders, MAX_FOLDER_NAME_CHARS,
-    MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder,
-    ScanContext, SweepFiles, register,
+    FolderDocuments, FolderLevel, GetDocument, ImportImage, ImportedImage, ListDocuments, ListFolders,
+    MAX_FOLDER_DEPTH, MAX_FOLDER_NAME_CHARS, MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, MoveFolder, MovedFolder,
+    NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder, ScanContext, SweepFiles, register,
 };
 pub use commands::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
 pub use commands::{

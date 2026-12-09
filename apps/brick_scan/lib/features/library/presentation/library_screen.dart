@@ -9,7 +9,9 @@ import 'package:brick_scan/features/library/presentation/library_import.dart';
 import 'package:brick_scan/features/library/presentation/library_pills.dart';
 import 'package:brick_scan/features/library/presentation/selection_bar.dart';
 import 'package:brick_scan/features/library/presentation/storage_problem_view.dart';
+import 'package:brick_scan/features/library/presentation/subfolder_rows.dart';
 import 'package:brick_scan/features/library/presentation/welcome_view.dart';
+import 'package:brick_scan/features/vault/domain/folder_tree.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/presentation/vault_controller.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -47,9 +49,9 @@ class _Library extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final folders = this.folders ?? const <ScanFolder>[];
     final chosen = ref.watch(libraryScopeChoiceProvider);
-    final folder = folders
-        .where((folder) => folder.id == chosen.folderId)
-        .firstOrNull;
+    final tree = FolderTree(folders);
+    final folder = tree.byId(chosen.folderId);
+    final top = folder == null ? null : tree.path(folder).first;
     final scope = chosen is InFolder && folder == null
         ? const LibraryScope.every()
         : chosen;
@@ -68,8 +70,12 @@ class _Library extends ConsumerWidget {
         if (selection != null) {
           ref.read(librarySelectionProvider.notifier).end();
         } else {
-          ref.read(libraryScopeChoiceProvider.notifier).scope =
-              const LibraryScope.every();
+          ref
+              .read(libraryScopeChoiceProvider.notifier)
+              .scope = switch (folder?.parentId) {
+            final parent? => LibraryScope.folder(parent),
+            null => const LibraryScope.every(),
+          };
         }
       },
       child: CallbackShortcuts(
@@ -105,12 +111,18 @@ class _Library extends ConsumerWidget {
                 if (selection == null)
                   LibrarySearch(folder: folder, folderId: folderId),
                 SizedBox(height: context.brick.spacing.sm),
-                LibraryPills(folders: folders, scope: scope),
+                LibraryPills(
+                  folders: tree.children(null),
+                  scope: top == null ? scope : LibraryScope.folder(top.id),
+                ),
                 if (folder != null) FolderHeader(folder: folder),
                 SizedBox(height: context.brick.spacing.xs),
                 Expanded(
                   child: LibraryBody(
                     scope: scope,
+                    leading: folder == null || selection != null
+                        ? null
+                        : SubfolderRows(folder: folder),
                     folderNames: names,
                     onScan: scan,
                     onImport: import,

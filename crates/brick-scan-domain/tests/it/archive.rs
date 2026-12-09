@@ -370,3 +370,49 @@ fn a_page_size_preset_survives_the_archive() {
         .collect();
     assert_eq!(sizes, [Some("id_3".to_owned())]);
 }
+
+fn paths(engine: &ScanEngine) -> Vec<String> {
+    let folders = engine.list_folders().unwrap();
+    let path_of = |id: &str| {
+        let mut parts = Vec::new();
+        let mut at = folders.iter().find(|f| f.id == id);
+        while let Some(folder) = at {
+            parts.insert(0, folder.name.clone());
+            at = folder
+                .parent_id
+                .as_deref()
+                .and_then(|p| folders.iter().find(|f| f.id == p));
+        }
+        parts.join("/")
+    };
+    let mut found: Vec<String> = folders.iter().map(|f| path_of(&f.id)).collect();
+    found.sort();
+    found
+}
+
+#[test]
+fn the_archive_keeps_the_folder_tree_and_where_each_document_sits_in_it() {
+    let source_dir = tempfile::tempdir().unwrap();
+    let source = open(&source_dir, 1).unwrap();
+    let lib = library(&source, source_dir.path());
+    let inner = source
+        .create_folder_in("Quarter one".into(), Some(lib.folder.clone()))
+        .unwrap()
+        .id;
+    source.create_folder_in("Taxes".into(), Some(inner.clone())).unwrap();
+    source.move_documents(vec![lib.filed], Some(inner)).unwrap();
+    let archive = export_all(&source, source_dir.path());
+    let target_dir = tempfile::tempdir().unwrap();
+    let target = open(&target_dir, 2).unwrap();
+    target
+        .import_archive(target.new_ticket(), archive.to_string_lossy().into_owned())
+        .unwrap();
+    assert_eq!(paths(&target), paths(&source));
+    let in_quarter = target
+        .list_folders()
+        .unwrap()
+        .into_iter()
+        .find(|f| f.name == "Quarter one")
+        .unwrap();
+    assert_eq!(in_quarter.document_count, 1);
+}

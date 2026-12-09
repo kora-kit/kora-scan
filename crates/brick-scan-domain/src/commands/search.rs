@@ -5,6 +5,7 @@ use brick_engine::{Command, CommandError, StorageError};
 
 use super::context::ScanContext;
 use super::document::{Document, folder_exists, read_document, read_pages};
+use super::folder::Tree;
 use super::refusal::{Outcome, Refusal};
 use super::text::page_lines;
 use crate::words::{normalised, words};
@@ -168,17 +169,35 @@ fn found(connection: &Connection, wanted: &[String], folder_id: Option<&str>) ->
 }
 
 fn candidates(connection: &Connection, folder_id: Option<&str>) -> Result<Vec<Candidate>, StorageError> {
-    let mut statement = connection.prepare(
-        "SELECT id, title, changed_at FROM scan_documents WHERE deleted_at IS NULL AND (?1 IS NULL OR folder_id = ?1);",
-    )?;
-    let rows = statement.query_map(params![folder_id], |row| {
-        Ok(Candidate {
-            id: row.get(0)?,
-            title: row.get(1)?,
-            changed_at: row.get(2)?,
-        })
+    let within: Option<HashSet<String>> = match folder_id {
+        Some(folder) => Some(Tree::load(connection)?.subtree(folder).into_iter().collect()),
+        None => None,
+    };
+    let mut statement =
+        connection.prepare("SELECT id, title, changed_at, folder_id FROM scan_documents WHERE deleted_at IS NULL;")?;
+    let rows = statement.query_map([], |row| {
+        Ok((
+            Candidate {
+                id: row.get(0)?,
+                title: row.get(1)?,
+                changed_at: row.get(2)?,
+            },
+            row.get::<_, Option<String>>(3)?,
+        ))
     })?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    let mut chosen = Vec::new();
+    for row in rows {
+        let (candidate, folder) = row?;
+        let wanted = match (&within, folder) {
+            (None, _) => true,
+            (Some(set), Some(folder)) => set.contains(&folder),
+            (Some(_), None) => false,
+        };
+        if wanted {
+            chosen.push(candidate);
+        }
+    }
+    Ok(chosen)
 }
 
 fn pages_with(connection: &Connection, word: &str) -> Result<HashMap<String, Vec<String>>, StorageError> {

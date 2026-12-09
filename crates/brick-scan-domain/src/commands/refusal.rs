@@ -59,6 +59,9 @@ pub enum Refusal {
     InvalidErase,
     EraseTooLarge,
     CannotFlatten,
+    FolderNameTaken,
+    FolderTooDeep,
+    FolderIntoItself,
 }
 
 impl Refusal {
@@ -122,6 +125,9 @@ impl Refusal {
             Self::InvalidErase => "scan.retouch.invalid",
             Self::EraseTooLarge => "scan.retouch.mask_too_large",
             Self::CannotFlatten => "scan.retouch.cannot_flatten",
+            Self::FolderNameTaken => "scan.folder.name_taken",
+            Self::FolderTooDeep => "scan.folder.too_deep",
+            Self::FolderIntoItself => "scan.folder.into_itself",
         }
     }
 }
