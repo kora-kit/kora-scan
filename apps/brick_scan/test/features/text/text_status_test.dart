@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:brick_scan/features/library/data/library_providers.dart';
+import 'package:brick_scan/features/library/data/memory_library_preferences.dart';
 import 'package:brick_scan/features/text/data/memory_text_repository.dart';
 import 'package:brick_scan/features/text/data/text_providers.dart';
 import 'package:brick_scan/features/text/domain/text_summary.dart';
@@ -31,6 +33,27 @@ void main() {
     expect(repository.recognised, ['new', 'half']);
     expect(repository.documents['stopped'], [PageTextState.stopped]);
     expect(container.read(textQueueProvider), isNull);
+  });
+
+  test('with automatic reading off nothing left unfinished is read', () async {
+    final repository = MemoryTextRepository(
+      documents: {
+        'new': [PageTextState.none],
+      },
+    );
+    final container = ProviderContainer(
+      overrides: [
+        textRepositoryProvider.overrideWithValue(repository),
+        libraryPreferencesProvider.overrideWithValue(
+          MemoryLibraryPreferences(autoRead: false),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(textQueueProvider.notifier).resumePending();
+    expect(repository.recognised, isEmpty);
+    await container.read(textQueueProvider.notifier).read('new');
+    expect(repository.recognised, ['new']);
   });
 
   testWidgets('a stopped document resumes and ends up read', (tester) async {

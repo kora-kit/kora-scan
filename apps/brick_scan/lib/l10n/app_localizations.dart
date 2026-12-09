@@ -1114,6 +1114,108 @@ abstract class AppLocalizations {
   /// **'About'**
   String get libraryAbout;
 
+  /// No description provided for @librarySettingsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get librarySettingsSecurity;
+
+  /// No description provided for @librarySettingsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text recognition'**
+  String get librarySettingsText;
+
+  /// No description provided for @librarySettingsData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get librarySettingsData;
+
+  /// No description provided for @librarySettingsFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding photos'**
+  String get librarySettingsFinder;
+
+  /// No description provided for @libraryReadAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Read text automatically'**
+  String get libraryReadAutomatically;
+
+  /// No description provided for @libraryReadAutomaticallyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'New pages are read in the background so you can search them.'**
+  String get libraryReadAutomaticallyOn;
+
+  /// No description provided for @libraryReadAutomaticallyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Text is read only when you ask for it on a document.'**
+  String get libraryReadAutomaticallyOff;
+
+  /// No description provided for @libraryRecentlyDeletedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted documents are kept for {days} days'**
+  String libraryRecentlyDeletedDetail(int days);
+
+  /// No description provided for @libraryPrivacyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'How Brick Scan handles your data'**
+  String get libraryPrivacyOpen;
+
+  /// No description provided for @libraryTrashLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents stay here for {days} days, then they are removed for good.'**
+  String libraryTrashLead(int days);
+
+  /// No description provided for @libraryTrashRestoreSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Restore} other{Restore {count}}}'**
+  String libraryTrashRestoreSelected(int count);
+
+  /// No description provided for @libraryTrashRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Document restored} other{{count} documents restored}}'**
+  String libraryTrashRestored(int count);
+
+  /// No description provided for @libraryTrashRestoredNoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Restored to No folder because its folder is gone} other{{count} restored, some to No folder because their folder is gone}}'**
+  String libraryTrashRestoredNoFolder(int count);
+
+  /// No description provided for @libraryTrashSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get libraryTrashSelect;
+
+  /// No description provided for @libraryTrashItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get libraryTrashItems;
+
+  /// No description provided for @libraryTrashSoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Next removal'**
+  String get libraryTrashSoonest;
+
+  /// No description provided for @libraryTrashSoonestDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} =1{1 day} other{{days} days}}'**
+  String libraryTrashSoonestDays(int days);
+
   /// No description provided for @vaultOpen.
   ///
   /// In en, this message translates to:

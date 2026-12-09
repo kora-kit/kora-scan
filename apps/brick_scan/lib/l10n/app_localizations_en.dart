@@ -729,6 +729,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryAbout => 'About';
 
   @override
+  String get librarySettingsSecurity => 'Security';
+
+  @override
+  String get librarySettingsText => 'Text recognition';
+
+  @override
+  String get librarySettingsData => 'Your data';
+
+  @override
+  String get librarySettingsFinder => 'Finding photos';
+
+  @override
+  String get libraryReadAutomatically => 'Read text automatically';
+
+  @override
+  String get libraryReadAutomaticallyOn =>
+      'New pages are read in the background so you can search them.';
+
+  @override
+  String get libraryReadAutomaticallyOff =>
+      'Text is read only when you ask for it on a document.';
+
+  @override
+  String libraryRecentlyDeletedDetail(int days) {
+    return 'Deleted documents are kept for $days days';
+  }
+
+  @override
+  String get libraryPrivacyOpen => 'How Brick Scan handles your data';
+
+  @override
+  String libraryTrashLead(int days) {
+    return 'Documents stay here for $days days, then they are removed for good.';
+  }
+
+  @override
+  String libraryTrashRestoreSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restore $count',
+      one: 'Restore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryTrashRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents restored',
+      one: 'Document restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryTrashRestoredNoFolder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restored, some to No folder because their folder is gone',
+      one: 'Restored to No folder because its folder is gone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryTrashSelect => 'Select';
+
+  @override
+  String get libraryTrashItems => 'Documents';
+
+  @override
+  String get libraryTrashSoonest => 'Next removal';
+
+  @override
+  String libraryTrashSoonestDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vaultOpen => 'Open';
 
   @override

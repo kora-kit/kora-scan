@@ -477,6 +477,65 @@
   "libraryLicences": "Licences",
   "libraryLicencesDetail": "Open-source components used by the app",
   "libraryAbout": "About",
+  "librarySettingsSecurity": "Security",
+  "librarySettingsText": "Text recognition",
+  "librarySettingsData": "Your data",
+  "librarySettingsFinder": "Finding photos",
+  "libraryReadAutomatically": "Read text automatically",
+  "libraryReadAutomaticallyOn": "New pages are read in the background so you can search them.",
+  "libraryReadAutomaticallyOff": "Text is read only when you ask for it on a document.",
+  "libraryRecentlyDeletedDetail": "Deleted documents are kept for {days} days",
+  "@libraryRecentlyDeletedDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryPrivacyOpen": "How Brick Scan handles your data",
+  "libraryTrashLead": "Documents stay here for {days} days, then they are removed for good.",
+  "@libraryTrashLead": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashRestoreSelected": "{count, plural, =1{Restore} other{Restore {count}}}",
+  "@libraryTrashRestoreSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashRestored": "{count, plural, =1{Document restored} other{{count} documents restored}}",
+  "@libraryTrashRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashRestoredNoFolder": "{count, plural, =1{Restored to No folder because its folder is gone} other{{count} restored, some to No folder because their folder is gone}}",
+  "@libraryTrashRestoredNoFolder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrashSelect": "Select",
+  "libraryTrashItems": "Documents",
+  "libraryTrashSoonest": "Next removal",
+  "libraryTrashSoonestDays": "{days, plural, =0{Today} =1{1 day} other{{days} days}}",
+  "@libraryTrashSoonestDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "vaultOpen": "Open",
   "vaultUnfiled": "Unfiled scans",
   "documentsEmptyTitle": "No scans here yet",

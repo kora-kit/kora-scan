@@ -5,7 +5,11 @@ import 'package:brick_scan/features/archive/domain/archive_failure.dart';
 import 'package:brick_scan/features/archive/domain/archive_file_source.dart';
 import 'package:brick_scan/features/export/data/export_providers.dart';
 import 'package:brick_scan/features/export/domain/export_target.dart';
+import 'package:brick_scan/features/library/data/library_providers.dart';
+import 'package:brick_scan/features/library/data/memory_library_preferences.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
+import 'package:brick_scan/features/trash/data/memory_trash_repository.dart';
+import 'package:brick_scan/features/trash/data/trash_providers.dart';
 import 'package:brick_scan/features/vault/data/memory_vault_repository.dart';
 import 'package:brick_scan/features/vault/data/vault_providers.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
@@ -53,11 +57,16 @@ Future<void> _pump(
   _Target? target,
   _Source? source,
   bool stressed = false,
+  MemoryLibraryPreferences? preferences,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         archiveRepositoryProvider.overrideWithValue(archive),
+        libraryPreferencesProvider.overrideWithValue(
+          preferences ?? MemoryLibraryPreferences(),
+        ),
+        trashRepositoryProvider.overrideWithValue(MemoryTrashRepository()),
         archiveFileSourceProvider.overrideWithValue(source ?? _Source(null)),
         exportTargetProvider.overrideWithValue(target ?? _Target()),
         clockProvider.overrideWithValue(() => _now),
@@ -175,6 +184,22 @@ void main() {
   ) async {
     await _pump(tester, archive: MemoryArchiveRepository(), stressed: true);
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text(_l10n.archiveExportTitle), 200);
+    expect(tester.takeException(), isNull);
     expect(find.text(_l10n.archiveExportTitle), findsOneWidget);
+  });
+
+  testWidgets('turning off automatic reading is remembered', (tester) async {
+    final preferences = MemoryLibraryPreferences();
+    await _pump(
+      tester,
+      archive: MemoryArchiveRepository(),
+      preferences: preferences,
+    );
+    expect(find.text(_l10n.libraryReadAutomaticallyOn), findsOneWidget);
+    await tester.tap(find.text(_l10n.libraryReadAutomatically));
+    await tester.pumpAndSettle();
+    expect(await preferences.readsAutomatically(), isFalse);
+    expect(find.text(_l10n.libraryReadAutomaticallyOff), findsOneWidget);
   });
 }

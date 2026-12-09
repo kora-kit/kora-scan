@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/library/data/library_providers.dart';
 import 'package:brick_scan/features/text/data/text_providers.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_summary.dart';
@@ -24,6 +25,10 @@ class TextQueue extends _$TextQueue {
 
   Future<void> resumePending() async {
     try {
+      final automatic = await ref
+          .read(libraryPreferencesProvider)
+          .readsAutomatically();
+      if (!automatic) return;
       final pending = await ref.read(textRepositoryProvider).pending();
       if (pending case Ok(:final value)) {
         value.forEach(_add);
