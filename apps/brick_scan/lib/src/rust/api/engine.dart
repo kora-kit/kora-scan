@@ -20,6 +20,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     String? replacing,
   });
 
+  Future<ScanDocument> addCapturesToDocument({
+    required String documentId,
+    required List<ScanNewPage> pages,
+  });
+
   Future<ScanMarking> addNote({
     required String pageId,
     required String colour,

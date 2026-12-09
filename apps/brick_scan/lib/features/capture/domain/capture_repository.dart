@@ -4,6 +4,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 
 abstract interface class CaptureRepository {
@@ -46,5 +47,12 @@ abstract interface class CaptureRepository {
     required String? folderId,
     required String title,
     required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
+  });
+
+  Future<Result<String, CaptureFailure>> addToDocument({
+    required String documentId,
+    required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
   });
 }

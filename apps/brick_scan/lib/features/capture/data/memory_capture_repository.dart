@@ -7,6 +7,7 @@ import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 
 class MemoryCaptureRepository implements CaptureRepository {
@@ -156,12 +157,34 @@ class MemoryCaptureRepository implements CaptureRepository {
     return made;
   }
 
+  final List<({String documentId, List<String> fileIds, PageLook look})> added =
+      [];
+
+  @override
+  Future<Result<String, CaptureFailure>> addToDocument({
+    required String documentId,
+    required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
+  }) async {
+    final ids = [for (final page in pages) page.fileId];
+    if (ids.isEmpty || !ids.every(held.contains)) {
+      return const Err(CaptureNotFound());
+    }
+    _pending.removeWhere((page) => ids.contains(page.fileId));
+    added.add((documentId: documentId, fileIds: ids, look: look));
+    return Ok(documentId);
+  }
+
+  final List<PageLook> looks = [];
+
   @override
   Future<Result<String, CaptureFailure>> finish({
     required String? folderId,
     required String title,
     required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
   }) async {
+    looks.add(look);
     final ids = [for (final page in pages) page.fileId];
     if (ids.isEmpty || !ids.every(held.contains)) {
       return const Err(CaptureNotFound());

@@ -36,8 +36,8 @@ use brick_engine::{CommandBus, CommandError};
 pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use archive_import::{ArchiveInfo, ImportArchive, ImportReport, InspectArchive, MAX_ARCHIVE_ENTRIES, RefusedItem};
 pub use capture::{
-    AddCapture, DiscardCaptures, FindOutline, PendingCapture, PendingCaptures, PreviewCapture, PreviewReading,
-    ReorderCaptures,
+    AddCapture, AddToDocument, DiscardCaptures, FindOutline, PendingCapture, PendingCaptures, PreviewCapture,
+    PreviewReading, ReorderCaptures,
 };
 pub use card::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal, SetBackCorners};
 pub use card_contact::{ProposeContact, SuggestTitles, TitleSuggestions, WriteContact};
@@ -217,6 +217,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: DiscardCaptures| capture::discard_captures(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ReorderCaptures| capture::reorder_captures(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: AddToDocument| capture::add_to_document(&c, command))?;
     let c = context.clone();
     bus.register(move |command: AddMarking| markup::add(&c, &command))?;
     let c = context.clone();

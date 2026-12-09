@@ -21,7 +21,6 @@ use crate::api::types::{ScanEraseStroke, ScanPageTextState, ScanSearchHit, ScanT
 use crate::api::types::{ScanFlattenReport, ScanPhotoCheck};
 use crate::api::types::{ScanMarkColour, ScanMarking, marking_kind_from_code, points_from_flat};
 use crate::commands::FindText;
-use crate::commands::ReorderCaptures;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -30,6 +29,7 @@ use crate::commands::{
     SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
+use crate::commands::{AddToDocument, ReorderCaptures};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -312,6 +312,18 @@ impl ScanEngine {
 
     pub fn discard_captures(&self, file_ids: Vec<String>) -> Result<(), ScanFailure> {
         self.outcome(DiscardCaptures { file_ids })
+    }
+
+    pub fn add_captures_to_document(
+        &self,
+        document_id: String,
+        pages: Vec<ScanNewPage>,
+    ) -> Result<ScanDocument, ScanFailure> {
+        let pages = pages
+            .into_iter()
+            .map(NewPage::try_from)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(self.outcome(AddToDocument { document_id, pages })?.into())
     }
 
     pub fn reorder_captures(&self, file_ids: Vec<String>) -> Result<Vec<ScanPendingCapture>, ScanFailure> {

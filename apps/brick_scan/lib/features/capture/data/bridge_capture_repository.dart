@@ -7,6 +7,7 @@ import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
@@ -197,24 +198,51 @@ class BridgeCaptureRepository implements CaptureRepository {
     required String? folderId,
     required String title,
     required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
   }) {
     return _guard(() async {
       final document = await (await _engine()).createDocument(
         folderId: folderId,
         title: title,
-        pages: [
-          for (final page in pages)
-            rust.ScanNewPage(
-              fileId: page.fileId,
-              corners: _corners(page.detected),
-              look: 'clean_colour',
-              quarterTurns: 0,
-            ),
-        ],
+        pages: _newPages(pages, look),
       );
       return document.id;
     });
   }
+
+  @override
+  Future<Result<String, CaptureFailure>> addToDocument({
+    required String documentId,
+    required List<CapturedPage> pages,
+    PageLook look = PageLook.cleanColour,
+  }) {
+    return _guard(() async {
+      final document = await (await _engine()).addCapturesToDocument(
+        documentId: documentId,
+        pages: _newPages(pages, look),
+      );
+      return document.id;
+    });
+  }
+
+  static List<rust.ScanNewPage> _newPages(
+    List<CapturedPage> pages,
+    PageLook look,
+  ) => [
+    for (final page in pages)
+      rust.ScanNewPage(
+        fileId: page.fileId,
+        corners: _corners(page.detected),
+        look: switch (look) {
+          PageLook.original => 'original',
+          PageLook.shadowFree => 'shadow_free',
+          PageLook.cleanColour => 'clean_colour',
+          PageLook.greyscale => 'greyscale',
+          PageLook.blackWhite => 'black_white',
+        },
+        quarterTurns: 0,
+      ),
+  ];
 
   Future<Result<T, CaptureFailure>> _guard<T>(Future<T> Function() call) async {
     try {

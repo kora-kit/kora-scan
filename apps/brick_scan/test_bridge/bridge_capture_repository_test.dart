@@ -200,4 +200,23 @@ void main() {
     final pending = _ok<List<CapturedPage>>(await reopen().pending());
     expect([for (final page in pending) page.fileId], wanted);
   });
+
+  test('captures added to a document join it after its pages', () async {
+    final captures = reopen();
+    final first = _ok<CapturedPage>(
+      await captures.store(image('a'), folderId: null),
+    );
+    final id = _ok<String>(
+      await captures.finish(folderId: null, title: 'Lease', pages: [first]),
+    );
+    final more = [
+      for (final name in ['b', 'c'])
+        _ok<CapturedPage>(await captures.store(image(name), folderId: null)),
+    ];
+    expect(
+      _ok<String>(await captures.addToDocument(documentId: id, pages: more)),
+      id,
+    );
+    expect(_ok<List<CapturedPage>>(await reopen().pending()), isEmpty);
+  });
 }
