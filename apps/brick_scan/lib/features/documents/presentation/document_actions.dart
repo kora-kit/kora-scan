@@ -22,6 +22,7 @@ enum _DocumentAction {
   contact,
   merge,
   split,
+  flatten,
   rename,
   delete,
 }
@@ -74,6 +75,11 @@ Future<void> showDocumentActions(
           icon: Icons.call_split,
         ),
       BrickSheetAction(
+        value: _DocumentAction.flatten,
+        label: l10n.flattenAllMenu,
+        icon: Icons.waves_outlined,
+      ),
+      BrickSheetAction(
         value: _DocumentAction.rename,
         label: l10n.vaultRename,
         icon: Icons.drive_file_rename_outline,
@@ -102,6 +108,8 @@ Future<void> showDocumentActions(
       await MergeSheet.show(context, document);
     case _DocumentAction.split:
       await SplitSheet.show(context, document);
+    case _DocumentAction.flatten:
+      await context.push(AppRoutes.flattenAllPath(document.id));
     case _DocumentAction.rename:
       await DocumentTitleSheet.show(context, document);
     case _DocumentAction.delete:

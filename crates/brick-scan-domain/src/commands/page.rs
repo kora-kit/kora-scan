@@ -4,14 +4,15 @@ use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_imaging::{
-    FoundCode, Look, PageSize, Point, Quad, RgbImage, decode, detect_page, draw_strokes, encode_jpeg, find_codes,
-    fit_within,
+    FoundCode, Look, PageSize, Point, Quad, Retouch, RgbImage, decode, detect_page, draw_strokes, encode_jpeg,
+    find_codes, fit_within,
 };
 
 use super::card::{read_card, render_whole};
 use super::context::ScanContext;
 use super::document::{MAX_PAGES, NewPage, Page, insert_page, read_pages};
 use super::files::remove_files;
+use super::flatten::refresh_surface;
 use super::markup::shown_marks;
 use super::now;
 use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
@@ -134,14 +135,14 @@ impl Command for DetectEdges {
     type Output = Outcome<Option<Quad>>;
 }
 
-struct StoredPage {
-    document_id: String,
-    page: Page,
+pub(super) struct StoredPage {
+    pub(super) document_id: String,
+    pub(super) page: Page,
     original: Option<(String, Vec<u8>)>,
     source_pdf: Option<(String, Vec<u8>)>,
 }
 
-fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage>, StorageError> {
+pub(super) fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage>, StorageError> {
     let stored = read_page_row(connection, page_id)?;
     let Some(mut stored) = stored else {
         return Ok(None);
@@ -158,6 +159,7 @@ fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<Stored
              p.bottom_right_x, p.bottom_right_y, p.bottom_left_x, p.bottom_left_y, \
              f.id, f.file_key, p.source_page_index, s.id, s.file_key, p.page_size, \
              EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.erase_strokes IS NOT NULL) \
+             , EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.flatten = 1) \
              FROM scan_pages p LEFT JOIN scan_files f ON f.id = p.original_file_id \
              JOIN scan_documents d ON d.id = p.document_id \
              LEFT JOIN scan_files s ON s.id = d.source_pdf_file_id \
@@ -183,6 +185,7 @@ fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<Stored
                         page_size: row.get::<_, Option<String>>(20)?.as_deref().and_then(size_from_name),
                         card: None,
                         erased: row.get(21)?,
+                        flattened: row.get(22)?,
                     },
                     original: file_id.zip(file_key),
                     source_pdf: source_id.zip(source_key),
@@ -192,7 +195,7 @@ fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<Stored
         .optional()?)
 }
 
-fn touch(connection: &Connection, document_id: &str) -> Result<(), StorageError> {
+pub(super) fn touch(connection: &Connection, document_id: &str) -> Result<(), StorageError> {
     connection.execute(
         "UPDATE scan_documents SET changed_at = ?2 WHERE id = ?1;",
         params![document_id, now()],
@@ -220,6 +223,20 @@ pub(super) fn change_page<C: Command<Output = Outcome<Page>>>(
 }
 
 pub(super) fn set_corners(context: &ScanContext, command: SetCorners) -> Result<Outcome<Page>, CommandError> {
+    let changed = recorner(context, &command)?;
+    match changed {
+        Ok(page) if page.flattened => {
+            refresh_surface::<SetCorners>(context, &page.id)?;
+            let again = context
+                .store
+                .command::<SetCorners, _>(|store| read_page(store.connection(), &page.id))?;
+            Ok(again.map(|stored| stored.page).ok_or(Refusal::PageNotFound))
+        }
+        other => Ok(other),
+    }
+}
+
+fn recorner(context: &ScanContext, command: &SetCorners) -> Result<Outcome<Page>, CommandError> {
     change_page::<SetCorners>(context, &command.page_id, |tx, page| {
         if page.source_page.is_some() {
             return Ok(Err(Refusal::ImportedPdfPage));
@@ -504,7 +521,7 @@ pub(super) fn split_facing_pages(
                     quarter_turns: page.quarter_turns,
                     page_size: page.page_size,
                     card: None,
-                    erase: Vec::new(),
+                    retouch: Retouch::default(),
                 };
                 made.push(insert_page(
                     tx,

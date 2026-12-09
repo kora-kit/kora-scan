@@ -1,6 +1,7 @@
 use brick_engine::EngineError;
-use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point, Quad};
+use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point, Quad, Retouch};
 
+use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
@@ -153,7 +154,7 @@ impl TryFrom<ScanNewPage> for NewPage {
             quarter_turns: page.quarter_turns,
             page_size: None,
             card: None,
-            erase: Vec::new(),
+            retouch: Retouch::default(),
         })
     }
 }
@@ -244,6 +245,7 @@ pub struct ScanPage {
     pub page_size: Option<String>,
     pub card: Option<ScanCard>,
     pub erased: bool,
+    pub flattened: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -287,6 +289,7 @@ impl From<Page> for ScanPage {
             from_pdf: page.source_page.is_some(),
             page_size: page.page_size.map(size_code),
             erased: page.erased,
+            flattened: page.flattened,
             card: page.card.map(|card| ScanCard {
                 paper: size_code(card.paper),
                 back: card.back.map(|back| ScanCardBack {
@@ -905,6 +908,23 @@ impl From<EraseStroke> for ScanEraseStroke {
         Self {
             width: stroke.width,
             points: stroke.points.into_iter().flat_map(|(x, y)| [x, y]).collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanFlattenReport {
+    pub flattened: Vec<String>,
+    pub refused: Vec<String>,
+    pub cancelled: bool,
+}
+
+impl From<FlattenReport> for ScanFlattenReport {
+    fn from(report: FlattenReport) -> Self {
+        Self {
+            flattened: report.flattened,
+            refused: report.refused,
+            cancelled: report.cancelled,
         }
     }
 }

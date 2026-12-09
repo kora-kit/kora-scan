@@ -45,6 +45,7 @@ pub use commands::{
 pub use commands::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
 };
+pub use commands::{Flatten, FlattenReport, FlattenTarget, PreviewFlatten};
 pub use commands::{GetErase, MAX_ERASE_COVER, MAX_ERASE_STROKES, MAX_ERASE_WIDTH, PreviewErase, SetErase};
 pub use commands::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use commands::{MergeDocuments, SplitDocument, SplitPart};

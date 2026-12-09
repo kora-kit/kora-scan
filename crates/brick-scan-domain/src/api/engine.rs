@@ -5,6 +5,7 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::api::types::ScanFlattenReport;
 use crate::api::types::ScanFoundLine;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
@@ -32,7 +33,7 @@ use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeTe
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
-use crate::commands::{GetErase, PreviewErase, SetErase};
+use crate::commands::{Flatten, FlattenTarget, GetErase, PreviewErase, PreviewFlatten, SetErase};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
@@ -763,6 +764,39 @@ impl ScanEngine {
             strokes: strokes.into_iter().map(Into::into).collect(),
             max_side,
         })
+    }
+
+    pub fn flatten_page(&self, ticket: u64, page_id: String, enabled: bool) -> Result<ScanFlattenReport, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            Ok(self
+                .outcome(Flatten {
+                    target: FlattenTarget::Page(page_id),
+                    on: enabled,
+                    job,
+                })?
+                .into())
+        })
+    }
+
+    pub fn flatten_document(
+        &self,
+        ticket: u64,
+        document_id: String,
+        enabled: bool,
+    ) -> Result<ScanFlattenReport, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            Ok(self
+                .outcome(Flatten {
+                    target: FlattenTarget::Document(document_id),
+                    on: enabled,
+                    job,
+                })?
+                .into())
+        })
+    }
+
+    pub fn preview_flatten(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(PreviewFlatten { page_id, max_side })
     }
 
     pub fn pending_text(&self) -> Result<Vec<String>, ScanFailure> {

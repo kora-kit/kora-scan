@@ -257,6 +257,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanFailure dco_decode_scan_failure(dynamic raw);
 
   @protected
+  ScanFlattenReport dco_decode_scan_flatten_report(dynamic raw);
+
+  @protected
   ScanFolder dco_decode_scan_folder(dynamic raw);
 
   @protected
@@ -643,6 +646,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanFailure sse_decode_scan_failure(SseDeserializer deserializer);
+
+  @protected
+  ScanFlattenReport sse_decode_scan_flatten_report(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScanFolder sse_decode_scan_folder(SseDeserializer deserializer);
@@ -1113,6 +1121,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_failure(ScanFailure self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_flatten_report(
+    ScanFlattenReport self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_folder(ScanFolder self, SseSerializer serializer);

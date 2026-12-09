@@ -10,6 +10,7 @@ mod context;
 mod document;
 mod export;
 mod files;
+mod flatten;
 mod folder;
 mod import;
 mod markup;
@@ -44,6 +45,7 @@ pub use document::{
 };
 pub use export::{ExportImages, ExportPdf, ExportedFile};
 pub use files::SweepFiles;
+pub use flatten::{Flatten, FlattenReport, FlattenTarget, PreviewFlatten};
 pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
 };
@@ -219,6 +221,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: GetErase| retouch::get_erase(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PreviewErase| retouch::preview_erase(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: Flatten| flatten::flatten(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: PreviewFlatten| flatten::preview_flatten(&c, &command))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
     Ok(())

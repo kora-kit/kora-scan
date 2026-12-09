@@ -1,5 +1,5 @@
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{Look, RgbImage, encode_jpeg};
+use brick_scan_imaging::{Look, Retouch, RgbImage, encode_jpeg};
 use brick_scan_pdf::{PickedPage, assemble};
 use uuid::Uuid;
 
@@ -124,7 +124,7 @@ where
                 quarter_turns: 0,
                 page_size: page.card.as_ref().map(|card| card.paper),
                 card: None,
-                erase: Vec::new(),
+                retouch: Retouch::default(),
             },
             (sheet.width(), sheet.height()),
         )))

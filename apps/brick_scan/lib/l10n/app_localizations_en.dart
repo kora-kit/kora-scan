@@ -1988,4 +1988,129 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cornersErasedNote =>
       'This page has erased areas. After moving the corners, check them in Erase.';
+
+  @override
+  String get flattenAction => 'Flatten curved page';
+
+  @override
+  String get flattenStop => 'Stop flattening';
+
+  @override
+  String get flattenTitle => 'Flatten';
+
+  @override
+  String get flattenLooking => 'Looking at the lines on the page';
+
+  @override
+  String get flattenHint =>
+      'This is the page with its lines made level. Keep it, or go back to leave the page as it was.';
+
+  @override
+  String get flattenKeep => 'Keep flattened';
+
+  @override
+  String get flattenShowBefore => 'Show before';
+
+  @override
+  String get flattenBeforeLabel => 'The page as it is now';
+
+  @override
+  String get flattenAfterLabel => 'The flattened page';
+
+  @override
+  String get flattenUnchanged => 'The page is unchanged.';
+
+  @override
+  String get flattenPageMissing => 'This page no longer exists.';
+
+  @override
+  String get flattenDocumentMissing => 'This document no longer exists.';
+
+  @override
+  String get flattenPageUnreadable => 'This page could not be opened.';
+
+  @override
+  String get flattenNotScanned => 'Only scanned pages can be flattened.';
+
+  @override
+  String get flattenNothingToGoBy =>
+      'This page cannot be flattened. It has too few lines of text to tell how it curves.';
+
+  @override
+  String flattenUnexpected(String code) {
+    return 'Flattening failed ($code).';
+  }
+
+  @override
+  String get flattenAllMenu => 'Flatten every page';
+
+  @override
+  String get flattenAllTitle => 'Flatten every page';
+
+  @override
+  String get flattenAllHint =>
+      'Each page is checked for curved lines and levelled. Pages that cannot be flattened are left as they are. The original photos are kept.';
+
+  @override
+  String get flattenAllStart => 'Start flattening';
+
+  @override
+  String get flattenAllStop => 'Stop flattening every page';
+
+  @override
+  String get flattenAllCancel => 'Cancel';
+
+  @override
+  String flattenAllProgress(int done, int total) {
+    return 'Page $done of $total';
+  }
+
+  @override
+  String flattenAllDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages are flattened',
+      one: '1 page is flattened',
+      zero: 'No page was flattened',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flattenAllStopped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages are back as they were',
+      one: '1 page is back as it was',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flattenAllCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cancelled after $count pages',
+      one: 'Cancelled after 1 page',
+      zero: 'Cancelled before any page was changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flattenAllRefused(int count, String pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pages $pages could not be flattened and were left as they are',
+      one: 'Page $pages could not be flattened and was left as it is',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get flattenPageSeparator => ', ';
 }

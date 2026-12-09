@@ -18,6 +18,7 @@ abstract class ScanPage with _$ScanPage {
     required int quarterTurns,
     @Default(false) bool fromPdf,
     @Default(false) bool erased,
+    @Default(false) bool flattened,
     PageSize? pageSize,
     PageCard? card,
   }) = _ScanPage;

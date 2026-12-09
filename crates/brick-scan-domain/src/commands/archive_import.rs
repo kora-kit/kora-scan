@@ -4,7 +4,10 @@ use std::io::{Read, Seek};
 
 use brick_engine::sql::{OptionalExtension, params};
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{EraseStroke, MAX_IMAGE_BYTES, PageSize, Point, Quad, decode, decode_ink};
+use brick_scan_imaging::{
+    EraseStroke, FlatLine, MAX_IMAGE_BYTES, PageSize, Point, Quad, Retouch, Surface, decode, decode_ink,
+    estimate_surface, straighten,
+};
 use brick_scan_pdf::{PickedPage, assemble, inspect};
 use uuid::Uuid;
 use zip::ZipArchive;
@@ -18,6 +21,7 @@ use super::combine::{Built, store_all};
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, MAX_PAGES, NewPage, document_title};
 use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
+use super::flatten::FLATTEN_ENGINE;
 use super::folder::MAX_FOLDER_NAME_CHARS;
 use super::markup::{AddMarking, MAX_MARKINGS, Marking, MarkingKind, checked};
 use super::now;
@@ -378,6 +382,32 @@ fn import_pages(
         if entry.card.is_some() && !erase.is_empty() || !sound(&erase) {
             return Ok(Err(Refusal::ArchiveDamaged));
         }
+        let surface = match &entry.flatten {
+            None => None,
+            Some(_) if entry.card.is_some() => return Ok(Err(Refusal::ArchiveDamaged)),
+            Some(flatten) if flatten.engine == FLATTEN_ENGINE => {
+                let surface = Surface {
+                    lines: flatten
+                        .lines
+                        .iter()
+                        .map(|[level, slope, bow, twist]| FlatLine {
+                            level: *level,
+                            slope: *slope,
+                            bow: *bow,
+                            twist: *twist,
+                        })
+                        .collect(),
+                };
+                if !surface.sound() {
+                    return Ok(Err(Refusal::ArchiveDamaged));
+                }
+                Some(surface)
+            }
+            Some(_) => decode(&bytes)
+                .ok()
+                .and_then(|original| straighten(&original, corners.as_ref()).ok())
+                .and_then(|straight| estimate_surface(&straight)),
+        };
         let file_id = store_original(context, &bytes, copied)?;
         pages.push((
             NewPage {
@@ -387,7 +417,7 @@ fn import_pages(
                 quarter_turns: entry.quarter_turns % 4,
                 page_size,
                 card,
-                erase,
+                retouch: Retouch { surface, erase },
             },
             (width, height),
         ));

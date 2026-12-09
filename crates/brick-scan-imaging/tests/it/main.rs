@@ -5,6 +5,7 @@ mod codes;
 mod decoding;
 mod detection;
 mod erasing;
+mod flattening;
 mod frames;
 mod looks;
 mod output;

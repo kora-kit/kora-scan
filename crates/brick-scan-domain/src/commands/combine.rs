@@ -16,7 +16,7 @@ use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
 use super::now;
 use super::pdf_import::{MAX_PDF_PAGES, refusal_for, store_pdfs};
 use super::refusal::{Outcome, Refusal};
-use super::retouch::stored_erase;
+use super::retouch::stored_retouch;
 use crate::pdf::Paper;
 use crate::ranges::PageRange;
 
@@ -282,9 +282,9 @@ pub(super) fn copy_page<C: Command>(
         quarter_turns: page.quarter_turns,
         page_size: page.page_size,
         card,
-        erase: context
+        retouch: context
             .store
-            .command::<C, _>(|store| stored_erase(store.connection(), &page.id))?,
+            .command::<C, _>(|store| stored_retouch(store.connection(), &page.id))?,
     }))
 }
 

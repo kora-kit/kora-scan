@@ -58,6 +58,7 @@ pub enum Refusal {
     InvalidMarking,
     InvalidErase,
     EraseTooLarge,
+    CannotFlatten,
 }
 
 impl Refusal {
@@ -120,6 +121,7 @@ impl Refusal {
             Self::InvalidMarking => "scan.markup.invalid",
             Self::InvalidErase => "scan.retouch.invalid",
             Self::EraseTooLarge => "scan.retouch.mask_too_large",
+            Self::CannotFlatten => "scan.retouch.cannot_flatten",
         }
     }
 }

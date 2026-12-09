@@ -1,10 +1,11 @@
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{EraseStroke, Look, Point, erase_coverage};
+use brick_scan_imaging::{EraseStroke, Look, Point, Retouch, Surface, erase_coverage};
 
 use super::card::render_with;
 use super::context::ScanContext;
 use super::document::Page;
+use super::flatten::{FLATTEN_ENGINE, surface_from, surface_text};
 use super::markup::{MAX_STROKE_POINTS, points_from, points_text, shown_point, stored_point};
 use super::page::{change_page, load_original, preview};
 use super::refusal::{Outcome, Refusal};
@@ -129,15 +130,30 @@ fn strokes_from(text: &str) -> Vec<EraseStroke> {
         .collect()
 }
 
-pub(super) fn stored_erase(connection: &Connection, page_id: &str) -> Result<Vec<EraseStroke>, StorageError> {
-    let text: Option<Option<String>> = connection
+type StoredRetouch = (Option<String>, bool, Option<String>, Option<String>);
+
+pub(super) fn stored_retouch(connection: &Connection, page_id: &str) -> Result<Retouch, StorageError> {
+    let row: Option<StoredRetouch> = connection
         .query_row(
-            "SELECT erase_strokes FROM scan_page_retouch WHERE page_id = ?1;",
+            "SELECT erase_strokes, flatten, flatten_surface, flatten_engine FROM scan_page_retouch WHERE page_id = ?1;",
             params![page_id],
-            |row| row.get(0),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
         )
         .optional()?;
-    Ok(text.flatten().as_deref().map(strokes_from).unwrap_or_default())
+    let Some((strokes, flatten, surface, engine)) = row else {
+        return Ok(Retouch::default());
+    };
+    Ok(Retouch {
+        erase: strokes.as_deref().map(strokes_from).unwrap_or_default(),
+        surface: surface
+            .filter(|_| flatten && engine.as_deref() == Some(FLATTEN_ENGINE))
+            .as_deref()
+            .and_then(surface_from),
+    })
+}
+
+pub(super) fn stored_erase(connection: &Connection, page_id: &str) -> Result<Vec<EraseStroke>, StorageError> {
+    Ok(stored_retouch(connection, page_id)?.erase)
 }
 
 pub(super) fn store_erase(connection: &Connection, page_id: &str, stored: &[EraseStroke]) -> Result<(), StorageError> {
@@ -146,6 +162,31 @@ pub(super) fn store_erase(connection: &Connection, page_id: &str, stored: &[Eras
          ON CONFLICT (page_id) DO UPDATE SET erase_strokes = excluded.erase_strokes;",
         params![page_id, strokes_text(stored)],
     )?;
+    Ok(())
+}
+
+pub(super) fn store_surface(
+    connection: &Connection,
+    page_id: &str,
+    surface: Option<&Surface>,
+) -> Result<(), StorageError> {
+    let text = surface.map(surface_text);
+    connection.execute(
+        "INSERT INTO scan_page_retouch (page_id, flatten, flatten_surface, flatten_engine) VALUES (?1, ?2, ?3, ?4) \
+         ON CONFLICT (page_id) DO UPDATE SET flatten = excluded.flatten, \
+         flatten_surface = excluded.flatten_surface, flatten_engine = excluded.flatten_engine;",
+        params![page_id, text.is_some(), text, text.as_ref().map(|_| FLATTEN_ENGINE)],
+    )?;
+    Ok(())
+}
+
+pub(super) fn store_retouch(connection: &Connection, page_id: &str, retouch: &Retouch) -> Result<(), StorageError> {
+    if !retouch.erase.is_empty() {
+        store_erase(connection, page_id, &retouch.erase)?;
+    }
+    if retouch.surface.is_some() {
+        store_surface(connection, page_id, retouch.surface.as_ref())?;
+    }
     Ok(())
 }
 
@@ -188,7 +229,12 @@ pub(super) fn preview_erase(context: &ScanContext, command: &PreviewErase) -> Re
         Ok(stored) => stored,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let shown = render_with(&page, &original, Look::Original, page.quarter_turns, &stored);
+    let surface = context
+        .store
+        .command::<PreviewErase, _>(|store| stored_retouch(store.connection(), &page.id))?
+        .surface;
+    let retouch = Retouch { surface, erase: stored };
+    let shown = render_with(&page, &original, Look::Original, page.quarter_turns, &retouch);
     Ok(match shown {
         Ok(shown) => Ok(preview::<PreviewErase>(&shown, command.max_side)?),
         Err(refusal) => Err(refusal),

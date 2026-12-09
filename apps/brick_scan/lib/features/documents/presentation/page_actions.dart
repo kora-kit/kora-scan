@@ -5,6 +5,8 @@ import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
+import 'package:brick_scan/features/documents/presentation/page_preview.dart';
+import 'package:brick_scan/features/flatten/data/flatten_providers.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +20,7 @@ enum _PageAction {
   size,
   split,
   erase,
+  flatten,
   markup,
   codes,
   rotate,
@@ -85,6 +88,12 @@ Future<void> showPageActions(
           label: l10n.eraseAction,
           icon: Icons.auto_fix_high_outlined,
         ),
+      if (!page.fromPdf && page.card == null)
+        BrickSheetAction(
+          value: _PageAction.flatten,
+          label: page.flattened ? l10n.flattenStop : l10n.flattenAction,
+          icon: Icons.waves_outlined,
+        ),
       BrickSheetAction(
         value: _PageAction.markup,
         label: l10n.markupAction,
@@ -146,6 +155,16 @@ Future<void> showPageActions(
       await context.push(AppRoutes.facingSplitPath(documentId, page.id));
     case _PageAction.erase:
       await context.push(AppRoutes.erasePath(documentId, page.id));
+    case _PageAction.flatten:
+      if (page.flattened) {
+        await ref.read(flattenRepositoryProvider).setPage(page.id, on: false);
+        if (!context.mounted) return;
+        ref
+          ..invalidate(pagePreviewProvider)
+          ..invalidate(documentControllerProvider(documentId));
+      } else {
+        await context.push(AppRoutes.flattenPath(documentId, page.id));
+      }
     case _PageAction.markup:
       await context.push(AppRoutes.markupPath(documentId, page.id));
     case _PageAction.codes:

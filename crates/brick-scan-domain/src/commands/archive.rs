@@ -15,10 +15,11 @@ use super::combine::original_of;
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, Page, read_document, read_pages};
 use super::export::{PRODUCER, pdf_bytes, writable_destination};
+use super::flatten::FLATTEN_ENGINE;
 use super::folder::{Folder, list_folders};
 use super::pdf_import::source_pdf;
 use super::refusal::{Outcome, Refusal};
-use super::retouch::stored_erase;
+use super::retouch::stored_retouch;
 use super::rows::{look_name, size_name};
 use super::signature::{Signature, list_signatures};
 use crate::pdf::Paper;
@@ -108,6 +109,14 @@ pub(super) struct PageEntry {
     pub(super) markings: Vec<MarkingEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) erase: Vec<EraseEntry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) flatten: Option<FlattenEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct FlattenEntry {
+    pub(super) engine: String,
+    pub(super) lines: Vec<[f64; 4]>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -322,7 +331,7 @@ fn write_archive(
             }
             let mut entry = page_entry(page, file);
             entry.markings = marking_entries(context, page)?;
-            entry.erase = erase_entries(context, page)?;
+            (entry.erase, entry.flatten) = retouch_entries(context, page)?;
             if let Some(card) = &page.card {
                 let back = match &card.back {
                     None => None,
@@ -406,20 +415,34 @@ fn page_entry(page: &Page, file: String) -> PageEntry {
         card: None,
         markings: Vec::new(),
         erase: Vec::new(),
+        flatten: None,
     }
 }
 
-fn erase_entries(context: &ScanContext, page: &Page) -> Result<Vec<EraseEntry>, CommandError> {
+fn retouch_entries(
+    context: &ScanContext,
+    page: &Page,
+) -> Result<(Vec<EraseEntry>, Option<FlattenEntry>), CommandError> {
     let stored = context
         .store
-        .command::<ExportArchive, _>(|store| stored_erase(store.connection(), &page.id))?;
-    Ok(stored
+        .command::<ExportArchive, _>(|store| stored_retouch(store.connection(), &page.id))?;
+    let erase = stored
+        .erase
         .into_iter()
         .map(|stroke| EraseEntry {
             width: stroke.width,
             points: stroke.points.into_iter().map(|(x, y)| [x, y]).collect(),
         })
-        .collect())
+        .collect();
+    let flatten = stored.surface.map(|surface| FlattenEntry {
+        engine: FLATTEN_ENGINE.to_owned(),
+        lines: surface
+            .lines
+            .iter()
+            .map(|line| [line.level, line.slope, line.bow, line.twist])
+            .collect(),
+    });
+    Ok((erase, flatten))
 }
 
 fn marking_entries(context: &ScanContext, page: &Page) -> Result<Vec<MarkingEntry>, CommandError> {

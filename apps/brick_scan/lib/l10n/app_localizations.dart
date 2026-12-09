@@ -3315,6 +3315,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page has erased areas. After moving the corners, check them in Erase.'**
   String get cornersErasedNote;
+
+  /// No description provided for @flattenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten curved page'**
+  String get flattenAction;
+
+  /// No description provided for @flattenStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop flattening'**
+  String get flattenStop;
+
+  /// No description provided for @flattenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten'**
+  String get flattenTitle;
+
+  /// No description provided for @flattenLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the lines on the page'**
+  String get flattenLooking;
+
+  /// No description provided for @flattenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the page with its lines made level. Keep it, or go back to leave the page as it was.'**
+  String get flattenHint;
+
+  /// No description provided for @flattenKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep flattened'**
+  String get flattenKeep;
+
+  /// No description provided for @flattenShowBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show before'**
+  String get flattenShowBefore;
+
+  /// No description provided for @flattenBeforeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The page as it is now'**
+  String get flattenBeforeLabel;
+
+  /// No description provided for @flattenAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The flattened page'**
+  String get flattenAfterLabel;
+
+  /// No description provided for @flattenUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The page is unchanged.'**
+  String get flattenUnchanged;
+
+  /// No description provided for @flattenPageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This page no longer exists.'**
+  String get flattenPageMissing;
+
+  /// No description provided for @flattenDocumentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This document no longer exists.'**
+  String get flattenDocumentMissing;
+
+  /// No description provided for @flattenPageUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This page could not be opened.'**
+  String get flattenPageUnreadable;
+
+  /// No description provided for @flattenNotScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Only scanned pages can be flattened.'**
+  String get flattenNotScanned;
+
+  /// No description provided for @flattenNothingToGoBy.
+  ///
+  /// In en, this message translates to:
+  /// **'This page cannot be flattened. It has too few lines of text to tell how it curves.'**
+  String get flattenNothingToGoBy;
+
+  /// No description provided for @flattenUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Flattening failed ({code}).'**
+  String flattenUnexpected(String code);
+
+  /// No description provided for @flattenAllMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten every page'**
+  String get flattenAllMenu;
+
+  /// No description provided for @flattenAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten every page'**
+  String get flattenAllTitle;
+
+  /// No description provided for @flattenAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page is checked for curved lines and levelled. Pages that cannot be flattened are left as they are. The original photos are kept.'**
+  String get flattenAllHint;
+
+  /// No description provided for @flattenAllStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start flattening'**
+  String get flattenAllStart;
+
+  /// No description provided for @flattenAllStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop flattening every page'**
+  String get flattenAllStop;
+
+  /// No description provided for @flattenAllCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get flattenAllCancel;
+
+  /// No description provided for @flattenAllProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {done} of {total}'**
+  String flattenAllProgress(int done, int total);
+
+  /// No description provided for @flattenAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No page was flattened} =1{1 page is flattened} other{{count} pages are flattened}}'**
+  String flattenAllDone(int count);
+
+  /// No description provided for @flattenAllStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page is back as it was} other{{count} pages are back as they were}}'**
+  String flattenAllStopped(int count);
+
+  /// No description provided for @flattenAllCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Cancelled before any page was changed} =1{Cancelled after 1 page} other{Cancelled after {count} pages}}'**
+  String flattenAllCancelled(int count);
+
+  /// No description provided for @flattenAllRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Page {pages} could not be flattened and was left as it is} other{Pages {pages} could not be flattened and were left as they are}}'**
+  String flattenAllRefused(int count, String pages);
+
+  /// No description provided for @flattenPageSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get flattenPageSeparator;
 }
 
 class _AppLocalizationsDelegate

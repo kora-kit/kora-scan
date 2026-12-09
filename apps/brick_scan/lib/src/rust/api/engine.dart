@@ -147,6 +147,18 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String query,
   });
 
+  Future<ScanFlattenReport> flattenDocument({
+    required BigInt ticket,
+    required String documentId,
+    required bool enabled,
+  });
+
+  Future<ScanFlattenReport> flattenPage({
+    required BigInt ticket,
+    required String pageId,
+    required bool enabled,
+  });
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportReport> importArchive({
@@ -235,6 +247,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<Uint8List> previewErase({
     required String pageId,
     required List<ScanEraseStroke> strokes,
+    required int maxSide,
+  });
+
+  Future<Uint8List> previewFlatten({
+    required String pageId,
     required int maxSide,
   });
 

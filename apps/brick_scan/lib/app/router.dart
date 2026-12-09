@@ -4,6 +4,8 @@ import 'package:brick_scan/features/documents/presentation/document_screen.dart'
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
+import 'package:brick_scan/features/flatten/presentation/flatten_all_screen.dart';
+import 'package:brick_scan/features/flatten/presentation/flatten_screen.dart';
 import 'package:brick_scan/features/markup/presentation/markup_screen.dart';
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
@@ -30,6 +32,8 @@ abstract final class AppRoutes {
   static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const markup = '$document/page/:$pageIdParameter/markup';
   static const erase = '$document/page/:$pageIdParameter/erase';
+  static const flatten = '$document/page/:$pageIdParameter/flatten';
+  static const flattenAll = '$document/flatten';
   static const sign = '$document/sign';
   static const redact = '$document/redact';
   static const found = '$document/found';
@@ -73,6 +77,12 @@ abstract final class AppRoutes {
 
   static String backCornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/back-corners';
+
+  static String flattenPath(String documentId, String pageId) =>
+      '${documentPath(documentId)}/page/$pageId/flatten';
+
+  static String flattenAllPath(String documentId) =>
+      '${documentPath(documentId)}/flatten';
 
   static String erasePath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/erase';
@@ -140,6 +150,18 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.redact,
       builder: (context, state) => RedactScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.flatten,
+      builder: (context, state) => FlattenScreen(
+        pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.flattenAll,
+      builder: (context, state) => FlattenAllScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
       ),
     ),
