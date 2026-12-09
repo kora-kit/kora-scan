@@ -96,6 +96,28 @@ class BridgeTextRepository implements TextRepository {
   });
 
   @override
+  Future<Result<List<FoundLine>, TextFailure>> find(
+    String documentId,
+    String query,
+  ) => _guard(() async {
+    final lines = await (await _engine()).findText(
+      documentId: documentId,
+      query: query,
+    );
+    return [
+      for (final line in lines)
+        (
+          pageId: line.pageId,
+          text: line.text,
+          x: line.x,
+          y: line.y,
+          width: line.width,
+          height: line.height,
+        ),
+    ];
+  });
+
+  @override
   Future<Result<TitleIdeas, TextFailure>> suggestTitles(String documentId) =>
       _guard(() async {
         final found = await (await _engine()).suggestTitles(

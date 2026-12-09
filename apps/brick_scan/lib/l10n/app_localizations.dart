@@ -2613,6 +2613,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share as a contact file'**
   String get contactShare;
+
+  /// No description provided for @foundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Found: {query}'**
+  String foundTitle(String query);
+
+  /// No description provided for @foundPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Match {match} of {total}, page {page}'**
+  String foundPosition(int match, int total, int page);
+
+  /// No description provided for @foundOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match on this page} other{{count} matches on this page, match {focused} in focus}}: {text}'**
+  String foundOnPage(int count, int focused, String text);
+
+  /// No description provided for @foundPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get foundPrevious;
+
+  /// No description provided for @foundNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get foundNext;
+
+  /// No description provided for @foundNothingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No match on the pages'**
+  String get foundNothingTitle;
+
+  /// No description provided for @foundNothingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The words may be in the title, or in text that came with an imported PDF, which cannot be shown on the page yet.'**
+  String get foundNothingMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -115,6 +115,8 @@ void main() {
       final hits = (found as Ok<List<SearchHit>, TextFailure>).value;
       expect(hits.single.document.id, documentId);
       expect(hits.single.titleMarks, [(start: 0, length: 5)]);
+      final onPages = await texts.find(documentId, 'lease');
+      expect((onPages as Ok<List<FoundLine>, TextFailure>).value, isEmpty);
       final none = await texts.search('zebra');
       expect((none as Ok<List<SearchHit>, TextFailure>).value, isEmpty);
     },

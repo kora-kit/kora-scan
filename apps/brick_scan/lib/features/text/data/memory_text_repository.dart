@@ -13,10 +13,12 @@ class MemoryTextRepository implements TextRepository {
     this.hits = const [],
     this.ideas = (headings: const [], date: null),
     this.proposal,
+    this.found = const [],
   }) : documents = documents ?? {};
 
   final TitleIdeas ideas;
   final ContactCard? proposal;
+  final List<FoundLine> found;
   final List<({ContactCard contact, String destination})> written = [];
 
   final Map<String, List<PageTextState>> documents;
@@ -124,6 +126,15 @@ class MemoryTextRepository implements TextRepository {
       for (final hit in hits)
         if (folderId == null || hit.document.folderId == folderId) hit,
     ]);
+  }
+
+  @override
+  Future<Result<List<FoundLine>, TextFailure>> find(
+    String documentId,
+    String query,
+  ) async {
+    final failure = this.failure;
+    return failure == null ? Ok(found) : Err(failure);
   }
 
   @override

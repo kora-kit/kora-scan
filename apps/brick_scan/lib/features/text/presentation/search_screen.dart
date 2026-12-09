@@ -84,7 +84,7 @@ class _Results extends ConsumerWidget {
               title: l10n.searchStartTitle,
               message: l10n.searchStartMessage,
             )
-          : _HitList(hits: value),
+          : _HitList(hits: value, query: ref.watch(searchQueryProvider).query),
       empty: (_) => BrickEmptyState(
         icon: Icons.search_off,
         title: l10n.searchNothingTitle,
@@ -101,7 +101,9 @@ class _Results extends ConsumerWidget {
 }
 
 class _HitList extends StatelessWidget {
-  const new({required this.hits});
+  const new({required this.hits, required this.query});
+
+  final String query;
 
   final List<SearchHit> hits;
 
@@ -136,8 +138,11 @@ class _HitList extends StatelessWidget {
                     ),
                   },
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () =>
-                      context.push(AppRoutes.documentPath(hit.document.id)),
+                  onTap: () => context.push(
+                    hit.excerpt == null
+                        ? AppRoutes.documentPath(hit.document.id)
+                        : AppRoutes.foundLocation(hit.document.id, query),
+                  ),
                 ),
             ],
           ),

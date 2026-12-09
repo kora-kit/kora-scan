@@ -114,6 +114,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanFolder> dco_decode_list_scan_folder(dynamic raw);
 
   @protected
+  List<ScanFoundLine> dco_decode_list_scan_found_line(dynamic raw);
+
+  @protected
   List<ScanInkPoint> dco_decode_list_scan_ink_point(dynamic raw);
 
   @protected
@@ -234,6 +237,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanFoundDate dco_decode_scan_found_date(dynamic raw);
+
+  @protected
+  ScanFoundLine dco_decode_scan_found_line(dynamic raw);
 
   @protected
   ScanImportReport dco_decode_scan_import_report(dynamic raw);
@@ -420,6 +426,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanFolder> sse_decode_list_scan_folder(SseDeserializer deserializer);
 
   @protected
+  List<ScanFoundLine> sse_decode_list_scan_found_line(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanInkPoint> sse_decode_list_scan_ink_point(
     SseDeserializer deserializer,
   );
@@ -580,6 +591,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanFoundDate sse_decode_scan_found_date(SseDeserializer deserializer);
+
+  @protected
+  ScanFoundLine sse_decode_scan_found_line(SseDeserializer deserializer);
 
   @protected
   ScanImportReport sse_decode_scan_import_report(SseDeserializer deserializer);
@@ -800,6 +814,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_found_line(
+    List<ScanFoundLine> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_ink_point(
     List<ScanInkPoint> self,
     SseSerializer serializer,
@@ -993,6 +1013,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_found_date(ScanFoundDate self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_found_line(ScanFoundLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_import_report(

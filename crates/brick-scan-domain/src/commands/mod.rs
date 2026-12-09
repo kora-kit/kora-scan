@@ -53,7 +53,7 @@ pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use print::{PreparePrint, PrintFile, TakePrint};
 pub use redact::{RedactDocument, RedactionBox};
 pub use refusal::{Outcome, Refusal};
-pub use search::{MarkedRange, SearchHit, SearchText};
+pub use search::{FindText, FoundLine, MarkedRange, SearchHit, SearchText};
 pub use signature::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
     Placement, RenderSignature, SaveSignature, Signature, StampText,
@@ -156,6 +156,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |_: PendingText| text::pending_text(&c))?;
     let c = context.clone();
     bus.register(move |command: SearchText| search::search_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: FindText| search::find_text(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: ExportPlainText| text_export::export_plain_text(&c, &command))?;
     let c = context.clone();

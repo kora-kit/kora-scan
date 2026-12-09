@@ -1578,4 +1578,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactShare => 'Share as a contact file';
+
+  @override
+  String foundTitle(String query) {
+    return 'Found: $query';
+  }
+
+  @override
+  String foundPosition(int match, int total, int page) {
+    return 'Match $match of $total, page $page';
+  }
+
+  @override
+  String foundOnPage(int count, int focused, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches on this page, match $focused in focus',
+      one: '1 match on this page',
+    );
+    return '$_temp0: $text';
+  }
+
+  @override
+  String get foundPrevious => 'Previous';
+
+  @override
+  String get foundNext => 'Next';
+
+  @override
+  String get foundNothingTitle => 'No match on the pages';
+
+  @override
+  String get foundNothingMessage =>
+      'The words may be in the title, or in text that came with an imported PDF, which cannot be shown on the page yet.';
 }

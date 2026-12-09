@@ -824,5 +824,31 @@
   "contactEmails": "Email addresses, separated by commas",
   "contactWeb": "Web address",
   "contactAddress": "Postal address",
-  "contactShare": "Share as a contact file"
+  "contactShare": "Share as a contact file",
+  "foundTitle": "Found: {query}",
+  "@foundTitle": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "foundPosition": "Match {match} of {total}, page {page}",
+  "@foundPosition": {
+    "placeholders": {
+      "match": {"type": "int"},
+      "total": {"type": "int"},
+      "page": {"type": "int"}
+    }
+  },
+  "foundOnPage": "{count, plural, =1{1 match on this page} other{{count} matches on this page, match {focused} in focus}}: {text}",
+  "@foundOnPage": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "focused": {"type": "int"},
+      "text": {"type": "String"}
+    }
+  },
+  "foundPrevious": "Previous",
+  "foundNext": "Next",
+  "foundNothingTitle": "No match on the pages",
+  "foundNothingMessage": "The words may be in the title, or in text that came with an imported PDF, which cannot be shown on the page yet."
 }

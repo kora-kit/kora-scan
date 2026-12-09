@@ -4,13 +4,15 @@ use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, StorageError};
 
 use super::context::ScanContext;
-use super::document::{Document, folder_exists, read_document};
+use super::document::{Document, folder_exists, read_document, read_pages};
 use super::refusal::{Outcome, Refusal};
+use super::text::page_lines;
 use crate::words::{normalised, words};
 
 const MAX_SEARCH_WORDS: usize = 12;
 const MAX_SEARCH_RESULTS: usize = 200;
 const EXCERPT_CHARS: usize = 160;
+const MAX_FOUND_LINES: usize = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MarkedRange {
@@ -35,6 +37,56 @@ pub struct SearchText {
 impl Command for SearchText {
     const NAME: &'static str = "scan.text.search";
     type Output = Outcome<Vec<SearchHit>>;
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FoundLine {
+    pub page_id: String,
+    pub text: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+pub struct FindText {
+    pub document_id: String,
+    pub query: String,
+}
+
+impl Command for FindText {
+    const NAME: &'static str = "scan.text.find";
+    type Output = Outcome<Vec<FoundLine>>;
+}
+
+pub(super) fn find_text(context: &ScanContext, command: &FindText) -> Result<Outcome<Vec<FoundLine>>, CommandError> {
+    let mut wanted = words(&command.query);
+    wanted.truncate(MAX_SEARCH_WORDS);
+    context.store.command::<FindText, _>(|store| {
+        let connection = store.connection();
+        if read_document(connection, &command.document_id)?.is_none() {
+            return Ok(Err(Refusal::DocumentNotFound));
+        }
+        let mut found = Vec::new();
+        for page in read_pages(connection, &command.document_id)? {
+            for line in page_lines(connection, &page.id, page.quarter_turns)?.unwrap_or_default() {
+                let has = words(&line.text)
+                    .iter()
+                    .any(|word| wanted.iter().any(|want| word.starts_with(want.as_str())));
+                if has && found.len() < MAX_FOUND_LINES {
+                    found.push(FoundLine {
+                        page_id: page.id.clone(),
+                        text: line.text,
+                        x: line.x,
+                        y: line.y,
+                        width: line.width,
+                        height: line.height,
+                    });
+                }
+            }
+        }
+        Ok(Ok(found))
+    })
 }
 
 struct Candidate {

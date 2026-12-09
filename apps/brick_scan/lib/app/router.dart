@@ -6,6 +6,7 @@ import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
+import 'package:brick_scan/features/text/presentation/found_screen.dart';
 import 'package:brick_scan/features/text/presentation/search_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
 import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
@@ -27,6 +28,8 @@ abstract final class AppRoutes {
   static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const sign = '$document/sign';
   static const redact = '$document/redact';
+  static const found = '$document/found';
+  static const queryParameter = 'q';
   static const documentIdParameter = 'id';
   static const pageIdParameter = 'page';
   static const folderIdParameter = 'id';
@@ -49,6 +52,11 @@ abstract final class AppRoutes {
   ).toString();
 
   static String documentPath(String id) => '/document/$id';
+
+  static String foundLocation(String documentId, String query) => Uri(
+    path: '${documentPath(documentId)}/found',
+    queryParameters: {queryParameter: query},
+  ).toString();
 
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
@@ -110,6 +118,13 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.sign,
       builder: (context, state) => SignScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.found,
+      builder: (context, state) => FoundScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        query: state.uri.queryParameters[AppRoutes.queryParameter] ?? '',
       ),
     ),
     GoRoute(

@@ -159,3 +159,38 @@ fn text_already_in_an_imported_pdf_is_found_at_once() {
         ["tenancy", "marlowe"]
     );
 }
+
+#[test]
+fn matching_lines_are_found_page_by_page_with_their_place_on_the_page() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 5).unwrap();
+    let (document, pages) = recognised(
+        &engine,
+        dir.path(),
+        "Bills",
+        &[
+            &["Élève reçu en mars", "Nothing here"],
+            &["Other words"],
+            &["Third page", "Les élèves arrivent"],
+        ],
+    );
+    let found = engine.find_text(document.clone(), "ELEVE".into()).unwrap();
+    let places: Vec<(&str, &str)> = found
+        .iter()
+        .map(|line| (line.page_id.as_str(), line.text.as_str()))
+        .collect();
+    assert_eq!(
+        places,
+        [
+            (pages[0].as_str(), "Élève reçu en mars"),
+            (pages[2].as_str(), "Les élèves arrivent")
+        ]
+    );
+    assert!(found[0].y < 0.3 && found[1].y > found[0].y);
+    assert!(found.iter().all(|line| line.width > 0.1 && line.x + line.width <= 1.0));
+    assert!(engine.find_text(document, "leve".into()).unwrap().is_empty());
+    assert_eq!(
+        failure_code(engine.find_text("missing".into(), "x".into())),
+        "scan.document.not_found"
+    );
+}

@@ -5,6 +5,7 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::api::types::ScanFoundLine;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
     ScanPrintFile, ScanRedactionBox, ScanRestored,
@@ -16,6 +17,7 @@ use crate::api::types::{
 };
 use crate::api::types::{ScanContact, ScanTextFile, ScanTitleSuggestions};
 use crate::api::types::{ScanPageTextState, ScanSearchHit, ScanTextLine};
+use crate::commands::FindText;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -625,6 +627,14 @@ impl ScanEngine {
 
     pub fn suggest_titles(&self, document_id: String) -> Result<ScanTitleSuggestions, ScanFailure> {
         Ok(self.outcome(SuggestTitles { document_id })?.into())
+    }
+
+    pub fn find_text(&self, document_id: String, query: String) -> Result<Vec<ScanFoundLine>, ScanFailure> {
+        Ok(self
+            .outcome(FindText { document_id, query })?
+            .into_iter()
+            .map(Into::into)
+            .collect())
     }
 
     pub fn pending_text(&self) -> Result<Vec<String>, ScanFailure> {

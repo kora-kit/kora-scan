@@ -122,6 +122,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required int rowStride,
   });
 
+  Future<List<ScanFoundLine>> findText({
+    required String documentId,
+    required String query,
+  });
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportReport> importArchive({

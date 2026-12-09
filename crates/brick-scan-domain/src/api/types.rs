@@ -1,6 +1,7 @@
 use brick_engine::EngineError;
 use brick_scan_imaging::{FoundCode, InkPoint, Look, PageSize, Point, Quad};
 
+use crate::commands::FoundLine;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
     ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
@@ -799,6 +800,29 @@ impl From<TitleSuggestions> for ScanTitleSuggestions {
                 month: date.month,
                 day: date.day,
             }),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct ScanFoundLine {
+    pub page_id: String,
+    pub text: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+impl From<FoundLine> for ScanFoundLine {
+    fn from(line: FoundLine) -> Self {
+        Self {
+            page_id: line.page_id,
+            text: line.text,
+            x: line.x,
+            y: line.y,
+            width: line.width,
+            height: line.height,
         }
     }
 }

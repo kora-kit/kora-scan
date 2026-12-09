@@ -32,6 +32,11 @@ abstract interface class TextRepository {
     String? folderId,
   });
 
+  Future<Result<List<FoundLine>, TextFailure>> find(
+    String documentId,
+    String query,
+  );
+
   Future<Result<TitleIdeas, TextFailure>> suggestTitles(String documentId);
 
   Future<Result<ContactCard, TextFailure>> proposeContact(String documentId);
