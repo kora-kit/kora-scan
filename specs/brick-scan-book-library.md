@@ -10,7 +10,7 @@ In scope: the first launch, the home screen and its document list, folders, sear
 
 Out of scope, owned by other chapters: the camera and import flows (area C), page editing and retouch (area E), the document view, page viewer, rename sheet with title suggestions and recognised text (area D), and export, sharing and PDF tools (area X). This chapter links to their screens by id (for example C3, D1, D3, X1).
 
-Out of scope for the product (MVP section 1): accounts, cloud sync or backup, sharing links, any network request, tags, nested folders, and a paid tier.
+Out of scope for the product (MVP section 1): accounts, cloud sync or backup, sharing links, any network request, tags and a paid tier. Nested folders, pinned documents and month headers are in scope by owner decision on 2026-12-09 (section 12).
 
 ## 2. Principles
 
@@ -162,6 +162,11 @@ Layout: as L2, with the folder pill selected and a header line under the pills s
 | L4.4 | Scan button | bottom | tap | — | Capture with this folder as destination (CW1.1) | — | button, "Scan into <name>" |
 | L4.5 | Import button | bottom | tap | — | C8 with this folder as destination | — | button, "Import into <name>" |
 | L4.6 | Document rows | list | as L2.10 to L2.15 | — | as on L2, without the folder name on each row | — | as L2 |
+| L4.8 | Path | header, above the name | tap a folder in it | the folder is inside another | Opens that ancestor folder's view; the path reads from the top folder down, separated by a direction-aware mark | the path scrolls sideways when long | each step is a button, "Open <name>" |
+| L4.9 | Subfolder row | above the documents | tap | the folder holds folders | Opens that subfolder's view (L4 again, one level down); back returns here | shows name and count of documents inside it and its subfolders | button, "Folder <name>, <n> documents" |
+| L4.10 | Subfolder row | above the documents | long press | as L4.9 | Menu: Rename (L8), Move folder (L9 in folder mode), Delete folder (L15) | — | custom actions with the same names |
+| L4.11 | New subfolder | folder more menu and the end of the subfolder rows | tap | depth below the limit (LBB13.2) | L8 in new mode, creating inside this folder | disabled with the limit named at the deepest level | button, "New folder inside <name>" |
+| L4.12 | Document row | list | long press then drag onto a subfolder row or a path step | — | Moves the document there with a notice and Undo, as L2.13 | — | alternative: L5 Move |
 | L4.7 | Back | system | back | — | "All" selected (as L2.25) | — | — |
 
 States: empty folder: a line saying the folder is empty, with scan and import buttons that target it. Renamed elsewhere (for example on another screen in the same run): the header updates. Deleted while open (from L2.7 long press): the view returns to "All" with a notice. All other states as L2.
@@ -196,6 +201,7 @@ Layout: a large preview of the first page with title, page count and folder, the
 | L5.19 | Print | list | tap | — | X11 | — | button |
 | L5.20 | Add pages | list | tap | under the page limit | C3 in "add to this document" mode; done returns here with the document updated | disabled with the limit named | button |
 | L5.21 | Select | list | tap | — | L6 with this document selected | — | button |
+| L5.23 | Pin or unpin | list | tap | — | Pinned: the document moves to the pinned group at the top of every list it appears in, with a pin mark; unpinned: it returns to its sorted place; a notice offers Undo | label shows the current state | button, "Pin to top" / "Unpin" |
 | L5.22 | Preview | top | tap | — | D2 at page 1 | — | image button, "Open <title>" |
 | L5.11 | Rotation, background | — | — | — | Sheet stays open with the same document; if the document was deleted meanwhile, the sheet closes with a notice | — | — |
 
@@ -219,7 +225,7 @@ Layout: the top bar changes to a close button, a count of selected documents, an
 | L6.6 | Row | list | drag down/up starting on a check mark | — | Selects every row passed over, as a range. New in book | — | alternative: tap each row or select all |
 | L6.7 | Move | bottom bar | tap | one or more selected | L9 for all selected | disabled when none selected | button, "Move <n> documents" |
 | L6.8 | Merge | bottom bar | tap | two or more selected | The merge order screen of pdf-tools TW3.2 (area X, X4) | disabled with reason when fewer than two are selected, or when one is busy | button, "Merge <n> documents" |
-| L6.9 | Share | bottom bar | tap | one or more selected | One selected: X1. Several: X1 in its several-documents form (area X); see open question 4 | disabled when none selected | button, "Share <n> documents" |
+| L6.9 | Share | bottom bar | tap | one or more selected | One selected: X1. Several: X1 in its several-documents form (area X); decision 4 | disabled when none selected | button, "Share <n> documents" |
 | L6.10 | Delete | bottom bar | tap | one or more selected | L15 several-documents variant | disabled when none selected | button, "Delete <n> documents", destructive |
 | L6.11 | Folder pills | pill row | tap | — | Changes the visible folder; selection is kept | — | — |
 | L6.12 | Back | system | back | — | As L6.1 | — | — |
@@ -243,6 +249,7 @@ Layout: a short sheet with two groups. Order: date changed, date created, title.
 | L7.4 | Direction toggle | beside the selected order | tap | — | Reverses the order | shows the current direction in words | toggle button, "Newest first" / "Oldest first" / "A to Z" / "Z to A" |
 | L7.5 | List view | view group | tap | — | Rows with thumbnail and text | selected / not | radio, "List" |
 | L7.6 | Grid view | view group | tap | — | Tiles with a larger thumbnail and the title under it; page count and date are in the tile's label | selected / not | radio, "Grid" |
+| L7.8 | Month headers | view group | tap | order is by date changed or date created | Turns month headers on or off; on, the list is grouped under a header per month (LBB14) | on by default; hidden while ordering by title | switch, "Group by month" |
 | L7.7 | Sheet | outside / swipe down / back | tap, swipe, back | — | Closes; choices already applied are kept | — | close button for the screen reader |
 
 States: choices are remembered between launches and apply to every folder alike (LBB3.2). Disabled when the library is empty. Largest text: grid view shows fewer, larger tiles and titles wrap to three lines.
@@ -268,7 +275,7 @@ States: failed: "name taken" and "invalid name" are shown on the error line befo
 
 ### L9. Move to folder sheet
 
-Purpose: put one or more documents in a folder or in no folder (`scan.document.move`).
+Purpose: put one or more documents, or one folder, in a folder or at the top level (`scan.document.move`, `scan.folder.move`). Folders are shown as a tree the user walks into, with the path at the top (LBB13).
 
 Reached: L5.5, L6.7. Left: choosing a destination, cancel, back.
 
@@ -281,6 +288,8 @@ Layout: a sheet titled "Move <n> documents", a list: "No folder", each folder (c
 | L9.3 | List | list | swipe up/down | many folders | Scrolls | — | — |
 | L9.4 | New folder | list end | tap | — | L8 in new mode; saving it moves the documents into it | — | button, "Move into a new folder" |
 | L9.5 | Cancel, outside, back | — | tap, back | — | Sheet closes; nothing moves | — | — |
+| L9.7 | Folder row chevron | list | tap | the folder holds folders | Shows that folder's subfolders in the sheet, with the path above; back in the path goes up a level; a "Move here" button moves into the folder being shown | — | button, "Show folders inside <name>" |
+| L9.8 | Folder mode | sheet | — | opened to move a folder | The folder being moved and everything inside it are shown disabled, with the reason that a folder cannot go inside itself | — | — |
 | L9.6 | Undo in notice | notice | tap | within the notice's life | Documents return to their previous folders | — | button, "Undo move" |
 
 States: no folders yet: only "No folder" and "New folder". Failed: a move fails as a whole (LBB4.3), with a notice and nothing moved. Largest text: rows wrap folder names.
@@ -362,7 +371,7 @@ Layout: a plain cover in the app's background colour with the app icon, a line s
 | L12.7 | Back | system | back | — | Android: the app goes to the background, still locked. iOS: no action | — | — |
 | L12.8 | App switcher | system | — | lock on | The switcher shows the cover, never the library (B15.3); on Android, screenshots of the app are blocked while the lock is on | — | — |
 | L12.9 | Rotation | screen | rotate | — | The cover redraws; the prompt is kept by the platform | — | — |
-| L12.10 | Device screen lock removed while the app lock is on | platform | — | — | At next arrival, the app cannot ask the device; it shows a line explaining that the device has no screen lock, and offers to open device settings. It does not turn the app lock off by itself and does not let the user in without authentication. See open question 6 | — | alert |
+| L12.10 | Device screen lock removed while the app lock is on | platform | — | — | At next arrival, the app cannot ask the device; it shows a line explaining that the device has no screen lock, and offers to open device settings. It does not turn the app lock off by itself and does not let the user in without authentication. Decision 5 | — | alert |
 
 States: largest text: the line wraps; the button grows. Dark theme: the cover follows the theme. Interrupted operation: long operations that were running keep running under the cover (recognition, export); their results are only shown after unlock. A capture session interrupted by the lock keeps its pages (capture CW3). Low storage: unaffected.
 
@@ -422,7 +431,7 @@ Variants:
 1. One document: "Delete <title>? It moves to Recently deleted for 30 days." Buttons: Delete, Cancel.
 2. Several documents: "Delete <n> documents? They move to Recently deleted for 30 days." Buttons: Delete, Cancel.
 3. Empty folder: "Delete the folder <name>?" Buttons: Delete folder, Cancel.
-4. Folder with documents (W3.3): "The folder <name> holds <n> documents." Choices: Move documents to No folder and delete the folder; Delete the folder and its documents (to Recently deleted); Cancel.
+4. Folder with documents or folders (W3.3, LBB13.7): "The folder <name> holds <n> documents in <k> folders." Choices: Move everything up to the parent (or No folder at the top level) and delete the folder; Delete the folder and its documents (to Recently deleted); Cancel.
 5. Permanent, one or several (B13.5): "Delete permanently? This cannot be undone." Buttons: Delete permanently, Cancel.
 6. Empty Recently deleted: "Delete <n> documents permanently? This cannot be undone." Buttons: Delete all, Cancel.
 7. Discard an unfinished capture (capture CW2.7, CW3.4): "Discard <n> captured pages? They are not kept anywhere." Buttons: Discard, Cancel.
@@ -430,7 +439,7 @@ Variants:
 | # | Element (our words) | Where | Touch | Precondition | Result the user sees | States | Accessibility |
 |---|---|---|---|---|---|---|---|
 | L15.1 | Destructive button | dialog | tap | — | The action runs; the dialog closes; for variants 1, 2 and 4 (second choice) a notice offers Undo (LBB5.4); for 5, 6 and 7 no undo is offered | shows progress for many documents | button, destructive, label repeats the count |
-| L15.2 | Move out and delete folder | dialog, variant 4 | tap | — | Documents go to No folder; the folder is removed; notice without undo (a folder is cheap to recreate); see open question 3 | — | button |
+| L15.2 | Move out and delete folder | dialog, variant 4 | tap | — | Documents and subfolders go up one level (to No folder and the top level from a top-level folder); the folder is removed; notice without undo (a folder is cheap to recreate); decision 3 | — | button |
 | L15.3 | Cancel | dialog | tap | — | Nothing changes; focus returns to the control that opened the dialog | default focus | button |
 | L15.4 | Outside tap | scrim | tap | — | As cancel | — | — |
 | L15.5 | Back | system | back | — | As cancel | — | — |
@@ -455,7 +464,7 @@ Layout: an icon, a title, one or two lines of reason, and buttons.
 | L16.4 | Try again | bottom | tap | key or damage reasons | Tries to open storage again; on success, L1 or L2 | shows progress while trying | button |
 | L16.5 | Back | system | back | — | The app closes | — | — |
 
-States: there is no "reset" or "delete all data" button on this screen; see open question 7. Offline: identical. Largest text: lines wrap and the page scrolls.
+States: there is no "reset" or "delete all data" button on this screen; see open question 11. Offline: identical. Largest text: lines wrap and the page scrolls.
 
 ## 5. Workflows
 
@@ -553,12 +562,34 @@ New in book.
 
 ### LBB4. Folders and moving
 
-1. Folder names follow MVP W3.1 and B10.4: unique ignoring case, 1 to 80 characters after surrounding spaces are removed. Errors are shown before save.
-2. Folders are flat: a folder cannot hold a folder (MVP W3.1: a document is in exactly one folder or none). See open question 2.
+1. Folder names follow B10.4: 1 to 80 characters after surrounding spaces are removed. A name is unique ignoring case among folders with the same parent (MVP W3.1 as changed 2026-12-09). Errors are shown before save.
+2. Folders MAY hold folders (owner decision 2026-12-09; LBB13). A document is in exactly one folder or none (MVP W3.1).
 3. Moving several documents is all-or-nothing: either all move or none do.
 4. After a move, a notice MUST offer Undo while it is shown; Undo puts each document back in the folder it came from. New in book.
-5. Folder pills are ordered by name using the locale collation; "All" and "No folder" come first.
+5. Folder pills show top-level folders only, ordered by name using the locale collation; "All" and "No folder" come first. Subfolders are reached inside L4.
 6. The "No folder" pill SHOULD be hidden while no folder exists, because then every document is in no folder.
+
+### LBB13. Nested folders (owner decision 2026-12-09)
+
+1. A folder holds documents and folders. The top level holds folders and documents in no folder.
+2. Nesting MUST be bounded: a folder MAY be created or moved only when the result is no deeper than eight levels. The limit is Brick's own choice for readable paths; the refusal names it.
+3. A folder MUST NOT be moved into itself or into any folder inside it; L9 shows those targets disabled with the reason.
+4. A folder's count includes the documents in it and in every folder inside it. Pills and rows show that count.
+5. Opening a folder shows its subfolders first, then its documents in the chosen order and grouping.
+6. Search inside a folder covers that folder and every folder inside it; the scope chip (L3.5) can widen to all.
+7. Deleting a folder that holds folders or documents asks once, for everything inside it: move all of it up to the folder's parent (or the top level) and delete the folder, or delete the folder with everything inside it, documents going to Recently deleted. Nothing is removed silently.
+8. A document deleted from inside a nested folder remembers that folder by identity; restore follows B13.4.
+9. Scanning or importing from a folder view saves into that folder.
+10. The data archive keeps the tree (data-export DB2 is extended by a folder parent field; owner to lock with the migration).
+
+### LBB14. Pinned documents and month headers (owner decision 2026-12-09)
+
+1. A pinned document MUST be listed in a pinned group at the top of every list it appears in (L2, L4 and its folder), above any month header, and keep its own place in search results ordered by relevance.
+2. Pinned documents within the group are ordered by the time they were pinned, newest first.
+3. Pin and unpin are reachable from L5, from L6 for several documents, and from D9; each change offers Undo.
+4. Pinning is stored with the document and travels in the data archive.
+5. While ordering by date changed or date created, and month headers are on, the list MUST group documents under one header per month in the user's locale and calendar, in the order of the list; ordering by title shows no headers.
+6. Headers are announced as headings by screen readers and stay readable at text scale 2.0 by wrapping.
 
 ### LBB5. Deleting
 
@@ -577,16 +608,16 @@ As MVP B13, plus:
 1. The days left shown on a row are whole days rounded down, with a separate wording for the last day; the number never goes below zero.
 2. Opening L10 runs expiry (B13.6) before showing the list, and the list never shows a document that has expired.
 3. Restoring several documents is all-or-nothing.
-4. Restoring a document whose folder name now exists again as a new folder restores it to No folder, as B13.4 says (the folder is matched by identity, not by name). See open question 3.
+4. Restoring a document whose folder name now exists again as a new folder restores it to No folder, as B13.4 says (the folder is matched by identity, not by name). Decision 3.
 5. A restored document keeps its title, pages, looks, text and its recognition state.
-6. Documents in Recently deleted cannot be opened, edited, exported, merged or searched; to see one, the user restores it. New in book; see open question 5.
+6. Documents in Recently deleted cannot be opened, edited, exported, merged or searched; to see one, the user restores it. New in book; see open question 10.
 7. Recently deleted MUST be reachable both from the home more menu and from settings.
 
 ### LBB7. Default titles
 
 As MVP B14, plus:
 
-1. A default title is built from the date and time of the first capture in the user's locale and the page count, worded through the app's translations (B14.1). The time is included only when needed to tell documents of the same day apart (B14.2) — see open question 8 for whether it should always be included.
+1. A default title is built from the date and time of the first capture in the user's locale and the page count, worded through the app's translations (B14.1). The time is included only when needed to tell documents of the same day apart (B14.2) — decision 6.
 2. New in book: while a document still has its default title (the user never renamed it and accepted no suggestion), the page-count part follows the document's page count when pages are added or removed. Once renamed, the title never changes by itself.
 3. Titles need not be unique; only folder names must be (W3.1).
 4. An imported PDF keeps its file name without extension (B14.3); a name that is empty after removing spaces gets a default title instead, and a name over 80 characters is shortened at a character boundary to the B10.4 limit.
@@ -606,14 +637,14 @@ As MVP B15, plus:
 
 1. The lock covers every way into the app: ordinary launch, quick action, a file shared or opened from another app, and return to the foreground.
 2. Turning the lock on and turning it off MUST each require a successful device authentication first. New in book: otherwise someone holding the unlocked app could turn it off.
-3. When turned on, the delay starts at "at once" (the strictest choice). See open question 6.
+3. When turned on, the delay starts at "at once" (the strictest choice). Decision 5.
 4. The cover MUST be drawn when the app leaves the foreground, before the system takes its switcher picture, so the switcher never shows the library (B15.3). On Android the app's window is also protected from screenshots while the lock is on.
 5. The delay is measured from when the app left the foreground. Returning after the delay shows L12; returning sooner shows the app as it was.
-6. SHOULD: leaving the app for a hand-off the app started itself (system share sheet, file picker, print dialog, device settings from C2) and coming back within that hand-off does not show the lock, even with "at once", so that exporting does not ask twice. See open question 6.
+6. SHOULD: leaving the app for a hand-off the app started itself (system share sheet, file picker, print dialog, device settings from C2) and coming back within that hand-off does not show the lock, even with "at once", so that exporting does not ask twice. Decision 5.
 7. The app never deletes, hides or wipes data because of failed attempts (B15.4), and keeps no attempt counter of its own.
 8. The lock does not change storage encryption, and the database key is never derived from or gated by it (B15.6). Long operations continue under the cover.
 9. Notices and banners are not shown on the cover; a finished export or recognition while locked is reported after unlock.
-10. If the device's screen lock is removed while the app lock is on, the app stays locked and explains why it cannot ask; it MUST NOT let the user in without authentication. See open question 6.
+10. If the device's screen lock is removed while the app lock is on, the app stays locked and explains why it cannot ask; it MUST NOT let the user in without authentication. Decision 5.
 
 ### LBB10. Quick action
 
@@ -652,6 +683,11 @@ Proposed by this chapter:
 | `scan.document.move` (extended) | list of documents, folder or none | the documents with their previous folders, for undo | not found (nothing moves), storage full | new |
 | `scan.document.delete` (extended) | list of documents | the documents now in Recently deleted, for undo | not found (nothing is deleted), storage full | new |
 | `scan.trash.restore` (extended) | list of documents | each document with the folder it landed in and whether that was a fallback to no folder | not found (nothing is restored) | new |
+| `scan.folder.create` (extended) | name, parent folder or top level | folder | invalid name, name taken in that parent, too deep | new |
+| `scan.folder.move` | folder, new parent or top level | folder with its previous parent, for undo | not found, into itself, name taken in that parent, too deep | new |
+| `scan.folder.list` (tree) | parent or top level | that level's folders by name, each with its count including subfolders | not found | new |
+| `scan.folder.delete` (extended) | folder, move contents up or delete with contents | documents moved or sent to Recently deleted, for undo | not found | new |
+| `scan.document.pin` | list of documents, pinned or not | the documents with their previous state, for undo | not found | new |
 | `scan.storage.usage` | — | bytes used by live documents, bytes held by Recently deleted, free bytes on the device | — | new |
 
 The app lock, quick action, theme, sort and view are platform and UI preference work behind repository interfaces with in-memory fakes; they need no engine command. Keeping the default title's page count in step (LBB7.2) is done by the engine inside the page commands that change a page count; it needs no command of its own.
@@ -661,6 +697,9 @@ No command in this chapter fails with "needs unlock" (MVP B11).
 ## 8. Data (proposal, human-locked)
 
 - Document: whether the title is still the default (yes/no). Needed by LBB7.2 and text RB7.1. New in book.
+- Folder: parent folder or none (top level). Name uniqueness moves from all folders to folders with the same parent. Needed by LBB13. Owner decision 2026-12-09.
+- Document: pinned time, or none when not pinned. Needed by LBB14. Owner decision 2026-12-09.
+- UI preference: month headers on or off.
 - Document: the folder it was deleted from, kept for restore (already added with Recently deleted, per commit "keep deleted scans in Recently deleted for 30 days").
 - UI preferences, not database data and not in the archive: first launch seen, theme, sort order and direction, list or grid, app lock on or off, lock delay.
 - Nothing about the lock (attempts, times) is stored beyond the time the app last left the foreground, kept in memory for the delay.
@@ -675,10 +714,11 @@ No command in this chapter fails with "needs unlock" (MVP B11).
 | Selected pill at launch | All | L2 pills | The library is always seen whole first |
 | Destination of a scan from home | The selected pill's folder; No folder from "All" | L2 pills, L4 | Capture CW1.1 |
 | App lock | Off | L11.5 | MVP B15.1 |
-| Lock delay when the lock is turned on | At once | L11.6 | Strictest choice first; see open question 6 |
+| Lock delay when the lock is turned on | At once | L11.6 | Strictest choice first; owner decision 2026-12-09 |
 | Recently deleted retention | 30 days, not changeable | — | MVP B13.6 |
 | Quick action | Present | Platform home screen | MVP B16 |
-| Automatic capture | Area C decides (C10); see open question 1 | C10 | Specs and commits disagree |
+| Automatic capture | On | C3, C10 | Owner decision (capture CB6.1) |
+| Month headers | On while ordering by date | L7.8 | Owner decision 2026-12-09 |
 | Haptics | Follow the system | Device settings | No separate switch in the app |
 | Text size | Follow the system | Device settings | MVP principle 6 |
 
@@ -714,21 +754,26 @@ No command in this chapter fails with "needs unlock" (MVP B11).
 - No swipe-to-delete, and every delete names what it removes; Undo is offered right after every move and every delete to Recently deleted.
 - Search covers recognised text on the device, with no network, for free.
 - The privacy page states what the app does not do, and the licences page lists every component and model.
-- Folders are flat and there are no tags, keeping the library simple; see open question 2.
+- Folders can nest, but there are no tags, keeping the library simple (decision 2).
 
-## 12. Open questions for the owner
+## 12. Decisions and open questions
 
-1. Answered: automatic capture starts on (capture CB6.1, MVP B1.4, capture book CBB1).
-2. Nested folders and tags. Users of other scanner apps can tag documents and some can nest folders. Proposed: neither in 1.0 (flat folders, MVP W3.1); revisit after 1.0.
-3. Restoring to a folder deleted and recreated with the same name: restore by identity to No folder (as B13.4 reads), or match the name? Proposed: by identity, as written. Also: should deleting a folder while moving its documents out offer Undo? Proposed: no.
-4. Sharing several documents at once from L6: one file per document through the system share sheet, one merged PDF, or a ZIP? Area X owns X1; proposed: one file per document, each with its own format choice applied to all.
-5. Should documents in Recently deleted open read-only for a look before restoring? Proposed: no in 1.0 (LBB6.6); thumbnails and titles are enough to choose.
-6. App lock details: default delay when turned on (proposed "at once"); whether the app's own hand-offs (share sheet, file picker, print) skip the lock on return (proposed yes, LBB9.6); and what to do when the device's screen lock is later removed (proposed: stay locked and explain, LBB9.10, which means the user must set a screen lock again to get in). Confirm, especially the last, which could lock a user out until they set a device passcode.
-7. L16 has no reset. A user whose key is permanently gone (for example after restoring a phone backup without the keystore) can never use the app again without reinstalling. Should L16 offer "start over with an empty library", which would leave the unreadable data in place and untouched? Proposed: not in 1.0; reinstall is the path.
-8. Default title wording: always include the time, or only when two documents share a day (B14.2)? Proposed: date always, time only when needed. Also LBB7.2: should the page count in a default title follow the document's page count? Proposed yes.
-9. A second quick action (import, or search)? Proposed: scan only, as B16.
-10. Grouping the list by month with section headers, as a reading aid for long libraries. Proposed: no in 1.0; sort is enough.
-11. Should a pinned or favourite document stay at the top? Proposed: not in 1.0.
+Decisions recorded 2026-12-09 from the owner's comments on the audit page.
+
+1. Automatic capture starts on (capture CB6.1, MVP B1.4, capture book CBB1).
+2. Nested folders: yes (LBB13). Tags: not in 1.0.
+3. Restore matches the folder by identity; a folder deleted and recreated under the same name is a different folder, so the document returns to no folder and the app says so (LBB6.4). Moving a folder's contents out when deleting it offers no Undo.
+4. Sharing several documents at once: yes, one file per document through the system share sheet, with one format choice applied to all (export XBB1.9).
+5. App lock: locks at once by default; the app's own share sheet, file picker and print do not lock it on return (LBB9.6); if the device screen lock is later removed, the app stays locked and explains how to set a screen lock again (LBB9.10).
+6. Default title: the date always, the time only when two documents share a day; the page count follows while the title is the default (LBB7.1, LBB7.2).
+7. Quick action: scan only (B16).
+8. Month headers: yes, on by default while ordering by date (LBB14).
+9. Pinned documents: yes (LBB14).
+
+Still open, explained to the owner on 2026-12-09:
+
+10. Looking inside a deleted document. Today a document in Recently deleted shows only its title, first-page thumbnail and days left; to see its pages the user must restore it first (LBB6.6). The question is whether tapping it should instead open a view-only copy of its pages, with Restore and Delete buttons, so the user can check it is the right one. Proposed: yes, view only, no editing, sharing or searching until restored.
+11. Starting over when storage cannot open. L16 appears when the encrypted library cannot be opened, for example after moving to a new phone through a backup that did not bring the device's secret key. The documents are then unreadable for good. Today L16 offers no way out except reinstalling the app. The question is whether L16 should offer "start a new empty library", which sets the unreadable data aside untouched and lets the user scan again at once. Proposed: yes, after a confirmation that says the old documents cannot be recovered on this phone.
 
 ## 13. Sources
 

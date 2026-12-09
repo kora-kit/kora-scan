@@ -66,7 +66,7 @@ Failures: camera unavailable, storage full, or an image that cannot be decoded e
 
 ### W3. Organise
 
-1. Folders have a name unique among folders, ignoring case. A document is in exactly one folder or in none.
+1. Folders have a name unique, ignoring case, among folders with the same parent. A folder MAY hold folders (library book LBB13). A document is in exactly one folder or in none. Changed 2026-12-09 by owner decision: nested folders.
 2. The user can rename, move, reorder pages, delete pages, and delete documents and folders.
 3. Deleting asks for confirmation and states what will be removed. Deleting a folder that holds documents asks whether to delete them or move them out.
 4. A deleted document goes to Recently deleted for 30 days (B13), where the user can restore it or delete it permanently. Only permanent deletion removes it from storage.
