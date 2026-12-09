@@ -8462,16 +8462,64 @@ abstract class AppLocalizations {
   /// **'convert excel table presentation powerpoint'**
   String get laterPdfToSheetsWords;
 
+  /// No description provided for @laterWordToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Word to PDF'**
+  String get laterWordToPdf;
+
+  /// No description provided for @laterWordToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert docx document office letter'**
+  String get laterWordToPdfWords;
+
+  /// No description provided for @laterOpenDocumentToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenDocument to PDF'**
+  String get laterOpenDocumentToPdf;
+
+  /// No description provided for @laterOpenDocumentToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert odt libreoffice openoffice writer'**
+  String get laterOpenDocumentToPdfWords;
+
+  /// No description provided for @laterRtfToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'RTF to PDF'**
+  String get laterRtfToPdf;
+
+  /// No description provided for @laterRtfToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert rich text format wordpad'**
+  String get laterRtfToPdfWords;
+
+  /// No description provided for @laterOldWordToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Word (.doc) files to PDF'**
+  String get laterOldWordToPdf;
+
+  /// No description provided for @laterOldWordToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert legacy 97 2003 binary'**
+  String get laterOldWordToPdfWords;
+
   /// No description provided for @laterOfficeToPdf.
   ///
   /// In en, this message translates to:
-  /// **'Office files to PDF'**
+  /// **'Spreadsheets and slides to PDF'**
   String get laterOfficeToPdf;
 
   /// No description provided for @laterOfficeToPdfWords.
   ///
   /// In en, this message translates to:
-  /// **'convert word excel slides docx'**
+  /// **'convert excel powerpoint xlsx pptx office'**
   String get laterOfficeToPdfWords;
 
   /// No description provided for @laterComparePdfs.

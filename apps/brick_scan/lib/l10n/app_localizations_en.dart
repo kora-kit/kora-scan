@@ -5503,10 +5503,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'convert excel table presentation powerpoint';
 
   @override
-  String get laterOfficeToPdf => 'Office files to PDF';
+  String get laterWordToPdf => 'Word to PDF';
 
   @override
-  String get laterOfficeToPdfWords => 'convert word excel slides docx';
+  String get laterWordToPdfWords => 'convert docx document office letter';
+
+  @override
+  String get laterOpenDocumentToPdf => 'OpenDocument to PDF';
+
+  @override
+  String get laterOpenDocumentToPdfWords =>
+      'convert odt libreoffice openoffice writer';
+
+  @override
+  String get laterRtfToPdf => 'RTF to PDF';
+
+  @override
+  String get laterRtfToPdfWords => 'convert rich text format wordpad';
+
+  @override
+  String get laterOldWordToPdf => 'Old Word (.doc) files to PDF';
+
+  @override
+  String get laterOldWordToPdfWords => 'convert legacy 97 2003 binary';
+
+  @override
+  String get laterOfficeToPdf => 'Spreadsheets and slides to PDF';
+
+  @override
+  String get laterOfficeToPdfWords =>
+      'convert excel powerpoint xlsx pptx office';
 
   @override
   String get laterComparePdfs => 'Compare two PDFs';

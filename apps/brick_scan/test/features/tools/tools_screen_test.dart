@@ -403,6 +403,45 @@ void main() {
     );
   });
 
+  testWidgets('Word, OpenDocument, RTF and old Word files to PDF are coming '
+      'soon tiles that open nothing', (tester) async {
+    const tools = [
+      (LaterTool.wordToPdf, 'docx'),
+      (LaterTool.openDocumentToPdf, 'odt'),
+      (LaterTool.rtfToPdf, 'rich text'),
+      (LaterTool.oldWordToPdf, 'legacy'),
+    ];
+    final world = ToolsWorld()
+      ..textFiles.add((path: '/in/letter.docx', name: 'letter.docx'));
+    await pumpTools(tester, world);
+    for (final (tool, _) in tools) {
+      final own = find.byKey(ValueKey(tool));
+      await tester.ensureVisible(own);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: own, matching: find.text(l10n.toolsLaterBadge)),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: own, matching: find.byType(BrickRoundButton)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.toolsLaterMessage), findsOneWidget);
+      expect(find.text(l10n.toolsChooseFile), findsNothing);
+      await tester.tap(find.text(l10n.toolsLaterClose));
+      await tester.pumpAndSettle();
+    }
+    expect(world.pdfs.imported, isEmpty);
+    await tester.tap(find.bySemanticsLabel(l10n.toolsSearch));
+    await tester.pumpAndSettle();
+    for (final (tool, word) in tools) {
+      await tester.enterText(find.byType(EditableText), word);
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey(tool)), findsOneWidget, reason: word);
+      expect(find.text(l10n.toolsLaterBadge), findsOneWidget, reason: word);
+    }
+  });
+
   testWidgets('search finds a coming soon tool by a keyword and still shows '
       'its badge', (tester) async {
     await pumpTools(tester, ToolsWorld());
