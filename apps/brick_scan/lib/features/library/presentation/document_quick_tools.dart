@@ -24,12 +24,13 @@ class DocumentQuickTools extends ConsumerWidget {
     return Wrap(
       alignment: compact ? WrapAlignment.spaceBetween : WrapAlignment.end,
       children: [
-        BrickIconButton(
-          icon: Icons.ios_share_rounded,
-          label: l10n.libraryQuickShare(document.title),
-          onPressed: () =>
-              runLibraryTool(context, ref, LibraryTool.share, document),
-        ),
+        if (!compact)
+          BrickIconButton(
+            icon: Icons.ios_share_rounded,
+            label: l10n.libraryQuickShare(document.title),
+            onPressed: () =>
+                runLibraryTool(context, ref, LibraryTool.share, document),
+          ),
         if (!compact)
           BrickIconButton(
             icon: Icons.draw_outlined,

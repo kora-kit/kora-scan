@@ -33,7 +33,7 @@ void main() {
     await pumpLibrary(tester, LibraryWorld());
     expect(find.text(l10n.libraryEmptyTitle), findsOneWidget);
     expect(find.text(l10n.libraryScan), findsWidgets);
-    expect(find.text(l10n.libraryImport), findsOneWidget);
+    expect(find.text(l10n.libraryImport), findsWidgets);
     expect(pill(l10n.libraryNoFolder), findsNothing);
   });
 
@@ -64,7 +64,10 @@ void main() {
     expect(find.text('Loose note'), findsNothing);
     expect(find.text('Tax return'), findsOneWidget);
     expect(find.text(l10n.libraryDocumentCount(1)), findsOneWidget);
-    expect(find.text(l10n.libraryScanInto('Taxes')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.libraryScanInto('Taxes')),
+      findsOneWidget,
+    );
     await tester.tap(pill(l10n.libraryNoFolder));
     await tester.pumpAndSettle();
     expect(find.text('Loose note'), findsOneWidget);
@@ -76,7 +79,7 @@ void main() {
     await pumpLibrary(tester, world);
     await tester.tap(pill('Taxes'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.libraryScanInto('Taxes')).last);
+    await tester.tap(find.bySemanticsLabel(l10n.libraryScanInto('Taxes')));
     await tester.pumpAndSettle();
     expect(find.text('capture-$taxesId'), findsOneWidget);
   });

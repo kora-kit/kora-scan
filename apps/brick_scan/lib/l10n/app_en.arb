@@ -80,6 +80,7 @@
   "libraryRenameFolder": "Rename folder",
   "libraryDeleteFolder": "Delete folder",
   "libraryScan": "Scan",
+  "libraryDockDeleted": "Deleted",
   "libraryScanInto": "Scan into {name}",
   "@libraryScanInto": {
     "placeholders": {

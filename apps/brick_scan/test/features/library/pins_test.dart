@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,6 +21,10 @@ void main() {
   testWidgets('a pinned document leads the list with a mark and can undo', (
     tester,
   ) async {
+    tester.view
+      ..physicalSize = const Size(800, 1000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final world = LibraryWorld();
     final lease = await world.add('Lease');
     await world.add('Receipt');

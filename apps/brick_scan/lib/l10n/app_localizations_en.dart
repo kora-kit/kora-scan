@@ -153,6 +153,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryScan => 'Scan';
 
   @override
+  String get libraryDockDeleted => 'Deleted';
+
+  @override
   String libraryScanInto(String name) {
     return 'Scan into $name';
   }

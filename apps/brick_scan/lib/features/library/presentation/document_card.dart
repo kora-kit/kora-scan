@@ -166,20 +166,26 @@ class _Tile extends StatelessWidget {
           ),
         ),
         SizedBox(height: tokens.spacing.xs),
-        Text(
-          document.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: tokens.typography.subheadline.copyWith(
-            color: tokens.colors.onSurface,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                document.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.subheadline.copyWith(
+                  color: tokens.colors.onSurface,
+                ),
+              ),
+            ),
+            if (!selecting)
+              DocumentQuickTools(
+                document: document,
+                folderName: folderName,
+                compact: true,
+              ),
+          ],
         ),
-        if (!selecting)
-          DocumentQuickTools(
-            document: document,
-            folderName: folderName,
-            compact: true,
-          ),
       ],
     );
   }

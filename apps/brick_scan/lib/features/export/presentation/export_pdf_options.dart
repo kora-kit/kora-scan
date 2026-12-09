@@ -58,6 +58,7 @@ class ExportPdfOptions extends ConsumerWidget {
           title: l10n.exportPageSize,
           value: paperName(l10n, chosenPaper(context, options)),
           icon: Icons.crop_portrait_rounded,
+          hue: BrickHue.cobalt,
           onTap: () => unawaited(_pickPaper(context, controller)),
         ),
         ExportValueRow(
@@ -66,6 +67,7 @@ class ExportPdfOptions extends ConsumerWidget {
               ? l10n.exportFullQuality
               : l10n.exportUnderSize(target / bytesPerMegabyte),
           icon: Icons.compress_rounded,
+          hue: BrickHue.lagoon,
           onTap: () async {
             final chosen = await ExportSizeSheet.show(context, target);
             if (chosen == null) return;
@@ -78,6 +80,7 @@ class ExportPdfOptions extends ConsumerWidget {
               ? l10n.exportTextLayerReading(text.done, text.total)
               : null,
           icon: Icons.manage_search_rounded,
+          hue: BrickHue.green,
           value: options.textLayer,
           onChanged: text != null && text.reading
               ? null
@@ -87,6 +90,7 @@ class ExportPdfOptions extends ConsumerWidget {
           title: l10n.exportMarkings,
           subtitle: l10n.exportMarkingsHint,
           icon: Icons.border_color_outlined,
+          hue: BrickHue.amber,
           value: options.markings,
           onChanged: (on) => controller.update((o) => o.copyWith(markings: on)),
         ),
@@ -96,6 +100,7 @@ class ExportPdfOptions extends ConsumerWidget {
               ? l10n.exportPasswordOff
               : l10n.exportPasswordSet,
           icon: Icons.lock_outline_rounded,
+          hue: BrickHue.violet,
           onTap: () async {
             final password = await ExportPasswordSheet.show(context);
             if (password == null) return;
@@ -110,6 +115,7 @@ class ExportPdfOptions extends ConsumerWidget {
           title: l10n.exportWatermarkRow,
           value: watermark ?? l10n.exportWatermarkNone,
           icon: Icons.branding_watermark_outlined,
+          hue: BrickHue.indigo,
           onTap: () async {
             final typed = await ExportWatermarkSheet.show(
               context,

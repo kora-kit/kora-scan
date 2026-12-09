@@ -36,6 +36,7 @@ class SettingsSections extends ConsumerWidget {
           children: [
             BrickListItem(
               icon: Icons.document_scanner_outlined,
+              hue: BrickHue.cobalt,
               title: l10n.captureSettingsTitle,
               onTap: () => showCaptureSettings(context, torch: false),
             ),
@@ -50,6 +51,7 @@ class SettingsSections extends ConsumerWidget {
                   ? l10n.libraryReadAutomaticallyOn
                   : l10n.libraryReadAutomaticallyOff,
               icon: Icons.text_snippet_outlined,
+              hue: BrickHue.green,
               value: automatic,
               onChanged: (on) =>
                   ref.read(readAutomaticallyProvider.notifier).set(on: on),
@@ -61,6 +63,7 @@ class SettingsSections extends ConsumerWidget {
           children: [
             BrickListItem(
               icon: Icons.delete_outline_rounded,
+              hue: BrickHue.ember,
               title: l10n.libraryRecentlyDeleted,
               subtitle: l10n.libraryRecentlyDeletedDetail(keepDeletedDays),
               trailing: deleted == 0 ? null : BrickBadge(label: '$deleted'),
@@ -68,12 +71,14 @@ class SettingsSections extends ConsumerWidget {
             ),
             BrickListItem(
               icon: Icons.archive_outlined,
+              hue: BrickHue.violet,
               title: l10n.archiveExportTitle,
               subtitle: l10n.archiveExportHint,
               onTap: onExport,
             ),
             BrickListItem(
               icon: Icons.unarchive_outlined,
+              hue: BrickHue.lagoon,
               title: l10n.archiveImportTitle,
               subtitle: l10n.archiveImportHint,
               onTap: onImport,
@@ -89,6 +94,7 @@ class SettingsSections extends ConsumerWidget {
           children: [
             BrickListItem(
               icon: Icons.privacy_tip_outlined,
+              hue: BrickHue.indigo,
               title: l10n.libraryPrivacyTitle,
               subtitle: l10n.libraryPrivacyOpen,
               onTap: () => context.push(AppRoutes.privacy),

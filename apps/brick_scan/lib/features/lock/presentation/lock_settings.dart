@@ -23,6 +23,7 @@ class LockSettings extends ConsumerWidget {
               ? l10n.lockSettingHint
               : l10n.lockSettingUnavailable,
           icon: Icons.lock_outline,
+          hue: BrickHue.amber,
           value: lock.on,
           onChanged: lock.available
               ? (on) => controller.setOn(l10n.lockReason, on: on)

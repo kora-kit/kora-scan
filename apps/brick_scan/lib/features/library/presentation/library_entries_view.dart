@@ -57,10 +57,10 @@ class LibraryEntriesView extends StatelessWidget {
             sliver: grid
                 ? SliverGrid.builder(
                     gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: spacing.gridTile + spacing.xxxl,
+                      maxCrossAxisExtent: spacing.gridTile * 2,
                       mainAxisSpacing: spacing.sm,
                       crossAxisSpacing: spacing.sm,
-                      childAspectRatio: 0.62,
+                      childAspectRatio: 0.74,
                     ),
                     itemCount: group.documents.length,
                     itemBuilder: (_, index) => _Card(

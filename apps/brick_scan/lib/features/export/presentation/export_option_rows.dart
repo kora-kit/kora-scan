@@ -6,6 +6,7 @@ class ExportValueRow extends StatelessWidget {
     required this.title,
     required this.value,
     required this.icon,
+    this.hue = BrickHue.slate,
     this.onTap,
     this.removeLabel,
     this.onRemove,
@@ -15,6 +16,7 @@ class ExportValueRow extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
+  final BrickHue hue;
   final VoidCallback? onTap;
   final String? removeLabel;
   final VoidCallback? onRemove;
@@ -26,6 +28,7 @@ class ExportValueRow extends StatelessWidget {
       title: title,
       value: value,
       icon: icon,
+      hue: hue,
       onTap: onTap,
       trailing: removeLabel == null
           ? null

@@ -93,6 +93,7 @@ class _LightButton extends StatelessWidget {
             LightMode.off => Icons.flash_off_rounded,
           },
           label: l10n.captureLight(light),
+          showLabel: false,
           tone: lit ? BrickRoundTone.accent : BrickRoundTone.neutral,
           haptic: BrickHapticKind.selection,
           onPressed: refused ? null : onPressed,

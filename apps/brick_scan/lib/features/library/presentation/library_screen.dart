@@ -103,8 +103,11 @@ class _Library extends ConsumerWidget {
             ],
             banner: const LibraryBanners(),
             primaryAction: selection == null
-                ? HomeActions(folder: folder, onScan: scan, onImport: import)
+                ? null
                 : SelectionBar(selection: selection),
+            bottomNavigation: selection == null
+                ? HomeDock(folder: folder, onScan: scan, onImport: import)
+                : null,
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -125,7 +125,7 @@ class SelectionTopActions extends ConsumerWidget {
   }
 }
 
-class HomeActions extends StatelessWidget {
+class HomeDock extends StatelessWidget {
   const new({
     required this.folder,
     required this.onScan,
@@ -141,27 +141,37 @@ class HomeActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final folder = this.folder;
-    return Row(
-      children: [
-        Expanded(
-          child: BrickButton(
-            label: folder == null
-                ? l10n.libraryScan
-                : l10n.libraryScanInto(folder.name),
-            icon: Icons.document_scanner_rounded,
-            expand: true,
-            onPressed: onScan,
-          ),
+    return BrickTabBar(
+      selectedIndex: 0,
+      items: [
+        BrickTabItem(
+          icon: Icons.folder_copy_outlined,
+          selectedIcon: Icons.folder_copy_rounded,
+          label: l10n.libraryTitle,
         ),
-        SizedBox(width: context.brick.spacing.sm),
-        BrickIconButton(
-          icon: Icons.file_open_outlined,
-          label: folder == null
-              ? l10n.libraryImport
-              : l10n.libraryImportInto(folder.name),
-          onPressed: onImport,
+        BrickTabItem(icon: Icons.file_open_outlined, label: l10n.libraryImport),
+        BrickTabItem(
+          icon: Icons.delete_outline_rounded,
+          label: l10n.libraryDockDeleted,
+        ),
+        BrickTabItem(
+          icon: Icons.settings_outlined,
+          label: l10n.librarySettings,
         ),
       ],
+      onSelected: (index) => switch (index) {
+        1 => onImport(),
+        2 => context.push(AppRoutes.recentlyDeleted),
+        3 => context.push(AppRoutes.settings),
+        _ => null,
+      },
+      centerAction: BrickTabAction(
+        icon: Icons.add_rounded,
+        label: folder == null
+            ? l10n.libraryScan
+            : l10n.libraryScanInto(folder.name),
+        onPressed: onScan,
+      ),
     );
   }
 }

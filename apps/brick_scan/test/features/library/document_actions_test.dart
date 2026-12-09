@@ -147,6 +147,6 @@ void main() {
     expect(find.text(l10n.librarySelectedCount(3)), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(l10n.libraryCancelSelection));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.libraryScan), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.libraryScan), findsOneWidget);
   });
 }

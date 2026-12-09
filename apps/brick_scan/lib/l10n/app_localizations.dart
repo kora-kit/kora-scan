@@ -322,6 +322,12 @@ abstract class AppLocalizations {
   /// **'Scan'**
   String get libraryScan;
 
+  /// No description provided for @libraryDockDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get libraryDockDeleted;
+
   /// No description provided for @libraryScanInto.
   ///
   /// In en, this message translates to:

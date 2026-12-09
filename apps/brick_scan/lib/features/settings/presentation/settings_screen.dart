@@ -31,6 +31,7 @@ class SettingsScreen extends ConsumerWidget {
     };
     return BrickScaffold(
       title: l10n.settingsTitle,
+      largeTitle: true,
       banner: failure == null
           ? null
           : BrickStatusBanner(
