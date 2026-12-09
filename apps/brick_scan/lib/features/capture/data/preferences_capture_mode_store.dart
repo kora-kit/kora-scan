@@ -37,7 +37,7 @@ class PreferencesAutoCaptureStore implements AutoCaptureStore {
 
   @override
   Future<bool> read() async =>
-      (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+      (await SharedPreferences.getInstance()).getBool(_key) ?? true;
 
   @override
   Future<void> write({required bool on}) async {
@@ -46,7 +46,7 @@ class PreferencesAutoCaptureStore implements AutoCaptureStore {
 }
 
 class MemoryAutoCaptureStore implements AutoCaptureStore {
-  new({this.on = false});
+  new({this.on = true});
 
   bool on;
 

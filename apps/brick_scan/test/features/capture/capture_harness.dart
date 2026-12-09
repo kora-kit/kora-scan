@@ -85,7 +85,7 @@ class CaptureWorld {
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
   final modes = MemoryCaptureModeStore();
-  final auto = MemoryAutoCaptureStore();
+  final auto = MemoryAutoCaptureStore(on: false);
   MemoryCaptureRepository captures = MemoryCaptureRepository(
     clock: () => firstShot,
   );

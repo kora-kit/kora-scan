@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:brick_scan/features/capture/data/preferences_capture_mode_store.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../documents/harness.dart';
 import 'capture_harness.dart';
@@ -92,5 +94,13 @@ void main() {
     await tester.tap(control(l10n.captureShutter));
     await tester.pumpAndSettle();
     expect(world.camera.paths, hasLength(1));
+  });
+
+  test('automatic capture starts on until the person turns it off', () async {
+    SharedPreferences.setMockInitialValues({});
+    const store = PreferencesAutoCaptureStore();
+    expect(await store.read(), isTrue);
+    await store.write(on: false);
+    expect(await store.read(), isFalse);
   });
 }
