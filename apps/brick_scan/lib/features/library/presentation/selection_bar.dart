@@ -172,13 +172,10 @@ class _Action extends StatelessWidget {
     button: true,
     enabled: onPressed != null,
     onTap: onPressed,
-    child: BrickButton(
-      label: label,
+    child: BrickRoundButton(
       icon: icon,
-      size: BrickButtonSize.medium,
-      variant: danger
-          ? BrickButtonVariant.danger
-          : BrickButtonVariant.secondary,
+      label: label,
+      tone: danger ? BrickRoundTone.danger : BrickRoundTone.neutral,
       onPressed: onPressed,
     ),
   );
