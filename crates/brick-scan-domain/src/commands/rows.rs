@@ -1,5 +1,5 @@
 use brick_engine::sql::{Error as SqlError, Row};
-use brick_scan_imaging::{Look, Point, Quad};
+use brick_scan_imaging::{Look, PageSize, Point, Quad};
 
 pub(super) fn look_name(look: Look) -> &'static str {
     match look {
@@ -18,6 +18,25 @@ pub(super) fn look_from_name(name: &str) -> Option<Look> {
         "clean_colour" => Some(Look::CleanColour),
         "greyscale" => Some(Look::Greyscale),
         "black_white" => Some(Look::BlackWhite),
+        _ => None,
+    }
+}
+
+pub(super) fn size_name(size: PageSize) -> &'static str {
+    match size {
+        PageSize::A4 => "a4",
+        PageSize::Letter => "letter",
+        PageSize::IdCard => "id_1",
+        PageSize::Passport => "id_3",
+    }
+}
+
+pub(super) fn size_from_name(name: &str) -> Option<PageSize> {
+    match name {
+        "a4" => Some(PageSize::A4),
+        "letter" => Some(PageSize::Letter),
+        "id_1" => Some(PageSize::IdCard),
+        "id_3" => Some(PageSize::Passport),
         _ => None,
     }
 }

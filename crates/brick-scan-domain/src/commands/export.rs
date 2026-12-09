@@ -139,7 +139,11 @@ fn scanned_pdf<C: Command>(
             Err(refusal) => return Ok(Err(refusal)),
         };
         let jpeg = encode_jpeg(&image, EXPORT_QUALITY).map_err(|e| CommandError::failed::<C>(e.to_string()))?;
-        builder.add_jpeg_page(&jpeg, image.width(), image.height());
+        let physical = page.page_size.map(|size| {
+            let (w, h) = size.oriented_like(image.width(), image.height());
+            (millimetres_to_points(w), millimetres_to_points(h))
+        });
+        builder.add_jpeg_page(&jpeg, image.width(), image.height(), physical);
     }
     Ok(Ok(builder.finish(title, PRODUCER)))
 }
@@ -300,7 +304,13 @@ pub(super) fn rendered<C: Command>(context: &ScanContext, page: &Page) -> Result
         Ok((_, original)) => original,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let Ok(rendered) = render_page(&original, page.corners.as_ref(), page.look, page.quarter_turns) else {
+    let Ok(rendered) = render_page(
+        &original,
+        page.corners.as_ref(),
+        page.look,
+        page.quarter_turns,
+        page.page_size,
+    ) else {
         return Ok(Err(Refusal::InvalidCorners));
     };
     Ok(Ok(fit_within(&rendered, EXPORT_MAX_SIDE)))
@@ -329,4 +339,8 @@ fn safe_base_name(name: &str) -> bool {
         && !name
             .chars()
             .any(|c| matches!(c, '/' | '\\' | ':' | '\0') || c.is_control())
+}
+
+fn millimetres_to_points(millimetres: f64) -> f32 {
+    (millimetres * 72.0 / 25.4) as f32
 }

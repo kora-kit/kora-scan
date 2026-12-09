@@ -18,7 +18,7 @@ use super::folder::MAX_FOLDER_NAME_CHARS;
 use super::now;
 use super::pdf_import::{MAX_PDF_BYTES, MAX_PDF_PAGES, refusal_for, store_pdfs};
 use super::refusal::{Outcome, Refusal};
-use super::rows::look_from_name;
+use super::rows::{look_from_name, size_from_name};
 use super::signature::store_signature;
 
 pub const MAX_ARCHIVE_ENTRIES: usize = 100_000;
@@ -353,6 +353,11 @@ fn import_pages(
         let Some(look) = look_from_name(&entry.look) else {
             return Ok(Err(Refusal::ArchiveDamaged));
         };
+        let page_size = match entry.page_size.as_deref().map(size_from_name) {
+            None => None,
+            Some(Some(size)) => Some(size),
+            Some(None) => return Ok(Err(Refusal::ArchiveDamaged)),
+        };
         let file_id = Uuid::now_v7().to_string();
         let seal = context
             .files
@@ -368,6 +373,7 @@ fn import_pages(
                 corners,
                 look,
                 quarter_turns: entry.quarter_turns % 4,
+                page_size,
             },
             (width, height),
         ));

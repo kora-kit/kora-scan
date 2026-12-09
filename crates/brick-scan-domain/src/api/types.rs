@@ -1,5 +1,5 @@
 use brick_engine::EngineError;
-use brick_scan_imaging::{InkPoint, Look, Point, Quad};
+use brick_scan_imaging::{InkPoint, Look, PageSize, Point, Quad};
 
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk, ExportedFile,
@@ -146,6 +146,7 @@ impl TryFrom<ScanNewPage> for NewPage {
             corners: page.corners.map(Quad::from),
             look: look_from_code(&page.look)?,
             quarter_turns: page.quarter_turns,
+            page_size: None,
         })
     }
 }
@@ -162,6 +163,29 @@ pub(crate) fn look_from_code(code: &str) -> Result<Look, ScanFailure> {
             message: "this look does not exist".to_owned(),
         }),
     }
+}
+
+pub(crate) fn size_from_code(code: &str) -> Result<PageSize, ScanFailure> {
+    match code {
+        "a4" => Ok(PageSize::A4),
+        "letter" => Ok(PageSize::Letter),
+        "id_1" => Ok(PageSize::IdCard),
+        "id_3" => Ok(PageSize::Passport),
+        _ => Err(ScanFailure {
+            code: "scan.page.unknown_size".to_owned(),
+            message: "this page size does not exist".to_owned(),
+        }),
+    }
+}
+
+pub(crate) fn size_code(size: PageSize) -> String {
+    match size {
+        PageSize::A4 => "a4",
+        PageSize::Letter => "letter",
+        PageSize::IdCard => "id_1",
+        PageSize::Passport => "id_3",
+    }
+    .to_owned()
 }
 
 pub(crate) fn look_code(look: Look) -> String {
@@ -210,6 +234,7 @@ pub struct ScanPage {
     pub look: String,
     pub quarter_turns: u8,
     pub from_pdf: bool,
+    pub page_size: Option<String>,
 }
 
 impl From<Page> for ScanPage {
@@ -223,6 +248,7 @@ impl From<Page> for ScanPage {
             look: look_code(page.look),
             quarter_turns: page.quarter_turns,
             from_pdf: page.source_page.is_some(),
+            page_size: page.page_size.map(size_code),
         }
     }
 }

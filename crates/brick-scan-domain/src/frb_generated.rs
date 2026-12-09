@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 122429175;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1160379380;
 
 // Section: executor
 
@@ -2078,6 +2078,51 @@ fn wire__crate__api__engine__ScanEngine_set_look_impl(
         },
     )
 }
+fn wire__crate__api__engine__ScanEngine_set_page_size_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScanEngine_set_page_size",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_page_id = <String>::sse_decode(&mut deserializer);
+            let api_size = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::engine::ScanEngine::set_page_size(&*api_that_guard, api_page_id, api_size)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__engine__ScanEngine_split_document_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2727,6 +2772,7 @@ impl SseDecode for crate::api::types::ScanPage {
         let mut var_look = <String>::sse_decode(deserializer);
         let mut var_quarterTurns = <u8>::sse_decode(deserializer);
         let mut var_fromPdf = <bool>::sse_decode(deserializer);
+        let mut var_pageSize = <Option<String>>::sse_decode(deserializer);
         return crate::api::types::ScanPage {
             id: var_id,
             position: var_position,
@@ -2736,6 +2782,7 @@ impl SseDecode for crate::api::types::ScanPage {
             look: var_look,
             quarter_turns: var_quarterTurns,
             from_pdf: var_fromPdf,
+            page_size: var_pageSize,
         };
     }
 }
@@ -2933,7 +2980,8 @@ fn pde_ffi_dispatcher_primary_impl(
         44 => wire__crate__api__engine__ScanEngine_save_signature_impl(port, ptr, rust_vec_len, data_len),
         45 => wire__crate__api__engine__ScanEngine_set_corners_impl(port, ptr, rust_vec_len, data_len),
         46 => wire__crate__api__engine__ScanEngine_set_look_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__engine__ScanEngine_set_page_size_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2952,7 +3000,7 @@ fn pde_ffi_dispatcher_sync_impl(
         7 => wire__crate__api__engine__ScanEngine_default_corners_impl(ptr, rust_vec_len, data_len),
         28 => wire__crate__api__engine__ScanEngine_new_ticket_impl(ptr, rust_vec_len, data_len),
         30 => wire__crate__api__engine__ScanEngine_parse_page_ranges_impl(ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3264,6 +3312,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanPage {
             self.look.into_into_dart().into_dart(),
             self.quarter_turns.into_into_dart().into_dart(),
             self.from_pdf.into_into_dart().into_dart(),
+            self.page_size.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3817,6 +3866,7 @@ impl SseEncode for crate::api::types::ScanPage {
         <String>::sse_encode(self.look, serializer);
         <u8>::sse_encode(self.quarter_turns, serializer);
         <bool>::sse_encode(self.from_pdf, serializer);
+        <Option<String>>::sse_encode(self.page_size, serializer);
     }
 }
 

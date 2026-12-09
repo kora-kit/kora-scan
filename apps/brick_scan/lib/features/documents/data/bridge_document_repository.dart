@@ -8,6 +8,7 @@ import 'package:brick_scan/features/documents/domain/document_repository.dart';
 
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
@@ -96,6 +97,24 @@ class BridgeDocumentRepository implements DocumentRepository {
     return _guard(() async {
       return _page(
         await (await _engine()).setLook(pageId: pageId, look: _lookCode(look)),
+      );
+    });
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setPageSize(
+    String pageId,
+    PageSize? size,
+  ) {
+    return _guard(() async {
+      return _page(
+        await (await _engine()).setPageSize(
+          pageId: pageId,
+          size: switch (size) {
+            final size? => _sizeCode(size),
+            null => null,
+          },
+        ),
       );
     });
   }
@@ -251,7 +270,26 @@ class BridgeDocumentRepository implements DocumentRepository {
     look: _look(page.look),
     quarterTurns: page.quarterTurns,
     fromPdf: page.fromPdf,
+    pageSize: switch (page.pageSize) {
+      final code? => _size(code),
+      null => null,
+    },
   );
+
+  static PageSize? _size(String code) => switch (code) {
+    'a4' => PageSize.a4,
+    'letter' => PageSize.letter,
+    'id_1' => PageSize.idCard,
+    'id_3' => PageSize.passport,
+    _ => null,
+  };
+
+  static String _sizeCode(PageSize size) => switch (size) {
+    PageSize.a4 => 'a4',
+    PageSize.letter => 'letter',
+    PageSize.idCard => 'id_1',
+    PageSize.passport => 'id_3',
+  };
 
   static PageLook _look(String code) => switch (code) {
     'shadow_free' => PageLook.shadowFree,

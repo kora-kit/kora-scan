@@ -1,5 +1,6 @@
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
@@ -9,7 +10,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _PageAction { corners, look, rotate, earlier, later, delete }
+enum _PageAction { corners, look, size, rotate, earlier, later, delete }
+
+enum _SizeScope { page, everyPage }
+
+final class _SizeChoice {
+  const new(this.size);
+
+  final PageSize? size;
+}
 
 Future<void> showPageActions(
   BuildContext context,
@@ -34,6 +43,11 @@ Future<void> showPageActions(
           value: _PageAction.look,
           label: l10n.pageLookAction(l10n.pageLook(page.look)),
           icon: Icons.tune,
+        ),
+        BrickSheetAction(
+          value: _PageAction.size,
+          label: l10n.pageSizeAction(l10n.pageSize(page.pageSize)),
+          icon: Icons.aspect_ratio,
         ),
       ],
       BrickSheetAction(
@@ -69,6 +83,18 @@ Future<void> showPageActions(
     case _PageAction.look:
       final look = await _chooseLook(context, page.look);
       if (look != null) await controller.setLook(page.id, look);
+    case _PageAction.size:
+      final choice = await _chooseSize(context, page.pageSize);
+      if (choice == null || !context.mounted) return;
+      final scope = pageCount > 1
+          ? await _chooseScope(context)
+          : _SizeScope.page;
+      if (scope == null) return;
+      await controller.setPageSize(
+        page.id,
+        choice.size,
+        everyPage: scope == _SizeScope.everyPage,
+      );
     case _PageAction.rotate:
       await controller.rotate(page.id);
     case _PageAction.earlier:
@@ -99,6 +125,37 @@ Future<PageLook?> _chooseLook(BuildContext context, PageLook current) {
           label: l10n.pageLook(look),
           icon: look == current ? Icons.check : null,
         ),
+    ],
+  );
+}
+
+Future<_SizeChoice?> _chooseSize(BuildContext context, PageSize? current) {
+  final l10n = AppLocalizations.of(context);
+  return BrickActionSheet.show<_SizeChoice>(
+    context: context,
+    title: l10n.pageSizeTitle,
+    actions: [
+      for (final size in <PageSize?>[null, ...PageSize.values])
+        BrickSheetAction(
+          value: _SizeChoice(size),
+          label: l10n.pageSize(size),
+          icon: size == current ? Icons.check : null,
+        ),
+    ],
+  );
+}
+
+Future<_SizeScope?> _chooseScope(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return BrickActionSheet.show<_SizeScope>(
+    context: context,
+    title: l10n.pageSizeScopeTitle,
+    actions: [
+      BrickSheetAction(value: _SizeScope.page, label: l10n.pageSizeThisPage),
+      BrickSheetAction(
+        value: _SizeScope.everyPage,
+        label: l10n.pageSizeEveryPage,
+      ),
     ],
   );
 }

@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`
+// These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`, `size_code`, `size_from_code`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanArchiveInfo {
@@ -464,6 +464,7 @@ class ScanPage {
   final String look;
   final int quarterTurns;
   final bool fromPdf;
+  final String? pageSize;
 
   const ScanPage({
     required this.id,
@@ -474,6 +475,7 @@ class ScanPage {
     required this.look,
     required this.quarterTurns,
     required this.fromPdf,
+    this.pageSize,
   });
 
   @override
@@ -485,7 +487,8 @@ class ScanPage {
       corners.hashCode ^
       look.hashCode ^
       quarterTurns.hashCode ^
-      fromPdf.hashCode;
+      fromPdf.hashCode ^
+      pageSize.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -499,7 +502,8 @@ class ScanPage {
           corners == other.corners &&
           look == other.look &&
           quarterTurns == other.quarterTurns &&
-          fromPdf == other.fromPdf;
+          fromPdf == other.fromPdf &&
+          pageSize == other.pageSize;
 }
 
 class ScanPageRange {

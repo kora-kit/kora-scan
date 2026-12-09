@@ -27,7 +27,9 @@ pub use commands::{
     MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder,
     ScanContext, SweepFiles, register,
 };
-pub use commands::{DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook};
+pub use commands::{
+    DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook, SetPageSize,
+};
 pub use commands::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
     Placement, RenderSignature, SaveSignature, Signature,

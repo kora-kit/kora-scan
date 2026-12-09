@@ -185,6 +185,7 @@ fn copy_all<C: Command>(
                     corners: page.corners,
                     look: page.look,
                     quarter_turns: page.quarter_turns,
+                    page_size: page.page_size,
                 },
                 (page.width, page.height),
             ));

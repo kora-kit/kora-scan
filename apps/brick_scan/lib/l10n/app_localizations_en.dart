@@ -160,6 +160,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String pageSizeAction(String size) {
+    return 'Page size: $size';
+  }
+
+  @override
+  String get pageSizeTitle => 'Choose a page size';
+
+  @override
+  String get pageSizeScopeTitle => 'Use this size for';
+
+  @override
+  String get pageSizeThisPage => 'This page';
+
+  @override
+  String get pageSizeEveryPage => 'Every page';
+
+  @override
+  String get pageSizeAutomatic => 'Automatic';
+
+  @override
+  String get pageSizeA4 => 'A4';
+
+  @override
+  String get pageSizeLetter => 'US Letter';
+
+  @override
+  String get pageSizeIdCard => 'ID card';
+
+  @override
+  String get pageSizePassport => 'Passport page';
+
+  @override
   String get pageLookTitle => 'Choose a look';
 
   @override

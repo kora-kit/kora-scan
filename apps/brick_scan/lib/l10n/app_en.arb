@@ -98,6 +98,23 @@
       }
     }
   },
+  "pageSizeAction": "Page size: {size}",
+  "@pageSizeAction": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pageSizeTitle": "Choose a page size",
+  "pageSizeScopeTitle": "Use this size for",
+  "pageSizeThisPage": "This page",
+  "pageSizeEveryPage": "Every page",
+  "pageSizeAutomatic": "Automatic",
+  "pageSizeA4": "A4",
+  "pageSizeLetter": "US Letter",
+  "pageSizeIdCard": "ID card",
+  "pageSizePassport": "Passport page",
   "pageLookTitle": "Choose a look",
   "pageRotate": "Rotate a quarter turn",
   "pageMoveEarlier": "Move earlier",

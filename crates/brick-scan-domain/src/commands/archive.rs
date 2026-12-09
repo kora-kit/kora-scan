@@ -17,7 +17,7 @@ use super::export::{PRODUCER, pdf_bytes, writable_destination};
 use super::folder::{Folder, list_folders};
 use super::pdf_import::source_pdf;
 use super::refusal::{Outcome, Refusal};
-use super::rows::look_name;
+use super::rows::{look_name, size_name};
 use super::signature::{Signature, list_signatures};
 use crate::pdf::Paper;
 
@@ -98,6 +98,8 @@ pub(super) struct PageEntry {
     pub(super) look: String,
     pub(super) quarter_turns: u8,
     pub(super) source_page: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) page_size: Option<String>,
 }
 
 struct Selection {
@@ -333,6 +335,7 @@ fn page_entry(page: &Page, file: String) -> PageEntry {
         look: look_name(page.look).to_owned(),
         quarter_turns: page.quarter_turns,
         source_page: page.source_page,
+        page_size: page.page_size.map(|size| size_name(size).to_owned()),
     }
 }
 

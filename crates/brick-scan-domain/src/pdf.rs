@@ -30,9 +30,16 @@ pub struct Placement {
     pub size: (f32, f32),
 }
 
-pub fn place(paper: Paper, width: u32, height: u32) -> Placement {
+pub fn place(paper: Paper, width: u32, height: u32, physical: Option<(f32, f32)>) -> Placement {
     let (w, h) = (width.max(1) as f32, height.max(1) as f32);
     let sheet = match paper {
+        Paper::FitImage if let Some(page) = physical => {
+            return Placement {
+                page,
+                origin: (0.0, 0.0),
+                size: page,
+            };
+        }
         Paper::FitImage => {
             let scale = A4_POINTS.1 / w.max(h);
             return Placement {
@@ -82,9 +89,9 @@ impl PdfBuilder {
         id
     }
 
-    pub fn add_jpeg_page(&mut self, jpeg: &[u8], width: u32, height: u32) {
+    pub fn add_jpeg_page(&mut self, jpeg: &[u8], width: u32, height: u32, physical: Option<(f32, f32)>) {
         let (page_id, image_id, content_id) = (self.allocate(), self.allocate(), self.allocate());
-        let placement = place(self.paper, width, height);
+        let placement = place(self.paper, width, height, physical);
         let mut page = self.pdf.page(page_id);
         page.media_box(Rect::new(0.0, 0.0, placement.page.0, placement.page.1));
         page.parent(PAGE_TREE);

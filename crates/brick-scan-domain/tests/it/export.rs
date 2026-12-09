@@ -277,3 +277,24 @@ fn image_export_refuses_a_folder_that_is_not_empty() {
     );
     assert_eq!(std::fs::read(out.path().join("Lease 1.png")).unwrap(), b"keep me");
 }
+
+#[test]
+fn a_page_with_a_size_preset_exports_at_that_physical_size_and_proportion() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let document = scan(&engine, dir.path(), 2);
+    let pages = engine.get_document(document.clone()).unwrap().pages;
+    engine.set_page_size(pages[0].id.clone(), Some("id_1".into())).unwrap();
+    let out = dir.path().join("card.pdf");
+    export(&engine, &document, "fit_image", &out).unwrap();
+    let sheets = sheets(&out);
+    let card = &sheets[0];
+    let (long, short) = (card.media.0.max(card.media.1), card.media.0.min(card.media.1));
+    assert!(
+        (long - 242.65).abs() < 0.5 && (short - 153.0).abs() < 0.5,
+        "{:?}",
+        card.media
+    );
+    assert!((ratio(card.media) - ratio((card.image.0 as f32, card.image.1 as f32))).abs() < 0.01);
+    assert!((sheets[1].media.0.max(sheets[1].media.1) - A4_POINTS.1).abs() < 0.5);
+}

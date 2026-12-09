@@ -3,6 +3,7 @@ import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -43,6 +44,25 @@ class DocumentController extends _$DocumentController {
 
   Future<void> setLook(String pageId, PageLook look) =>
       _apply(ref.read(documentRepositoryProvider).setLook(pageId, look));
+
+  Future<void> setPageSize(
+    String pageId,
+    PageSize? size, {
+    bool everyPage = false,
+  }) async {
+    final repository = ref.read(documentRepositoryProvider);
+    final pages = switch (state.value) {
+      Ok(:final value) when everyPage => [
+        for (final page in value.pages)
+          if (!page.fromPdf) page.id,
+      ],
+      _ => [pageId],
+    };
+    for (final id in pages) {
+      final failure = await _apply(repository.setPageSize(id, size));
+      if (failure != null) return;
+    }
+  }
 
   Future<void> rotate(String pageId) =>
       _apply(ref.read(documentRepositoryProvider).rotatePage(pageId));

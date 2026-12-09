@@ -11,14 +11,14 @@ use crate::api::types::{
 use crate::api::types::{
     ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
     ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanPlacement,
-    ScanSignature, ScanSplitPart, look_from_code,
+    ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
     MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder,
-    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SplitDocument, SweepFiles,
-    register,
+    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetPageSize, SplitDocument,
+    SweepFiles, register,
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
@@ -147,6 +147,11 @@ impl ScanEngine {
     pub fn set_look(&self, page_id: String, look: String) -> Result<ScanPage, ScanFailure> {
         let look = look_from_code(&look)?;
         Ok(self.outcome(SetLook { page_id, look })?.into())
+    }
+
+    pub fn set_page_size(&self, page_id: String, size: Option<String>) -> Result<ScanPage, ScanFailure> {
+        let size = size.as_deref().map(size_from_code).transpose()?;
+        Ok(self.outcome(SetPageSize { page_id, size })?.into())
     }
 
     pub fn rotate_page(&self, page_id: String, quarter_turns: u8) -> Result<ScanPage, ScanFailure> {

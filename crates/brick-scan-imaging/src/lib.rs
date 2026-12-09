@@ -12,6 +12,7 @@ mod page;
 mod raster;
 mod rectify;
 mod rotate;
+mod size;
 mod stamp;
 
 pub use decode::{MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, decode};
@@ -25,4 +26,5 @@ pub use look::{Look, render_look};
 pub use page::render_page;
 pub use rectify::rectify;
 pub use rotate::rotate_quarter_turns;
+pub use size::{PageSize, fit_to_size};
 pub use stamp::stamp;

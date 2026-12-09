@@ -347,3 +347,26 @@ fn a_cancelled_import_keeps_finished_documents_and_reports_it_stopped() {
     assert_eq!(report.documents, 0);
     assert!(shape(&target).is_empty());
 }
+
+#[test]
+fn a_page_size_preset_survives_the_archive() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let library = library(&engine, dir.path());
+    let page = engine.get_document(library.loose).unwrap().pages.remove(0);
+    engine.set_page_size(page.id, Some("id_3".into())).unwrap();
+    let archive = export_all(&engine, dir.path());
+    let other = tempfile::tempdir().unwrap();
+    let target = open(&other, 2).unwrap();
+    target
+        .import_archive(target.new_ticket(), archive.to_string_lossy().into_owned())
+        .unwrap();
+    let sizes: Vec<Option<String>> = target
+        .list_documents(None)
+        .unwrap()
+        .into_iter()
+        .flat_map(|d| target.get_document(d.id).unwrap().pages)
+        .map(|p| p.page_size)
+        .collect();
+    assert_eq!(sizes, [Some("id_3".to_owned())]);
+}

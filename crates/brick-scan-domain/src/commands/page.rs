@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Look, Quad, RgbImage, decode, detect_page, encode_jpeg, fit_within, render_page};
+use brick_scan_imaging::{Look, PageSize, Quad, RgbImage, decode, detect_page, encode_jpeg, fit_within, render_page};
 
 use super::context::ScanContext;
 use super::document::{Page, read_pages};
@@ -11,7 +11,7 @@ use super::files::remove_files;
 use super::now;
 use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
 use super::refusal::{Outcome, Refusal};
-use super::rows::{corner_values, corners_at, look_from_name, look_name};
+use super::rows::{corner_values, corners_at, look_from_name, look_name, size_from_name, size_name};
 
 pub const MAX_PREVIEW_SIDE: u32 = 4096;
 const PREVIEW_QUALITY: u8 = 85;
@@ -33,6 +33,16 @@ pub struct SetLook {
 
 impl Command for SetLook {
     const NAME: &'static str = "scan.page.set_look";
+    type Output = Outcome<Page>;
+}
+
+pub struct SetPageSize {
+    pub page_id: String,
+    pub size: Option<PageSize>,
+}
+
+impl Command for SetPageSize {
+    const NAME: &'static str = "scan.page.set_size";
     type Output = Outcome<Page>;
 }
 
@@ -108,7 +118,7 @@ fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage
             "SELECT p.document_id, p.id, p.position, p.width, p.height, p.look, p.quarter_turns, \
              p.top_left_x, p.top_left_y, p.top_right_x, p.top_right_y, \
              p.bottom_right_x, p.bottom_right_y, p.bottom_left_x, p.bottom_left_y, \
-             f.id, f.file_key, p.source_page_index, s.id, s.file_key \
+             f.id, f.file_key, p.source_page_index, s.id, s.file_key, p.page_size \
              FROM scan_pages p LEFT JOIN scan_files f ON f.id = p.original_file_id \
              JOIN scan_documents d ON d.id = p.document_id \
              LEFT JOIN scan_files s ON s.id = d.source_pdf_file_id \
@@ -131,6 +141,7 @@ fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage
                         quarter_turns: row.get(6)?,
                         corners: corners_at(row, 7)?,
                         source_page: row.get(17)?,
+                        page_size: row.get::<_, Option<String>>(20)?.as_deref().and_then(size_from_name),
                     },
                     original: file_id.zip(file_key),
                     source_pdf: source_id.zip(source_key),
@@ -196,6 +207,19 @@ pub(super) fn set_look(context: &ScanContext, command: SetLook) -> Result<Outcom
         tx.execute(
             "UPDATE scan_pages SET look = ?2 WHERE id = ?1;",
             params![page.id, look_name(command.look)],
+        )?;
+        Ok(Ok(()))
+    })
+}
+
+pub(super) fn set_page_size(context: &ScanContext, command: SetPageSize) -> Result<Outcome<Page>, CommandError> {
+    change_page::<SetPageSize>(context, &command.page_id, |tx, page| {
+        if page.source_page.is_some() {
+            return Ok(Err(Refusal::ImportedPdfPage));
+        }
+        tx.execute(
+            "UPDATE scan_pages SET page_size = ?2 WHERE id = ?1;",
+            params![page.id, command.size.map(size_name)],
         )?;
         Ok(Ok(()))
     })
@@ -348,7 +372,13 @@ pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outco
         Ok(loaded) => loaded,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let Ok(rendered) = render_page(&original, page.corners.as_ref(), page.look, page.quarter_turns) else {
+    let Ok(rendered) = render_page(
+        &original,
+        page.corners.as_ref(),
+        page.look,
+        page.quarter_turns,
+        page.page_size,
+    ) else {
         return Ok(Err(Refusal::InvalidCorners));
     };
     Ok(Ok(preview::<RenderPage>(&rendered, command.max_side)?))

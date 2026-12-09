@@ -200,3 +200,27 @@ fn corner_problems_are_named_without_touching_storage() {
     };
     assert_eq!(problem(twisted).as_deref(), Some("not_convex"));
 }
+
+#[test]
+fn a_size_preset_reshapes_the_page_and_can_be_taken_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let detail = document_with(&engine, &dir, 1);
+    let page = detail.pages[0].id.clone();
+    let shape = |engine: &ScanEngine| {
+        let image = decode(&engine.render_page(page.clone(), 4096).unwrap()).unwrap();
+        f64::from(image.width().max(image.height())) / f64::from(image.width().min(image.height()))
+    };
+    let automatic = shape(&engine);
+    for (size, long_over_short) in [("a4", 297.0 / 210.0), ("letter", 279.4 / 215.9), ("id_3", 125.0 / 88.0)] {
+        let changed = engine.set_page_size(page.clone(), Some(size.into())).unwrap();
+        assert_eq!(changed.page_size.as_deref(), Some(size));
+        assert!((shape(&engine) - long_over_short).abs() < 0.02, "{size}");
+    }
+    engine.set_page_size(page.clone(), None).unwrap();
+    assert!((shape(&engine) - automatic).abs() < 1e-9);
+    assert_eq!(
+        failure_code(engine.set_page_size(page, Some("tabloid".into()))),
+        "scan.page.unknown_size"
+    );
+}

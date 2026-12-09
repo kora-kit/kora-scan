@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'scan_page.freezed.dart';
@@ -15,5 +16,6 @@ abstract class ScanPage with _$ScanPage {
     required PageLook look,
     required int quarterTurns,
     @Default(false) bool fromPdf,
+    PageSize? pageSize,
   }) = _ScanPage;
 }

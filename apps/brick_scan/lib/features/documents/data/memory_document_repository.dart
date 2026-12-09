@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/domain/document_repository.dart';
 
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 
@@ -181,6 +182,12 @@ class MemoryDocumentRepository implements DocumentRepository {
     String pageId,
     PageLook look,
   ) async => _changePage(pageId, (page) => page.copyWith(look: look));
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setPageSize(
+    String pageId,
+    PageSize? size,
+  ) async => _changePage(pageId, (page) => page.copyWith(pageSize: size));
 
   @override
   Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId) async =>

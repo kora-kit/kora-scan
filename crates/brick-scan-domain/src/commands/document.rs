@@ -2,14 +2,14 @@ use std::collections::HashSet;
 
 use brick_engine::sql::{Connection, OptionalExtension, Row, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Look, Quad};
+use brick_scan_imaging::{Look, PageSize, Quad};
 use uuid::Uuid;
 
 use super::capture::{claim_pending, pending_size};
 use super::context::ScanContext;
 use super::now;
 use super::refusal::{Outcome, Refusal};
-use super::rows::{corner_values, corners_at, look_from_name, look_name};
+use super::rows::{corner_values, corners_at, look_from_name, look_name, size_from_name, size_name};
 
 pub const MAX_TITLE_CHARS: usize = 80;
 pub const MAX_PAGES: usize = 200;
@@ -41,6 +41,7 @@ pub struct Page {
     pub look: Look,
     pub quarter_turns: u8,
     pub source_page: Option<u32>,
+    pub page_size: Option<PageSize>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -55,6 +56,7 @@ pub struct NewPage {
     pub corners: Option<Quad>,
     pub look: Look,
     pub quarter_turns: u8,
+    pub page_size: Option<PageSize>,
 }
 
 pub struct CreateDocument {
@@ -155,7 +157,7 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
     let mut statement = connection.prepare(
         "SELECT id, position, width, height, look, quarter_turns, \
          top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
-         source_page_index FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
+         source_page_index, page_size FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
     )?;
     let pages = statement
         .query_map(params![document_id], |row| {
@@ -169,6 +171,7 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
                 quarter_turns: row.get(5)?,
                 corners: corners_at(row, 6)?,
                 source_page: row.get(14)?,
+                page_size: row.get::<_, Option<String>>(15)?.as_deref().and_then(size_from_name),
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
@@ -273,7 +276,7 @@ pub(super) fn insert_page(
     connection.execute(
         "INSERT INTO scan_pages (id, document_id, position, original_file_id, width, height, \
          top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
-         look, quarter_turns) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16);",
+         look, quarter_turns, page_size) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17);",
         params![
             Uuid::now_v7().to_string(),
             document_id,
@@ -290,7 +293,8 @@ pub(super) fn insert_page(
             g,
             h,
             look_name(page.look),
-            page.quarter_turns % 4
+            page.quarter_turns % 4,
+            page.page_size.map(size_name)
         ],
     )?;
     connection.execute(

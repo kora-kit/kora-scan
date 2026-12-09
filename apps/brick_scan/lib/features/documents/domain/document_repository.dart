@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 
@@ -31,6 +32,11 @@ abstract interface class DocumentRepository {
   Future<Result<ScanPage, DocumentFailure>> setLook(
     String pageId,
     PageLook look,
+  );
+
+  Future<Result<ScanPage, DocumentFailure>> setPageSize(
+    String pageId,
+    PageSize? size,
   );
 
   Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId);

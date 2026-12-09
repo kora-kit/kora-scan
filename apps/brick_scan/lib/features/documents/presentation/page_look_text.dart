@@ -1,4 +1,5 @@
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 
 extension PageLookText on AppLocalizations {
@@ -8,5 +9,13 @@ extension PageLookText on AppLocalizations {
     PageLook.cleanColour => lookCleanColour,
     PageLook.greyscale => lookGreyscale,
     PageLook.blackWhite => lookBlackWhite,
+  };
+
+  String pageSize(PageSize? size) => switch (size) {
+    null => pageSizeAutomatic,
+    PageSize.a4 => pageSizeA4,
+    PageSize.letter => pageSizeLetter,
+    PageSize.idCard => pageSizeIdCard,
+    PageSize.passport => pageSizePassport,
   };
 }

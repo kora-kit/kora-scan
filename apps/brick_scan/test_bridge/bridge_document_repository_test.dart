@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
 import 'package:brick_scan/src/rust/frb_generated.dart';
@@ -66,6 +67,9 @@ void main() {
     final page = pages.first.id;
     for (final look in PageLook.values) {
       expect(_ok(await repository.setLook(page, look)).look, look);
+    }
+    for (final size in <PageSize?>[...PageSize.values, null]) {
+      expect(_ok(await repository.setPageSize(page, size)).pageSize, size);
     }
     expect(_ok(await repository.rotatePage(page)).quarterTurns, 1);
     final reordered = _ok(

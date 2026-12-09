@@ -341,6 +341,7 @@ impl Signing<'_> {
                             corners: page.corners,
                             look: page.look,
                             quarter_turns: page.quarter_turns,
+                            page_size: page.page_size,
                         },
                         (page.width, page.height),
                     )),
@@ -384,6 +385,7 @@ impl Signing<'_> {
                 corners: None,
                 look: Look::Original,
                 quarter_turns: 0,
+                page_size: None,
             },
             (sheet.width(), sheet.height()),
         )))
@@ -394,7 +396,13 @@ impl Signing<'_> {
             Ok((_, original)) => original,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        let Ok(mut sheet) = render_page(&original, page.corners.as_ref(), page.look, page.quarter_turns) else {
+        let Ok(mut sheet) = render_page(
+            &original,
+            page.corners.as_ref(),
+            page.look,
+            page.quarter_turns,
+            page.page_size,
+        ) else {
             return Ok(Err(Refusal::InvalidCorners));
         };
         for placement in placements {
@@ -434,7 +442,7 @@ impl Signing<'_> {
             };
             let jpeg = encode_jpeg(&sheet, SIGNED_QUALITY)
                 .map_err(|e| CommandError::failed::<PlaceSignatures>(e.to_string()))?;
-            builder.add_jpeg_page(&jpeg, sheet.width(), sheet.height());
+            builder.add_jpeg_page(&jpeg, sheet.width(), sheet.height(), None);
             picks.push(PickedPage {
                 source: 1,
                 index: signed,

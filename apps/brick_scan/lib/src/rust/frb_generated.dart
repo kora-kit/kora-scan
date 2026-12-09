@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 122429175;
+  int get rustContentHash => -1160379380;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -340,6 +340,12 @@ abstract class RustLibApi extends BaseApi {
     required ScanEngine that,
     required String pageId,
     required String look,
+  });
+
+  Future<ScanPage> crateApiEngineScanEngineSetPageSize({
+    required ScanEngine that,
+    required String pageId,
+    String? size,
   });
 
   Future<List<ScanDocument>> crateApiEngineScanEngineSplitDocument({
@@ -2190,6 +2196,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ScanPage> crateApiEngineScanEngineSetPageSize({
+    required ScanEngine that,
+    required String pageId,
+    String? size,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_opt_String(size, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 47,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineSetPageSizeConstMeta,
+        argValues: [that, pageId, size],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineSetPageSizeConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_set_page_size",
+        argNames: ["that", "pageId", "size"],
+      );
+
+  @override
   Future<List<ScanDocument>> crateApiEngineScanEngineSplitDocument({
     required ScanEngine that,
     required BigInt ticket,
@@ -2210,7 +2256,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2245,7 +2291,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_64(ticket, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_scan_job_progress,
@@ -2688,8 +2734,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ScanPage dco_decode_scan_page(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return ScanPage(
       id: dco_decode_String(arr[0]),
       position: dco_decode_u_32(arr[1]),
@@ -2699,6 +2745,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       look: dco_decode_String(arr[5]),
       quarterTurns: dco_decode_u_8(arr[6]),
       fromPdf: dco_decode_bool(arr[7]),
+      pageSize: dco_decode_opt_String(arr[8]),
     );
   }
 
@@ -3403,6 +3450,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_look = sse_decode_String(deserializer);
     var var_quarterTurns = sse_decode_u_8(deserializer);
     var var_fromPdf = sse_decode_bool(deserializer);
+    var var_pageSize = sse_decode_opt_String(deserializer);
     return ScanPage(
       id: var_id,
       position: var_position,
@@ -3412,6 +3460,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       look: var_look,
       quarterTurns: var_quarterTurns,
       fromPdf: var_fromPdf,
+      pageSize: var_pageSize,
     );
   }
 
@@ -4048,6 +4097,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.look, serializer);
     sse_encode_u_8(self.quarterTurns, serializer);
     sse_encode_bool(self.fromPdf, serializer);
+    sse_encode_opt_String(self.pageSize, serializer);
   }
 
   @protected
@@ -4491,6 +4541,13 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
         that: this,
         pageId: pageId,
         look: look,
+      );
+
+  Future<ScanPage> setPageSize({required String pageId, String? size}) =>
+      RustLib.instance.api.crateApiEngineScanEngineSetPageSize(
+        that: this,
+        pageId: pageId,
+        size: size,
       );
 
   Future<List<ScanDocument>> splitDocument({

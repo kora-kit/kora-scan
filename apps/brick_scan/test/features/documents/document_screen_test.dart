@@ -5,6 +5,7 @@ import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +83,23 @@ void main() {
       (await _detail(repository, scan.id))!.pages.single.look,
       PageLook.blackWhite,
     );
+  });
+
+  testWidgets('a page size chosen for every page reaches every page', (
+    tester,
+  ) async {
+    final repository = MemoryDocumentRepository();
+    final scan = await _scan(repository, 2);
+    await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
+    await _pageAction(tester, 1, l10n.pageSizeAction(l10n.pageSizeAutomatic));
+    await tester.tap(find.text(l10n.pageSizeIdCard));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.pageSizeEveryPage));
+    await tester.pumpAndSettle();
+    expect((await _detail(repository, scan.id))!.pages.map((p) => p.pageSize), [
+      PageSize.idCard,
+      PageSize.idCard,
+    ]);
   });
 
   testWidgets('a confirmed page delete removes the page', (tester) async {

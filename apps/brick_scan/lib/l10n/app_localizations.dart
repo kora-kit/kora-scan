@@ -322,6 +322,66 @@ abstract class AppLocalizations {
   /// **'Look: {look}'**
   String pageLookAction(String look);
 
+  /// No description provided for @pageSizeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size: {size}'**
+  String pageSizeAction(String size);
+
+  /// No description provided for @pageSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a page size'**
+  String get pageSizeTitle;
+
+  /// No description provided for @pageSizeScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this size for'**
+  String get pageSizeScopeTitle;
+
+  /// No description provided for @pageSizeThisPage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get pageSizeThisPage;
+
+  /// No description provided for @pageSizeEveryPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every page'**
+  String get pageSizeEveryPage;
+
+  /// No description provided for @pageSizeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get pageSizeAutomatic;
+
+  /// No description provided for @pageSizeA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4'**
+  String get pageSizeA4;
+
+  /// No description provided for @pageSizeLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'US Letter'**
+  String get pageSizeLetter;
+
+  /// No description provided for @pageSizeIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get pageSizeIdCard;
+
+  /// No description provided for @pageSizePassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport page'**
+  String get pageSizePassport;
+
   /// No description provided for @pageLookTitle.
   ///
   /// In en, this message translates to:
