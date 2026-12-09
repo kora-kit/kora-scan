@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/data/bridge_document_repository.da
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/text/data/bridge_text_repository.dart';
+import 'package:brick_scan/features/text/domain/contact_card.dart';
 import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_summary.dart';
@@ -116,6 +117,45 @@ void main() {
       expect(hits.single.titleMarks, [(start: 0, length: 5)]);
       final none = await texts.search('zebra');
       expect((none as Ok<List<SearchHit>, TextFailure>).value, isEmpty);
+    },
+  );
+
+  test(
+    'a contact needs read text, and a kept contact becomes a file',
+    () async {
+      final unread = await texts.proposeContact(documentId);
+      expect(
+        (unread as Err<ContactCard, TextFailure>).failure,
+        isA<TextNotRead>(),
+      );
+      await texts.recognise(
+        ticket: await texts.newTicket(),
+        documentId: documentId,
+        stoppedToo: false,
+      );
+      final blank = await texts.proposeContact(documentId);
+      expect(
+        (blank as Ok<ContactCard, TextFailure>).value,
+        const ContactCard(),
+      );
+      final ideas = await texts.suggestTitles(documentId);
+      expect((ideas as Ok<TitleIdeas, TextFailure>).value.headings, isEmpty);
+
+      final out = '${directory.path}/card.vcf';
+      final empty = await texts.writeContact(const ContactCard(), out);
+      expect(
+        (empty as Err<void, TextFailure>).failure,
+        isA<TextContactEmpty>(),
+      );
+      final written = await texts.writeContact(
+        const ContactCard(
+          name: 'Amelia Hartwell',
+          phones: ['+44 20 7946 0958'],
+        ),
+        out,
+      );
+      expect(written, isA<Ok<void, TextFailure>>());
+      expect(File(out).readAsStringSync(), contains('FN:Amelia Hartwell'));
     },
   );
 

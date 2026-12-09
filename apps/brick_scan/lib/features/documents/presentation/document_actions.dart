@@ -6,6 +6,7 @@ import 'package:brick_scan/features/documents/presentation/document_controller.d
 import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/print/presentation/print_sheet.dart';
+import 'package:brick_scan/features/text/presentation/contact_sheet.dart';
 import 'package:brick_scan/features/trash/domain/deleted_scan.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -18,6 +19,7 @@ enum _DocumentAction {
   print,
   sign,
   redact,
+  contact,
   merge,
   split,
   rename,
@@ -54,6 +56,12 @@ Future<void> showDocumentActions(
         label: l10n.redactMenu,
         icon: Icons.hide_source_outlined,
       ),
+      if (document.pageCount == 1)
+        BrickSheetAction(
+          value: _DocumentAction.contact,
+          label: l10n.contactMenu,
+          icon: Icons.contact_page_outlined,
+        ),
       BrickSheetAction(
         value: _DocumentAction.merge,
         label: l10n.mergeMenu,
@@ -88,6 +96,8 @@ Future<void> showDocumentActions(
       await context.push(AppRoutes.signPath(document.id));
     case _DocumentAction.redact:
       await context.push(AppRoutes.redactPath(document.id));
+    case _DocumentAction.contact:
+      await ContactSheet.show(context, document);
     case _DocumentAction.merge:
       await MergeSheet.show(context, document);
     case _DocumentAction.split:

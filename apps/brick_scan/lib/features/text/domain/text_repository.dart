@@ -1,4 +1,5 @@
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/text/domain/contact_card.dart';
 import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_summary.dart';
@@ -30,4 +31,13 @@ abstract interface class TextRepository {
     String query, {
     String? folderId,
   });
+
+  Future<Result<TitleIdeas, TextFailure>> suggestTitles(String documentId);
+
+  Future<Result<ContactCard, TextFailure>> proposeContact(String documentId);
+
+  Future<Result<void, TextFailure>> writeContact(
+    ContactCard contact,
+    String destination,
+  );
 }

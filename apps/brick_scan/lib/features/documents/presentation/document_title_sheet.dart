@@ -2,6 +2,7 @@ import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
+import 'package:brick_scan/features/text/presentation/title_ideas.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +66,10 @@ class _DocumentTitleSheetState extends ConsumerState<DocumentTitleSheet> {
           errorText: failure == null ? null : l10n.documentFailure(failure),
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _submit(),
+        ),
+        TitleIdeaChips(
+          documentId: widget.document.id,
+          onPicked: (title) => _title.text = title,
         ),
         SizedBox(height: context.brick.spacing.md),
         BrickButton(

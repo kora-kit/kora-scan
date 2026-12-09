@@ -2511,6 +2511,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 page has not been read yet and will be empty in the file.} other{{count} pages have not been read yet and will be empty in the file.}}'**
   String exportTextUnread(int count);
+
+  /// No description provided for @textFailureNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of this document has not been read yet. Read it first, then try again.'**
+  String get textFailureNotRead;
+
+  /// No description provided for @textFailureManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'A contact can be made from a document with one page.'**
+  String get textFailureManyPages;
+
+  /// No description provided for @textFailureContactEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in at least a name, an organisation, a phone number or an email address.'**
+  String get textFailureContactEmpty;
+
+  /// No description provided for @textFailureNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be written.'**
+  String get textFailureNotWritten;
+
+  /// No description provided for @titleIdeasLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested titles'**
+  String get titleIdeasLabel;
+
+  /// No description provided for @titleIdeaDated.
+  ///
+  /// In en, this message translates to:
+  /// **'{heading} {date}'**
+  String titleIdeaDated(String heading, DateTime date);
+
+  /// No description provided for @contactMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a contact'**
+  String get contactMenu;
+
+  /// No description provided for @contactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact from this card'**
+  String get contactTitle;
+
+  /// No description provided for @contactReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the details'**
+  String get contactReading;
+
+  /// No description provided for @contactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get contactName;
+
+  /// No description provided for @contactOrganisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation'**
+  String get contactOrganisation;
+
+  /// No description provided for @contactJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get contactJobTitle;
+
+  /// No description provided for @contactPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone numbers, separated by commas'**
+  String get contactPhones;
+
+  /// No description provided for @contactEmails.
+  ///
+  /// In en, this message translates to:
+  /// **'Email addresses, separated by commas'**
+  String get contactEmails;
+
+  /// No description provided for @contactWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web address'**
+  String get contactWeb;
+
+  /// No description provided for @contactAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal address'**
+  String get contactAddress;
+
+  /// No description provided for @contactShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as a contact file'**
+  String get contactShare;
 }
 
 class _AppLocalizationsDelegate

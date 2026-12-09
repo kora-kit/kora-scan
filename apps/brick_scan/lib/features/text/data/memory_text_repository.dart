@@ -1,14 +1,23 @@
 import 'dart:async';
 
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/text/domain/contact_card.dart';
 import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_repository.dart';
 import 'package:brick_scan/features/text/domain/text_summary.dart';
 
 class MemoryTextRepository implements TextRepository {
-  new({Map<String, List<PageTextState>>? documents, this.hits = const []})
-    : documents = documents ?? {};
+  new({
+    Map<String, List<PageTextState>>? documents,
+    this.hits = const [],
+    this.ideas = (headings: const [], date: null),
+    this.proposal,
+  }) : documents = documents ?? {};
+
+  final TitleIdeas ideas;
+  final ContactCard? proposal;
+  final List<({ContactCard contact, String destination})> written = [];
 
   final Map<String, List<PageTextState>> documents;
   final List<SearchHit> hits;
@@ -115,5 +124,29 @@ class MemoryTextRepository implements TextRepository {
       for (final hit in hits)
         if (folderId == null || hit.document.folderId == folderId) hit,
     ]);
+  }
+
+  @override
+  Future<Result<TitleIdeas, TextFailure>> suggestTitles(
+    String documentId,
+  ) async => Ok(ideas);
+
+  @override
+  Future<Result<ContactCard, TextFailure>> proposeContact(
+    String documentId,
+  ) async {
+    final proposal = this.proposal;
+    return proposal == null ? const Err(TextNotRead()) : Ok(proposal);
+  }
+
+  @override
+  Future<Result<void, TextFailure>> writeContact(
+    ContactCard contact,
+    String destination,
+  ) async {
+    final failure = this.failure;
+    if (failure != null) return Err(failure);
+    written.add((contact: contact, destination: destination));
+    return const Ok(null);
   }
 }

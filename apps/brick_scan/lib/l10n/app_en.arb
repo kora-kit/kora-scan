@@ -801,5 +801,28 @@
     "placeholders": {
       "count": {"type": "int"}
     }
-  }
+  },
+  "textFailureNotRead": "The text of this document has not been read yet. Read it first, then try again.",
+  "textFailureManyPages": "A contact can be made from a document with one page.",
+  "textFailureContactEmpty": "Fill in at least a name, an organisation, a phone number or an email address.",
+  "textFailureNotWritten": "The file could not be written.",
+  "titleIdeasLabel": "Suggested titles",
+  "titleIdeaDated": "{heading} {date}",
+  "@titleIdeaDated": {
+    "placeholders": {
+      "heading": {"type": "String"},
+      "date": {"type": "DateTime", "format": "yMMMd"}
+    }
+  },
+  "contactMenu": "Make a contact",
+  "contactTitle": "Contact from this card",
+  "contactReading": "Looking for the details",
+  "contactName": "Name",
+  "contactOrganisation": "Organisation",
+  "contactJobTitle": "Job title",
+  "contactPhones": "Phone numbers, separated by commas",
+  "contactEmails": "Email addresses, separated by commas",
+  "contactWeb": "Web address",
+  "contactAddress": "Postal address",
+  "contactShare": "Share as a contact file"
 }

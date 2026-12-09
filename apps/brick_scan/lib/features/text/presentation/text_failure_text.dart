@@ -7,6 +7,10 @@ extension TextFailureText on AppLocalizations {
     TextBusy() => textFailureBusy,
     TextDocumentMissing() => textFailureMissing,
     TextUnsupportedLanguage() => textFailureLanguage,
+    TextNotRead() => textFailureNotRead,
+    TextMoreThanOnePage() => textFailureManyPages,
+    TextContactEmpty() => textFailureContactEmpty,
+    TextNotWritten() => textFailureNotWritten,
     TextUnexpected(:final code) => textFailureUnexpected(code),
   };
 }

@@ -1519,4 +1519,63 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get textFailureNotRead =>
+      'The text of this document has not been read yet. Read it first, then try again.';
+
+  @override
+  String get textFailureManyPages =>
+      'A contact can be made from a document with one page.';
+
+  @override
+  String get textFailureContactEmpty =>
+      'Fill in at least a name, an organisation, a phone number or an email address.';
+
+  @override
+  String get textFailureNotWritten => 'The file could not be written.';
+
+  @override
+  String get titleIdeasLabel => 'Suggested titles';
+
+  @override
+  String titleIdeaDated(String heading, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$heading $dateString';
+  }
+
+  @override
+  String get contactMenu => 'Make a contact';
+
+  @override
+  String get contactTitle => 'Contact from this card';
+
+  @override
+  String get contactReading => 'Looking for the details';
+
+  @override
+  String get contactName => 'Name';
+
+  @override
+  String get contactOrganisation => 'Organisation';
+
+  @override
+  String get contactJobTitle => 'Job title';
+
+  @override
+  String get contactPhones => 'Phone numbers, separated by commas';
+
+  @override
+  String get contactEmails => 'Email addresses, separated by commas';
+
+  @override
+  String get contactWeb => 'Web address';
+
+  @override
+  String get contactAddress => 'Postal address';
+
+  @override
+  String get contactShare => 'Share as a contact file';
 }

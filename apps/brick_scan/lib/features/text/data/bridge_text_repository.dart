@@ -1,5 +1,6 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
+import 'package:brick_scan/features/text/domain/contact_card.dart';
 import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_repository.dart';
@@ -94,6 +95,55 @@ class BridgeTextRepository implements TextRepository {
     ];
   });
 
+  @override
+  Future<Result<TitleIdeas, TextFailure>> suggestTitles(String documentId) =>
+      _guard(() async {
+        final found = await (await _engine()).suggestTitles(
+          documentId: documentId,
+        );
+        final date = found.date;
+        return (
+          headings: found.headings,
+          date: date == null ? null : DateTime(date.year, date.month, date.day),
+        );
+      });
+
+  @override
+  Future<Result<ContactCard, TextFailure>> proposeContact(String documentId) =>
+      _guard(() async {
+        final found = await (await _engine()).proposeContact(
+          documentId: documentId,
+        );
+        return ContactCard(
+          name: found.name,
+          organisation: found.organisation,
+          jobTitle: found.jobTitle,
+          phones: found.phones,
+          emails: found.emails,
+          web: found.web,
+          address: found.address,
+        );
+      });
+
+  @override
+  Future<Result<void, TextFailure>> writeContact(
+    ContactCard contact,
+    String destination,
+  ) => _guard(() async {
+    await (await _engine()).writeContact(
+      contact: rust.ScanContact(
+        name: contact.name,
+        organisation: contact.organisation,
+        jobTitle: contact.jobTitle,
+        phones: contact.phones,
+        emails: contact.emails,
+        web: contact.web,
+        address: contact.address,
+      ),
+      destination: destination,
+    );
+  });
+
   static List<MarkedRange> _marks(List<rust.ScanMarkedRange> marks) => [
     for (final mark in marks) (start: mark.start, length: mark.length),
   ];
@@ -123,6 +173,10 @@ class BridgeTextRepository implements TextRepository {
         'scan.job.busy' => const TextBusy(),
         'scan.document.not_found' => const TextDocumentMissing(),
         'scan.text.unsupported_language' => const TextUnsupportedLanguage(),
+        'scan.text.not_recognised' => const TextNotRead(),
+        'scan.contact.more_than_one_page' => const TextMoreThanOnePage(),
+        'scan.contact.empty' => const TextContactEmpty(),
+        'scan.export.write_failed' => const TextNotWritten(),
         final code => TextUnexpected(code),
       });
     }
