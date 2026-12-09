@@ -2,6 +2,7 @@ import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/guide_overlay.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/live_outline_overlay.dart';
+import 'package:brick_scan/features/capture/presentation/viewfinder/preview_fit.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter/gestures.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 class CaptureStage extends StatefulWidget {
   const new({
     required this.preview,
+    required this.aspectRatio,
     required this.capture,
     required this.settings,
     required this.onFocus,
@@ -21,6 +23,7 @@ class CaptureStage extends StatefulWidget {
   });
 
   final Widget Function(Widget overlay) preview;
+  final double? Function() aspectRatio;
   final CaptureState capture;
   final CaptureSettings settings;
   final ValueChanged<Offset> onFocus;
@@ -35,67 +38,88 @@ class CaptureStage extends StatefulWidget {
 class _CaptureStageState extends State<CaptureStage> {
   double _startZoom = 1;
 
-  Offset _fraction(Offset local, Size size) => Offset(
-    (local.dx / size.width).clamp(0, 1),
-    (local.dy / size.height).clamp(0, 1),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     const centre = Offset(0.5, 0.5);
     return LayoutBuilder(
-      builder: (context, box) => Semantics(
-        container: true,
-        image: true,
-        label: l10n.captureCameraView,
-        customSemanticsActions: {
-          CustomSemanticsAction(label: l10n.captureFocusOnPage): () =>
-              widget.onFocus(centre),
-          CustomSemanticsAction(label: l10n.captureHoldFocus): () =>
-              widget.onHoldFocus(centre),
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: widget.capture.storing
-              ? null
-              : (details) => widget.onFocus(
-                  _fraction(details.localPosition, box.biggest),
-                ),
-          onLongPressStart: (details) =>
-              widget.onHoldFocus(_fraction(details.localPosition, box.biggest)),
-          onScaleStart: (_) => _startZoom = widget.capture.zoom,
-          onScaleUpdate: (details) {
-            if (details.pointerCount > 1) {
-              widget.onZoom(_startZoom * details.scale);
-            }
+      builder: (context, box) {
+        final picture = coverRect(box.biggest, widget.aspectRatio());
+        return Semantics(
+          container: true,
+          image: true,
+          label: l10n.captureCameraView,
+          customSemanticsActions: {
+            CustomSemanticsAction(label: l10n.captureFocusOnPage): () =>
+                widget.onFocus(centre),
+            CustomSemanticsAction(label: l10n.captureHoldFocus): () =>
+                widget.onHoldFocus(centre),
           },
-          onScaleEnd: (details) {
-            final speed = details.velocity.pixelsPerSecond;
-            if (details.pointerCount <= 1 &&
-                speed.dx.abs() > kMinFlingVelocity &&
-                speed.dx.abs() > speed.dy.abs()) {
-              final leading = Directionality.of(context) == TextDirection.ltr
-                  ? speed.dx < 0
-                  : speed.dx > 0;
-              widget.onSwipe(leading);
-            }
-          },
-          child: widget.preview(
-            Stack(
-              fit: StackFit.expand,
-              children: [
-                const LiveOutlineOverlay(),
-                GuideOverlay(
-                  guide: widget.settings.guide,
-                  grid: widget.settings.grid,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: widget.capture.storing
+                ? null
+                : (details) => widget.onFocus(
+                    fractionIn(picture, details.localPosition),
+                  ),
+            onLongPressStart: (details) =>
+                widget.onHoldFocus(fractionIn(picture, details.localPosition)),
+            onScaleStart: (_) => _startZoom = widget.capture.zoom,
+            onScaleUpdate: (details) {
+              if (details.pointerCount > 1) {
+                widget.onZoom(_startZoom * details.scale);
+              }
+            },
+            onScaleEnd: (details) {
+              final speed = details.velocity.pixelsPerSecond;
+              if (details.pointerCount <= 1 &&
+                  speed.dx.abs() > kMinFlingVelocity &&
+                  speed.dx.abs() > speed.dy.abs()) {
+                final leading = Directionality.of(context) == TextDirection.ltr
+                    ? speed.dx < 0
+                    : speed.dx > 0;
+                widget.onSwipe(leading);
+              }
+            },
+            child: _CroppedPicture(
+              picture: picture,
+              child: widget.preview(
+                Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const LiveOutlineOverlay(),
+                    GuideOverlay(
+                      guide: widget.settings.guide,
+                      grid: widget.settings.grid,
+                    ),
+                    if (widget.capture.focus case final point?)
+                      _FocusMark(point: point, held: widget.capture.focusHeld),
+                  ],
                 ),
-                if (widget.capture.focus case final point?)
-                  _FocusMark(point: point, held: widget.capture.focusHeld),
-              ],
+              ),
             ),
           ),
-        ),
+        );
+      },
+    );
+  }
+}
+
+class _CroppedPicture extends StatelessWidget {
+  const new({required this.picture, required this.child});
+
+  final Rect picture;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: OverflowBox(
+        minWidth: picture.width,
+        maxWidth: picture.width,
+        minHeight: picture.height,
+        maxHeight: picture.height,
+        child: child,
       ),
     );
   }

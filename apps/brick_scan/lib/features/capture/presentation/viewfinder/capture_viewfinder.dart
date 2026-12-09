@@ -69,6 +69,8 @@ class CaptureViewfinder extends ConsumerWidget {
                       preview: (overlay) => ref
                           .read(pageCameraProvider)
                           .preview(overlay: overlay),
+                      aspectRatio: () =>
+                          ref.read(pageCameraProvider).previewAspectRatio,
                       capture: capture,
                       settings: settings,
                       onFocus: (point) => unawaited(controller.focusAt(point)),

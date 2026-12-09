@@ -47,9 +47,17 @@ class FakeCamera implements PageCamera {
 
   final frameSink = StreamController<PreviewFrame>.broadcast();
 
+  static const Key previewKey = ValueKey<String>('fake-camera-preview');
+
   @override
-  Widget preview({Widget? overlay}) =>
-      Stack(children: [const SizedBox.expand(), ?overlay]);
+  double? previewAspectRatio;
+
+  @override
+  Widget preview({Widget? overlay}) => Stack(
+    key: previewKey,
+    fit: StackFit.expand,
+    children: [const SizedBox.expand(), ?overlay],
+  );
 
   @override
   Stream<PreviewFrame> frames() => frameSink.stream;
