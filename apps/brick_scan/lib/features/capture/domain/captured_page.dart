@@ -9,6 +9,8 @@ abstract class CapturedPage with _$CapturedPage {
     required String fileId,
     required String? folderId,
     required PageCorners? detected,
+    required int width,
+    required int height,
     required DateTime capturedAt,
   }) = _CapturedPage;
 }

@@ -119,6 +119,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanCorners?> detectBackEdges({required String pageId});
 
+  Future<ScanCorners?> detectCaptureEdges({required String fileId});
+
   Future<ScanCorners?> detectEdges({required String pageId});
 
   Future<void> discardCaptures({required List<String> fileIds});
@@ -419,6 +421,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanPage> setBackCorners({
     required String pageId,
+    ScanCorners? corners,
+  });
+
+  Future<ScanPendingCapture> setCaptureCorners({
+    required String fileId,
     ScanCorners? corners,
   });
 

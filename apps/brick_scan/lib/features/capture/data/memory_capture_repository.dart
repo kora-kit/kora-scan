@@ -48,7 +48,9 @@ class MemoryCaptureRepository implements CaptureRepository {
     final page = CapturedPage(
       fileId: 'capture-${_next++}',
       folderId: folderId,
-      detected: null,
+      detected: found,
+      width: pageWidth,
+      height: pageHeight,
       capturedAt: _clock(),
     );
     if (replacing == null) {
@@ -70,6 +72,39 @@ class MemoryCaptureRepository implements CaptureRepository {
   ) async => held.contains(fileId)
       ? Ok(MemoryDocumentRepository.blankPage)
       : const Err(CaptureNotFound());
+
+  static const pageWidth = 600;
+  static const pageHeight = 800;
+
+  PageCorners? found;
+
+  @override
+  Future<Result<CapturedPage, CaptureFailure>> setCorners(
+    String fileId,
+    PageCorners? corners,
+  ) async {
+    final index = _pending.indexWhere((page) => page.fileId == fileId);
+    if (index < 0) return const Err(CaptureNotFound());
+    final page = _pending[index];
+    final outside =
+        corners != null &&
+        Corner.values.any((corner) {
+          final point = corners[corner];
+          return point.dx < 0 ||
+              point.dy < 0 ||
+              point.dx > page.width ||
+              point.dy > page.height;
+        });
+    if (outside) {
+      return const Err(CaptureUnexpected('scan.page.invalid_corners'));
+    }
+    return Ok(_pending[index] = page.copyWith(detected: corners));
+  }
+
+  @override
+  Future<Result<PageCorners?, CaptureFailure>> detectEdges(
+    String fileId,
+  ) async => held.contains(fileId) ? Ok(found) : const Err(CaptureNotFound());
 
   @override
   Future<Result<void, CaptureFailure>> discard(List<String> fileIds) async {

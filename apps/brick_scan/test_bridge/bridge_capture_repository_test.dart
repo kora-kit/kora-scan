@@ -272,4 +272,40 @@ void main() {
     );
     expect(_ok<List<CapturedPage>>(await reopen().pending()), isEmpty);
   });
+
+  test('corners set on a capture outlive a reopen and bad ones change '
+      'nothing', () async {
+    final captures = reopen();
+    final page = _ok<CapturedPage>(
+      await captures.store(image('a'), folderId: null),
+    );
+    expect(page.width, greaterThan(0));
+    final (w, h) = (page.width.toDouble(), page.height.toDouble());
+    final chosen = PageCorners(
+      topLeft: Offset(w * 0.25, h * 0.25),
+      topRight: Offset(w * 0.75, h * 0.25),
+      bottomRight: Offset(w * 0.75, h * 0.75),
+      bottomLeft: Offset(w * 0.25, h * 0.75),
+    );
+    final saved = _ok<CapturedPage>(
+      await captures.setCorners(page.fileId, chosen),
+    );
+    expect(saved.detected, chosen);
+    final outside = chosen.copyWith(bottomRight: Offset(w * 3, h * 3));
+    expect(
+      await captures.setCorners(page.fileId, outside),
+      isA<Err<CapturedPage, CaptureFailure>>(),
+    );
+    final again = reopen();
+    final pending = _ok<List<CapturedPage>>(await again.pending());
+    expect(pending.single.detected, chosen);
+    expect(
+      _ok<PageCorners?>(await again.detectEdges(page.fileId)),
+      page.detected,
+    );
+    expect(
+      await again.detectEdges('nope'),
+      isA<Err<PageCorners?, CaptureFailure>>(),
+    );
+  });
 }

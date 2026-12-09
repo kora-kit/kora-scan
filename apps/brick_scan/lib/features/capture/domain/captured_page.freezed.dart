@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CapturedPage {
 
- String get fileId; String? get folderId; PageCorners? get detected; DateTime get capturedAt;
+ String get fileId; String? get folderId; PageCorners? get detected; int get width; int get height; DateTime get capturedAt;
 /// Create a copy of CapturedPage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $CapturedPageCopyWith<CapturedPage> get copyWith => _$CapturedPageCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as CapturedPage;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CapturedPage&&(identical(other.fileId, _this.fileId) || other.fileId == _this.fileId)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.detected, _this.detected) || other.detected == _this.detected)&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CapturedPage&&(identical(other.fileId, _this.fileId) || other.fileId == _this.fileId)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.detected, _this.detected) || other.detected == _this.detected)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CapturedPage;
-  return Object.hash(runtimeType,_this.fileId,_this.folderId,_this.detected,_this.capturedAt);
+  return Object.hash(runtimeType,_this.fileId,_this.folderId,_this.detected,_this.width,_this.height,_this.capturedAt);
 }
 
 @override
 String toString() {
   final _this = this as CapturedPage;
-  return 'CapturedPage(fileId: ${_this.fileId}, folderId: ${_this.folderId}, detected: ${_this.detected}, capturedAt: ${_this.capturedAt})';
+  return 'CapturedPage(fileId: ${_this.fileId}, folderId: ${_this.folderId}, detected: ${_this.detected}, width: ${_this.width}, height: ${_this.height}, capturedAt: ${_this.capturedAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CapturedPageCopyWith<$Res>  {
   factory $CapturedPageCopyWith(CapturedPage value, $Res Function(CapturedPage) _then) = _$CapturedPageCopyWithImpl;
 @useResult
 $Res call({
- String fileId, String? folderId, PageCorners? detected, DateTime capturedAt
+ String fileId, String? folderId, PageCorners? detected, int width, int height, DateTime capturedAt
 });
 
 
@@ -68,12 +68,14 @@ class _$CapturedPageCopyWithImpl<$Res>
 
 /// Create a copy of CapturedPage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fileId = null,Object? folderId = freezed,Object? detected = freezed,Object? capturedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fileId = null,Object? folderId = freezed,Object? detected = freezed,Object? width = null,Object? height = null,Object? capturedAt = null,}) {
   return _then(CapturedPage(
 fileId: null == fileId ? _self.fileId : fileId // ignore: cast_nullable_to_non_nullable
 as String,folderId: freezed == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
 as String?,detected: freezed == detected ? _self.detected : detected // ignore: cast_nullable_to_non_nullable
-as PageCorners?,capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
+as PageCorners?,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
+as int,capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }
@@ -171,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileId,  String? folderId,  PageCorners? detected,  DateTime capturedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileId,  String? folderId,  PageCorners? detected,  int width,  int height,  DateTime capturedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CapturedPage() when $default != null:
-return $default(_that.fileId,_that.folderId,_that.detected,_that.capturedAt);case _:
+return $default(_that.fileId,_that.folderId,_that.detected,_that.width,_that.height,_that.capturedAt);case _:
   return orElse();
 
 }
@@ -192,10 +194,10 @@ return $default(_that.fileId,_that.folderId,_that.detected,_that.capturedAt);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileId,  String? folderId,  PageCorners? detected,  DateTime capturedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileId,  String? folderId,  PageCorners? detected,  int width,  int height,  DateTime capturedAt)  $default,) {final _that = this;
 switch (_that) {
 case _CapturedPage():
-return $default(_that.fileId,_that.folderId,_that.detected,_that.capturedAt);case _:
+return $default(_that.fileId,_that.folderId,_that.detected,_that.width,_that.height,_that.capturedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +214,10 @@ return $default(_that.fileId,_that.folderId,_that.detected,_that.capturedAt);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileId,  String? folderId,  PageCorners? detected,  DateTime capturedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileId,  String? folderId,  PageCorners? detected,  int width,  int height,  DateTime capturedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _CapturedPage() when $default != null:
-return $default(_that.fileId,_that.folderId,_that.detected,_that.capturedAt);case _:
+return $default(_that.fileId,_that.folderId,_that.detected,_that.width,_that.height,_that.capturedAt);case _:
   return null;
 
 }
@@ -227,12 +229,14 @@ return $default(_that.fileId,_that.folderId,_that.detected,_that.capturedAt);cas
 
 
 class _CapturedPage implements CapturedPage {
-  const _CapturedPage({required this.fileId, required this.folderId, required this.detected, required this.capturedAt});
+  const _CapturedPage({required this.fileId, required this.folderId, required this.detected, required this.width, required this.height, required this.capturedAt});
   
 
 @override final  String fileId;
 @override final  String? folderId;
 @override final  PageCorners? detected;
+@override final  int width;
+@override final  int height;
 @override final  DateTime capturedAt;
 
 /// Create a copy of CapturedPage
@@ -245,18 +249,18 @@ _$CapturedPageCopyWith<_CapturedPage> get copyWith => __$CapturedPageCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CapturedPage&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.detected, detected) || other.detected == detected)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CapturedPage&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.detected, detected) || other.detected == detected)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,fileId,folderId,detected,capturedAt);
+    return Object.hash(runtimeType,fileId,folderId,detected,width,height,capturedAt);
 }
 
 @override
 String toString() {
-    return 'CapturedPage(fileId: $fileId, folderId: $folderId, detected: $detected, capturedAt: $capturedAt)';
+    return 'CapturedPage(fileId: $fileId, folderId: $folderId, detected: $detected, width: $width, height: $height, capturedAt: $capturedAt)';
 }
 
 
@@ -267,7 +271,7 @@ abstract mixin class _$CapturedPageCopyWith<$Res> implements $CapturedPageCopyWi
   factory _$CapturedPageCopyWith(_CapturedPage value, $Res Function(_CapturedPage) _then) = __$CapturedPageCopyWithImpl;
 @override @useResult
 $Res call({
- String fileId, String? folderId, PageCorners? detected, DateTime capturedAt
+ String fileId, String? folderId, PageCorners? detected, int width, int height, DateTime capturedAt
 });
 
 
@@ -284,12 +288,14 @@ class __$CapturedPageCopyWithImpl<$Res>
 
 /// Create a copy of CapturedPage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? fileId = null,Object? folderId = freezed,Object? detected = freezed,Object? capturedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? fileId = null,Object? folderId = freezed,Object? detected = freezed,Object? width = null,Object? height = null,Object? capturedAt = null,}) {
   return _then(_CapturedPage(
 fileId: null == fileId ? _self.fileId : fileId // ignore: cast_nullable_to_non_nullable
 as String,folderId: freezed == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
 as String?,detected: freezed == detected ? _self.detected : detected // ignore: cast_nullable_to_non_nullable
-as PageCorners?,capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
+as PageCorners?,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
+as int,capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }

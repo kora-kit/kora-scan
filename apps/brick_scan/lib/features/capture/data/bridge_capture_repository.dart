@@ -48,19 +48,46 @@ class BridgeCaptureRepository implements CaptureRepository {
   CapturedPage _page(rust.ScanPendingCapture capture) => CapturedPage(
     fileId: capture.fileId,
     folderId: capture.folderId,
+    width: capture.width,
+    height: capture.height,
     capturedAt: DateTime.fromMillisecondsSinceEpoch(
       capture.capturedAt * Duration.millisecondsPerSecond,
     ),
-    detected: switch (capture.detected) {
-      final c? => PageCorners(
-        topLeft: Offset(c.topLeftX, c.topLeftY),
-        topRight: Offset(c.topRightX, c.topRightY),
-        bottomRight: Offset(c.bottomRightX, c.bottomRightY),
-        bottomLeft: Offset(c.bottomLeftX, c.bottomLeftY),
-      ),
-      null => null,
-    },
+    detected: _found(capture.detected),
   );
+
+  static PageCorners? _found(rust.ScanCorners? corners) => switch (corners) {
+    final c? => PageCorners(
+      topLeft: Offset(c.topLeftX, c.topLeftY),
+      topRight: Offset(c.topRightX, c.topRightY),
+      bottomRight: Offset(c.bottomRightX, c.bottomRightY),
+      bottomLeft: Offset(c.bottomLeftX, c.bottomLeftY),
+    ),
+    null => null,
+  };
+
+  @override
+  Future<Result<CapturedPage, CaptureFailure>> setCorners(
+    String fileId,
+    PageCorners? corners,
+  ) {
+    return _guard(
+      () async => _page(
+        await (await _engine()).setCaptureCorners(
+          fileId: fileId,
+          corners: _corners(corners),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PageCorners?, CaptureFailure>> detectEdges(String fileId) {
+    return _guard(
+      () async =>
+          _found(await (await _engine()).detectCaptureEdges(fileId: fileId)),
+    );
+  }
 
   @override
   Future<Result<Uint8List, CaptureFailure>> preview(
@@ -169,25 +196,18 @@ class BridgeCaptureRepository implements CaptureRepository {
     PreviewFrame frame,
   ) {
     return _guard(() async {
+      final small = frame.reduced(PreviewFrame.readSide);
       final reading = await (await _engine()).findOutline(
-        luma: frame.luma,
-        width: frame.width,
-        height: frame.height,
-        rowStride: frame.rowStride,
+        luma: small.luma,
+        width: small.width,
+        height: small.height,
+        rowStride: small.rowStride,
       );
-      final found = reading.outline;
+      final found = _found(reading.outline);
       return PreviewReading(
         outline: found == null
             ? null
-            : turnFractions(
-                PageCorners(
-                  topLeft: Offset(found.topLeftX, found.topLeftY),
-                  topRight: Offset(found.topRightX, found.topRightY),
-                  bottomRight: Offset(found.bottomRightX, found.bottomRightY),
-                  bottomLeft: Offset(found.bottomLeftX, found.bottomLeftY),
-                ),
-                frame.quarterTurns,
-              ),
+            : turnFractions(found, frame.quarterTurns),
         dark: reading.dark,
         glare: reading.glare,
         blurred: reading.blurred,
