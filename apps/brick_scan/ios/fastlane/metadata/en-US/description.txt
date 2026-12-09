@@ -1,4 +1,12 @@
-Brick Scan turns paper into clean PDFs with your phone camera. Everything happens on your device. There is no account, no upload and no tracking, and every feature is free.
+Brick Scan is a free, open-source document scanner. Every feature is free for everyone: no ads, no subscription, no trial, no locked tools and no watermark on your pages. It works fully offline and your scans never leave your phone unless you share them.
+
+Why Brick Scan
+• Open source: anyone can read the code and check what the app does
+• Everything is free, with nothing held back behind a purchase
+• No ads and no tracking
+• No account and no sign-up
+• Works without the internet; the app never asks for network access
+• Scans are stored encrypted on your phone
 
 Scan
 • Point the camera at a page and it is found, straightened and cropped for you
@@ -25,5 +33,3 @@ Private by design
 • Optional app lock with fingerprint, face or device passcode
 • Works fully offline; the app never asks for network access
 • Export all your data to an open ZIP archive at any time
-
-Brick Scan is open source.
