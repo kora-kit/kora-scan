@@ -1,0 +1,114 @@
+import 'package:brick_scan/features/library/domain/library_entries.dart';
+import 'package:brick_scan/features/library/domain/library_view.dart';
+import 'package:brick_scan/features/library/presentation/document_card.dart';
+import 'package:brick_scan/l10n/app_localizations.dart';
+import 'package:brick_ui/brick_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+typedef _Group = ({DateTime? month, List<DocumentEntry> documents});
+
+class LibraryEntriesView extends StatelessWidget {
+  const new({
+    required this.entries,
+    required this.layout,
+    required this.folderNames,
+    required this.showFolder,
+    super.key,
+  });
+
+  final List<LibraryEntry> entries;
+  final LibraryLayout layout;
+  final Map<String?, String> folderNames;
+  final bool showFolder;
+
+  List<_Group> get _groups {
+    final groups = <_Group>[];
+    for (final entry in entries) {
+      switch (entry) {
+        case MonthEntry(:final month):
+          groups.add((month: month, documents: []));
+        case DocumentEntry():
+          if (groups.isEmpty) groups.add((month: null, documents: []));
+          groups.last.documents.add(entry);
+      }
+    }
+    return groups;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.brick.spacing;
+    final grid = layout == LibraryLayout.grid;
+    final padding = EdgeInsets.symmetric(horizontal: spacing.md);
+    return CustomScrollView(
+      key: const PageStorageKey('library-documents'),
+      slivers: [
+        for (final group in _groups) ...[
+          if (group.month case final month?)
+            SliverPadding(
+              padding: padding,
+              sliver: SliverToBoxAdapter(child: _MonthHeader(month: month)),
+            ),
+          SliverPadding(
+            padding: padding.copyWith(top: spacing.xs, bottom: spacing.sm),
+            sliver: grid
+                ? SliverGrid.builder(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: spacing.gridTile + spacing.xxxl,
+                      mainAxisSpacing: spacing.sm,
+                      crossAxisSpacing: spacing.sm,
+                      childAspectRatio: 0.62,
+                    ),
+                    itemCount: group.documents.length,
+                    itemBuilder: (_, index) => _Card(
+                      entry: group.documents[index],
+                      view: this,
+                      grid: true,
+                    ),
+                  )
+                : SliverList.separated(
+                    itemCount: group.documents.length,
+                    separatorBuilder: (_, _) => SizedBox(height: spacing.sm),
+                    itemBuilder: (_, index) =>
+                        _Card(entry: group.documents[index], view: this),
+                  ),
+          ),
+        ],
+        SliverToBoxAdapter(child: SizedBox(height: spacing.xxxl)),
+      ],
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const new({required this.entry, required this.view, this.grid = false});
+
+  final DocumentEntry entry;
+  final LibraryEntriesView view;
+  final bool grid;
+
+  @override
+  Widget build(BuildContext context) {
+    final document = entry.document;
+    return DocumentCard(
+      document: document,
+      folderName: view.folderNames[document.folderId] ?? '',
+      showFolder: view.showFolder && document.folderId != null,
+      grid: grid,
+    );
+  }
+}
+
+class _MonthHeader extends StatelessWidget {
+  const new({required this.month});
+
+  final DateTime month;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: BrickSectionHeader(
+      title: AppLocalizations.of(context).libraryMonth(month),
+    ),
+  );
+}

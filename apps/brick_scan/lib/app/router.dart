@@ -7,6 +7,8 @@ import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
 import 'package:brick_scan/features/finder/presentation/finder_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_all_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_screen.dart';
+import 'package:brick_scan/features/library/presentation/library_screen.dart';
+import 'package:brick_scan/features/library/presentation/privacy_screen.dart';
 import 'package:brick_scan/features/markup/presentation/markup_screen.dart';
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
@@ -14,7 +16,6 @@ import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
 import 'package:brick_scan/features/text/presentation/found_screen.dart';
 import 'package:brick_scan/features/text/presentation/search_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
-import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -26,6 +27,7 @@ abstract final class AppRoutes {
   static const capture = '/capture';
   static const recentlyDeleted = '/deleted';
   static const settings = '/settings';
+  static const privacy = '/privacy';
   static const search = '/search';
   static const finder = '/find';
   static const document = '/document/:$documentIdParameter';
@@ -106,7 +108,11 @@ GoRouter appRouter(Ref ref) => GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.vault,
-      builder: (context, state) => const VaultScreen(),
+      builder: (context, state) => const LibraryScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.privacy,
+      builder: (context, state) => const PrivacyScreen(),
     ),
     GoRoute(
       path: AppRoutes.folder,

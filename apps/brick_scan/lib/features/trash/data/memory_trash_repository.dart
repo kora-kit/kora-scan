@@ -11,6 +11,10 @@ class MemoryTrashRepository implements TrashRepository {
   final Set<String> folders;
   final List<String> restored = [];
 
+  void hold(DeletedScan deleted) => _deleted.insert(0, deleted);
+
+  bool holds(String id) => _deleted.any((d) => d.document.id == id);
+
   @override
   Future<Result<List<DeletedScan>, TrashFailure>> list() async =>
       Ok(List.unmodifiable(_deleted));

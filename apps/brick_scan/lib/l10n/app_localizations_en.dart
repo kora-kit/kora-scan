@@ -81,6 +81,654 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get librarySearchHint => 'Search documents and their text';
+
+  @override
+  String librarySearchIn(String name) {
+    return 'Search in $name';
+  }
+
+  @override
+  String librarySortButton(String order) {
+    return 'Sort and view, currently $order';
+  }
+
+  @override
+  String get libraryMoreOptions => 'More options';
+
+  @override
+  String get librarySelectDocuments => 'Select documents';
+
+  @override
+  String get libraryRecentlyDeleted => 'Recently deleted';
+
+  @override
+  String libraryRecentlyDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recently deleted, $count',
+      zero: 'Recently deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySettings => 'Settings';
+
+  @override
+  String get libraryAll => 'All';
+
+  @override
+  String get libraryNoFolder => 'No folder';
+
+  @override
+  String get libraryNewFolder => 'New folder';
+
+  @override
+  String libraryDocumentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'No documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryFolderOptions => 'Folder options';
+
+  @override
+  String get libraryRenameFolder => 'Rename folder';
+
+  @override
+  String get libraryDeleteFolder => 'Delete folder';
+
+  @override
+  String get libraryScan => 'Scan';
+
+  @override
+  String libraryScanInto(String name) {
+    return 'Scan into $name';
+  }
+
+  @override
+  String get libraryImport => 'Import';
+
+  @override
+  String libraryImportInto(String name) {
+    return 'Import into $name';
+  }
+
+  @override
+  String get libraryEmptyTitle => 'No documents yet';
+
+  @override
+  String get libraryEmptyMessage =>
+      'Scan a page or import pictures and PDFs. Everything stays encrypted on this phone.';
+
+  @override
+  String get libraryFolderEmptyTitle => 'This folder is empty';
+
+  @override
+  String get libraryFolderEmptyMessage => 'Scan or import straight into it.';
+
+  @override
+  String get libraryNoFolderEmptyTitle => 'Every document is in a folder';
+
+  @override
+  String libraryPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryChanged(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String libraryRowLabel(String title, String pages, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$title, $pages, changed $dateString';
+  }
+
+  @override
+  String libraryMonth(DateTime month) {
+    final intl.DateFormat monthDateFormat = intl.DateFormat.yMMMM(localeName);
+    final String monthString = monthDateFormat.format(month);
+
+    return '$monthString';
+  }
+
+  @override
+  String get libraryNewMark => 'New';
+
+  @override
+  String libraryQuickShare(String title) {
+    return 'Share $title';
+  }
+
+  @override
+  String libraryQuickSign(String title) {
+    return 'Sign $title';
+  }
+
+  @override
+  String libraryMoreFor(String title) {
+    return 'More actions for $title';
+  }
+
+  @override
+  String get libraryThumbnailMissing => 'No preview';
+
+  @override
+  String get libraryLoading => 'Opening your library';
+
+  @override
+  String get libraryOpen => 'Open';
+
+  @override
+  String get libraryShareExport => 'Share or export';
+
+  @override
+  String get librarySign => 'Sign';
+
+  @override
+  String get libraryMerge => 'Merge with others';
+
+  @override
+  String get librarySplit => 'Split';
+
+  @override
+  String get librarySplitNeedsPages => 'Needs more than one page';
+
+  @override
+  String get libraryRedact => 'Black out text';
+
+  @override
+  String get libraryStamps => 'Stamps';
+
+  @override
+  String get libraryWatermark => 'Watermark';
+
+  @override
+  String get libraryPrint => 'Print';
+
+  @override
+  String get libraryRename => 'Rename';
+
+  @override
+  String get libraryMove => 'Move to folder';
+
+  @override
+  String get librarySelect => 'Select';
+
+  @override
+  String get libraryDelete => 'Delete';
+
+  @override
+  String get libraryGroupShare => 'Share and sign';
+
+  @override
+  String get libraryGroupPdf => 'PDF tools';
+
+  @override
+  String get libraryGroupDocument => 'Document';
+
+  @override
+  String libraryMenuSummary(String pages, String folder) {
+    return '$pages · $folder';
+  }
+
+  @override
+  String get libraryCancelSelection => 'Cancel selection';
+
+  @override
+  String librarySelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'Choose documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String librarySelectedHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected in other folders',
+      one: '1 selected in other folders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySelectAll => 'Select all';
+
+  @override
+  String get librarySelectNone => 'Select none';
+
+  @override
+  String libraryMoveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count documents',
+      one: 'Move 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryMergeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Merge $count documents',
+      one: 'Merge 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryShareCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Share $count documents',
+      one: 'Share 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count documents',
+      one: 'Delete 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryMergeNeedsTwo => 'Choose at least two documents to merge.';
+
+  @override
+  String get libraryShareOneAtATime =>
+      'Sharing several documents at once is not available yet. Choose one.';
+
+  @override
+  String get libraryActionMove => 'Move';
+
+  @override
+  String get libraryActionMerge => 'Merge';
+
+  @override
+  String get libraryActionShare => 'Share';
+
+  @override
+  String get libraryActionDelete => 'Delete';
+
+  @override
+  String librarySelected(String title) {
+    return '$title, selected';
+  }
+
+  @override
+  String libraryNotSelected(String title) {
+    return '$title, not selected';
+  }
+
+  @override
+  String get librarySortTitle => 'Sort and view';
+
+  @override
+  String get libraryOrderGroup => 'Order';
+
+  @override
+  String get libraryViewGroup => 'View';
+
+  @override
+  String get libraryOrderChanged => 'Date changed';
+
+  @override
+  String get libraryOrderCreated => 'Date created';
+
+  @override
+  String get libraryOrderTitle => 'Title';
+
+  @override
+  String get libraryNewestFirst => 'Newest first';
+
+  @override
+  String get libraryOldestFirst => 'Oldest first';
+
+  @override
+  String get libraryAToZ => 'A to Z';
+
+  @override
+  String get libraryZToA => 'Z to A';
+
+  @override
+  String get libraryList => 'List';
+
+  @override
+  String get libraryGrid => 'Grid';
+
+  @override
+  String get libraryMonthHeaders => 'Group by month';
+
+  @override
+  String get libraryMonthHeadersHint => 'Only while ordering by date';
+
+  @override
+  String get libraryFolderName => 'Folder name';
+
+  @override
+  String get libraryCreateFolder => 'Create folder';
+
+  @override
+  String get librarySaveName => 'Save name';
+
+  @override
+  String get libraryCancel => 'Cancel';
+
+  @override
+  String get libraryNameEmpty => 'Type a name for the folder.';
+
+  @override
+  String libraryNameTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get libraryNameTaken => 'A folder with this name already exists.';
+
+  @override
+  String libraryFolderCreated(String name) {
+    return 'Folder $name created';
+  }
+
+  @override
+  String libraryFolderRenamed(String name) {
+    return 'Folder renamed to $name';
+  }
+
+  @override
+  String libraryMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count documents',
+      one: 'Move 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryCurrentFolder => 'Current folder';
+
+  @override
+  String get libraryMoveNewFolder => 'Move into a new folder';
+
+  @override
+  String libraryMoved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents moved to $folder',
+      one: 'Moved to $folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents moved to Recently deleted',
+      one: 'Moved to Recently deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryUndo => 'Undo';
+
+  @override
+  String get libraryUndone => 'Put back as it was';
+
+  @override
+  String get libraryUndoMove => 'Undo move';
+
+  @override
+  String get libraryUndoDelete => 'Undo delete';
+
+  @override
+  String get libraryFailureDocumentMissing =>
+      'A document is no longer here, so nothing was changed.';
+
+  @override
+  String get libraryFailureFolderMissing =>
+      'That folder no longer exists, so nothing was moved.';
+
+  @override
+  String libraryFailureUnexpected(String code) {
+    return 'Something went wrong ($code). Nothing was changed.';
+  }
+
+  @override
+  String libraryDeleteOneTitle(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String libraryDeleteManyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count documents?',
+      one: 'Delete 1 document?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleteMessage(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'They move to Recently deleted for $days days.',
+      one: 'It moves to Recently deleted for $days days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryDeleteConfirm => 'Delete';
+
+  @override
+  String libraryDeleteFolderTitle(String name) {
+    return 'Delete the folder $name?';
+  }
+
+  @override
+  String get libraryDeleteFolderEmpty =>
+      'The folder is empty. No document is touched.';
+
+  @override
+  String libraryDeleteFolderHolds(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The folder $name holds $count documents.',
+      one: 'The folder $name holds 1 document.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryDeleteFolderMoveOut => 'Move documents to No folder';
+
+  @override
+  String get libraryDeleteFolderWithDocuments => 'Delete with its documents';
+
+  @override
+  String libraryFolderDeleted(String name) {
+    return 'Folder $name deleted';
+  }
+
+  @override
+  String libraryReading(int done, int total) {
+    return 'Reading text, $done of $total pages';
+  }
+
+  @override
+  String libraryUnfinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'An unfinished scan has $count pages',
+      one: 'An unfinished scan has 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryUnfinishedReview => 'Review';
+
+  @override
+  String get libraryCannotOpenTitle => 'Your library cannot be opened';
+
+  @override
+  String get libraryCannotOpenKey =>
+      'Your documents cannot be unlocked on this phone right now. Nothing has been deleted. Restarting the phone may help.';
+
+  @override
+  String get libraryCannotOpenNewer =>
+      'Your documents were saved by a newer version of Brick Scan. Update the app to open them. Nothing was changed.';
+
+  @override
+  String get libraryCannotOpenDamaged =>
+      'The stored documents cannot be read. Nothing was deleted. Updating the app may help.';
+
+  @override
+  String get libraryTryAgain => 'Try again';
+
+  @override
+  String get libraryWelcomeTitle => 'Brick Scan';
+
+  @override
+  String get libraryWelcomeLead =>
+      'Scan paper into clean documents you can search, sign and share.';
+
+  @override
+  String get libraryWelcomeOffline => 'Works without the internet';
+
+  @override
+  String get libraryWelcomeOfflineDetail =>
+      'Nothing you scan is ever sent anywhere.';
+
+  @override
+  String get libraryWelcomeEncrypted => 'Encrypted on this phone';
+
+  @override
+  String get libraryWelcomeEncryptedDetail =>
+      'Your documents are locked away in the app’s own storage.';
+
+  @override
+  String get libraryWelcomeFree => 'No account and no adverts';
+
+  @override
+  String get libraryWelcomeFreeDetail =>
+      'Every tool is free. There is nothing to sign up for.';
+
+  @override
+  String get libraryWelcomeStart => 'Start using the app';
+
+  @override
+  String get libraryWelcomePrivacy => 'Read how your data is handled';
+
+  @override
+  String libraryDetailPair(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String get libraryPrivacyTitle => 'Privacy';
+
+  @override
+  String get libraryPrivacyLead =>
+      'Brick Scan keeps your documents to itself. Here is exactly what it does and does not do.';
+
+  @override
+  String get libraryPrivacyNoNetwork => 'No internet';
+
+  @override
+  String get libraryPrivacyNoNetworkDetail =>
+      'The app never connects to the internet. Nothing you scan, type or read is sent anywhere.';
+
+  @override
+  String get libraryPrivacyNoAccount => 'No account, no tracking, no adverts';
+
+  @override
+  String get libraryPrivacyNoAccountDetail =>
+      'There is no sign-in, no analytics, no crash upload and no advertising.';
+
+  @override
+  String get libraryPrivacyEncrypted => 'Encrypted on this phone';
+
+  @override
+  String get libraryPrivacyEncryptedDetail =>
+      'Documents, pages and recognised text are stored encrypted. The key stays in this phone’s secure storage.';
+
+  @override
+  String get libraryPrivacyExport => 'Only what you share leaves';
+
+  @override
+  String get libraryPrivacyExportDetail =>
+      'A document leaves the app only when you share, export or print it. The data archive you export is not encrypted.';
+
+  @override
+  String get libraryPrivacyLock => 'The app lock';
+
+  @override
+  String get libraryPrivacyLockDetail =>
+      'The app lock hides your library behind your device’s own screen lock. It does not change how documents are encrypted.';
+
+  @override
+  String get libraryLicences => 'Licences';
+
+  @override
+  String get libraryLicencesDetail => 'Open-source components used by the app';
+
+  @override
+  String get libraryAbout => 'About';
+
+  @override
   String get vaultOpen => 'Open';
 
   @override

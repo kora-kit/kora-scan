@@ -220,6 +220,900 @@ abstract class AppLocalizations {
   /// **'Something went wrong ({code}).'**
   String vaultFailureUnexpected(String code);
 
+  /// No description provided for @libraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryTitle;
+
+  /// No description provided for @librarySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search documents and their text'**
+  String get librarySearchHint;
+
+  /// No description provided for @librarySearchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {name}'**
+  String librarySearchIn(String name);
+
+  /// No description provided for @librarySortButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and view, currently {order}'**
+  String librarySortButton(String order);
+
+  /// No description provided for @libraryMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get libraryMoreOptions;
+
+  /// No description provided for @librarySelectDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Select documents'**
+  String get librarySelectDocuments;
+
+  /// No description provided for @libraryRecentlyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get libraryRecentlyDeleted;
+
+  /// No description provided for @libraryRecentlyDeletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Recently deleted} other{Recently deleted, {count}}}'**
+  String libraryRecentlyDeletedCount(int count);
+
+  /// No description provided for @librarySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get librarySettings;
+
+  /// No description provided for @libraryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get libraryAll;
+
+  /// No description provided for @libraryNoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get libraryNoFolder;
+
+  /// No description provided for @libraryNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get libraryNewFolder;
+
+  /// No description provided for @libraryDocumentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No documents} =1{1 document} other{{count} documents}}'**
+  String libraryDocumentCount(int count);
+
+  /// No description provided for @libraryFolderOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder options'**
+  String get libraryFolderOptions;
+
+  /// No description provided for @libraryRenameFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get libraryRenameFolder;
+
+  /// No description provided for @libraryDeleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get libraryDeleteFolder;
+
+  /// No description provided for @libraryScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get libraryScan;
+
+  /// No description provided for @libraryScanInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan into {name}'**
+  String libraryScanInto(String name);
+
+  /// No description provided for @libraryImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get libraryImport;
+
+  /// No description provided for @libraryImportInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Import into {name}'**
+  String libraryImportInto(String name);
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a page or import pictures and PDFs. Everything stays encrypted on this phone.'**
+  String get libraryEmptyMessage;
+
+  /// No description provided for @libraryFolderEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get libraryFolderEmptyTitle;
+
+  /// No description provided for @libraryFolderEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or import straight into it.'**
+  String get libraryFolderEmptyMessage;
+
+  /// No description provided for @libraryNoFolderEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every document is in a folder'**
+  String get libraryNoFolderEmptyTitle;
+
+  /// No description provided for @libraryPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String libraryPages(int count);
+
+  /// No description provided for @libraryChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String libraryChanged(DateTime date);
+
+  /// No description provided for @libraryRowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {pages}, changed {date}'**
+  String libraryRowLabel(String title, String pages, DateTime date);
+
+  /// No description provided for @libraryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}'**
+  String libraryMonth(DateTime month);
+
+  /// No description provided for @libraryNewMark.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get libraryNewMark;
+
+  /// No description provided for @libraryQuickShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {title}'**
+  String libraryQuickShare(String title);
+
+  /// No description provided for @libraryQuickSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign {title}'**
+  String libraryQuickSign(String title);
+
+  /// No description provided for @libraryMoreFor.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {title}'**
+  String libraryMoreFor(String title);
+
+  /// No description provided for @libraryThumbnailMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No preview'**
+  String get libraryThumbnailMissing;
+
+  /// No description provided for @libraryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your library'**
+  String get libraryLoading;
+
+  /// No description provided for @libraryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get libraryOpen;
+
+  /// No description provided for @libraryShareExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share or export'**
+  String get libraryShareExport;
+
+  /// No description provided for @librarySign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get librarySign;
+
+  /// No description provided for @libraryMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge with others'**
+  String get libraryMerge;
+
+  /// No description provided for @librarySplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get librarySplit;
+
+  /// No description provided for @librarySplitNeedsPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs more than one page'**
+  String get librarySplitNeedsPages;
+
+  /// No description provided for @libraryRedact.
+  ///
+  /// In en, this message translates to:
+  /// **'Black out text'**
+  String get libraryRedact;
+
+  /// No description provided for @libraryStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamps'**
+  String get libraryStamps;
+
+  /// No description provided for @libraryWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark'**
+  String get libraryWatermark;
+
+  /// No description provided for @libraryPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get libraryPrint;
+
+  /// No description provided for @libraryRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get libraryRename;
+
+  /// No description provided for @libraryMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get libraryMove;
+
+  /// No description provided for @librarySelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get librarySelect;
+
+  /// No description provided for @libraryDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get libraryDelete;
+
+  /// No description provided for @libraryGroupShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share and sign'**
+  String get libraryGroupShare;
+
+  /// No description provided for @libraryGroupPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF tools'**
+  String get libraryGroupPdf;
+
+  /// No description provided for @libraryGroupDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get libraryGroupDocument;
+
+  /// No description provided for @libraryMenuSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} · {folder}'**
+  String libraryMenuSummary(String pages, String folder);
+
+  /// No description provided for @libraryCancelSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel selection'**
+  String get libraryCancelSelection;
+
+  /// No description provided for @librarySelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose documents} =1{1 selected} other{{count} selected}}'**
+  String librarySelectedCount(int count);
+
+  /// No description provided for @librarySelectedHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 selected in other folders} other{{count} selected in other folders}}'**
+  String librarySelectedHidden(int count);
+
+  /// No description provided for @librarySelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get librarySelectAll;
+
+  /// No description provided for @librarySelectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get librarySelectNone;
+
+  /// No description provided for @libraryMoveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move 1 document} other{Move {count} documents}}'**
+  String libraryMoveCount(int count);
+
+  /// No description provided for @libraryMergeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Merge 1 document} other{Merge {count} documents}}'**
+  String libraryMergeCount(int count);
+
+  /// No description provided for @libraryShareCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Share 1 document} other{Share {count} documents}}'**
+  String libraryShareCount(int count);
+
+  /// No description provided for @libraryDeleteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 document} other{Delete {count} documents}}'**
+  String libraryDeleteCount(int count);
+
+  /// No description provided for @libraryMergeNeedsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least two documents to merge.'**
+  String get libraryMergeNeedsTwo;
+
+  /// No description provided for @libraryShareOneAtATime.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing several documents at once is not available yet. Choose one.'**
+  String get libraryShareOneAtATime;
+
+  /// No description provided for @libraryActionMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get libraryActionMove;
+
+  /// No description provided for @libraryActionMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get libraryActionMerge;
+
+  /// No description provided for @libraryActionShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get libraryActionShare;
+
+  /// No description provided for @libraryActionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get libraryActionDelete;
+
+  /// No description provided for @librarySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, selected'**
+  String librarySelected(String title);
+
+  /// No description provided for @libraryNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, not selected'**
+  String libraryNotSelected(String title);
+
+  /// No description provided for @librarySortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and view'**
+  String get librarySortTitle;
+
+  /// No description provided for @libraryOrderGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get libraryOrderGroup;
+
+  /// No description provided for @libraryViewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get libraryViewGroup;
+
+  /// No description provided for @libraryOrderChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Date changed'**
+  String get libraryOrderChanged;
+
+  /// No description provided for @libraryOrderCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Date created'**
+  String get libraryOrderCreated;
+
+  /// No description provided for @libraryOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get libraryOrderTitle;
+
+  /// No description provided for @libraryNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get libraryNewestFirst;
+
+  /// No description provided for @libraryOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get libraryOldestFirst;
+
+  /// No description provided for @libraryAToZ.
+  ///
+  /// In en, this message translates to:
+  /// **'A to Z'**
+  String get libraryAToZ;
+
+  /// No description provided for @libraryZToA.
+  ///
+  /// In en, this message translates to:
+  /// **'Z to A'**
+  String get libraryZToA;
+
+  /// No description provided for @libraryList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get libraryList;
+
+  /// No description provided for @libraryGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get libraryGrid;
+
+  /// No description provided for @libraryMonthHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by month'**
+  String get libraryMonthHeaders;
+
+  /// No description provided for @libraryMonthHeadersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while ordering by date'**
+  String get libraryMonthHeadersHint;
+
+  /// No description provided for @libraryFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get libraryFolderName;
+
+  /// No description provided for @libraryCreateFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create folder'**
+  String get libraryCreateFolder;
+
+  /// No description provided for @librarySaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get librarySaveName;
+
+  /// No description provided for @libraryCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get libraryCancel;
+
+  /// No description provided for @libraryNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name for the folder.'**
+  String get libraryNameEmpty;
+
+  /// No description provided for @libraryNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String libraryNameTooLong(int max);
+
+  /// No description provided for @libraryNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder with this name already exists.'**
+  String get libraryNameTaken;
+
+  /// No description provided for @libraryFolderCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder {name} created'**
+  String libraryFolderCreated(String name);
+
+  /// No description provided for @libraryFolderRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder renamed to {name}'**
+  String libraryFolderRenamed(String name);
+
+  /// No description provided for @libraryMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move 1 document} other{Move {count} documents}}'**
+  String libraryMoveTitle(int count);
+
+  /// No description provided for @libraryCurrentFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Current folder'**
+  String get libraryCurrentFolder;
+
+  /// No description provided for @libraryMoveNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move into a new folder'**
+  String get libraryMoveNewFolder;
+
+  /// No description provided for @libraryMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved to {folder}} other{{count} documents moved to {folder}}}'**
+  String libraryMoved(int count, String folder);
+
+  /// No description provided for @libraryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved to Recently deleted} other{{count} documents moved to Recently deleted}}'**
+  String libraryDeleted(int count);
+
+  /// No description provided for @libraryUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get libraryUndo;
+
+  /// No description provided for @libraryUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back as it was'**
+  String get libraryUndone;
+
+  /// No description provided for @libraryUndoMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo move'**
+  String get libraryUndoMove;
+
+  /// No description provided for @libraryUndoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo delete'**
+  String get libraryUndoDelete;
+
+  /// No description provided for @libraryFailureDocumentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'A document is no longer here, so nothing was changed.'**
+  String get libraryFailureDocumentMissing;
+
+  /// No description provided for @libraryFailureFolderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'That folder no longer exists, so nothing was moved.'**
+  String get libraryFailureFolderMissing;
+
+  /// No description provided for @libraryFailureUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}). Nothing was changed.'**
+  String libraryFailureUnexpected(String code);
+
+  /// No description provided for @libraryDeleteOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String libraryDeleteOneTitle(String title);
+
+  /// No description provided for @libraryDeleteManyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 document?} other{Delete {count} documents?}}'**
+  String libraryDeleteManyTitle(int count);
+
+  /// No description provided for @libraryDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{It moves to Recently deleted for {days} days.} other{They move to Recently deleted for {days} days.}}'**
+  String libraryDeleteMessage(int count, int days);
+
+  /// No description provided for @libraryDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get libraryDeleteConfirm;
+
+  /// No description provided for @libraryDeleteFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the folder {name}?'**
+  String libraryDeleteFolderTitle(String name);
+
+  /// No description provided for @libraryDeleteFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder is empty. No document is touched.'**
+  String get libraryDeleteFolderEmpty;
+
+  /// No description provided for @libraryDeleteFolderHolds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The folder {name} holds 1 document.} other{The folder {name} holds {count} documents.}}'**
+  String libraryDeleteFolderHolds(int count, String name);
+
+  /// No description provided for @libraryDeleteFolderMoveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Move documents to No folder'**
+  String get libraryDeleteFolderMoveOut;
+
+  /// No description provided for @libraryDeleteFolderWithDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete with its documents'**
+  String get libraryDeleteFolderWithDocuments;
+
+  /// No description provided for @libraryFolderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder {name} deleted'**
+  String libraryFolderDeleted(String name);
+
+  /// No description provided for @libraryReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading text, {done} of {total} pages'**
+  String libraryReading(int done, int total);
+
+  /// No description provided for @libraryUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{An unfinished scan has 1 page} other{An unfinished scan has {count} pages}}'**
+  String libraryUnfinished(int count);
+
+  /// No description provided for @libraryUnfinishedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get libraryUnfinishedReview;
+
+  /// No description provided for @libraryCannotOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library cannot be opened'**
+  String get libraryCannotOpenTitle;
+
+  /// No description provided for @libraryCannotOpenKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents cannot be unlocked on this phone right now. Nothing has been deleted. Restarting the phone may help.'**
+  String get libraryCannotOpenKey;
+
+  /// No description provided for @libraryCannotOpenNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents were saved by a newer version of Brick Scan. Update the app to open them. Nothing was changed.'**
+  String get libraryCannotOpenNewer;
+
+  /// No description provided for @libraryCannotOpenDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored documents cannot be read. Nothing was deleted. Updating the app may help.'**
+  String get libraryCannotOpenDamaged;
+
+  /// No description provided for @libraryTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get libraryTryAgain;
+
+  /// No description provided for @libraryWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan'**
+  String get libraryWelcomeTitle;
+
+  /// No description provided for @libraryWelcomeLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan paper into clean documents you can search, sign and share.'**
+  String get libraryWelcomeLead;
+
+  /// No description provided for @libraryWelcomeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works without the internet'**
+  String get libraryWelcomeOffline;
+
+  /// No description provided for @libraryWelcomeOfflineDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing you scan is ever sent anywhere.'**
+  String get libraryWelcomeOfflineDetail;
+
+  /// No description provided for @libraryWelcomeEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted on this phone'**
+  String get libraryWelcomeEncrypted;
+
+  /// No description provided for @libraryWelcomeEncryptedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents are locked away in the app’s own storage.'**
+  String get libraryWelcomeEncryptedDetail;
+
+  /// No description provided for @libraryWelcomeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'No account and no adverts'**
+  String get libraryWelcomeFree;
+
+  /// No description provided for @libraryWelcomeFreeDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Every tool is free. There is nothing to sign up for.'**
+  String get libraryWelcomeFreeDetail;
+
+  /// No description provided for @libraryWelcomeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start using the app'**
+  String get libraryWelcomeStart;
+
+  /// No description provided for @libraryWelcomePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read how your data is handled'**
+  String get libraryWelcomePrivacy;
+
+  /// No description provided for @libraryDetailPair.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} · {second}'**
+  String libraryDetailPair(String first, String second);
+
+  /// No description provided for @libraryPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get libraryPrivacyTitle;
+
+  /// No description provided for @libraryPrivacyLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan keeps your documents to itself. Here is exactly what it does and does not do.'**
+  String get libraryPrivacyLead;
+
+  /// No description provided for @libraryPrivacyNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet'**
+  String get libraryPrivacyNoNetwork;
+
+  /// No description provided for @libraryPrivacyNoNetworkDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The app never connects to the internet. Nothing you scan, type or read is sent anywhere.'**
+  String get libraryPrivacyNoNetworkDetail;
+
+  /// No description provided for @libraryPrivacyNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account, no tracking, no adverts'**
+  String get libraryPrivacyNoAccount;
+
+  /// No description provided for @libraryPrivacyNoAccountDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no sign-in, no analytics, no crash upload and no advertising.'**
+  String get libraryPrivacyNoAccountDetail;
+
+  /// No description provided for @libraryPrivacyEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted on this phone'**
+  String get libraryPrivacyEncrypted;
+
+  /// No description provided for @libraryPrivacyEncryptedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents, pages and recognised text are stored encrypted. The key stays in this phone’s secure storage.'**
+  String get libraryPrivacyEncryptedDetail;
+
+  /// No description provided for @libraryPrivacyExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what you share leaves'**
+  String get libraryPrivacyExport;
+
+  /// No description provided for @libraryPrivacyExportDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A document leaves the app only when you share, export or print it. The data archive you export is not encrypted.'**
+  String get libraryPrivacyExportDetail;
+
+  /// No description provided for @libraryPrivacyLock.
+  ///
+  /// In en, this message translates to:
+  /// **'The app lock'**
+  String get libraryPrivacyLock;
+
+  /// No description provided for @libraryPrivacyLockDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The app lock hides your library behind your device’s own screen lock. It does not change how documents are encrypted.'**
+  String get libraryPrivacyLockDetail;
+
+  /// No description provided for @libraryLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get libraryLicences;
+
+  /// No description provided for @libraryLicencesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source components used by the app'**
+  String get libraryLicencesDetail;
+
+  /// No description provided for @libraryAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get libraryAbout;
+
   /// No description provided for @vaultOpen.
   ///
   /// In en, this message translates to:

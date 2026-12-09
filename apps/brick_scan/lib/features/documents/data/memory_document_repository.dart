@@ -101,6 +101,12 @@ class MemoryDocumentRepository implements DocumentRepository {
 
   String _id() => 'memory-${_nextId++}';
 
+  ScanDocument? documentById(String id) => _documents[id];
+
+  void place(ScanDocument document) => _documents[document.id] = document;
+
+  ScanDocument? takeDocument(String id) => _documents.remove(id);
+
   @override
   Future<Result<List<ScanDocument>, DocumentFailure>> listDocuments(
     String? folderId,

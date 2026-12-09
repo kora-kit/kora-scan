@@ -35,6 +35,448 @@
       }
     }
   },
+  "libraryTitle": "Library",
+  "librarySearchHint": "Search documents and their text",
+  "librarySearchIn": "Search in {name}",
+  "@librarySearchIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySortButton": "Sort and view, currently {order}",
+  "@librarySortButton": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoreOptions": "More options",
+  "librarySelectDocuments": "Select documents",
+  "libraryRecentlyDeleted": "Recently deleted",
+  "libraryRecentlyDeletedCount": "{count, plural, =0{Recently deleted} other{Recently deleted, {count}}}",
+  "@libraryRecentlyDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySettings": "Settings",
+  "libraryAll": "All",
+  "libraryNoFolder": "No folder",
+  "libraryNewFolder": "New folder",
+  "libraryDocumentCount": "{count, plural, =0{No documents} =1{1 document} other{{count} documents}}",
+  "@libraryDocumentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFolderOptions": "Folder options",
+  "libraryRenameFolder": "Rename folder",
+  "libraryDeleteFolder": "Delete folder",
+  "libraryScan": "Scan",
+  "libraryScanInto": "Scan into {name}",
+  "@libraryScanInto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryImport": "Import",
+  "libraryImportInto": "Import into {name}",
+  "@libraryImportInto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryEmptyTitle": "No documents yet",
+  "libraryEmptyMessage": "Scan a page or import pictures and PDFs. Everything stays encrypted on this phone.",
+  "libraryFolderEmptyTitle": "This folder is empty",
+  "libraryFolderEmptyMessage": "Scan or import straight into it.",
+  "libraryNoFolderEmptyTitle": "Every document is in a folder",
+  "libraryPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@libraryPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryChanged": "{date}",
+  "@libraryChanged": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "libraryRowLabel": "{title}, {pages}, changed {date}",
+  "@libraryRowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "libraryMonth": "{month}",
+  "@libraryMonth": {
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "yMMMM"
+      }
+    }
+  },
+  "libraryNewMark": "New",
+  "libraryQuickShare": "Share {title}",
+  "@libraryQuickShare": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryQuickSign": "Sign {title}",
+  "@libraryQuickSign": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoreFor": "More actions for {title}",
+  "@libraryMoreFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryThumbnailMissing": "No preview",
+  "libraryLoading": "Opening your library",
+  "libraryOpen": "Open",
+  "libraryShareExport": "Share or export",
+  "librarySign": "Sign",
+  "libraryMerge": "Merge with others",
+  "librarySplit": "Split",
+  "librarySplitNeedsPages": "Needs more than one page",
+  "libraryRedact": "Black out text",
+  "libraryStamps": "Stamps",
+  "libraryWatermark": "Watermark",
+  "libraryPrint": "Print",
+  "libraryRename": "Rename",
+  "libraryMove": "Move to folder",
+  "librarySelect": "Select",
+  "libraryDelete": "Delete",
+  "libraryGroupShare": "Share and sign",
+  "libraryGroupPdf": "PDF tools",
+  "libraryGroupDocument": "Document",
+  "libraryMenuSummary": "{pages} · {folder}",
+  "@libraryMenuSummary": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryCancelSelection": "Cancel selection",
+  "librarySelectedCount": "{count, plural, =0{Choose documents} =1{1 selected} other{{count} selected}}",
+  "@librarySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelectedHidden": "{count, plural, =1{1 selected in other folders} other{{count} selected in other folders}}",
+  "@librarySelectedHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelectAll": "Select all",
+  "librarySelectNone": "Select none",
+  "libraryMoveCount": "{count, plural, =1{Move 1 document} other{Move {count} documents}}",
+  "@libraryMoveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryMergeCount": "{count, plural, =1{Merge 1 document} other{Merge {count} documents}}",
+  "@libraryMergeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryShareCount": "{count, plural, =1{Share 1 document} other{Share {count} documents}}",
+  "@libraryShareCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteCount": "{count, plural, =1{Delete 1 document} other{Delete {count} documents}}",
+  "@libraryDeleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryMergeNeedsTwo": "Choose at least two documents to merge.",
+  "libraryShareOneAtATime": "Sharing several documents at once is not available yet. Choose one.",
+  "libraryActionMove": "Move",
+  "libraryActionMerge": "Merge",
+  "libraryActionShare": "Share",
+  "libraryActionDelete": "Delete",
+  "librarySelected": "{title}, selected",
+  "@librarySelected": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryNotSelected": "{title}, not selected",
+  "@libraryNotSelected": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySortTitle": "Sort and view",
+  "libraryOrderGroup": "Order",
+  "libraryViewGroup": "View",
+  "libraryOrderChanged": "Date changed",
+  "libraryOrderCreated": "Date created",
+  "libraryOrderTitle": "Title",
+  "libraryNewestFirst": "Newest first",
+  "libraryOldestFirst": "Oldest first",
+  "libraryAToZ": "A to Z",
+  "libraryZToA": "Z to A",
+  "libraryList": "List",
+  "libraryGrid": "Grid",
+  "libraryMonthHeaders": "Group by month",
+  "libraryMonthHeadersHint": "Only while ordering by date",
+  "libraryFolderName": "Folder name",
+  "libraryCreateFolder": "Create folder",
+  "librarySaveName": "Save name",
+  "libraryCancel": "Cancel",
+  "libraryNameEmpty": "Type a name for the folder.",
+  "libraryNameTooLong": "Use at most {max} characters.",
+  "@libraryNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNameTaken": "A folder with this name already exists.",
+  "libraryFolderCreated": "Folder {name} created",
+  "@libraryFolderCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFolderRenamed": "Folder renamed to {name}",
+  "@libraryFolderRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoveTitle": "{count, plural, =1{Move 1 document} other{Move {count} documents}}",
+  "@libraryMoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryCurrentFolder": "Current folder",
+  "libraryMoveNewFolder": "Move into a new folder",
+  "libraryMoved": "{count, plural, =1{Moved to {folder}} other{{count} documents moved to {folder}}}",
+  "@libraryMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleted": "{count, plural, =1{Moved to Recently deleted} other{{count} documents moved to Recently deleted}}",
+  "@libraryDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUndo": "Undo",
+  "libraryUndone": "Put back as it was",
+  "libraryUndoMove": "Undo move",
+  "libraryUndoDelete": "Undo delete",
+  "libraryFailureDocumentMissing": "A document is no longer here, so nothing was changed.",
+  "libraryFailureFolderMissing": "That folder no longer exists, so nothing was moved.",
+  "libraryFailureUnexpected": "Something went wrong ({code}). Nothing was changed.",
+  "@libraryFailureUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteOneTitle": "Delete {title}?",
+  "@libraryDeleteOneTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteManyTitle": "{count, plural, =1{Delete 1 document?} other{Delete {count} documents?}}",
+  "@libraryDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteMessage": "{count, plural, =1{It moves to Recently deleted for {days} days.} other{They move to Recently deleted for {days} days.}}",
+  "@libraryDeleteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteConfirm": "Delete",
+  "libraryDeleteFolderTitle": "Delete the folder {name}?",
+  "@libraryDeleteFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderEmpty": "The folder is empty. No document is touched.",
+  "libraryDeleteFolderHolds": "{count, plural, =1{The folder {name} holds 1 document.} other{The folder {name} holds {count} documents.}}",
+  "@libraryDeleteFolderHolds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderMoveOut": "Move documents to No folder",
+  "libraryDeleteFolderWithDocuments": "Delete with its documents",
+  "libraryFolderDeleted": "Folder {name} deleted",
+  "@libraryFolderDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReading": "Reading text, {done} of {total} pages",
+  "@libraryReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnfinished": "{count, plural, =1{An unfinished scan has 1 page} other{An unfinished scan has {count} pages}}",
+  "@libraryUnfinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnfinishedReview": "Review",
+  "libraryCannotOpenTitle": "Your library cannot be opened",
+  "libraryCannotOpenKey": "Your documents cannot be unlocked on this phone right now. Nothing has been deleted. Restarting the phone may help.",
+  "libraryCannotOpenNewer": "Your documents were saved by a newer version of Brick Scan. Update the app to open them. Nothing was changed.",
+  "libraryCannotOpenDamaged": "The stored documents cannot be read. Nothing was deleted. Updating the app may help.",
+  "libraryTryAgain": "Try again",
+  "libraryWelcomeTitle": "Brick Scan",
+  "libraryWelcomeLead": "Scan paper into clean documents you can search, sign and share.",
+  "libraryWelcomeOffline": "Works without the internet",
+  "libraryWelcomeOfflineDetail": "Nothing you scan is ever sent anywhere.",
+  "libraryWelcomeEncrypted": "Encrypted on this phone",
+  "libraryWelcomeEncryptedDetail": "Your documents are locked away in the app’s own storage.",
+  "libraryWelcomeFree": "No account and no adverts",
+  "libraryWelcomeFreeDetail": "Every tool is free. There is nothing to sign up for.",
+  "libraryWelcomeStart": "Start using the app",
+  "libraryWelcomePrivacy": "Read how your data is handled",
+  "libraryDetailPair": "{first} · {second}",
+  "@libraryDetailPair": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPrivacyTitle": "Privacy",
+  "libraryPrivacyLead": "Brick Scan keeps your documents to itself. Here is exactly what it does and does not do.",
+  "libraryPrivacyNoNetwork": "No internet",
+  "libraryPrivacyNoNetworkDetail": "The app never connects to the internet. Nothing you scan, type or read is sent anywhere.",
+  "libraryPrivacyNoAccount": "No account, no tracking, no adverts",
+  "libraryPrivacyNoAccountDetail": "There is no sign-in, no analytics, no crash upload and no advertising.",
+  "libraryPrivacyEncrypted": "Encrypted on this phone",
+  "libraryPrivacyEncryptedDetail": "Documents, pages and recognised text are stored encrypted. The key stays in this phone’s secure storage.",
+  "libraryPrivacyExport": "Only what you share leaves",
+  "libraryPrivacyExportDetail": "A document leaves the app only when you share, export or print it. The data archive you export is not encrypted.",
+  "libraryPrivacyLock": "The app lock",
+  "libraryPrivacyLockDetail": "The app lock hides your library behind your device’s own screen lock. It does not change how documents are encrypted.",
+  "libraryLicences": "Licences",
+  "libraryLicencesDetail": "Open-source components used by the app",
+  "libraryAbout": "About",
   "vaultOpen": "Open",
   "vaultUnfiled": "Unfiled scans",
   "documentsEmptyTitle": "No scans here yet",

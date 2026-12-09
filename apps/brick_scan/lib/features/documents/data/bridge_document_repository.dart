@@ -326,6 +326,10 @@ class BridgeDocumentRepository implements DocumentRepository {
           document.changedAt * Duration.millisecondsPerSecond,
           isUtc: true,
         ),
+        createdAt: DateTime.fromMillisecondsSinceEpoch(
+          document.createdAt * Duration.millisecondsPerSecond,
+          isUtc: true,
+        ),
       );
 
   static ScanPage _page(rust.ScanPage page) => ScanPage(
