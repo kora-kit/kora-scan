@@ -9,6 +9,7 @@ mod erasing;
 mod flattening;
 mod frames;
 mod looks;
+mod outlines;
 mod output;
 mod rectifying;
 mod scene;

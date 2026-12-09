@@ -1,10 +1,9 @@
-use image::{Rgb, RgbImage};
-
-use crate::detect::detect_page;
+use crate::detect::detect_in;
+use crate::edges::Luma;
 use crate::geometry::{Point, Quad};
 
 pub const MAX_FRAME_SIDE: u32 = 8192;
-const FRAME_WORK_SIDE: u32 = 480;
+const FRAME_WORK_SIDE: u32 = 320;
 const HINT_SAMPLE_SIDE: u32 = 96;
 const DARK_MEAN: u64 = 48;
 const GLARE_LEVEL: u8 = 250;
@@ -57,10 +56,13 @@ fn frame_fits(luma: &[u8], width: u32, height: u32, row_stride: u32) -> bool {
 }
 
 pub fn find_outline(luma: &[u8], width: u32, height: u32, row_stride: u32) -> Option<Quad> {
-    let reduced = reduce_luma(luma, width, height, row_stride)?;
-    let found = detect_page(&reduced)?;
-    let (w, h) = (f64::from(reduced.width()), f64::from(reduced.height()));
-    let scale = |p: Point| Point::new(p.x / w, p.y / h);
+    if !frame_fits(luma, width, height, row_stride) {
+        return None;
+    }
+    let step = width.max(height).div_ceil(FRAME_WORK_SIDE).max(1);
+    let found = detect_in(&reduce_luma(luma, width, height, row_stride, step))?;
+    let (sx, sy) = (f64::from(step) / f64::from(width), f64::from(step) / f64::from(height));
+    let scale = |p: Point| Point::new((p.x * sx).min(1.0), (p.y * sy).min(1.0));
     Some(Quad::new(
         scale(found.top_left),
         scale(found.top_right),
@@ -69,16 +71,28 @@ pub fn find_outline(luma: &[u8], width: u32, height: u32, row_stride: u32) -> Op
     ))
 }
 
-fn reduce_luma(luma: &[u8], width: u32, height: u32, row_stride: u32) -> Option<RgbImage> {
-    if !frame_fits(luma, width, height, row_stride) {
-        return None;
+fn reduce_luma(luma: &[u8], width: u32, height: u32, row_stride: u32, step: u32) -> Luma {
+    let (out_w, out_h) = (width.div_ceil(step) as usize, height.div_ceil(step) as usize);
+    let (width, height, stride, step) = (width as usize, height as usize, row_stride as usize, step as usize);
+    let mut values = Vec::with_capacity(out_w * out_h);
+    for block_y in 0..out_h {
+        let rows = block_y * step..((block_y + 1) * step).min(height);
+        for block_x in 0..out_w {
+            let columns = block_x * step..((block_x + 1) * step).min(width);
+            let (mut sum, mut count) = (0_u32, 0_u32);
+            for y in rows.clone() {
+                let start = y * stride;
+                if let Some(row) = luma.get(start + columns.start..start + columns.end) {
+                    sum += row.iter().map(|&v| u32::from(v)).sum::<u32>();
+                    count += row.len() as u32;
+                }
+            }
+            values.push(u8::try_from(sum / count.max(1)).unwrap_or(u8::MAX));
+        }
     }
-    let step = width.max(height).div_ceil(FRAME_WORK_SIDE).max(1);
-    let (out_w, out_h) = (width.div_ceil(step), height.div_ceil(step));
-    let stride = row_stride as usize;
-    Some(RgbImage::from_fn(out_w, out_h, |x, y| {
-        let index = (y * step) as usize * stride + (x * step) as usize;
-        let value = luma.get(index).copied().unwrap_or(0);
-        Rgb([value, value, value])
-    }))
+    Luma {
+        width: out_w,
+        height: out_h,
+        values,
+    }
 }
