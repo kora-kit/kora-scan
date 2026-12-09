@@ -1034,7 +1034,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentFailureImageUnreadable =>
-      'One of the images could not be read. Use JPEG or PNG photos.';
+      'One of the images could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.';
 
   @override
   String get documentFailureImageTooLarge =>
@@ -1796,7 +1796,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signPhotoUnreadable =>
-      'This image could not be read. Use a JPEG or PNG picture.';
+      'This image could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.';
 
   @override
   String get signPhotoTooLarge => 'This image is too large to use.';

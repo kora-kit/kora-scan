@@ -80,7 +80,14 @@ fn a_file_over_the_byte_limit_is_refused_whatever_it_holds() {
 
 #[test]
 fn other_formats_and_random_bytes_are_unsupported() {
-    assert_eq!(decode(b"GIF89a\x01\x00\x01\x00"), Err(ImagingError::Unsupported));
+    assert_eq!(
+        decode(b"\x00\x00\x01\x00\x01\x00\x10\x10"),
+        Err(ImagingError::Unsupported)
+    );
+    assert_eq!(
+        decode(b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00"),
+        Err(ImagingError::Unsupported)
+    );
     assert_eq!(decode(b"not an image at all"), Err(ImagingError::Unsupported));
     assert_eq!(decode(&[]), Err(ImagingError::Unsupported));
 }
@@ -90,6 +97,144 @@ fn a_truncated_image_is_damaged() {
     for format in [ImageFormat::Png, ImageFormat::Jpeg] {
         let bytes = encode(&sample(), format);
         assert_eq!(decode(&bytes[..bytes.len() / 2]), Err(ImagingError::Damaged));
+    }
+}
+
+const NEW_FORMATS: [ImageFormat; 4] = [ImageFormat::WebP, ImageFormat::Gif, ImageFormat::Bmp, ImageFormat::Tiff];
+
+fn flat() -> RgbImage {
+    RgbImage::from_fn(
+        40,
+        24,
+        |x, _| if x < 20 { Rgb([200, 30, 30]) } else { Rgb([30, 30, 200]) },
+    )
+}
+
+fn set_tiff_size(bytes: &mut [u8], side: u16) {
+    let little = &bytes[..2] == b"II";
+    let read16 = |b: &[u8]| {
+        if little {
+            u16::from_le_bytes([b[0], b[1]])
+        } else {
+            u16::from_be_bytes([b[0], b[1]])
+        }
+    };
+    let read32 = |b: &[u8]| {
+        let four = [b[0], b[1], b[2], b[3]];
+        if little {
+            u32::from_le_bytes(four)
+        } else {
+            u32::from_be_bytes(four)
+        }
+    };
+    let directory = read32(&bytes[4..8]) as usize;
+    let count = usize::from(read16(&bytes[directory..]));
+    for entry in 0..count {
+        let at = directory + 2 + entry * 12;
+        let tag = read16(&bytes[at..]);
+        if tag != 256 && tag != 257 && tag != 278 {
+            continue;
+        }
+        let kind = read16(&bytes[at + 2..]);
+        let value = if little { side.to_le_bytes() } else { side.to_be_bytes() };
+        let wide = if little {
+            u32::from(side).to_le_bytes()
+        } else {
+            u32::from(side).to_be_bytes()
+        };
+        if kind == 3 {
+            bytes[at + 8..at + 10].copy_from_slice(&value);
+        } else {
+            bytes[at + 8..at + 12].copy_from_slice(&wide);
+        }
+    }
+}
+
+fn claiming_too_many_pixels(format: ImageFormat) -> Vec<u8> {
+    let mut bytes = encode(&flat(), format);
+    match format {
+        ImageFormat::Bmp => {
+            bytes[18..22].copy_from_slice(&20_000_i32.to_le_bytes());
+            bytes[22..26].copy_from_slice(&20_000_i32.to_le_bytes());
+        }
+        ImageFormat::Gif => {
+            bytes[6..8].copy_from_slice(&u16::MAX.to_le_bytes());
+            bytes[8..10].copy_from_slice(&u16::MAX.to_le_bytes());
+        }
+        ImageFormat::Tiff => set_tiff_size(&mut bytes, u16::MAX),
+        ImageFormat::WebP => {
+            let at = bytes.windows(4).position(|w| w == b"VP8L").unwrap() + 9;
+            let kept = u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]) & 0xF000_0000;
+            bytes[at..at + 4].copy_from_slice(&(kept | 0x0FFF_FFFF).to_le_bytes());
+        }
+        _ => bytes.clear(),
+    }
+    bytes
+}
+
+#[test]
+fn webp_gif_bmp_and_tiff_decode_to_the_picture_that_was_stored() {
+    for format in NEW_FORMATS {
+        let decoded = decode(&encode(&flat(), format)).unwrap();
+        assert_eq!(decoded.dimensions(), flat().dimensions(), "{format:?}");
+        assert_eq!(decoded.get_pixel(5, 12).0, [200, 30, 30], "{format:?}");
+        assert_eq!(decoded.get_pixel(35, 12).0, [30, 30, 200], "{format:?}");
+    }
+}
+
+#[test]
+fn a_gif_with_several_frames_decodes_to_its_first_frame() {
+    use image::codecs::gif::GifEncoder;
+    use image::{Delay, Frame, RgbaImage};
+    let frame = |shade: u8| {
+        Frame::from_parts(
+            RgbaImage::from_pixel(16, 12, image::Rgba([shade, shade, shade, 255])),
+            0,
+            0,
+            Delay::from_numer_denom_ms(100, 1),
+        )
+    };
+    let mut bytes = Vec::new();
+    GifEncoder::new(&mut bytes)
+        .encode_frames([frame(0), frame(255)])
+        .unwrap();
+    let decoded = decode(&bytes).unwrap();
+    assert_eq!(decoded.dimensions(), (16, 12));
+    assert_eq!(decoded.get_pixel(8, 6).0, [0, 0, 0]);
+}
+
+#[test]
+fn a_truncated_webp_gif_bmp_or_tiff_is_damaged() {
+    for format in NEW_FORMATS {
+        let bytes = encode(&sample(), format);
+        assert_eq!(
+            decode(&bytes[..bytes.len() / 2]),
+            Err(ImagingError::Damaged),
+            "{format:?}"
+        );
+    }
+}
+
+#[test]
+fn a_webp_gif_bmp_or_tiff_claiming_too_many_pixels_is_refused_before_decoding() {
+    for format in NEW_FORMATS {
+        let refused = decode(&claiming_too_many_pixels(format));
+        assert!(
+            matches!(refused, Err(ImagingError::TooManyPixels { .. })),
+            "{format:?}: {refused:?}"
+        );
+    }
+}
+
+#[test]
+fn a_webp_gif_bmp_or_tiff_over_the_byte_limit_is_refused() {
+    for format in NEW_FORMATS {
+        let mut bytes = encode(&flat(), format);
+        bytes.resize(usize::try_from(MAX_IMAGE_BYTES).unwrap() + 1, 0);
+        assert!(
+            matches!(decode(&bytes), Err(ImagingError::FileTooLarge { .. })),
+            "{format:?}"
+        );
     }
 }
 

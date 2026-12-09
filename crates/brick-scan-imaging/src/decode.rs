@@ -62,7 +62,14 @@ fn read(bytes: &[u8]) -> Result<(DynamicImage, Orientation), ImagingError> {
 
 fn supported_format(bytes: &[u8]) -> Result<ImageFormat, ImagingError> {
     match image::guess_format(bytes) {
-        Ok(format @ (ImageFormat::Jpeg | ImageFormat::Png)) => Ok(format),
+        Ok(
+            format @ (ImageFormat::Jpeg
+            | ImageFormat::Png
+            | ImageFormat::WebP
+            | ImageFormat::Gif
+            | ImageFormat::Bmp
+            | ImageFormat::Tiff),
+        ) => Ok(format),
         _ => Err(ImagingError::Unsupported),
     }
 }

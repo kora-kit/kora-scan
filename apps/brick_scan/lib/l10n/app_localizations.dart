@@ -1591,7 +1591,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentFailureImageUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'One of the images could not be read. Use JPEG or PNG photos.'**
+  /// **'One of the images could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.'**
   String get documentFailureImageUnreadable;
 
   /// No description provided for @documentFailureImageTooLarge.
@@ -2935,7 +2935,7 @@ abstract class AppLocalizations {
   /// No description provided for @signPhotoUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'This image could not be read. Use a JPEG or PNG picture.'**
+  /// **'This image could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.'**
   String get signPhotoUnreadable;
 
   /// No description provided for @signPhotoTooLarge.

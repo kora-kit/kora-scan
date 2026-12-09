@@ -17,7 +17,7 @@ brick-scan-ocr = { path = "crates/brick-scan-ocr" }
 brick-scan-pdf = { path = "crates/brick-scan-pdf" }
 flutter_rust_bridge = "=2.13.0"
 thiserror = "2"
-image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
 uuid = { version = "1", features = ["v7"] }
 getrandom = "0.4"
 serde = { version = "1", features = ["derive"] }
