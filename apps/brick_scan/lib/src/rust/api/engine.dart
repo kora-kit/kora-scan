@@ -21,6 +21,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     String? replacing,
   });
 
+  Future<ScanDocument> addCapturesToDocument({
+    required String documentId,
+    required List<ScanNewPage> pages,
+  });
+
   Future<ScanMarking> addNote({
     required String pageId,
     required String colour,
@@ -142,7 +147,7 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required bool withImages,
   });
 
-  Future<ScanCorners?> findOutline({
+  Future<ScanPreviewReading> findOutline({
     required List<int> luma,
     required int width,
     required int height,
@@ -322,6 +327,10 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<Uint8List> renderSignature({required String id});
+
+  Future<List<ScanPendingCapture>> reorderCaptures({
+    required List<String> fileIds,
+  });
 
   Future<List<ScanPage>> reorderPages({
     required String documentId,

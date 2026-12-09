@@ -1,29 +1,27 @@
 import 'dart:async';
 
 import 'package:brick_scan/app/accent.dart';
-import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
-import 'package:brick_scan/features/capture/presentation/capture_actions.dart';
+import 'package:brick_scan/features/capture/presentation/capture_blocked.dart';
 import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
-import 'package:brick_scan/features/capture/presentation/capture_failure_text.dart';
-import 'package:brick_scan/features/capture/presentation/capture_live.dart';
+import 'package:brick_scan/features/capture/presentation/capture_flows.dart';
 import 'package:brick_scan/features/capture/presentation/live_outline.dart';
-import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/capture/presentation/viewfinder/capture_viewfinder.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
-import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/import/presentation/import_pdfs.dart';
+import 'package:brick_scan/features/import/presentation/import_source_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Leave { keep, discard }
-
 class CaptureScreen extends ConsumerStatefulWidget {
-  const new({required this.folderId, super.key});
+  const new({required this.folderId, this.documentId, super.key});
 
   final String? folderId;
+  final String? documentId;
 
   @override
   ConsumerState<CaptureScreen> createState() => _CaptureScreenState();
@@ -32,8 +30,14 @@ class CaptureScreen extends ConsumerStatefulWidget {
 class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   late final AppLifecycleListener _lifecycle;
 
+  CaptureTarget get _target =>
+      (folderId: widget.folderId, documentId: widget.documentId);
+
   CaptureController get _controller =>
-      ref.read(captureControllerProvider(widget.folderId).notifier);
+      ref.read(captureControllerProvider(_target).notifier);
+
+  CaptureFlows get _flows =>
+      CaptureFlows(context: context, ref: ref, target: _target);
 
   @override
   void initState() {
@@ -51,20 +55,19 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     super.dispose();
   }
 
-  Future<void> _finish() async {
-    final l10n = AppLocalizations.of(context);
-    final capture = ref.read(captureControllerProvider(widget.folderId));
-    final started = capture.startedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-    final result = await _controller.finish(
-      l10n.defaultTitle(started, capture.pages.length),
-    );
-    if (!mounted) return;
-    if (result case Ok(value: final id)) {
-      context.pushReplacement(AppRoutes.documentPath(id));
+  Future<void> _importInstead() async {
+    final source = await showImportSourceSheet(context);
+    if (!mounted || source == null) return;
+    switch (source) {
+      case ImportSource.photos:
+        await _importImages();
+      case ImportSource.files:
+        await importPdfs(context, ref, widget.folderId);
     }
+    if (mounted) context.pop();
   }
 
-  Future<void> _importInstead() async {
+  Future<void> _importImages() async {
     final title = AppLocalizations.of(context).defaultTitle;
     final documents = folderDocumentsControllerProvider(widget.folderId);
     final kept = ref.listenManual(documents, (_, _) {});
@@ -74,144 +77,69 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     } finally {
       kept.close();
     }
-    if (mounted) context.pop();
   }
 
-  Future<void> _leave() async {
+  void _listen() {
     final l10n = AppLocalizations.of(context);
-    final choice = await BrickActionSheet.show<_Leave>(
-      context: context,
-      title: l10n.captureLeaveTitle,
-      actions: [
-        BrickSheetAction(
-          value: _Leave.keep,
-          label: l10n.captureKeepAsScan,
-          icon: Icons.save_outlined,
+    final provider = captureControllerProvider(_target);
+    ref
+      ..listen(provider.select((capture) => capture.opened), (_, opened) {
+        if (opened != null) {
+          context.pushReplacement(
+            AppRoutes.reviewLocation(opened, fresh: true),
+          );
+        }
+      })
+      ..listen(provider.select((capture) => capture.leftWithDocuments), (
+        _,
+        left,
+      ) {
+        if (left != null) context.pop();
+      })
+      ..listen(provider.select((capture) => capture.items.length), (
+        before,
+        after,
+      ) {
+        if (after > (before ?? 0)) unawaited(BrickHaptics.impact());
+      })
+      ..listen(
+        liveOutlineProvider,
+        (_, live) => unawaited(
+          _controller.outlineChanged(
+            live.outline,
+            live.hint,
+            l10n.defaultTitle,
+            paper: _flows.paper,
+          ),
         ),
-        BrickSheetAction(
-          value: _Leave.discard,
-          label: l10n.captureDiscardPages,
-          icon: Icons.delete_outline,
-          destructive: true,
-        ),
-      ],
-    );
-    switch (choice) {
-      case _Leave.keep:
-        await _finish();
-      case _Leave.discard:
-        await _controller.discardAll();
-        if (mounted) context.pop();
-      case null:
-        break;
-    }
+      );
   }
-
-  PageSize get _cardPaper => switch (ExportPaper.defaultFor(
-    Localizations.localeOf(context).countryCode,
-  )) {
-    ExportPaper.letter => PageSize.letter,
-    _ => PageSize.a4,
-  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final capture = ref.watch(captureControllerProvider(widget.folderId));
-    ref.listen(
-      captureControllerProvider(widget.folderId).select((c) => c.madeCard),
-      (_, made) {
-        if (made != null) context.pushReplacement(AppRoutes.documentPath(made));
-      },
-    );
-    ref.listen(
-      liveOutlineProvider.select((view) => view.status),
-      (_, status) => unawaited(
-        _controller.outlineChanged(
-          status,
-          l10n.defaultTitle,
-          paper: _cardPaper,
-        ),
-      ),
-    );
-    final failure = capture.failure;
+    final capture = ref.watch(captureControllerProvider(_target));
+    _listen();
+    final live = capture.phase == CapturePhase.live;
     return PopScope(
-      canPop: capture.pages.isEmpty || capture.perCapture,
+      canPop: capture.pending.isEmpty && capture.cardFront == null,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) unawaited(_leave());
+        if (!popped) unawaited(_flows.close());
       },
       child: BrickDarkZone(
         accent: scanAccent,
         child: BrickScaffold(
           immersive: true,
-          padded: capture.phase != CapturePhase.live,
-          title: capture.phase == CapturePhase.live
-              ? null
-              : l10n.captureScreenTitle,
-          banner: switch ((failure, capture.full, capture.idCard)) {
-            (final failure?, _, _) => BrickStatusBanner(
-              message: l10n.captureFailure(failure),
-              tone: BrickTone.danger,
-              icon: Icons.error_outline,
-            ),
-            (null, true, _) => BrickStatusBanner(
-              message: l10n.captureFull,
-              tone: BrickTone.warning,
-              icon: Icons.info_outline,
-            ),
-            (null, false, true) when capture.phase == CapturePhase.live =>
-              BrickStatusBanner(
-                message: l10n.captureCardHint,
-                icon: Icons.badge_outlined,
-              ),
-            _ => null,
-          },
-          body: switch (capture.phase) {
-            CapturePhase.starting || CapturePhase.paused => Center(
-              child: BrickProgress(label: l10n.captureOpening),
-            ),
-            CapturePhase.explaining => BrickEmptyState(
-              icon: Icons.photo_camera_outlined,
-              title: l10n.captureIntroTitle,
-              message: l10n.captureIntroMessage,
-              action: CaptureChoices(
-                primary: l10n.captureIntroContinue,
-                onPrimary: _controller.continueAfterExplanation,
-                onImport: _importInstead,
-              ),
-            ),
-            CapturePhase.denied => BrickEmptyState(
-              icon: Icons.no_photography_outlined,
-              title: l10n.captureDeniedTitle,
-              message: l10n.captureDeniedMessage,
-              action: CaptureChoices(onImport: _importInstead),
-            ),
-            CapturePhase.unavailable => BrickEmptyState(
-              icon: Icons.no_photography_outlined,
-              title: l10n.captureUnavailableTitle,
-              message: l10n.captureUnavailableMessage,
-              action: CaptureChoices(onImport: _importInstead),
-            ),
-            CapturePhase.live => CaptureLive(
-              folderId: widget.folderId,
-              capture: capture,
-              controls: CaptureControls(
-                capture: capture,
-                onCapture: () => _controller.capture(
-                  AppLocalizations.of(context).defaultTitle,
-                  paper: _cardPaper,
+          padded: !live,
+          title: live ? null : l10n.captureScreenTitle,
+          body: live
+              ? CaptureViewfinder(flows: _flows)
+              : CaptureBlocked(
+                  phase: capture.phase,
+                  onContinue: _controller.continueAfterExplanation,
+                  onRetry: _controller.resume,
+                  onImport: _importInstead,
                 ),
-                onSkipBack: () => _controller.finishCard(
-                  AppLocalizations.of(context).defaultTitle,
-                  paper: _cardPaper,
-                ),
-                onCancelRetake: _controller.cancelRetake,
-                onFinish: _finish,
-                onDone: context.pop,
-                onImport: _importInstead,
-              ),
-            ),
-          },
         ),
       ),
     );

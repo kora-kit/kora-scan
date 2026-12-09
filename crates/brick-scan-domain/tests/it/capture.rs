@@ -142,13 +142,111 @@ fn a_preview_frame_is_outlined_in_fractions_without_storing_anything() {
     let outline = engine
         .find_outline(luma.clone(), width, height, width)
         .unwrap()
+        .outline
         .unwrap();
     assert!((outline.top_left_x - 0.25).abs() < 0.03 && (outline.bottom_right_y - 0.8).abs() < 0.03);
     assert!(
         engine
             .find_outline(luma[..100].to_vec(), width, height, width)
             .unwrap()
+            .outline
             .is_none()
     );
     assert!(engine.pending_captures().unwrap().is_empty());
+}
+
+fn frame(width: u32, height: u32, pixel: impl Fn(u32, u32) -> u8) -> Vec<u8> {
+    (0..height)
+        .flat_map(|y| (0..width).map(move |x| (x, y)))
+        .map(|(x, y)| pixel(x, y))
+        .collect()
+}
+
+#[test]
+fn a_preview_reports_darkness_glare_and_blur_as_hints_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = crate::open(&dir, 3).unwrap();
+    let (w, h) = (320_u32, 240_u32);
+    let read = |luma: Vec<u8>| engine.find_outline(luma, w, h, w).unwrap();
+    let dark = read(frame(w, h, |x, y| if (x / 4 + y / 4) % 2 == 0 { 5 } else { 40 }));
+    assert!(dark.dark && !dark.glare);
+    let sharp = read(frame(w, h, |x, y| if (x / 3 + y / 3) % 2 == 0 { 70 } else { 190 }));
+    assert!(!sharp.dark && !sharp.glare && !sharp.blurred);
+    let flat = read(frame(w, h, |_, _| 128));
+    assert!(flat.blurred && !flat.dark);
+    let glared = read(frame(w, h, |x, y| {
+        if x > w / 2 && y < h / 2 {
+            255
+        } else if (x + y) % 2 == 0 {
+            60
+        } else {
+            180
+        }
+    }));
+    assert!(glared.glare);
+    assert!(engine.pending_captures().unwrap().is_empty());
+}
+
+#[test]
+fn reordering_a_session_keeps_the_same_pages_in_the_new_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken = ids(&["a", "b", "c"].map(|n| shoot(&engine, &dir, n, None)));
+    let wanted = vec![taken[2].clone(), taken[0].clone(), taken[1].clone()];
+    assert_eq!(ids(&engine.reorder_captures(wanted.clone()).unwrap()), wanted);
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    assert_eq!(ids(&engine.pending_captures().unwrap()), wanted);
+    let fourth = shoot(&engine, &dir, "d", None).file_id;
+    assert_eq!(ids(&engine.pending_captures().unwrap()).last(), Some(&fourth));
+}
+
+#[test]
+fn an_order_that_is_not_a_permutation_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken = ids(&["a", "b"].map(|n| shoot(&engine, &dir, n, None)));
+    for wrong in [
+        vec![taken[0].clone()],
+        vec![taken[0].clone(), taken[0].clone()],
+        vec![taken[1].clone(), "nope".into()],
+        vec![taken[1].clone(), taken[0].clone(), taken[0].clone()],
+    ] {
+        assert_eq!(
+            failure_code(engine.reorder_captures(wrong)),
+            "scan.page.order_not_permutation"
+        );
+        assert_eq!(ids(&engine.pending_captures().unwrap()), taken);
+    }
+}
+
+#[test]
+fn captures_added_to_a_document_follow_its_pages_and_leave_the_session() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let first = shoot(&engine, &dir, "a", None);
+    let document = engine
+        .create_document(None, "Lease".into(), as_pages(std::slice::from_ref(&first)))
+        .unwrap();
+    let more = ["b", "c"].map(|n| shoot(&engine, &dir, n, None));
+    let grown = engine
+        .add_captures_to_document(document.id.clone(), as_pages(&more))
+        .unwrap();
+    assert_eq!(grown.page_count, 3);
+    assert!(engine.pending_captures().unwrap().is_empty());
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    let pages = engine.get_document(document.id).unwrap().pages;
+    assert_eq!(pages.len(), 3);
+    assert_eq!(pages.iter().map(|p| p.position).collect::<Vec<_>>(), vec![0, 1, 2]);
+}
+
+#[test]
+fn adding_to_a_missing_document_keeps_the_session() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken = shoot(&engine, &dir, "a", None);
+    let code = failure_code(engine.add_captures_to_document("nope".into(), as_pages(std::slice::from_ref(&taken))));
+    assert_eq!(code, "scan.document.not_found");
+    assert_eq!(ids(&engine.pending_captures().unwrap()), vec![taken.file_id]);
 }

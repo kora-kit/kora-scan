@@ -1185,34 +1185,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No camera could be opened. You can import images instead.';
 
   @override
-  String get captureModeOneDocument => 'One document';
-
-  @override
-  String get captureModeDocumentPerCapture => 'Document per picture';
-
-  @override
-  String captureMadeDocument(int number) {
-    return 'Document $number';
-  }
-
-  @override
-  String captureMadeDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count documents',
-      one: '1 document',
-    );
-    return 'Done, $_temp0 saved';
-  }
-
-  @override
-  String get captureMoveToRecentlyDeleted => 'Move to Recently deleted';
-
-  @override
-  String get captureModeIdCard => 'ID card';
-
-  @override
   String get captureCardFront => 'Take the front';
 
   @override
@@ -1220,19 +1192,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureCardSkipBack => 'Skip the back';
-
-  @override
-  String get captureCardHint =>
-      'Place the card on a plain surface. The front and back go on one page at real size.';
-
-  @override
-  String get autoCapture => 'Automatic capture';
-
-  @override
-  String get autoCaptureOff => 'Off';
-
-  @override
-  String get autoCaptureWaiting => 'On, waiting for a steady page';
 
   @override
   String get outlineNone => 'No page in view';
@@ -1252,17 +1211,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String captureFinish(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pages',
-      one: '1 page',
-    );
-    return 'Finish with $_temp0';
-  }
-
-  @override
   String get captureFull =>
       'A scan can hold up to 200 pages. Finish this scan to keep going.';
 
@@ -1271,9 +1219,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureRemove => 'Remove from scan';
-
-  @override
-  String get captureKeepPage => 'Keep this page';
 
   @override
   String get captureLeaveTitle => 'Keep the pages you took?';
@@ -2078,15 +2023,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String pdfImportUnexpected(String code) {
     return 'Something went wrong ($code).';
   }
-
-  @override
-  String get captureStatusSearching => 'Looking for a page';
-
-  @override
-  String get captureStatusFound => 'Page found';
-
-  @override
-  String get captureStatusLocked => 'Edges locked';
 
   @override
   String capturePagesSoFar(int count) {
@@ -3047,16 +2983,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get captureAutoSnapOn => 'Auto-snap: on';
-
-  @override
-  String get captureAutoSnapOff => 'Auto-snap: off';
-
-  @override
   String get captureClose => 'Close the camera';
-
-  @override
-  String get captureFromPhotos => 'Import from photos';
 
   @override
   String get reviewEditPage => 'Edit page';
@@ -3918,4 +3845,300 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentPageRotated => 'Page rotated';
+
+  @override
+  String get captureAutoShort => 'Auto';
+
+  @override
+  String get captureAutoSwitch => 'Take pictures automatically';
+
+  @override
+  String get captureAutoSwitchHint =>
+      'A picture is taken when the page is held steady';
+
+  @override
+  String get captureSessionShort => 'Separate';
+
+  @override
+  String get captureSessionSwitch => 'Each picture its own document';
+
+  @override
+  String get captureSessionHeader => 'Start each scan as';
+
+  @override
+  String get captureSessionOne => 'All pages in one document';
+
+  @override
+  String get captureSessionEach => 'Each picture its own document';
+
+  @override
+  String get captureGridSwitch => 'Framing grid';
+
+  @override
+  String get captureImportEdgesSwitch => 'Find edges of imported pictures';
+
+  @override
+  String get captureImportEdgesHint => 'Off keeps the whole picture';
+
+  @override
+  String get captureLookHeader => 'Look for new pages';
+
+  @override
+  String get captureSettingsTitle => 'Scan settings';
+
+  @override
+  String get captureSettingsOpen => 'Scan settings';
+
+  @override
+  String get captureLightLabel => 'Light';
+
+  @override
+  String get captureLightAuto => 'Light: automatic';
+
+  @override
+  String get captureLightOn => 'Light: on';
+
+  @override
+  String get captureLightOff => 'Light: off';
+
+  @override
+  String get captureLightRefused => 'The light is in use by another app';
+
+  @override
+  String get captureGuideLabel => 'What you are scanning';
+
+  @override
+  String get captureGuideDocument => 'Document';
+
+  @override
+  String get captureGuideIdCard => 'ID card';
+
+  @override
+  String get captureGuideBook => 'Book';
+
+  @override
+  String get captureGuideBusinessCard => 'Business card';
+
+  @override
+  String get captureHintPointAtPage => 'Point the camera at a page';
+
+  @override
+  String get captureHintMoveCloser => 'Move closer to the page';
+
+  @override
+  String get captureHintDark =>
+      'Too dark. Turn on the light or find more light';
+
+  @override
+  String get captureHintGlare => 'Glare on the page. Tilt the phone a little';
+
+  @override
+  String get captureHintTakeByHand =>
+      'No page edges found. Take the picture yourself';
+
+  @override
+  String get captureHoldStill => 'Hold still';
+
+  @override
+  String get captureNextPage => 'Next page';
+
+  @override
+  String get captureCardTurnOver => 'Turn the card over';
+
+  @override
+  String get captureNoteIntro =>
+      'Hold the phone over a page. Brick takes the picture when it is steady';
+
+  @override
+  String captureNoteGuideOn(String guide) {
+    return 'Scanning: $guide';
+  }
+
+  @override
+  String get captureNoteSessionLater => 'This applies from the next picture';
+
+  @override
+  String get captureNoteAutoLight => 'The light turned on because it is dark';
+
+  @override
+  String captureRetakeBanner(int number) {
+    return 'Retaking page $number';
+  }
+
+  @override
+  String get captureCancelRetake => 'Cancel retake';
+
+  @override
+  String get captureCameraView => 'Camera view';
+
+  @override
+  String get captureFocusOnPage => 'Focus on the page';
+
+  @override
+  String get captureHoldFocus => 'Hold focus and exposure';
+
+  @override
+  String get captureZoom => 'Zoom';
+
+  @override
+  String captureZoomValue(String value) {
+    return '$value×';
+  }
+
+  @override
+  String get captureImport => 'Import pictures or PDFs';
+
+  @override
+  String captureDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'Done, save $_temp0';
+  }
+
+  @override
+  String captureDoneDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Done, $_temp0 saved';
+  }
+
+  @override
+  String get captureDoneShort => 'Done';
+
+  @override
+  String get captureUndoRemove => 'Undo';
+
+  @override
+  String get captureRemoved => 'Removed from the scan';
+
+  @override
+  String get captureTrayTitle => 'This scan';
+
+  @override
+  String captureTrayPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'Show the $_temp0 of this scan';
+  }
+
+  @override
+  String captureTrayDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Show the $_temp0 of this scan';
+  }
+
+  @override
+  String get captureTrayPagesStat => 'Pages';
+
+  @override
+  String get captureTrayDocumentsStat => 'Documents';
+
+  @override
+  String get captureTrayEmpty => 'Nothing scanned yet';
+
+  @override
+  String get captureTrayEmptyMessage => 'Pages you take appear here';
+
+  @override
+  String captureTrayItem(int number) {
+    return 'Item $number';
+  }
+
+  @override
+  String get captureTrayMade => 'Saved';
+
+  @override
+  String get captureTrayFacing => 'Two pages';
+
+  @override
+  String get captureMoveEarlier => 'Move earlier';
+
+  @override
+  String get captureMoveLater => 'Move later';
+
+  @override
+  String get captureSaveFirstTitle => 'Save the pages first?';
+
+  @override
+  String captureSaveFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'The ID card guide makes its own document. Your $_temp0 will be saved as a document first.';
+  }
+
+  @override
+  String get captureSaveFirstConfirm => 'Save and continue';
+
+  @override
+  String get captureCardStepFront => 'Front';
+
+  @override
+  String get captureCardStepBack => 'Back';
+
+  @override
+  String get captureCardSteps => 'ID card sides';
+
+  @override
+  String get captureCardRetakeFront => 'Retake the front';
+
+  @override
+  String get captureCardFrontTitle => 'The card front is not saved yet';
+
+  @override
+  String get captureCardKeepFront => 'Keep it as a page';
+
+  @override
+  String get captureCardDiscardFront => 'Discard the front';
+
+  @override
+  String get captureBookShutter => 'Take two facing pages';
+
+  @override
+  String get captureBookRightFirst => 'Right page first';
+
+  @override
+  String get captureBusinessShutter => 'Take the business card';
+
+  @override
+  String get captureBusinessHint => 'Fit the card inside the frame';
+
+  @override
+  String get captureTryAgain => 'Try again';
+
+  @override
+  String get captureImportTitle => 'Import';
+
+  @override
+  String get captureImportIntoScan =>
+      'Pictures are added to this scan. PDFs become their own documents.';
+
+  @override
+  String get captureImportCancel => 'Cancel';
+
+  @override
+  String get captureImportPhotos => 'From photos';
+
+  @override
+  String get captureImportFiles => 'PDF files';
 }

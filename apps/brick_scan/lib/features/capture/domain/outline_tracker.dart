@@ -3,10 +3,15 @@ import 'package:brick_scan/features/documents/domain/page_corners.dart';
 enum OutlineStatus { none, found, steady }
 
 final class OutlineView {
-  const new({this.status = OutlineStatus.none, this.corners});
+  const new({
+    this.status = OutlineStatus.none,
+    this.corners,
+    this.steadiness = 0,
+  });
 
   final OutlineStatus status;
   final PageCorners? corners;
+  final double steadiness;
 }
 
 final class OutlineTracker {
@@ -48,8 +53,13 @@ final class OutlineTracker {
       _ when _still >= steadyAfter => OutlineView(
         status: OutlineStatus.steady,
         corners: found,
+        steadiness: 1,
       ),
-      _ => OutlineView(status: OutlineStatus.found, corners: found),
+      _ => OutlineView(
+        status: OutlineStatus.found,
+        corners: found,
+        steadiness: _still / steadyAfter,
+      ),
     };
   }
 

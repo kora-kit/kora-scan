@@ -1,5 +1,6 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/capture/presentation/capture_settings_sheet.dart';
 import 'package:brick_scan/features/finder/presentation/finder_memory_item.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/lock/presentation/lock_settings.dart';
@@ -30,6 +31,15 @@ class SettingsSections extends ConsumerWidget {
         BrickListSection(
           header: l10n.librarySettingsSecurity,
           children: const [LockSettings()],
+        ),
+        BrickListSection(
+          children: [
+            BrickListItem(
+              icon: Icons.document_scanner_outlined,
+              title: l10n.captureSettingsTitle,
+              onTap: () => showCaptureSettings(context, torch: false),
+            ),
+          ],
         ),
         BrickListSection(
           header: l10n.librarySettingsText,

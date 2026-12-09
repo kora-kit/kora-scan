@@ -8,6 +8,7 @@ use flutter_rust_bridge::frb;
 use crate::api::document_info::ScanDocumentInfo;
 use crate::api::types::ScanFoundLine;
 use crate::api::types::ScanMovedDocument;
+use crate::api::types::ScanPreviewReading;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
     ScanPrintFile, ScanRedactionBox, ScanRestored,
@@ -30,6 +31,7 @@ use crate::commands::{
     SetLook, SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
+use crate::commands::{AddToDocument, ReorderCaptures};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -286,7 +288,7 @@ impl ScanEngine {
         width: u32,
         height: u32,
         row_stride: u32,
-    ) -> Result<Option<ScanCorners>, ScanFailure> {
+    ) -> Result<ScanPreviewReading, ScanFailure> {
         Ok(self
             .engine
             .dispatch(FindOutline {
@@ -295,7 +297,7 @@ impl ScanEngine {
                 height,
                 row_stride,
             })?
-            .map(ScanCorners::from))
+            .into())
     }
 
     pub fn add_capture(
@@ -328,6 +330,26 @@ impl ScanEngine {
 
     pub fn discard_captures(&self, file_ids: Vec<String>) -> Result<(), ScanFailure> {
         self.outcome(DiscardCaptures { file_ids })
+    }
+
+    pub fn add_captures_to_document(
+        &self,
+        document_id: String,
+        pages: Vec<ScanNewPage>,
+    ) -> Result<ScanDocument, ScanFailure> {
+        let pages = pages
+            .into_iter()
+            .map(NewPage::try_from)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(self.outcome(AddToDocument { document_id, pages })?.into())
+    }
+
+    pub fn reorder_captures(&self, file_ids: Vec<String>) -> Result<Vec<ScanPendingCapture>, ScanFailure> {
+        Ok(self
+            .outcome(ReorderCaptures { file_ids })?
+            .into_iter()
+            .map(ScanPendingCapture::from)
+            .collect())
     }
 
     #[frb(sync)]

@@ -21,7 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-const Set<DocumentTool> pendingTools = {DocumentTool.addPages};
+const Set<DocumentTool> pendingTools = {};
 
 Future<void> runDocumentTool(
   BuildContext context,
@@ -72,7 +72,10 @@ Future<void> runDocumentTool(
     case DocumentTool.pageGrid:
       await context.push(AppRoutes.pagesPath(id));
     case DocumentTool.addPages:
-      return;
+      await context.push(
+        AppRoutes.captureLocation(document.folderId, documentId: id),
+      );
+      ref.invalidate(documentControllerProvider(id));
   }
 }
 

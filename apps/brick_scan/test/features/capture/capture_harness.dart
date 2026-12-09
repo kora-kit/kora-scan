@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
-import 'package:brick_scan/features/capture/data/preferences_capture_mode_store.dart';
+import 'package:brick_scan/features/capture/data/preferences_capture_settings_store.dart';
+import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
@@ -67,6 +68,32 @@ class FakeCamera implements PageCamera {
 
   @override
   Future<void> close() async => closed++;
+
+  TorchAnswer torchAnswer = TorchAnswer.done;
+  final torch = <bool>[];
+  final focused = <(Offset, bool)>[];
+  int freed = 0;
+  ZoomRange range = const ZoomRange(min: 1, max: 4);
+  final zooms = <double>[];
+
+  @override
+  Future<TorchAnswer> setTorch({required bool on}) async {
+    torch.add(on);
+    return torchAnswer;
+  }
+
+  @override
+  Future<void> focusAt(Offset point, {required bool hold}) async =>
+      focused.add((point, hold));
+
+  @override
+  Future<void> focusFreely() async => freed++;
+
+  @override
+  Future<ZoomRange> zoomRange() async => range;
+
+  @override
+  Future<void> setZoom(double level) async => zooms.add(level);
 }
 
 class FakeIntroStore implements CameraIntroStore {
@@ -84,8 +111,9 @@ class FakeIntroStore implements CameraIntroStore {
 class CaptureWorld {
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
-  final modes = MemoryCaptureModeStore();
-  final auto = MemoryAutoCaptureStore(on: false);
+  final settings = MemoryCaptureSettingsStore(
+    const CaptureSettings(autoCapture: false, introduced: true),
+  );
   MemoryCaptureRepository captures = MemoryCaptureRepository(
     clock: () => firstShot,
   );
@@ -95,8 +123,7 @@ class CaptureWorld {
   List<Override> get overrides => [
     pageCameraProvider.overrideWithValue(camera),
     cameraIntroStoreProvider.overrideWithValue(intro),
-    captureModeStoreProvider.overrideWithValue(modes),
-    autoCaptureStoreProvider.overrideWithValue(auto),
+    captureSettingsStoreProvider.overrideWithValue(settings),
     captureRepositoryProvider.overrideWithValue(captures),
     documentRepositoryProvider.overrideWithValue(documents),
     pageImageSourceProvider.overrideWithValue(source),
@@ -107,6 +134,7 @@ Future<void> pumpCapture(
   WidgetTester tester,
   CaptureWorld world, {
   bool stressed = false,
+  String? documentId,
 }) async {
   final router = GoRouter(
     initialLocation: AppRoutes.vault,
@@ -119,10 +147,19 @@ Future<void> pumpCapture(
         path: AppRoutes.capture,
         builder: (context, state) => CaptureScreen(
           folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
+          documentId:
+              state.uri.queryParameters[AppRoutes.captureDocumentParameter],
         ),
       ),
       GoRoute(
         path: AppRoutes.document,
+        builder: (context, state) => BrickScaffold(
+          title: state.pathParameters[AppRoutes.documentIdParameter],
+          body: const SizedBox(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.review,
         builder: (context, state) => BrickScaffold(
           title: state.pathParameters[AppRoutes.documentIdParameter],
           body: const SizedBox(),
@@ -152,7 +189,9 @@ Future<void> pumpCapture(
     ),
   );
   await tester.pumpAndSettle();
-  unawaited(router.push<void>(AppRoutes.captureLocation(null)));
+  unawaited(
+    router.push<void>(AppRoutes.captureLocation(null, documentId: documentId)),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -163,5 +202,22 @@ Future<void> shoot(WidgetTester tester, int times) async {
   }
 }
 
+Future<void> openTray(WidgetTester tester, String label) async {
+  await tester.tap(find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> trayAction(WidgetTester tester, int item, String action) async {
+  await tester.tap(find.bySemanticsLabel(l10n.captureTrayItem(item)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(action));
+  await tester.pumpAndSettle();
+}
+
+Future<void> closeSheet(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel(l10n.captureClose).last);
+  await tester.pumpAndSettle();
+}
+
 Finder control(String label) =>
-    find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}'));
+    find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}(\n|\$)'));

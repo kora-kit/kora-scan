@@ -1,9 +1,9 @@
 import 'package:brick_scan/app/engine_providers.dart';
 import 'package:brick_scan/features/capture/data/bridge_capture_repository.dart';
 import 'package:brick_scan/features/capture/data/plugin_page_camera.dart';
-import 'package:brick_scan/features/capture/data/preferences_capture_mode_store.dart';
-import 'package:brick_scan/features/capture/domain/capture_mode.dart';
+import 'package:brick_scan/features/capture/data/preferences_capture_settings_store.dart';
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
+import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -21,12 +21,8 @@ PageCamera pageCamera(Ref ref) {
 }
 
 @Riverpod(keepAlive: true)
-CaptureModeStore captureModeStore(Ref ref) =>
-    const PreferencesCaptureModeStore();
-
-@Riverpod(keepAlive: true)
-AutoCaptureStore autoCaptureStore(Ref ref) =>
-    const PreferencesAutoCaptureStore();
+CaptureSettingsStore captureSettingsStore(Ref ref) =>
+    const PreferencesCaptureSettingsStore();
 
 @Riverpod(keepAlive: true)
 CameraIntroStore cameraIntroStore(Ref ref) =>
