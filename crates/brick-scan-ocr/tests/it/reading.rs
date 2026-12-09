@@ -54,3 +54,32 @@ fn a_page_without_text_is_read_as_empty_and_a_speck_is_refused() {
     let speck = RgbImage::from_pixel(20, 20, Rgb([250, 250, 250]));
     assert_eq!(recogniser.recognise(&speck).unwrap_err(), OcrError::PageSize);
 }
+
+#[test]
+fn every_other_offered_language_is_read_with_its_own_letters() {
+    let recogniser = BundledRecogniser::load().unwrap();
+    let samples = [
+        ("de", "Größe über Straße Äpfel"),
+        ("es", "Año señor está aquí"),
+        ("it", "Città perché più così"),
+        ("pt", "Não coração às avó"),
+        ("nl", "Één geïnd reünie"),
+        ("sv", "Smörgås på Åland"),
+        ("da", "Rødgrød på fløde Ærø"),
+        ("nb", "Blåbær på Røros"),
+        ("fi", "Hyvää päivää Äiti"),
+        ("pl", "Zażółć gęślą jaźń"),
+        ("tr", "Çığlık İstanbul şöyle"),
+        ("ro", "Înțelegere și țară"),
+        ("hu", "Árvíztűrő tükörfúrógép"),
+    ];
+    let mut offered: Vec<&str> = recogniser.languages().to_vec();
+    offered.retain(|code| !["en", "fr"].contains(code));
+    assert_eq!(offered, samples.map(|(code, _)| code));
+    for (code, text) in samples {
+        let image = page(1240, 600, &[(text, 56, 100, 200)]);
+        let lines = recogniser.recognise(&image).unwrap();
+        let read: Vec<&str> = lines.iter().map(|line| line.text.as_str()).collect();
+        assert_eq!(read, [text], "{code}");
+    }
+}

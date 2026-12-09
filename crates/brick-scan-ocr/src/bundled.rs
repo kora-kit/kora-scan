@@ -15,7 +15,9 @@ const FINDER: &[u8] = include_bytes!("../assets/models/PP-OCRv5_mobile_det/infer
 const READER: &[u8] = include_bytes!("../assets/models/latin_PP-OCRv5_mobile_rec/inference.onnx");
 const READER_CONFIG: &str = include_str!("../assets/models/latin_PP-OCRv5_mobile_rec/inference.yml");
 const VERSION: &str = "pp-ocrv5-mobile-latin/1";
-const LANGUAGES: &[&str] = &["en", "fr"];
+const LANGUAGES: &[&str] = &[
+    "en", "fr", "de", "es", "it", "pt", "nl", "sv", "da", "nb", "fi", "pl", "tr", "ro", "hu",
+];
 const LONG_SIDE: u32 = 960;
 const GRID: u32 = 32;
 const MIN_PAGE_SIDE: u32 = 32;

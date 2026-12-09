@@ -9,7 +9,7 @@ import 'package:brick_scan/src/rust/api/engine.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
 const _pollEvery = Duration(milliseconds: 150);
-const _languages = ['en', 'fr'];
+const _languages = <String>[];
 
 class BridgeTextRepository implements TextRepository {
   const new(this._engine);
