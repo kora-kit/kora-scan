@@ -111,6 +111,16 @@ pub(super) struct PageEntry {
     pub(super) erase: Vec<EraseEntry>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) flatten: Option<FlattenEntry>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub(super) brightness: i8,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub(super) contrast: i8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) trim: Option<[f64; 4]>,
+}
+
+fn is_zero(value: &i8) -> bool {
+    *value == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -416,6 +426,9 @@ fn page_entry(page: &Page, file: String) -> PageEntry {
         markings: Vec::new(),
         erase: Vec::new(),
         flatten: None,
+        brightness: page.finish.adjustments.brightness,
+        contrast: page.finish.adjustments.contrast,
+        trim: page.finish.trim.map(|trim| [trim.x, trim.y, trim.width, trim.height]),
     }
 }
 

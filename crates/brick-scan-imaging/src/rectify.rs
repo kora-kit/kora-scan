@@ -14,18 +14,28 @@ pub fn rectify(image: &RgbImage, corners: &Quad) -> Result<RgbImage, ImagingErro
     corners
         .validate(image.width(), image.height())
         .map_err(ImagingError::InvalidCorners)?;
-    let aspect = page_aspect(corners, image.width(), image.height());
-    let area = corners.area();
-    let width = (area * aspect).sqrt().floor().max(1.0);
-    let height = (area / aspect).sqrt().floor().max(1.0);
+    let (out_w, out_h) = rectified_size(corners, image.width(), image.height());
+    let (width, height) = (f64::from(out_w), f64::from(out_h));
     let map = UnitSquareToQuad::new(corners);
-    let (out_w, out_h) = (width as u32, height as u32);
     Ok(RgbImage::from_fn(out_w, out_h, |ox, oy| {
         let u = (f64::from(ox) + 0.5) / width;
         let v = (f64::from(oy) + 0.5) / height;
         let source = map.apply(u, v);
         Rgb(sample_bilinear(image, source.x - 0.5, source.y - 0.5))
     }))
+}
+
+pub fn rectified_size(corners: &Quad, width: u32, height: u32) -> (u32, u32) {
+    let aspect = page_aspect(corners, width, height);
+    let area = corners.area();
+    let side = |value: f64| {
+        if value.is_finite() {
+            value.floor().clamp(1.0, f64::from(u32::MAX)) as u32
+        } else {
+            1
+        }
+    };
+    (side((area * aspect).sqrt()), side((area / aspect).sqrt()))
 }
 
 fn page_aspect(corners: &Quad, width: u32, height: u32) -> f64 {

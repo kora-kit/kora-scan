@@ -11,9 +11,11 @@ import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/documents/domain/page_trim.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
+import 'package:brick_scan/src/rust/api/finish.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
 class BridgeDocumentRepository implements DocumentRepository {
@@ -310,6 +312,94 @@ class BridgeDocumentRepository implements DocumentRepository {
     };
   }
 
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setAdjustments(
+    String pageId, {
+    required int brightness,
+    required int contrast,
+  }) {
+    return _guard(() async {
+      return _page(
+        await (await _engine()).setPageAdjustments(
+          pageId: pageId,
+          brightness: brightness,
+          contrast: contrast,
+        ),
+      );
+    });
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> setDocumentAdjustments(
+    String documentId, {
+    required int brightness,
+    required int contrast,
+  }) {
+    return _guard(() async {
+      final pages = await (await _engine()).setDocumentAdjustments(
+        documentId: documentId,
+        brightness: brightness,
+        contrast: contrast,
+      );
+      return pages.map(_page).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setTrim(
+    String pageId,
+    PageTrim? trim,
+  ) {
+    return _guard(() async {
+      return _page(
+        await (await _engine()).setTrim(
+          pageId: pageId,
+          trim: trim == null ? null : _scanTrim(trim),
+        ),
+      );
+    });
+  }
+
+  @override
+  Future<Result<Uint8List, DocumentFailure>> renderUntrimmed(
+    String pageId,
+    int maxSide,
+  ) {
+    return _guard(
+      () async => await (await _engine()).renderPageUntrimmed(
+        pageId: pageId,
+        maxSide: maxSide,
+      ),
+    );
+  }
+
+  @override
+  TrimProblem? trimProblem({
+    required int width,
+    required int height,
+    required PageCorners? corners,
+    required PageTrim trim,
+  }) {
+    final problem = rust.ScanEngine.trimProblem(
+      width: width,
+      height: height,
+      corners: corners == null ? null : _scanCorners(corners),
+      trim: _scanTrim(trim),
+    );
+    return switch (problem) {
+      null => null,
+      'too_small' => TrimProblem.tooSmall,
+      _ => TrimProblem.outsidePage,
+    };
+  }
+
+  static rust.ScanTrim _scanTrim(PageTrim trim) => rust.ScanTrim(
+    x: trim.x,
+    y: trim.y,
+    width: trim.width,
+    height: trim.height,
+  );
+
   static PageCorners _corners(rust.ScanCorners c) => PageCorners(
     topLeft: Offset(c.topLeftX, c.topLeftY),
     topRight: Offset(c.topRightX, c.topRightY),
@@ -368,6 +458,17 @@ class BridgeDocumentRepository implements DocumentRepository {
     fromPdf: page.fromPdf,
     erased: page.erased,
     flattened: page.flattened,
+    brightness: page.brightness,
+    contrast: page.contrast,
+    trim: switch (page.trim) {
+      final trim? => PageTrim(
+        x: trim.x,
+        y: trim.y,
+        width: trim.width,
+        height: trim.height,
+      ),
+      null => null,
+    },
     pageSize: switch (page.pageSize) {
       final code? => _size(code),
       null => null,
@@ -431,6 +532,8 @@ class BridgeDocumentRepository implements DocumentRepository {
     'scan.page.last_page' => const DocumentLastPage(),
     'scan.page.invalid_corners' => const DocumentInvalidCorners(),
     'scan.page.imported_pdf' => const DocumentPdfPageFixed(),
+    'scan.page.trim_too_small' => const DocumentTrimTooSmall(),
+    'scan.page.invalid_trim' => const DocumentInvalidTrim(),
     'scan.image.file_too_large' ||
     'scan.image.too_many_pixels' => const DocumentImageTooLarge(),
     'scan.image.not_found' ||

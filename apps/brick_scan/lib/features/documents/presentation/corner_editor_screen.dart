@@ -50,9 +50,20 @@ class _CornerEditorScreenState extends ConsumerState<CornerEditorScreen> {
 
   Future<void> _confirm() async {
     setState(() => _saving = true);
-    final failure = await ref.read(_provider.notifier).confirm();
+    final controller = ref.read(_provider.notifier);
+    final dropsTrim = controller.dropsTrim();
+    final failure = await controller.confirm();
     if (!mounted) return;
-    if (failure == null) return _leave();
+    if (failure == null) {
+      if (dropsTrim) {
+        BrickToast.show(
+          context,
+          message: AppLocalizations.of(context).trimRemovedNotice,
+          icon: Icons.info_outline,
+        );
+      }
+      return _leave();
+    }
     setState(() {
       _failure = failure;
       _saving = false;

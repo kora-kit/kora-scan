@@ -1,5 +1,6 @@
+use crate::api::finish::ScanTrim;
 use brick_engine::EngineError;
-use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point, Quad, Retouch};
+use brick_scan_imaging::{EraseStroke, Finish, FoundCode, InkPoint, Look, PageSize, Point, Quad, Retouch};
 
 use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
@@ -177,6 +178,7 @@ impl TryFrom<ScanNewPage> for NewPage {
             page_size: None,
             card: None,
             retouch: Retouch::default(),
+            finish: Finish::default(),
         })
     }
 }
@@ -268,6 +270,9 @@ pub struct ScanPage {
     pub card: Option<ScanCard>,
     pub erased: bool,
     pub flattened: bool,
+    pub brightness: i8,
+    pub contrast: i8,
+    pub trim: Option<ScanTrim>,
 }
 
 #[derive(Debug, Clone)]
@@ -312,6 +317,9 @@ impl From<Page> for ScanPage {
             page_size: page.page_size.map(size_code),
             erased: page.erased,
             flattened: page.flattened,
+            brightness: page.finish.adjustments.brightness,
+            contrast: page.finish.adjustments.contrast,
+            trim: page.finish.trim.map(ScanTrim::from),
             card: page.card.map(|card| ScanCard {
                 paper: size_code(card.paper),
                 back: card.back.map(|back| ScanCardBack {

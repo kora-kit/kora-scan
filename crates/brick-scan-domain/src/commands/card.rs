@@ -4,7 +4,8 @@ use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_imaging::{
-    Look, PageSize, Quad, Retouch, RgbImage, compose_card_sheet, decode, detect_page, render_page, rotate_quarter_turns,
+    Finish, Look, PageSize, Quad, Retouch, RgbImage, compose_card_sheet, decode, detect_page, render_finished,
+    rotate_quarter_turns,
 };
 use uuid::Uuid;
 
@@ -224,6 +225,7 @@ pub(super) fn create_card_document(
         page_size: None,
         card: Some(card),
         retouch: Retouch::default(),
+        finish: Finish::default(),
     };
     let claimed: Vec<String> = files.into_iter().map(str::to_owned).collect();
     let created = context.store.command::<CreateCardDocument, _>(|store| {
@@ -336,14 +338,16 @@ pub(super) fn render_with(
     look: Look,
     quarter_turns: u8,
     retouch: &Retouch,
+    finish: &Finish,
 ) -> Outcome<RgbImage> {
-    render_page(
+    render_finished(
         original,
         page.corners.as_ref(),
         look,
         quarter_turns,
         page.page_size,
         retouch,
+        finish,
     )
     .map_err(|_| Refusal::InvalidCorners)
 }
@@ -354,33 +358,40 @@ pub(super) fn render_whole<C: Command>(
     original: &RgbImage,
     look: Look,
     quarter_turns: u8,
+    finish: Finish,
 ) -> Result<Outcome<RgbImage>, CommandError> {
     let Some(card) = &page.card else {
         let retouch = context
             .store
             .command::<C, _>(|store| stored_retouch(store.connection(), &page.id))?;
-        return Ok(render_with(page, original, look, quarter_turns, &retouch));
+        return Ok(render_with(page, original, look, quarter_turns, &retouch, &finish));
     };
-    let Ok(front) = render_page(
+    let sides = Finish {
+        adjustments: finish.adjustments,
+        trim: None,
+    };
+    let Ok(front) = render_finished(
         original,
         page.corners.as_ref(),
         look,
         0,
         Some(PageSize::IdCard),
         &Retouch::default(),
+        &sides,
     ) else {
         return Ok(Err(Refusal::InvalidCorners));
     };
     let back = match &card.back {
         None => None,
         Some(_) => match back_of::<C>(context, &page.id)? {
-            Ok((back, image)) => match render_page(
+            Ok((back, image)) => match render_finished(
                 &image,
                 back.corners.as_ref(),
                 look,
                 0,
                 Some(PageSize::IdCard),
                 &Retouch::default(),
+                &sides,
             ) {
                 Ok(side) => Some(side),
                 Err(_) => return Ok(Err(Refusal::InvalidCorners)),

@@ -1,5 +1,5 @@
 use brick_engine::sql::{Error as SqlError, Row};
-use brick_scan_imaging::{Look, PageSize, Point, Quad};
+use brick_scan_imaging::{Adjustments, Finish, Look, PageSize, Point, Quad, Trim};
 
 pub(super) fn look_name(look: Look) -> &'static str {
     match look {
@@ -39,6 +39,22 @@ pub(super) fn size_from_name(name: &str) -> Option<PageSize> {
         "id_3" => Some(PageSize::Passport),
         _ => None,
     }
+}
+
+pub(super) fn finish_at(row: &Row<'_>, first: usize) -> Result<Finish, SqlError> {
+    let brightness: i8 = row.get(first)?;
+    let contrast: i8 = row.get(first + 1)?;
+    let x: Option<f64> = row.get(first + 2)?;
+    let y: Option<f64> = row.get(first + 3)?;
+    let width: Option<f64> = row.get(first + 4)?;
+    let height: Option<f64> = row.get(first + 5)?;
+    Ok(Finish {
+        adjustments: Adjustments { brightness, contrast },
+        trim: match (x, y, width, height) {
+            (Some(x), Some(y), Some(width), Some(height)) => Some(Trim { x, y, width, height }),
+            _ => None,
+        },
+    })
 }
 
 pub(super) fn corner_values(corners: Option<Quad>) -> [Option<f64>; 8] {

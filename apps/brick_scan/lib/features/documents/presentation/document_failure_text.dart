@@ -13,6 +13,8 @@ extension DocumentFailureText on AppLocalizations {
     DocumentLastPage() => documentFailureLastPage,
     DocumentInvalidCorners() => documentFailureInvalidCorners,
     DocumentPdfPageFixed() => documentFailurePdfPageFixed,
+    DocumentTrimTooSmall() => documentFailureTrimTooSmall,
+    DocumentInvalidTrim() => documentFailureInvalidTrim,
     DocumentUnexpected(:final code) => documentFailureUnexpected(code),
   };
 }

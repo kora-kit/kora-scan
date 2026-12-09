@@ -6,6 +6,7 @@ use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::document_info::ScanDocumentInfo;
+use crate::api::finish::{ScanTrim, adjustments_from, trim_problem_code};
 use crate::api::types::ScanFoundLine;
 use crate::api::types::ScanMovedDocument;
 use crate::api::types::ScanPreviewReading;
@@ -34,6 +35,7 @@ use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, Upda
 use crate::commands::{
     AddToDocument, FinaliseRemovedCaptures, ReadCaptureCodes, RemoveCapture, ReorderCaptures, RestoreCapture,
 };
+use crate::commands::{AdjustTarget, SetAdjustments, SetTrim};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -269,6 +271,7 @@ impl ScanEngine {
             page_id,
             max_side,
             markings: true,
+            trimmed: true,
         })
     }
 
@@ -277,7 +280,54 @@ impl ScanEngine {
             page_id,
             max_side,
             markings: false,
+            trimmed: true,
         })
+    }
+
+    pub fn render_page_untrimmed(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(RenderPage {
+            page_id,
+            max_side,
+            markings: false,
+            trimmed: false,
+        })
+    }
+
+    pub fn set_page_adjustments(
+        &self,
+        page_id: String,
+        brightness: i32,
+        contrast: i32,
+    ) -> Result<ScanPage, ScanFailure> {
+        let adjustments = adjustments_from(brightness, contrast)?;
+        let pages = self.outcome(SetAdjustments {
+            target: AdjustTarget::Page(page_id),
+            adjustments,
+        })?;
+        pages
+            .into_iter()
+            .next()
+            .map(ScanPage::from)
+            .ok_or_else(|| Refusal::PageNotFound.into())
+    }
+
+    pub fn set_document_adjustments(
+        &self,
+        document_id: String,
+        brightness: i32,
+        contrast: i32,
+    ) -> Result<Vec<ScanPage>, ScanFailure> {
+        let adjustments = adjustments_from(brightness, contrast)?;
+        let pages = self.outcome(SetAdjustments {
+            target: AdjustTarget::Document(document_id),
+            adjustments,
+        })?;
+        Ok(pages.into_iter().map(ScanPage::from).collect())
+    }
+
+    pub fn set_trim(&self, page_id: String, trim: Option<ScanTrim>) -> Result<ScanPage, ScanFailure> {
+        let trim = trim.map(brick_scan_imaging::Trim::from);
+        Ok(self.outcome(SetTrim { page_id, trim })?.into())
     }
 
     pub fn render_original(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
@@ -1016,6 +1066,16 @@ impl ScanEngine {
             .validate(width, height)
             .err()
             .map(|problem| corner_problem_code(problem).to_owned())
+    }
+
+    #[frb(sync)]
+    pub fn trim_problem(width: u32, height: u32, corners: Option<ScanCorners>, trim: ScanTrim) -> Option<String> {
+        let corners = corners.map(brick_scan_imaging::Quad::from);
+        let (width, height) = brick_scan_imaging::straightened_size(width, height, corners.as_ref());
+        brick_scan_imaging::Trim::from(trim)
+            .validate(width, height)
+            .err()
+            .map(|problem| trim_problem_code(problem).to_owned())
     }
 
     #[frb(sync)]

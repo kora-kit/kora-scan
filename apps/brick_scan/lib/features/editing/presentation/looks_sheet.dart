@@ -1,10 +1,14 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
+import 'package:brick_scan/features/editing/domain/adjust_preview.dart';
 import 'package:brick_scan/features/editing/domain/page_edit.dart';
 import 'package:brick_scan/features/editing/domain/page_rules.dart';
+import 'package:brick_scan/features/editing/presentation/adjust_sheet.dart';
+import 'package:brick_scan/features/editing/presentation/adjust_sliders.dart';
 import 'package:brick_scan/features/editing/presentation/edit_history.dart';
 import 'package:brick_scan/features/editing/presentation/every_page_run.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -40,6 +44,7 @@ class _LooksSheetState extends ConsumerState<LooksSheet> {
   bool _running = false;
   bool _stopping = false;
   int _done = 0;
+  Adjustment? _dragging;
 
   EditHistory get _history =>
       ref.read(editHistoryProvider(widget.documentId).notifier);
@@ -52,7 +57,13 @@ class _LooksSheetState extends ConsumerState<LooksSheet> {
     );
   }
 
-  Future<void> _everyPage(DocumentDetail detail, PageLook look) async {
+  Future<void> _everyPage(DocumentDetail detail, ScanPage chosen) async {
+    final look = chosen.look;
+    final value = pageAdjustment(chosen);
+    final scanned = [
+      for (final page in detail.pages)
+        if (scannedOnly(page) == null) page,
+    ];
     setState(() {
       _running = true;
       _stopping = false;
@@ -60,9 +71,15 @@ class _LooksSheetState extends ConsumerState<LooksSheet> {
     });
     await _history.applyEach(
       [
-        for (final page in detail.pages)
-          if (scannedOnly(page) == null && page.look != look)
+        for (final page in scanned)
+          if (page.look != look)
             LookEdit(before: {page.id: page.look}, after: {page.id: look}),
+        if (scanned.any((page) => pageAdjustment(page) != value))
+          AdjustEdit(
+            before: {for (final page in scanned) page.id: pageAdjustment(page)},
+            after: {for (final page in scanned) page.id: value},
+            documentId: widget.documentId,
+          ),
       ],
       onProgress: (done) => setState(() => _done = done),
       cancelled: () => _stopping,
@@ -83,8 +100,13 @@ class _LooksSheetState extends ConsumerState<LooksSheet> {
     if (detail == null || page == null) {
       return const BrickSkeletonRow(showIcon: false);
     }
+    final value = pageAdjustment(page);
     final others = detail.pages
-        .where((p) => scannedOnly(p) == null && p.look != page.look)
+        .where(
+          (p) =>
+              scannedOnly(p) == null &&
+              (p.look != page.look || pageAdjustment(p) != value),
+        )
         .length;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -98,13 +120,32 @@ class _LooksSheetState extends ConsumerState<LooksSheet> {
           value: page.look,
           onChanged: _running ? null : (look) => _choose(detail, look),
         ),
+        AdjustSliders(
+          value: _dragging ?? value,
+          onChanged: _running
+              ? null
+              : (next) => setState(() => _dragging = next),
+          onCommit: _running
+              ? null
+              : (next) async {
+                  await commitAdjustment(
+                    ref,
+                    documentId: widget.documentId,
+                    page: page,
+                    value: next,
+                  );
+                  if (mounted) setState(() => _dragging = null);
+                },
+        ),
         if (detail.pages.length > 1)
           EveryPageRun(
-            label: l10n.editingLookEveryPage,
+            label: value == unchangedAdjustment
+                ? l10n.editingLookEveryPage
+                : l10n.adjustLookEveryPage,
             total: others,
             done: _done,
             running: _running,
-            onStart: others == 0 ? null : () => _everyPage(detail, page.look),
+            onStart: others == 0 ? null : () => _everyPage(detail, page),
             onStop: () => setState(() => _stopping = true),
           ),
       ],

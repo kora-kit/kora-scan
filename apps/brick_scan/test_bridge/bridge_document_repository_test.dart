@@ -8,6 +8,7 @@ import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/documents/domain/page_trim.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
 import 'package:brick_scan/src/rust/frb_generated.dart';
@@ -27,6 +28,54 @@ T _ok<T>(Result<T, DocumentFailure> result) => switch (result) {
   Ok(:final value) => value,
   Err(:final failure) => throw StateError('$failure'),
 };
+
+int _crc(List<int> bytes) {
+  var crc = 0xFFFFFFFF;
+  for (final byte in bytes) {
+    crc ^= byte;
+    for (var bit = 0; bit < 8; bit++) {
+      crc = crc & 1 == 1 ? 0xEDB88320 ^ (crc >> 1) : crc >> 1;
+    }
+  }
+  return crc ^ 0xFFFFFFFF;
+}
+
+List<int> _chunk(String type, List<int> data) {
+  final body = [...type.codeUnits, ...data];
+  final length = ByteData(4)..setUint32(0, data.length);
+  final check = ByteData(4)..setUint32(0, _crc(body));
+  return [
+    ...length.buffer.asUint8List(),
+    ...body,
+    ...check.buffer.asUint8List(),
+  ];
+}
+
+Uint8List _greyPage(int width, int height) {
+  final header = ByteData(13)
+    ..setUint32(0, width)
+    ..setUint32(4, height)
+    ..setUint8(8, 8);
+  final rows = [
+    for (var y = 0; y < height; y++) ...[
+      0,
+      for (var x = 0; x < width; x++) 200,
+    ],
+  ];
+  return Uint8List.fromList([
+    0x89,
+    0x50,
+    0x4E,
+    0x47,
+    0x0D,
+    0x0A,
+    0x1A,
+    0x0A,
+    ..._chunk('IHDR', header.buffer.asUint8List()),
+    ..._chunk('IDAT', ZLibCodec().encode(rows)),
+    ..._chunk('IEND', const []),
+  ]);
+}
 
 void main() {
   late Directory directory;
@@ -143,5 +192,59 @@ void main() {
       ),
       CornerProblem.notConvex,
     );
+  });
+
+  test('brightness, contrast and trim go through the engine and come back '
+      'on the page, and refusals come back by name', () async {
+    final file = File('${directory.path}/grey.png')
+      ..writeAsBytesSync(_greyPage(200, 300));
+    final scan = _ok<ScanDocument>(
+      await repository.createFromImages(
+        folderId: null,
+        title: 'Lease',
+        imagePaths: [file.path, file.path],
+      ),
+    );
+    final pages = _ok<DocumentDetail>(await repository.getDocument(scan.id))
+        .pages;
+    final page = pages.first;
+    final lighter = _ok(
+      await repository.setAdjustments(page.id, brightness: 40, contrast: -20),
+    );
+    expect((lighter.brightness, lighter.contrast), (40, -20));
+    final every = _ok(
+      await repository.setDocumentAdjustments(
+        scan.id,
+        brightness: 10,
+        contrast: 30,
+      ),
+    );
+    expect(every.map((p) => (p.brightness, p.contrast)), [(10, 30), (10, 30)]);
+    const trim = PageTrim(x: 0.25, y: 0.25, width: 0.5, height: 0.5);
+    final whole = _ok(await repository.renderPage(page.id, 4096));
+    expect(_ok(await repository.setTrim(page.id, trim)).trim, trim);
+    final trimmed = _ok(await repository.renderPage(page.id, 4096));
+    expect(trimmed.length, lessThan(whole.length));
+    expect(
+      await repository.setTrim(
+        page.id,
+        const PageTrim(x: 0, y: 0, width: 0.05, height: 0.05),
+      ),
+      isA<Err<Object, DocumentFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<DocumentTrimTooSmall>(),
+      ),
+    );
+    expect(
+      repository.trimProblem(
+        width: 200,
+        height: 300,
+        corners: null,
+        trim: const PageTrim(x: 0.9, y: 0, width: 0.5, height: 0.5),
+      ),
+      TrimProblem.outsidePage,
+    );
+    expect(_ok(await repository.setTrim(page.id, null)).trim, isNull);
   });
 }

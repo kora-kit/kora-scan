@@ -10,6 +10,7 @@ import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/documents/domain/page_trim.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 
@@ -407,8 +408,144 @@ class MemoryDocumentRepository implements DocumentRepository {
         cornerProblem(pageWidth, pageHeight, corners) != null) {
       return const Err(DocumentInvalidCorners());
     }
-    return _changePage(pageId, (page) => page.copyWith(corners: corners));
+    return _changePage(pageId, (page) {
+      final trim = page.trim;
+      final keeps =
+          trim == null ||
+          trimProblem(
+                width: page.width,
+                height: page.height,
+                corners: corners,
+                trim: trim,
+              ) ==
+              null;
+      return page.copyWith(corners: corners, trim: keeps ? trim : null);
+    });
   }
+
+  static const minTrimPixels = 32.0;
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setAdjustments(
+    String pageId, {
+    required int brightness,
+    required int contrast,
+  }) async {
+    if (!_adjustable(brightness, contrast)) {
+      return const Err(DocumentUnexpected('scan.page.invalid_adjustment'));
+    }
+    final page = _find(pageId);
+    if (page == null) return const Err(DocumentPageNotFound());
+    if (page.fromPdf) return const Err(DocumentPdfPageFixed());
+    return _changePage(
+      pageId,
+      (page) => page.copyWith(brightness: brightness, contrast: contrast),
+    );
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> setDocumentAdjustments(
+    String documentId, {
+    required int brightness,
+    required int contrast,
+  }) async {
+    if (!_adjustable(brightness, contrast)) {
+      return const Err(DocumentUnexpected('scan.page.invalid_adjustment'));
+    }
+    final pages = _pages[documentId];
+    if (pages == null) return const Err(DocumentNotFound());
+    if (pages.every((page) => page.fromPdf)) {
+      return const Err(DocumentPdfPageFixed());
+    }
+    for (final (index, page) in pages.indexed) {
+      if (page.fromPdf) continue;
+      pages[index] = page.copyWith(brightness: brightness, contrast: contrast);
+    }
+    return Ok([...pages]);
+  }
+
+  @override
+  Future<Result<ScanPage, DocumentFailure>> setTrim(
+    String pageId,
+    PageTrim? trim,
+  ) async {
+    final page = _find(pageId);
+    if (page == null) return const Err(DocumentPageNotFound());
+    if (page.fromPdf) return const Err(DocumentPdfPageFixed());
+    if (page.card != null) {
+      return const Err(DocumentUnexpected('scan.page.card_sheet'));
+    }
+    final kept = trim == null || trim.isWhole ? null : trim;
+    if (kept != null) {
+      switch (trimProblem(
+        width: page.width,
+        height: page.height,
+        corners: page.corners,
+        trim: kept,
+      )) {
+        case TrimProblem.tooSmall:
+          return const Err(DocumentTrimTooSmall());
+        case TrimProblem.outsidePage:
+          return const Err(DocumentInvalidTrim());
+        case null:
+          break;
+      }
+    }
+    return _changePage(pageId, (page) => page.copyWith(trim: kept));
+  }
+
+  @override
+  Future<Result<Uint8List, DocumentFailure>> renderUntrimmed(
+    String pageId,
+    int maxSide,
+  ) => renderPage(pageId, maxSide);
+
+  @override
+  TrimProblem? trimProblem({
+    required int width,
+    required int height,
+    required PageCorners? corners,
+    required PageTrim trim,
+  }) {
+    final values = [trim.x, trim.y, trim.width, trim.height];
+    if (values.any((value) => !value.isFinite) ||
+        trim.x < 0 ||
+        trim.y < 0 ||
+        trim.width <= 0 ||
+        trim.height <= 0 ||
+        trim.right > 1 + 1e-6 ||
+        trim.bottom > 1 + 1e-6) {
+      return TrimProblem.outsidePage;
+    }
+    final (straightWidth, straightHeight) = switch (corners) {
+      null => (width.toDouble(), height.toDouble()),
+      final corners => (
+        ((corners.topRight - corners.topLeft).distance +
+                (corners.bottomRight - corners.bottomLeft).distance) /
+            2,
+        ((corners.bottomLeft - corners.topLeft).distance +
+                (corners.bottomRight - corners.topRight).distance) /
+            2,
+      ),
+    };
+    bool readable(double share, double side) =>
+        share >= minTrimShare && share * side >= minTrimPixels;
+    return readable(trim.width, straightWidth) &&
+            readable(trim.height, straightHeight)
+        ? null
+        : TrimProblem.tooSmall;
+  }
+
+  static bool _adjustable(int brightness, int contrast) =>
+      brightness >= -100 &&
+      brightness <= 100 &&
+      contrast >= -100 &&
+      contrast <= 100;
+
+  ScanPage? _find(String pageId) => _pages.values
+      .expand((pages) => pages)
+      .where((page) => page.id == pageId)
+      .firstOrNull;
 
   @override
   CornerProblem? cornerProblem(int width, int height, PageCorners corners) {

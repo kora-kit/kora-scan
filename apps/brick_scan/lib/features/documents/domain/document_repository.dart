@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/documents/domain/page_trim.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 
@@ -99,4 +100,33 @@ abstract interface class DocumentRepository {
   );
 
   CornerProblem? cornerProblem(int width, int height, PageCorners corners);
+
+  Future<Result<ScanPage, DocumentFailure>> setAdjustments(
+    String pageId, {
+    required int brightness,
+    required int contrast,
+  });
+
+  Future<Result<List<ScanPage>, DocumentFailure>> setDocumentAdjustments(
+    String documentId, {
+    required int brightness,
+    required int contrast,
+  });
+
+  Future<Result<ScanPage, DocumentFailure>> setTrim(
+    String pageId,
+    PageTrim? trim,
+  );
+
+  Future<Result<Uint8List, DocumentFailure>> renderUntrimmed(
+    String pageId,
+    int maxSide,
+  );
+
+  TrimProblem? trimProblem({
+    required int width,
+    required int height,
+    required PageCorners? corners,
+    required PageTrim trim,
+  });
 }

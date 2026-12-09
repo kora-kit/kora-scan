@@ -7,6 +7,8 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
+import 'package:brick_scan/features/editing/presentation/adjust_sheet.dart';
+import 'package:brick_scan/features/editing/presentation/crop_choice.dart';
 import 'package:brick_scan/features/editing/presentation/page_tools.dart';
 import 'package:brick_scan/features/editing/presentation/page_tools_menu.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
@@ -56,12 +58,6 @@ Future<PageLook?> openLooks(
   return look;
 }
 
-Future<void> openCorners(
-  BuildContext context, {
-  required String documentId,
-  required ScanPage page,
-}) => context.push(AppRoutes.cornersPath(documentId, page.id));
-
 Future<void> rotatePage(
   WidgetRef ref, {
   required String documentId,
@@ -107,7 +103,11 @@ Future<void> runPageTool(
             .setLook(page.id, before),
       );
     case PageTool.corners:
-      await openCorners(context, documentId: id, page: page);
+      await chooseCrop(context, ref, documentId: id, page: page);
+    case PageTool.brightness:
+      await AdjustSheet.show(context, documentId: id, pageId: page.id);
+    case PageTool.trim:
+      await context.push(AppRoutes.trimPath(id, page.id));
     case PageTool.rotateLeft || PageTool.rotateRight:
       final turns = tool == PageTool.rotateRight ? 1 : 3;
       await rotatePage(
@@ -141,7 +141,7 @@ Future<void> runPageTool(
       await context.push('${AppRoutes.signPath(id)}?page=${page.id}');
     case PageTool.codes:
       await showPageCodes(context, page.id);
-    case PageTool.brightness || PageTool.trim || PageTool.copyImage:
+    case PageTool.copyImage:
       return;
   }
 }

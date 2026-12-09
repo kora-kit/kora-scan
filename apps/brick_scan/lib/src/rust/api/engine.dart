@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'document_info.dart';
+import 'finish.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -332,6 +333,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required int maxSide,
   });
 
+  Future<Uint8List> renderPageUntrimmed({
+    required String pageId,
+    required int maxSide,
+  });
+
   Future<Uint8List> renderSignature({required String id});
 
   Future<List<ScanPendingCapture>> reorderCaptures({
@@ -391,6 +397,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});
 
+  Future<List<ScanPage>> setDocumentAdjustments({
+    required String documentId,
+    required int brightness,
+    required int contrast,
+  });
+
   Future<ScanPage> setErase({
     required String pageId,
     required List<ScanEraseStroke> strokes,
@@ -398,7 +410,15 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanPage> setLook({required String pageId, required String look});
 
+  Future<ScanPage> setPageAdjustments({
+    required String pageId,
+    required int brightness,
+    required int contrast,
+  });
+
   Future<ScanPage> setPageSize({required String pageId, String? size});
+
+  Future<ScanPage> setTrim({required String pageId, ScanTrim? trim});
 
   Future<List<ScanDocument>> splitDocument({
     required BigInt ticket,
@@ -421,6 +441,18 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<List<ScanPageTextState>> textStatus({required String documentId});
 
   ScanJobProgress? ticketProgress({required BigInt ticket});
+
+  static String? trimProblem({
+    required int width,
+    required int height,
+    ScanCorners? corners,
+    required ScanTrim trim,
+  }) => RustLib.instance.api.crateApiEngineScanEngineTrimProblem(
+    width: width,
+    height: height,
+    corners: corners,
+    trim: trim,
+  );
 
   Future<ScanMarking> updateMarking({
     required String id,

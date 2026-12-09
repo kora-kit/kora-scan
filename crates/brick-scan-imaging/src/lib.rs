@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod adjust;
 mod card;
 mod decode;
 mod detect;
@@ -21,7 +22,9 @@ mod rotate;
 mod size;
 mod stamp;
 mod text;
+mod trim;
 
+pub use adjust::{Adjustments, MAX_ADJUSTMENT, MIN_ADJUSTMENT, adjust};
 pub use card::{card_sheet_size, compose_card_sheet};
 pub use decode::{MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, decode};
 pub use detect::detect_page;
@@ -33,12 +36,13 @@ pub use frame::{FrameHints, MAX_FRAME_SIDE, assess_frame, find_outline};
 pub use geometry::{MIN_PAGE_AREA_FRACTION, Point, Quad};
 pub use image::{RgbImage, RgbaImage};
 pub use ink::{InkPoint, MAX_INK_POINTS, MAX_INK_SIDE, decode_ink, encode_ink, rasterize_ink};
-pub use look::{Look, render_look};
+pub use look::{Look, render_adjusted_look, render_look};
 pub use marks::{PageStroke, draw_strokes};
-pub use page::{Retouch, render_page, straighten};
+pub use page::{Finish, Retouch, render_finished, render_page, straighten};
 pub use qr::{FoundCode, MAX_CODE_CHARS, MAX_CODES, find_codes};
-pub use rectify::rectify;
+pub use rectify::{rectified_size, rectify};
 pub use rotate::rotate_quarter_turns;
 pub use size::{PageSize, fit_to_size};
 pub use stamp::{stamp, stamp_turned};
 pub use text::{MAX_TEXT_CHARS, STAMP_FONT, TEXT_INK_HEIGHT, render_text};
+pub use trim::{MIN_TRIM_FRACTION, MIN_TRIM_PIXELS, Trim, TrimProblem, straightened_size, trim_page};

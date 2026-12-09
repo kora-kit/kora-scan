@@ -193,6 +193,25 @@ class CornerEditorController extends _$CornerEditorController {
   void useWholeImage() =>
       _step((s) => PageCorners.wholeImage(s.page.width, s.page.height));
 
+  bool dropsTrim() {
+    final current = state.value;
+    if (current is! Ok<CornerEditorState, DocumentFailure>) return false;
+    final editor = current.value;
+    final trim = editor.page.trim;
+    if (back || trim == null || editor.corners == editor.page.corners) {
+      return false;
+    }
+    return ref
+            .read(documentRepositoryProvider)
+            .trimProblem(
+              width: editor.page.width,
+              height: editor.page.height,
+              corners: editor.corners,
+              trim: trim,
+            ) !=
+        null;
+  }
+
   Future<DocumentFailure?> confirm() {
     final current = state.value;
     if (current is! Ok<CornerEditorState, DocumentFailure>) {
@@ -200,6 +219,8 @@ class CornerEditorController extends _$CornerEditorController {
     }
     final editor = current.value;
     final edits = [
+      if (dropsTrim())
+        TrimEdit(pageId: pageId, before: editor.page.trim, after: null),
       if (editor.corners != editor.page.corners)
         CornersEdit(
           pageId: pageId,

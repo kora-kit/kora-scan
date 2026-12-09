@@ -59,6 +59,30 @@ final class PageEditRunner {
           Ok() => null,
           Err() => const DocumentUnexpected('scan.retouch.flatten'),
         };
+      case AdjustEdit(:final after, :final documentId?)
+          when after.values.toSet().length == 1:
+        final value = after.values.first;
+        return _failure(
+          await documents.setDocumentAdjustments(
+            documentId,
+            brightness: value.brightness,
+            contrast: value.contrast,
+          ),
+        );
+      case AdjustEdit(:final after):
+        for (final MapEntry(:key, :value) in after.entries) {
+          final failure = _failure(
+            await documents.setAdjustments(
+              key,
+              brightness: value.brightness,
+              contrast: value.contrast,
+            ),
+          );
+          if (failure != null) return failure;
+        }
+        return null;
+      case TrimEdit(:final pageId, :final after):
+        return _failure(await documents.setTrim(pageId, after));
       case CombinedEdit(:final edits):
         for (final part in edits) {
           final failure = await run(part);

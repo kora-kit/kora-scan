@@ -2,6 +2,7 @@ import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/documents/domain/page_trim.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'scan_page.freezed.dart';
@@ -21,5 +22,8 @@ abstract class ScanPage with _$ScanPage {
     @Default(false) bool flattened,
     PageSize? pageSize,
     PageCard? card,
+    @Default(0) int brightness,
+    @Default(0) int contrast,
+    PageTrim? trim,
   }) = _ScanPage;
 }

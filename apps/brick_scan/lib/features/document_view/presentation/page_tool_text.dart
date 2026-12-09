@@ -20,7 +20,8 @@ extension PageToolText on AppLocalizations {
   };
 
   String pageBlock(PageToolBlock block) => switch (block) {
-    PageToolBlock.notInThisVersion => documentBlockNotInVersion,
+    PageToolBlock.pdfPage => editingNotForPdfReason,
+    PageToolBlock.cardPage => editingNotForCardReason,
     PageToolBlock.noImageClipboard => documentBlockNoImageClipboard,
   };
 }

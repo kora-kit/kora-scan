@@ -197,7 +197,7 @@ pub(super) fn preview_flatten(
         erase,
     };
     Ok(
-        match render_with(&page, &original, page.look, page.quarter_turns, &retouch) {
+        match render_with(&page, &original, page.look, page.quarter_turns, &retouch, &page.finish) {
             Ok(shown) => Ok(preview::<PreviewFlatten>(&shown, command.max_side)?),
             Err(refusal) => Err(refusal),
         },

@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'finish.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -820,6 +821,9 @@ class ScanPage {
   final ScanCard? card;
   final bool erased;
   final bool flattened;
+  final int brightness;
+  final int contrast;
+  final ScanTrim? trim;
 
   const ScanPage({
     required this.id,
@@ -834,6 +838,9 @@ class ScanPage {
     this.card,
     required this.erased,
     required this.flattened,
+    required this.brightness,
+    required this.contrast,
+    this.trim,
   });
 
   @override
@@ -849,7 +856,10 @@ class ScanPage {
       pageSize.hashCode ^
       card.hashCode ^
       erased.hashCode ^
-      flattened.hashCode;
+      flattened.hashCode ^
+      brightness.hashCode ^
+      contrast.hashCode ^
+      trim.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -867,7 +877,10 @@ class ScanPage {
           pageSize == other.pageSize &&
           card == other.card &&
           erased == other.erased &&
-          flattened == other.flattened;
+          flattened == other.flattened &&
+          brightness == other.brightness &&
+          contrast == other.contrast &&
+          trim == other.trim;
 }
 
 class ScanPageRange {

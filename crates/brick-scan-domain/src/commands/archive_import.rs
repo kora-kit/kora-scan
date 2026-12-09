@@ -5,8 +5,8 @@ use std::io::{Read, Seek};
 use brick_engine::sql::{OptionalExtension, params};
 use brick_engine::{Command, CommandError, JobContext};
 use brick_scan_imaging::{
-    EraseStroke, FlatLine, MAX_IMAGE_BYTES, PageSize, Point, Quad, Retouch, Surface, decode, decode_ink,
-    estimate_surface, straighten,
+    Adjustments, EraseStroke, Finish, FlatLine, MAX_IMAGE_BYTES, PageSize, Point, Quad, Retouch, Surface, Trim, decode,
+    decode_ink, estimate_surface, straighten, straightened_size,
 };
 use brick_scan_pdf::{PickedPage, assemble, inspect};
 use uuid::Uuid;
@@ -408,6 +408,9 @@ fn import_pages(
                 .and_then(|original| straighten(&original, corners.as_ref()).ok())
                 .and_then(|straight| estimate_surface(&straight)),
         };
+        let Some(finish) = imported_finish(entry, (width, height), corners.as_ref()) else {
+            return Ok(Err(Refusal::ArchiveDamaged));
+        };
         let file_id = store_original(context, &bytes, copied)?;
         pages.push((
             NewPage {
@@ -418,12 +421,33 @@ fn import_pages(
                 page_size,
                 card,
                 retouch: Retouch { surface, erase },
+                finish,
             },
             (width, height),
         ));
         progress.done += 1;
     }
     Ok(Ok(pages))
+}
+
+fn imported_finish(entry: &PageEntry, (width, height): (u32, u32), corners: Option<&Quad>) -> Option<Finish> {
+    let adjustments = Adjustments::new(i32::from(entry.brightness), i32::from(entry.contrast))?;
+    let trim = match entry.trim {
+        None => None,
+        Some(_) if entry.card.is_some() || entry.source_page.is_some() => return None,
+        Some([x, y, width_share, height_share]) => {
+            let trim = Trim {
+                x,
+                y,
+                width: width_share,
+                height: height_share,
+            };
+            let (straight_width, straight_height) = straightened_size(width, height, corners);
+            trim.validate(straight_width, straight_height).ok()?;
+            Some(trim)
+        }
+    };
+    Some(Finish { adjustments, trim })
 }
 
 type PageImage = (Vec<u8>, (u32, u32), Option<Quad>);

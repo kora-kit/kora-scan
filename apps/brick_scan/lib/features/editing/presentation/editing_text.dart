@@ -10,6 +10,8 @@ extension EditingText on AppLocalizations {
     PageEditKind.corners => editingKindCorners,
     PageEditKind.order => editingKindOrder,
     PageEditKind.flatten => editingKindFlatten,
+    PageEditKind.adjust => editingKindAdjust,
+    PageEditKind.trim => editingKindTrim,
   };
 
   String editStep(EditStep step, PageEditKind kind) => switch (step) {

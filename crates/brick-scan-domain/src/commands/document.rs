@@ -2,16 +2,17 @@ use std::collections::HashSet;
 
 use brick_engine::sql::{Connection, OptionalExtension, Row, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Look, PageSize, Quad, Retouch};
+use brick_scan_imaging::{Finish, Look, PageSize, Quad, Retouch};
 use uuid::Uuid;
 
 use super::capture::{claim_pending, pending_size};
 use super::card::{Card, insert_card, with_cards};
 use super::context::ScanContext;
+use super::finish::store_finish;
 use super::now;
 use super::refusal::{Outcome, Refusal};
 use super::retouch::store_retouch;
-use super::rows::{corner_values, corners_at, look_from_name, look_name, size_from_name, size_name};
+use super::rows::{corner_values, corners_at, finish_at, look_from_name, look_name, size_from_name, size_name};
 
 pub const MAX_TITLE_CHARS: usize = 80;
 pub const MAX_PAGES: usize = 200;
@@ -47,6 +48,7 @@ pub struct Page {
     pub card: Option<Card>,
     pub erased: bool,
     pub flattened: bool,
+    pub finish: Finish,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -64,6 +66,7 @@ pub struct NewPage {
     pub page_size: Option<PageSize>,
     pub card: Option<Card>,
     pub retouch: Retouch,
+    pub finish: Finish,
 }
 
 pub struct CreateDocument {
@@ -162,12 +165,14 @@ pub(super) fn folder_exists(connection: &Connection, id: &str) -> Result<bool, S
 
 pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<Vec<Page>, StorageError> {
     let mut statement = connection.prepare(
-        "SELECT id, position, width, height, look, quarter_turns, \
-         top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
-         source_page_index, page_size, \
-         EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = scan_pages.id AND r.erase_strokes IS NOT NULL) \
-         , EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = scan_pages.id AND r.flatten = 1) \
-         FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
+        "SELECT p.id, p.position, p.width, p.height, p.look, p.quarter_turns, \
+         p.top_left_x, p.top_left_y, p.top_right_x, p.top_right_y, p.bottom_right_x, p.bottom_right_y, \
+         p.bottom_left_x, p.bottom_left_y, p.source_page_index, p.page_size, \
+         EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.erase_strokes IS NOT NULL) \
+         , EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.flatten = 1), \
+         p.brightness, p.contrast, t.x, t.y, t.width, t.height \
+         FROM scan_pages p LEFT JOIN scan_page_trims t ON t.page_id = p.id \
+         WHERE p.document_id = ?1 AND p.state = 'live' ORDER BY p.position;",
     )?;
     let pages = statement
         .query_map(params![document_id], |row| {
@@ -185,6 +190,7 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
                 card: None,
                 erased: row.get(16)?,
                 flattened: row.get(17)?,
+                finish: finish_at(row, 18)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
@@ -321,6 +327,7 @@ pub(super) fn insert_page(
         insert_card(connection, &id, card)?;
     }
     store_retouch(connection, &id, &page.retouch)?;
+    store_finish(connection, &id, &page.finish)?;
     Ok(id)
 }
 
