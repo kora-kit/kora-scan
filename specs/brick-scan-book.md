@@ -15,6 +15,7 @@ The book describes every screen of Brick Scan, every control and touch on it, it
 | `brick-scan-book-editing.md` | E1 to E11: corner editor, review studio, looks with brightness and contrast, page grid, eraser, pen and notes, flattening, facing-page split, page size, discard, trim | `brick-scan-page-editing.md`, `brick-scan-retouch.md` |
 | `brick-scan-book-document.md` | D1 to D9: document view, page viewer, rename, info, recognised text, find, recognition progress, business card, more menu | `brick-scan-text.md` |
 | `brick-scan-book-export.md` | X1 to X12: share and export, progress, password, merge, split, signatures, redaction, watermark, stamps, print, import refusals | `brick-scan-pdf-tools.md`, `brick-scan-text.md` RB8 |
+| `brick-scan-book-observed.md` | Additional rows for C3, C5, C10, E2, D1, L2, L6, X1 and new screen C13 (ID copy result), from operating a commercial scanner as a user on the owner's phone | `brick-scan-capture.md` CB8, the chapters above |
 
 Behaviour ids in the book carry a doubled letter (LBB, CBB, EBB, DBB, XBB) so they never clash with the feature specs' ids. Inventory rows are numbered per screen (for example C3.7) and workflows refer to them by number.
 
