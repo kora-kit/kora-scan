@@ -159,6 +159,7 @@ fn exporting_an_imported_pdf_copies_its_pages_with_the_users_edits() {
                 target_bytes: None,
                 password: None,
                 watermark: None,
+                text_layer: false,
             },
         )
         .unwrap();
@@ -285,6 +286,7 @@ fn signing_an_imported_pdf_bakes_only_the_signed_page() {
                 target_bytes: None,
                 password: None,
                 watermark: None,
+                text_layer: false,
             },
         )
         .unwrap();

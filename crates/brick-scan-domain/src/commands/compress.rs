@@ -4,10 +4,9 @@ use brick_scan_pdf::{Shrink, shrink_images};
 
 use super::context::ScanContext;
 use super::document::{Document, Page};
-use super::export::{FULL_SIZE, pdf_bytes_at, rendered};
+use super::export::{FULL_SIZE, Layout, pdf_bytes_at, rendered};
 use super::pdf_import::{refusal_for, source_pdf};
 use super::refusal::Outcome;
-use crate::pdf::Paper;
 
 pub const MIN_TARGET_BYTES: u64 = 50_000;
 
@@ -44,7 +43,7 @@ pub(super) fn sized_pdf<C: Command>(
     context: &ScanContext,
     document: &Document,
     pages: &[Page],
-    paper: Paper,
+    layout: Layout,
     target: u64,
     mut progress: impl FnMut(u64, u64) -> Result<(), CommandError>,
 ) -> Result<Outcome<Sized>, CommandError> {
@@ -62,7 +61,7 @@ pub(super) fn sized_pdf<C: Command>(
     for (attempt, shrink) in STEPS.iter().enumerate().skip(first) {
         let base = count.saturating_add(count.saturating_mul(u64::try_from(attempt - first).unwrap_or(0)));
         let total = base.saturating_add(count);
-        let bytes = match pdf_bytes_at::<C>(context, document, pages, paper, *shrink, |done| {
+        let bytes = match pdf_bytes_at::<C>(context, document, pages, layout, *shrink, |done| {
             progress(base.saturating_add(done), total)
         })? {
             Ok(bytes) => bytes,

@@ -109,6 +109,7 @@ fn a_card_page_shows_the_front_above_the_back_on_paper() {
                 target_bytes: None,
                 password: None,
                 watermark: None,
+                text_layer: false,
             },
         )
         .unwrap();

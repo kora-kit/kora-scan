@@ -4,7 +4,7 @@ use std::thread;
 use std::time::Duration;
 
 use brick_scan_domain::api::engine::ScanEngine;
-use brick_scan_domain::api::types::{ScanCorners, ScanNewPage, ScanTextLine};
+use brick_scan_domain::api::types::{ScanCorners, ScanNewPage, ScanPdfOptions, ScanTextLine};
 use brick_scan_imaging::render_text;
 use image::{Rgb, RgbImage, imageops};
 
@@ -244,4 +244,48 @@ fn new_corners_discard_the_text_and_unknown_languages_are_refused() {
         failure_code(engine.recognise_text(engine.new_ticket(), "missing".into(), vec![])),
         "scan.document.not_found"
     );
+}
+
+#[test]
+fn an_exported_pdf_carries_the_recognised_words_on_their_pages_unless_declined() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 5).unwrap();
+    let (document, _) = recognised(
+        &engine,
+        dir.path(),
+        "Scan",
+        &[&["Élève reçu à Genève"], &["Second sheet total 148.50"]],
+    );
+    let unread = text_page(&engine, dir.path(), "unread", &["Never recognised"]);
+    let other = engine.create_document(None, "Unread".into(), vec![unread]).unwrap().id;
+    let export = |id: &str, name: &str, paper: &str, text_layer: bool| {
+        let out = dir.path().join(name);
+        let options = ScanPdfOptions {
+            paper: paper.into(),
+            target_bytes: None,
+            password: None,
+            watermark: Some("Copy".into()),
+            text_layer,
+        };
+        engine
+            .export_pdf(
+                engine.new_ticket(),
+                id.into(),
+                out.to_string_lossy().into_owned(),
+                options,
+            )
+            .unwrap();
+        lopdf::Document::load(&out).unwrap()
+    };
+    for paper in ["a4", "fit_image"] {
+        let pdf = export(&document, &format!("{paper}.pdf"), paper, true);
+        assert_eq!(pdf.get_pages().len(), 2);
+        assert!(pdf.extract_text(&[1]).unwrap().contains("Élève reçu à Genève"));
+        let second = pdf.extract_text(&[2]).unwrap();
+        assert!(second.contains("Second sheet total 148.50") && !second.contains("Genève"));
+    }
+    let bare = export(&document, "bare.pdf", "a4", false);
+    assert!(!bare.extract_text(&[1]).unwrap().contains("Genève"));
+    let unread = export(&other, "unread.pdf", "a4", true);
+    assert!(!unread.extract_text(&[1]).unwrap().contains("Never"));
 }

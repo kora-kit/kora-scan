@@ -650,12 +650,14 @@ class ScanPdfOptions {
   final BigInt? targetBytes;
   final String? password;
   final String? watermark;
+  final bool textLayer;
 
   const ScanPdfOptions({
     required this.paper,
     this.targetBytes,
     this.password,
     this.watermark,
+    required this.textLayer,
   });
 
   @override
@@ -663,7 +665,8 @@ class ScanPdfOptions {
       paper.hashCode ^
       targetBytes.hashCode ^
       password.hashCode ^
-      watermark.hashCode;
+      watermark.hashCode ^
+      textLayer.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -673,7 +676,8 @@ class ScanPdfOptions {
           paper == other.paper &&
           targetBytes == other.targetBytes &&
           password == other.password &&
-          watermark == other.watermark;
+          watermark == other.watermark &&
+          textLayer == other.textLayer;
 }
 
 class ScanPendingCapture {

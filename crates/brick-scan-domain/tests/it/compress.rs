@@ -52,6 +52,7 @@ fn export(
             target_bytes: target,
             password: None,
             watermark: None,
+            text_layer: false,
         },
     )
 }

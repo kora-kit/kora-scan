@@ -28,6 +28,7 @@ fn export(
             target_bytes: None,
             password: password.map(Into::into),
             watermark: watermark.map(Into::into),
+            text_layer: false,
         },
     )
 }

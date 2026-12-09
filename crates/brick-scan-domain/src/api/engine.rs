@@ -325,6 +325,7 @@ impl ScanEngine {
                 target_bytes: options.target_bytes,
                 password: options.password,
                 watermark: options.watermark,
+                text_layer: options.text_layer,
                 job: guard.context(),
             })
             .map(ScanExportedFile::from)

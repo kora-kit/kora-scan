@@ -386,7 +386,7 @@ pub(super) fn text_status(
     })
 }
 
-fn page_lines(
+pub(super) fn page_lines(
     connection: &Connection,
     page_id: &str,
     quarter_turns: u8,

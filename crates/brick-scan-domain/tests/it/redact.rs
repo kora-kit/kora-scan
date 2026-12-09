@@ -75,6 +75,7 @@ fn exported(engine: &ScanEngine, dir: &Path, document: &str, name: &str) -> Docu
         target_bytes: None,
         password: None,
         watermark: None,
+        text_layer: false,
     };
     engine
         .export_pdf(

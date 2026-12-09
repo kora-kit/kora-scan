@@ -3882,11 +3882,13 @@ impl SseDecode for crate::api::types::ScanPdfOptions {
         let mut var_targetBytes = <Option<u64>>::sse_decode(deserializer);
         let mut var_password = <Option<String>>::sse_decode(deserializer);
         let mut var_watermark = <Option<String>>::sse_decode(deserializer);
+        let mut var_textLayer = <bool>::sse_decode(deserializer);
         return crate::api::types::ScanPdfOptions {
             paper: var_paper,
             target_bytes: var_targetBytes,
             password: var_password,
             watermark: var_watermark,
+            text_layer: var_textLayer,
         };
     }
 }
@@ -4631,6 +4633,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanPdfOptions {
             self.target_bytes.into_into_dart().into_dart(),
             self.password.into_into_dart().into_dart(),
             self.watermark.into_into_dart().into_dart(),
+            self.text_layer.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5415,6 +5418,7 @@ impl SseEncode for crate::api::types::ScanPdfOptions {
         <Option<u64>>::sse_encode(self.target_bytes, serializer);
         <Option<String>>::sse_encode(self.password, serializer);
         <Option<String>>::sse_encode(self.watermark, serializer);
+        <bool>::sse_encode(self.text_layer, serializer);
     }
 }
 

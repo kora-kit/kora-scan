@@ -51,6 +51,7 @@ class BridgeExportRepository implements ExportRepository {
           targetBytes: targetBytes == null ? null : BigInt.from(targetBytes),
           password: password,
           watermark: watermark,
+          textLayer: true,
         ),
       );
       return (

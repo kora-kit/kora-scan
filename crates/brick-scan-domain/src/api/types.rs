@@ -359,6 +359,7 @@ pub struct ScanPdfOptions {
     pub target_bytes: Option<u64>,
     pub password: Option<String>,
     pub watermark: Option<String>,
+    pub text_layer: bool,
 }
 
 impl From<ExportedFile> for ScanExportedFile {

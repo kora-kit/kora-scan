@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use ab_glyph::{Font, FontRef};
@@ -10,33 +11,55 @@ const BASE_FONT: &[u8] = b"BRICKM+NotoSans-Regular";
 
 pub(crate) struct MarkFont {
     pub(crate) id: ObjectId,
-    pub(crate) shown: String,
+    glyphs: BTreeMap<char, (u16, f64)>,
+}
+
+pub(crate) struct Shown {
+    pub(crate) hex: String,
     pub(crate) run_em: f64,
 }
 
-pub(crate) fn embed(document: &mut Document, font_bytes: &[u8], text: &str) -> Result<MarkFont, PdfError> {
+impl MarkFont {
+    pub(crate) fn shown(&self, text: &str) -> Shown {
+        let mut hex = String::from("<");
+        let mut run_em = 0.0;
+        for character in text.chars() {
+            if let Some((code, width)) = self.glyphs.get(&character) {
+                let _ = write!(hex, "{code:04X}");
+                run_em += width;
+            }
+        }
+        hex.push('>');
+        Shown { hex, run_em }
+    }
+}
+
+pub(crate) fn embed(
+    document: &mut Document,
+    font_bytes: &[u8],
+    characters: impl Iterator<Item = char>,
+    every_character: bool,
+) -> Result<MarkFont, PdfError> {
     let font = FontRef::try_from_slice(font_bytes).map_err(|_| PdfError::UnsupportedText)?;
     let em = f64::from(font.units_per_em().ok_or(PdfError::UnsupportedText)?);
     let mut remapper = GlyphRemapper::new();
-    let mut shown = String::from("<");
-    let mut widths = vec![(0_u16, 0.0_f64, None::<char>)];
-    let mut run_em = 0.0;
-    for character in text.chars() {
+    let mut glyphs = BTreeMap::new();
+    for character in characters {
         let glyph = font.glyph_id(character);
         if glyph.0 == 0 || character.is_control() {
-            return Err(PdfError::UnsupportedText);
+            if every_character {
+                return Err(PdfError::UnsupportedText);
+            }
+            continue;
         }
-        let code = remapper.remap(glyph.0);
         let width = f64::from(font.h_advance_unscaled(glyph)) / em;
-        if !widths.iter().any(|(known, _, _)| *known == code) {
-            widths.push((code, width, Some(character)));
-        }
-        run_em += width;
-        write!(shown, "{code:04X}").map_err(|_| PdfError::Damaged)?;
+        glyphs.insert(character, (remapper.remap(glyph.0), width));
     }
-    shown.push('>');
     let subset = subsetter::subset(font_bytes, 0, &remapper).map_err(|_| PdfError::UnsupportedText)?;
-    widths.sort_by_key(|(code, _, _)| *code);
+    let mut by_code: BTreeMap<u16, (f64, char)> = BTreeMap::new();
+    for (character, (code, width)) in &glyphs {
+        by_code.entry(*code).or_insert((*width, *character));
+    }
     let (ascent, descent) = (
         f64::from(font.ascent_unscaled()) / em,
         f64::from(font.descent_unscaled()) / em,
@@ -84,9 +107,9 @@ pub(crate) fn embed(document: &mut Document, font_bytes: &[u8], text: &str) -> R
     descendant.set(
         "W",
         Object::Array(
-            widths
+            by_code
                 .iter()
-                .flat_map(|(code, width, _)| {
+                .flat_map(|(code, (width, _))| {
                     [
                         Object::Integer(i64::from(*code)),
                         Object::Array(vec![thousandths(*width)]),
@@ -98,7 +121,7 @@ pub(crate) fn embed(document: &mut Document, font_bytes: &[u8], text: &str) -> R
     descendant.set("CIDToGIDMap", name("Identity"));
     let descendant = document.add_object(descendant);
 
-    let unicode = document.add_object(Stream::new(Dictionary::new(), to_unicode(&widths)?));
+    let unicode = document.add_object(Stream::new(Dictionary::new(), to_unicode(&by_code)?));
     let mut top = Dictionary::new();
     top.set("Type", name("Font"));
     top.set("Subtype", name("Type0"));
@@ -108,8 +131,7 @@ pub(crate) fn embed(document: &mut Document, font_bytes: &[u8], text: &str) -> R
     top.set("ToUnicode", Object::Reference(unicode));
     Ok(MarkFont {
         id: document.add_object(top),
-        shown,
-        run_em,
+        glyphs,
     })
 }
 
@@ -121,10 +143,10 @@ fn thousandths(em: f64) -> Object {
     Object::Integer((em * 1000.0).round() as i64)
 }
 
-fn to_unicode(glyphs: &[(u16, f64, Option<char>)]) -> Result<Vec<u8>, PdfError> {
-    let mapped: Vec<(u16, char)> = glyphs
+fn to_unicode(by_code: &BTreeMap<u16, (f64, char)>) -> Result<Vec<u8>, PdfError> {
+    let mapped: Vec<(u16, char)> = by_code
         .iter()
-        .filter_map(|(code, _, character)| character.map(|c| (*code, c)))
+        .map(|(code, (_, character))| (*code, *character))
         .collect();
     let mut map = String::from(
         "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n\

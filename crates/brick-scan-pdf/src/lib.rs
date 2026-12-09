@@ -2,6 +2,7 @@
 
 mod assemble;
 mod error;
+mod layer;
 mod markfont;
 mod outline;
 mod protect;
@@ -12,6 +13,7 @@ mod watermark;
 
 pub use assemble::{PickedPage, assemble};
 pub use error::PdfError;
+pub use layer::{LayerLine, MAX_LAYER_LINES, text_layer};
 pub use outline::{PageSize, PdfOutline, inspect};
 pub use protect::{MAX_PASSWORD_BYTES, protect};
 pub use render::render_page;

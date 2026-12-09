@@ -2,7 +2,7 @@ use lopdf::{Dictionary, Document, Object, ObjectId, Stream};
 
 use crate::PdfError;
 use crate::assemble::flatten;
-use crate::markfont::{MarkFont, embed};
+use crate::markfont::{Shown, embed};
 
 pub const MAX_WATERMARK_CHARS: usize = 60;
 const FONT_KEY: &str = "BrickMarkFont";
@@ -17,7 +17,8 @@ pub fn watermark(bytes: &[u8], text: &str, font: &[u8]) -> Result<Vec<u8>, PdfEr
     if document.is_encrypted() {
         return Err(PdfError::Protected);
     }
-    let font = embed(&mut document, font, text)?;
+    let font = embed(&mut document, font, text.chars(), true)?;
+    let shown = font.shown(text);
     let state = document.add_object(state_dictionary());
     let open = document.add_object(Stream::new(Dictionary::new(), b"q\n".to_vec()));
     let pages: Vec<ObjectId> = document.get_pages().into_values().collect();
@@ -25,7 +26,7 @@ pub fn watermark(bytes: &[u8], text: &str, font: &[u8]) -> Result<Vec<u8>, PdfEr
         flatten(&mut document, page_id, 0)?;
         let media = media_box(&document, page_id)?;
         let resources = marked_resources(&document, page_id, font.id, state)?;
-        let mark = document.add_object(Stream::new(Dictionary::new(), mark_content(&font, media)));
+        let mark = document.add_object(Stream::new(Dictionary::new(), mark_content(&shown, media)));
         let page = document.get_dictionary_mut(page_id).map_err(|_| PdfError::Damaged)?;
         let mut contents = vec![Object::Reference(open)];
         match page.get(b"Contents") {
@@ -88,7 +89,7 @@ fn marked_resources(
     Ok(resources)
 }
 
-fn resolved_dictionary(document: &Document, object: Option<&Object>) -> Result<Dictionary, PdfError> {
+pub(crate) fn resolved_dictionary(document: &Document, object: Option<&Object>) -> Result<Dictionary, PdfError> {
     match object {
         None => Ok(Dictionary::new()),
         Some(object) => document
@@ -99,7 +100,7 @@ fn resolved_dictionary(document: &Document, object: Option<&Object>) -> Result<D
     }
 }
 
-fn mark_content(font: &MarkFont, [x0, y0, x1, y1]: [f64; 4]) -> Vec<u8> {
+fn mark_content(font: &Shown, [x0, y0, x1, y1]: [f64; 4]) -> Vec<u8> {
     let (width, height) = (x1 - x0, y1 - y0);
     let diagonal = width.hypot(height);
     let size = (0.7 * diagonal / font.run_em.max(0.1)).clamp(8.0, 0.2 * width.min(height));
@@ -111,7 +112,7 @@ fn mark_content(font: &MarkFont, [x0, y0, x1, y1]: [f64; 4]) -> Vec<u8> {
     format!(
         "Q\nq /{STATE_KEY} gs 0.45 0.45 0.45 rg BT /{FONT_KEY} {size:.2} Tf {cos:.5} {sin:.5} {neg:.5} {cos:.5} {x:.2} {y:.2} Tm {shown} Tj ET Q\n",
         neg = -sin,
-        shown = font.shown
+        shown = font.hex
     )
     .into_bytes()
 }

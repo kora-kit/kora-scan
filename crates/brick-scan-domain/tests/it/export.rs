@@ -32,6 +32,7 @@ fn export(engine: &ScanEngine, document: &str, paper: &str, destination: &Path) 
                 target_bytes: None,
                 password: None,
                 watermark: None,
+                text_layer: false,
             },
         )
         .map(|file| file.page_count)
@@ -148,6 +149,7 @@ fn a_cancelled_export_leaves_no_file() {
             target_bytes: None,
             password: None,
             watermark: None,
+            text_layer: false,
         },
     );
     assert_eq!(failure_code(result), "command.cancelled");

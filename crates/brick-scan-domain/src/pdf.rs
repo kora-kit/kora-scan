@@ -66,6 +66,7 @@ pub struct PdfBuilder {
     paper: Paper,
     next: i32,
     pages: Vec<Ref>,
+    placements: Vec<Placement>,
 }
 
 const CATALOG: Ref = Ref::new(1);
@@ -80,7 +81,12 @@ impl PdfBuilder {
             paper,
             next: 4,
             pages: Vec::new(),
+            placements: Vec::new(),
         }
+    }
+
+    pub fn placements(&self) -> &[Placement] {
+        &self.placements
     }
 
     fn allocate(&mut self) -> Ref {
@@ -119,6 +125,7 @@ impl PdfBuilder {
         content.restore_state();
         self.pdf.stream(content_id, &content.finish());
         self.pages.push(page_id);
+        self.placements.push(placement);
     }
 
     pub fn finish(mut self, title: &str, producer: &str) -> Vec<u8> {

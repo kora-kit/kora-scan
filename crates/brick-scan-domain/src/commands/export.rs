@@ -7,13 +7,18 @@ use brick_scan_imaging::{RgbImage, STAMP_FONT, encode_jpeg, encode_png, fit_with
 use super::card::render_whole;
 use super::compress::{MIN_TARGET_BYTES, sized_pdf};
 use super::context::ScanContext;
-use brick_scan_pdf::{MAX_PASSWORD_BYTES, PdfError, PickedPage, Shrink, assemble, protect, shrink_images, watermark};
+use brick_scan_pdf::{
+    LayerLine, MAX_PASSWORD_BYTES, PdfError, PickedPage, Shrink, assemble, protect, shrink_images, text_layer,
+    watermark,
+};
+
+use super::text::{RecognisedLine, page_lines};
 
 use super::document::{Document, Page, read_document, read_pages};
 use super::page::load_original;
 use super::pdf_import::{refusal_for, source_pdf};
 use super::refusal::{Outcome, Refusal};
-use crate::pdf::{Paper, PdfBuilder};
+use crate::pdf::{Paper, PdfBuilder, Placement};
 
 pub const EXPORT_MAX_SIDE: u32 = 3000;
 pub const EXPORT_QUALITY: u8 = 85;
@@ -26,6 +31,7 @@ pub struct ExportPdf {
     pub target_bytes: Option<u64>,
     pub password: Option<String>,
     pub watermark: Option<String>,
+    pub text_layer: bool,
     pub job: JobContext,
 }
 
@@ -70,13 +76,17 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         return Ok(Err(Refusal::DocumentNotFound));
     };
     let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
+    let layout = Layout {
+        paper,
+        text: command.text_layer,
+    };
     let made = match command.target_bytes {
         Some(target) if target < MIN_TARGET_BYTES => return Ok(Err(Refusal::TargetTooSmall)),
-        Some(target) => sized_pdf::<ExportPdf>(context, &document, &pages, paper, target, |done, total| {
+        Some(target) => sized_pdf::<ExportPdf>(context, &document, &pages, layout, target, |done, total| {
             command.job.advance::<ExportPdf>(done, Some(total))
         })?
         .map(|sized| (sized.bytes, !sized.reached)),
-        None => pdf_bytes::<ExportPdf>(context, &document, &pages, paper, |done| {
+        None => pdf_bytes_at::<ExportPdf>(context, &document, &pages, layout, FULL_SIZE, |done| {
             command.job.advance::<ExportPdf>(done, Some(total))
         })?
         .map(|bytes| (bytes, false)),
@@ -137,19 +147,32 @@ pub(super) fn pdf_bytes<C: Command>(
     paper: Paper,
     progress: impl FnMut(u64) -> Result<(), CommandError>,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
-    pdf_bytes_at::<C>(context, document, pages, paper, FULL_SIZE, progress)
+    pdf_bytes_at::<C>(
+        context,
+        document,
+        pages,
+        Layout { paper, text: false },
+        FULL_SIZE,
+        progress,
+    )
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Layout {
+    pub(super) paper: Paper,
+    pub(super) text: bool,
 }
 
 pub(super) fn pdf_bytes_at<C: Command>(
     context: &ScanContext,
     document: &Document,
     pages: &[Page],
-    paper: Paper,
+    layout: Layout,
     shrink: Shrink,
     mut progress: impl FnMut(u64) -> Result<(), CommandError>,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
     if pages.iter().all(|page| page.source_page.is_none()) {
-        return scanned_pdf::<C>(context, &document.title, pages, paper, shrink, progress);
+        return scanned_pdf::<C>(context, &document.title, pages, layout, shrink, progress);
     }
     let source = match source_pdf::<C>(context, &document.id)? {
         Ok(source) if shrink == FULL_SIZE => source,
@@ -167,7 +190,7 @@ pub(super) fn pdf_bytes_at<C: Command>(
     let scanned = if scanned_pages.is_empty() {
         Vec::new()
     } else {
-        match scanned_pdf::<C>(context, &document.title, &scanned_pages, paper, shrink, &mut progress)? {
+        match scanned_pdf::<C>(context, &document.title, &scanned_pages, layout, shrink, &mut progress)? {
             Ok(bytes) => bytes,
             Err(refusal) => return Ok(Err(refusal)),
         }
@@ -199,11 +222,11 @@ fn scanned_pdf<C: Command>(
     context: &ScanContext,
     title: &str,
     pages: &[Page],
-    paper: Paper,
+    layout: Layout,
     shrink: Shrink,
     mut progress: impl FnMut(u64) -> Result<(), CommandError>,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
-    let mut builder = PdfBuilder::new(paper);
+    let mut builder = PdfBuilder::new(layout.paper);
     for (done, page) in (0_u64..).zip(pages) {
         progress(done)?;
         let image = match rendered::<C>(context, page)? {
@@ -223,7 +246,36 @@ fn scanned_pdf<C: Command>(
             });
         builder.add_jpeg_page(&jpeg, image.width(), image.height(), physical);
     }
-    Ok(Ok(builder.finish(title, PRODUCER)))
+    let placements = builder.placements().to_vec();
+    let bytes = builder.finish(title, PRODUCER);
+    if !layout.text {
+        return Ok(Ok(bytes));
+    }
+    let lines = context.store.command::<C, _>(|store| {
+        let connection = store.connection();
+        let mut lines = Vec::with_capacity(pages.len());
+        for page in pages {
+            lines.push(page_lines(connection, &page.id, page.quarter_turns)?.unwrap_or_default());
+        }
+        Ok(lines)
+    })?;
+    let layers: Vec<Vec<LayerLine>> = lines
+        .into_iter()
+        .zip(&placements)
+        .map(|(lines, placed)| lines.into_iter().map(|line| laid(&line, placed)).collect())
+        .collect();
+    Ok(text_layer(&bytes, &layers, STAMP_FONT).map_err(|_| Refusal::ExportFailed))
+}
+
+fn laid(line: &RecognisedLine, placed: &Placement) -> LayerLine {
+    let (width, height) = (f64::from(placed.size.0), f64::from(placed.size.1));
+    LayerLine {
+        text: line.text.clone(),
+        x: f64::from(placed.origin.0) + line.x * width,
+        y: f64::from(placed.origin.1) + (1.0 - line.y - line.height) * height,
+        width: line.width * width,
+        height: line.height * height,
+    }
 }
 
 pub(super) fn writable_destination(destination: &str) -> Option<PathBuf> {
