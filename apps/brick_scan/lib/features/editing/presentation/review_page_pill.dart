@@ -1,6 +1,7 @@
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
+import 'package:brick_scan/features/editing/presentation/compare_button.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,15 +60,10 @@ class ReviewPagePill extends StatelessWidget {
           if (page.fromPdf)
             BrickBadge(label: l10n.editingPdfNote, icon: Icons.info_outline),
           if (comparable)
-            GestureDetector(
-              onLongPressStart: (_) => onPlain(true),
-              onLongPressEnd: (_) => onPlain(false),
-              child: BrickChip(
-                label: l10n.saveScanCompare,
-                icon: Icons.compare_rounded,
-                selected: plain,
-                onTap: () => onPlain(!plain),
-              ),
+            CompareButton(
+              label: l10n.saveScanCompare,
+              plain: plain,
+              onPlain: onPlain,
             ),
         ],
       ),
