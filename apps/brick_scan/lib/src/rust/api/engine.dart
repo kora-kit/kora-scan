@@ -182,6 +182,13 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<ScanCode>> readCodes({required String pageId});
 
+  Future<ScanDocument> redactDocument({
+    required BigInt ticket,
+    required String documentId,
+    required List<ScanRedactionBox> boxes,
+    required String title,
+  });
+
   Future<ScanDocument> renameDocument({
     required String id,
     required String title,

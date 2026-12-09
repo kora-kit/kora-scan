@@ -12,6 +12,7 @@ mod folder;
 mod import;
 mod page;
 mod pdf_import;
+mod redact;
 mod refusal;
 mod rework;
 mod rows;
@@ -43,6 +44,7 @@ pub use page::{
     SetCorners, SetLook, SetPageSize, SplitFacingPages,
 };
 pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
+pub use redact::{RedactDocument, RedactionBox};
 pub use refusal::{Outcome, Refusal};
 pub use signature::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
@@ -122,6 +124,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderSignature| signature::render_signature(&c, command))?;
     let c = context.clone();
     bus.register(move |command: PlaceSignatures| signature::place_signatures(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RedactDocument| redact::redact_document(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ListDeleted| trash::list_deleted(&c, &command))?;
     let c = context.clone();

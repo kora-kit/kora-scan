@@ -7,13 +7,14 @@ use flutter_rust_bridge::frb;
 
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
-    ScanRestored,
+    ScanRedactionBox, ScanRestored,
 };
 use crate::api::types::{
     ScanCardSide, ScanCode, ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder,
     ScanImportedImage, ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture,
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
+use crate::commands::RedactDocument;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -459,6 +460,24 @@ impl ScanEngine {
                 document_id,
                 placements: placements.into_iter().map(Into::into).collect(),
                 drawing,
+                title,
+                job,
+            })
+            .map(ScanDocument::from)
+        })
+    }
+
+    pub fn redact_document(
+        &self,
+        ticket: u64,
+        document_id: String,
+        boxes: Vec<ScanRedactionBox>,
+        title: String,
+    ) -> Result<ScanDocument, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(RedactDocument {
+                document_id,
+                boxes: boxes.into_iter().map(Into::into).collect(),
                 title,
                 job,
             })

@@ -123,6 +123,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPlacement> dco_decode_list_scan_placement(dynamic raw);
 
   @protected
+  List<ScanRedactionBox> dco_decode_list_scan_redaction_box(dynamic raw);
+
+  @protected
   List<ScanRefusedItem> dco_decode_list_scan_refused_item(dynamic raw);
 
   @protected
@@ -231,6 +234,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPlacement dco_decode_scan_placement(dynamic raw);
+
+  @protected
+  ScanRedactionBox dco_decode_scan_redaction_box(dynamic raw);
 
   @protected
   ScanRefusedItem dco_decode_scan_refused_item(dynamic raw);
@@ -378,6 +384,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScanRedactionBox> sse_decode_list_scan_redaction_box(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanRefusedItem> sse_decode_list_scan_refused_item(
     SseDeserializer deserializer,
   );
@@ -510,6 +521,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPlacement sse_decode_scan_placement(SseDeserializer deserializer);
+
+  @protected
+  ScanRedactionBox sse_decode_scan_redaction_box(SseDeserializer deserializer);
 
   @protected
   ScanRefusedItem sse_decode_scan_refused_item(SseDeserializer deserializer);
@@ -689,6 +703,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_redaction_box(
+    List<ScanRedactionBox> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_refused_item(
     List<ScanRefusedItem> self,
     SseSerializer serializer,
@@ -852,6 +872,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_placement(ScanPlacement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_redaction_box(
+    ScanRedactionBox self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_refused_item(

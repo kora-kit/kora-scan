@@ -11,6 +11,7 @@ mod export;
 mod pages;
 mod pdf_import;
 mod protect;
+mod redact;
 mod signatures;
 mod trash;
 mod upgrade;
