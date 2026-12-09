@@ -891,6 +891,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PNG'**
   String get exportFormatPng;
+
+  /// No description provided for @mergeMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge with other scans'**
+  String get mergeMenu;
+
+  /// No description provided for @splitMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Split into separate scans'**
+  String get splitMenu;
+
+  /// No description provided for @mergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge scans'**
+  String get mergeTitle;
+
+  /// No description provided for @mergeDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (merged)'**
+  String mergeDefaultTitle(String title);
+
+  /// No description provided for @mergeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get mergeAction;
+
+  /// No description provided for @mergeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Position {position} in the merged scan'**
+  String mergeOrder(int position);
+
+  /// No description provided for @mergeNothingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No other scans here'**
+  String get mergeNothingTitle;
+
+  /// No description provided for @mergeNothingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Merging works with scans in the same folder. Move a scan here first.'**
+  String get mergeNothingMessage;
+
+  /// No description provided for @splitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split scan'**
+  String get splitTitle;
+
+  /// No description provided for @splitRangesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages for each new scan'**
+  String get splitRangesLabel;
+
+  /// No description provided for @splitRangesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example 1-2, 3-{count}'**
+  String splitRangesHint(int count);
+
+  /// No description provided for @splitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get splitAction;
+
+  /// No description provided for @splitPartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} ({number})'**
+  String splitPartTitle(String title, int number);
+
+  /// No description provided for @combineWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying pages'**
+  String get combineWorking;
+
+  /// No description provided for @combineNeedsUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Merging and splitting come with the lifetime unlock.'**
+  String get combineNeedsUnlock;
+
+  /// No description provided for @combineCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was created.'**
+  String get combineCancelled;
+
+  /// No description provided for @combineDocumentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these scans no longer exists.'**
+  String get combineDocumentMissing;
+
+  /// No description provided for @combinePageUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A page could not be read, so nothing was created.'**
+  String get combinePageUnreadable;
+
+  /// No description provided for @combineTooManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'A scan can hold up to 200 pages.'**
+  String get combineTooManyPages;
+
+  /// No description provided for @combineInvalidRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use page numbers and ranges such as 1-3, 5 within this scan.'**
+  String get combineInvalidRange;
+
+  /// No description provided for @combineInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Titles must be between 1 and 80 characters.'**
+  String get combineInvalidTitle;
+
+  /// No description provided for @combineUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}). Nothing was created.'**
+  String combineUnexpected(String code);
+
+  /// No description provided for @unlockHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock every tool, once'**
+  String get unlockHeadline;
+
+  /// No description provided for @unlockBenefitCombine.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge scans and split them into parts'**
+  String get unlockBenefitCombine;
+
+  /// No description provided for @unlockBenefitOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'One purchase, no subscription, works offline'**
+  String get unlockBenefitOnce;
+
+  /// No description provided for @unlockBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlockBuy;
+
+  /// No description provided for @unlockRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchase'**
+  String get unlockRestore;
+
+  /// No description provided for @unlockCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase was cancelled.'**
+  String get unlockCancelled;
+
+  /// No description provided for @unlockStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store can’t be reached from this build. Try again later.'**
+  String get unlockStoreUnavailable;
+
+  /// No description provided for @unlockNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The unlock isn’t available in the store yet.'**
+  String get unlockNotFound;
+
+  /// No description provided for @unlockUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The store reported a problem. Try again later.'**
+  String get unlockUnknown;
 }
 
 class _AppLocalizationsDelegate

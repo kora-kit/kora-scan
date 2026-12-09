@@ -255,5 +255,74 @@
   "exportKindPdf": "PDF",
   "exportKindImages": "Images",
   "exportFormatJpeg": "JPEG",
-  "exportFormatPng": "PNG"
+  "exportFormatPng": "PNG",
+  "mergeMenu": "Merge with other scans",
+  "splitMenu": "Split into separate scans",
+  "mergeTitle": "Merge scans",
+  "mergeDefaultTitle": "{title} (merged)",
+  "@mergeDefaultTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeAction": "Merge",
+  "mergeOrder": "Position {position} in the merged scan",
+  "@mergeOrder": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeNothingTitle": "No other scans here",
+  "mergeNothingMessage": "Merging works with scans in the same folder. Move a scan here first.",
+  "splitTitle": "Split scan",
+  "splitRangesLabel": "Pages for each new scan",
+  "splitRangesHint": "For example 1-2, 3-{count}",
+  "@splitRangesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitAction": "Split",
+  "splitPartTitle": "{title} ({number})",
+  "@splitPartTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "combineWorking": "Copying pages",
+  "combineNeedsUnlock": "Merging and splitting come with the lifetime unlock.",
+  "combineCancelled": "Stopped. Nothing was created.",
+  "combineDocumentMissing": "One of these scans no longer exists.",
+  "combinePageUnreadable": "A page could not be read, so nothing was created.",
+  "combineTooManyPages": "A scan can hold up to 200 pages.",
+  "combineInvalidRange": "Use page numbers and ranges such as 1-3, 5 within this scan.",
+  "combineInvalidTitle": "Titles must be between 1 and 80 characters.",
+  "combineUnexpected": "Something went wrong ({code}). Nothing was created.",
+  "@combineUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockHeadline": "Unlock every tool, once",
+  "unlockBenefitCombine": "Merge scans and split them into parts",
+  "unlockBenefitOnce": "One purchase, no subscription, works offline",
+  "unlockBuy": "Unlock",
+  "unlockRestore": "Restore purchase",
+  "unlockCancelled": "The purchase was cancelled.",
+  "unlockStoreUnavailable": "The store can’t be reached from this build. Try again later.",
+  "unlockNotFound": "The unlock isn’t available in the store yet.",
+  "unlockUnknown": "The store reported a problem. Try again later."
 }

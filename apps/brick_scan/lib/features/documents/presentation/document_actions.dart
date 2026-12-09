@@ -1,3 +1,5 @@
+import 'package:brick_scan/features/combine/presentation/merge_sheet.dart';
+import 'package:brick_scan/features/combine/presentation/split_sheet.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
@@ -8,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _DocumentAction { export, rename, delete }
+enum _DocumentAction { export, merge, split, rename, delete }
 
 Future<void> showDocumentActions(
   BuildContext context,
@@ -26,6 +28,17 @@ Future<void> showDocumentActions(
         icon: Icons.ios_share,
       ),
       BrickSheetAction(
+        value: _DocumentAction.merge,
+        label: l10n.mergeMenu,
+        icon: Icons.merge_type,
+      ),
+      if (document.pageCount > 1)
+        BrickSheetAction(
+          value: _DocumentAction.split,
+          label: l10n.splitMenu,
+          icon: Icons.call_split,
+        ),
+      BrickSheetAction(
         value: _DocumentAction.rename,
         label: l10n.vaultRename,
         icon: Icons.drive_file_rename_outline,
@@ -42,6 +55,10 @@ Future<void> showDocumentActions(
   switch (action) {
     case _DocumentAction.export:
       await ExportSheet.show(context, document);
+    case _DocumentAction.merge:
+      await MergeSheet.show(context, document);
+    case _DocumentAction.split:
+      await SplitSheet.show(context, document);
     case _DocumentAction.rename:
       await DocumentTitleSheet.show(context, document);
     case _DocumentAction.delete:

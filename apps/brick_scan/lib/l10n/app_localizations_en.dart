@@ -481,4 +481,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportFormatPng => 'PNG';
+
+  @override
+  String get mergeMenu => 'Merge with other scans';
+
+  @override
+  String get splitMenu => 'Split into separate scans';
+
+  @override
+  String get mergeTitle => 'Merge scans';
+
+  @override
+  String mergeDefaultTitle(String title) {
+    return '$title (merged)';
+  }
+
+  @override
+  String get mergeAction => 'Merge';
+
+  @override
+  String mergeOrder(int position) {
+    return 'Position $position in the merged scan';
+  }
+
+  @override
+  String get mergeNothingTitle => 'No other scans here';
+
+  @override
+  String get mergeNothingMessage =>
+      'Merging works with scans in the same folder. Move a scan here first.';
+
+  @override
+  String get splitTitle => 'Split scan';
+
+  @override
+  String get splitRangesLabel => 'Pages for each new scan';
+
+  @override
+  String splitRangesHint(int count) {
+    return 'For example 1-2, 3-$count';
+  }
+
+  @override
+  String get splitAction => 'Split';
+
+  @override
+  String splitPartTitle(String title, int number) {
+    return '$title ($number)';
+  }
+
+  @override
+  String get combineWorking => 'Copying pages';
+
+  @override
+  String get combineNeedsUnlock =>
+      'Merging and splitting come with the lifetime unlock.';
+
+  @override
+  String get combineCancelled => 'Stopped. Nothing was created.';
+
+  @override
+  String get combineDocumentMissing => 'One of these scans no longer exists.';
+
+  @override
+  String get combinePageUnreadable =>
+      'A page could not be read, so nothing was created.';
+
+  @override
+  String get combineTooManyPages => 'A scan can hold up to 200 pages.';
+
+  @override
+  String get combineInvalidRange =>
+      'Use page numbers and ranges such as 1-3, 5 within this scan.';
+
+  @override
+  String get combineInvalidTitle =>
+      'Titles must be between 1 and 80 characters.';
+
+  @override
+  String combineUnexpected(String code) {
+    return 'Something went wrong ($code). Nothing was created.';
+  }
+
+  @override
+  String get unlockHeadline => 'Unlock every tool, once';
+
+  @override
+  String get unlockBenefitCombine => 'Merge scans and split them into parts';
+
+  @override
+  String get unlockBenefitOnce =>
+      'One purchase, no subscription, works offline';
+
+  @override
+  String get unlockBuy => 'Unlock';
+
+  @override
+  String get unlockRestore => 'Restore purchase';
+
+  @override
+  String get unlockCancelled => 'The purchase was cancelled.';
+
+  @override
+  String get unlockStoreUnavailable =>
+      'The store can’t be reached from this build. Try again later.';
+
+  @override
+  String get unlockNotFound => 'The unlock isn’t available in the store yet.';
+
+  @override
+  String get unlockUnknown => 'The store reported a problem. Try again later.';
 }

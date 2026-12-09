@@ -26,7 +26,7 @@ class BridgeDocumentRepository implements DocumentRepository {
       final documents = await (await _engine()).listDocuments(
         folderId: folderId,
       );
-      return documents.map(_document).toList(growable: false);
+      return documents.map(documentFromRust).toList(growable: false);
     });
   }
 
@@ -50,7 +50,7 @@ class BridgeDocumentRepository implements DocumentRepository {
           ),
         );
       }
-      return _document(
+      return documentFromRust(
         await engine.createDocument(
           folderId: folderId,
           title: title,
@@ -65,7 +65,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     return _guard(() async {
       final detail = await (await _engine()).getDocument(id: id);
       return DocumentDetail(
-        document: _document(detail.document),
+        document: documentFromRust(detail.document),
         pages: detail.pages.map(_page).toList(growable: false),
       );
     });
@@ -77,7 +77,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     String title,
   ) {
     return _guard(() async {
-      return _document(
+      return documentFromRust(
         await (await _engine()).renameDocument(id: id, title: title),
       );
     });
@@ -227,16 +227,17 @@ class BridgeDocumentRepository implements DocumentRepository {
     }
   }
 
-  static ScanDocument _document(rust.ScanDocument document) => ScanDocument(
-    id: document.id,
-    folderId: document.folderId,
-    title: document.title,
-    pageCount: document.pageCount,
-    changedAt: DateTime.fromMillisecondsSinceEpoch(
-      document.changedAt * Duration.millisecondsPerSecond,
-      isUtc: true,
-    ),
-  );
+  static ScanDocument documentFromRust(rust.ScanDocument document) =>
+      ScanDocument(
+        id: document.id,
+        folderId: document.folderId,
+        title: document.title,
+        pageCount: document.pageCount,
+        changedAt: DateTime.fromMillisecondsSinceEpoch(
+          document.changedAt * Duration.millisecondsPerSecond,
+          isUtc: true,
+        ),
+      );
 
   static ScanPage _page(rust.ScanPage page) => ScanPage(
     id: page.id,
