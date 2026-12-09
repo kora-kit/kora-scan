@@ -199,16 +199,43 @@ class BridgeCaptureRepository implements CaptureRepository {
     required String title,
     required List<CapturedPage> pages,
     PageLook look = PageLook.cleanColour,
+    Set<int> facing = const {},
+    bool rightFirst = false,
+    PageSize? size,
   }) {
     return _guard(() async {
-      final document = await (await _engine()).createDocument(
+      final engine = await _engine();
+      final document = await engine.createDocument(
         folderId: folderId,
         title: title,
         pages: _newPages(pages, look),
       );
+      if (facing.isEmpty && size == null) return document.id;
+      final made = (await engine.getDocument(id: document.id)).pages;
+      if (size != null) {
+        for (final page in made) {
+          await engine.setPageSize(pageId: page.id, size: _sizeCode(size));
+        }
+      }
+      for (final index in facing.toList()..sort((a, b) => b - a)) {
+        if (index < made.length) {
+          await engine.splitFacingPages(
+            pageId: made[index].id,
+            splitAt: 0.5,
+            rightFirst: rightFirst,
+          );
+        }
+      }
       return document.id;
     });
   }
+
+  static String _sizeCode(PageSize size) => switch (size) {
+    PageSize.a4 => 'a4',
+    PageSize.letter => 'letter',
+    PageSize.idCard => 'id_1',
+    PageSize.passport => 'id_3',
+  };
 
   @override
   Future<Result<String, CaptureFailure>> addToDocument({

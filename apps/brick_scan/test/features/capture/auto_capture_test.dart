@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:brick_scan/features/capture/data/preferences_capture_mode_store.dart';
+import 'package:brick_scan/features/capture/data/preferences_capture_settings_store.dart';
+import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,13 +46,18 @@ Future<void> _show(
   await tester.pumpAndSettle();
 }
 
+CaptureWorld _autoWorld() {
+  final world = CaptureWorld();
+  world.settings.settings = world.settings.settings.copyWith(autoCapture: true);
+  return world;
+}
+
 void main() {
   testWidgets('with automatic capture off a steady page is not taken', (
     tester,
   ) async {
     final world = CaptureWorld();
     await pumpCapture(tester, world);
-    expect(find.text(l10n.captureAutoSnapOff.toUpperCase()), findsOneWidget);
     await _show(tester, world, _page, 12);
     expect(world.camera.paths, isEmpty);
   });
@@ -61,10 +67,9 @@ void main() {
   ) async {
     final world = CaptureWorld();
     await pumpCapture(tester, world);
-    await tester.tap(find.bySemanticsLabel(l10n.autoCapture));
+    await tester.tap(find.bySemanticsLabel(l10n.captureAutoSwitch));
     await tester.pumpAndSettle();
-    expect(world.auto.on, isTrue);
-    expect(find.text(l10n.captureAutoSnapOn.toUpperCase()), findsOneWidget);
+    expect(world.settings.settings.autoCapture, isTrue);
     await _show(tester, world, _page, 12);
     expect(world.camera.paths, hasLength(1));
     await _show(tester, world, _nudged, 12);
@@ -77,30 +82,57 @@ void main() {
   testWidgets('the choice is remembered and turning it off stops it at once', (
     tester,
   ) async {
-    final world = CaptureWorld()..auto.on = true;
+    final world = _autoWorld();
     await pumpCapture(tester, world);
-    expect(find.text(l10n.captureAutoSnapOn.toUpperCase()), findsOneWidget);
     await _show(tester, world, _page, 6);
-    await tester.tap(find.bySemanticsLabel(l10n.autoCapture));
+    await tester.tap(find.bySemanticsLabel(l10n.captureAutoSwitch));
     await tester.pumpAndSettle();
-    expect(world.auto.on, isFalse);
+    expect(world.settings.settings.autoCapture, isFalse);
     await _show(tester, world, _page, 12);
     expect(world.camera.paths, isEmpty);
   });
 
   testWidgets('a hand capture still works while it is on', (tester) async {
-    final world = CaptureWorld()..auto.on = true;
+    final world = _autoWorld();
     await pumpCapture(tester, world);
     await tester.tap(control(l10n.captureShutter));
     await tester.pumpAndSettle();
     expect(world.camera.paths, hasLength(1));
   });
 
+  testWidgets('a dark scene turns the automatic light on and says so', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    world.captures.dark = true;
+    await _show(tester, world, null, 12);
+    expect(world.camera.torch.last, isTrue);
+    expect(find.bySemanticsLabel(l10n.captureNoteAutoLight), findsOneWidget);
+  });
+
+  testWidgets('the light button cycles and remembers auto, on and off', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await tester.tap(find.bySemanticsLabel(l10n.captureLightLabel));
+    await tester.pumpAndSettle();
+    expect(world.settings.settings.light, LightMode.on);
+    expect(world.camera.torch.last, isTrue);
+    await tester.tap(find.bySemanticsLabel(l10n.captureLightLabel));
+    await tester.pumpAndSettle();
+    expect(world.settings.settings.light, LightMode.off);
+    expect(world.camera.torch.last, isFalse);
+  });
+
   test('automatic capture starts on until the person turns it off', () async {
     SharedPreferences.setMockInitialValues({});
-    const store = PreferencesAutoCaptureStore();
-    expect(await store.read(), isTrue);
-    await store.write(on: false);
-    expect(await store.read(), isFalse);
+    const store = PreferencesCaptureSettingsStore();
+    final first = await store.read();
+    expect(first.autoCapture, isTrue);
+    expect(first.light, LightMode.auto);
+    await store.write(first.copyWith(autoCapture: false));
+    expect((await store.read()).autoCapture, isFalse);
   });
 }

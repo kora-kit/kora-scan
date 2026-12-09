@@ -10,7 +10,10 @@ void main() {
     final world = CaptureWorld();
     final container = ProviderContainer(overrides: world.overrides);
     addTearDown(container.dispose);
-    final provider = captureControllerProvider(null);
+    final provider = captureControllerProvider((
+      folderId: null,
+      documentId: null,
+    ));
     final subscription = container.listen(provider, (_, _) {});
     addTearDown(subscription.close);
     final controller = container.read(provider.notifier);
@@ -29,7 +32,10 @@ void main() {
       final world = CaptureWorld();
       final container = ProviderContainer(overrides: world.overrides);
       addTearDown(container.dispose);
-      final provider = captureControllerProvider(null);
+      final provider = captureControllerProvider((
+        folderId: null,
+        documentId: null,
+      ));
       final subscription = container.listen(provider, (_, _) {});
       addTearDown(subscription.close);
       final controller = container.read(provider.notifier);

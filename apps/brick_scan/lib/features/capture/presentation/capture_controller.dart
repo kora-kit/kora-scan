@@ -3,45 +3,66 @@ import 'dart:async';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
-import 'package:brick_scan/features/capture/domain/capture_mode.dart';
+import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
+import 'package:brick_scan/features/capture/domain/hint_tracker.dart';
 import 'package:brick_scan/features/capture/domain/outline_tracker.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
+import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
 import 'package:brick_scan/features/text/presentation/text_queue.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:brick_scan/features/capture/presentation/capture_state.dart';
 
+part 'capture_camera.dart';
 part 'capture_controller.g.dart';
+part 'capture_session.dart';
 part 'made_documents.dart';
 
-@riverpod
-class CaptureController extends _$CaptureController with _MadeDocuments {
-  @override
-  CaptureState build(String? folderId) {
-    ref.watch(pageCameraProvider);
-    return CaptureState(folderId: folderId);
-  }
+typedef CaptureTarget = ({String? folderId, String? documentId});
 
-  PageCamera get _camera => ref.read(pageCameraProvider);
+@riverpod
+class CaptureController extends _$CaptureController
+    with _CameraControls, _Store, _Session, _MadeDocuments {
+  @override
+  CaptureState build(CaptureTarget target) {
+    ref.watch(pageCameraProvider);
+    return CaptureState(
+      folderId: target.folderId,
+      documentId: target.documentId,
+    );
+  }
 
   bool _armed = true;
 
   Future<void> start() async {
-    state = state.copyWith(
-      autoCapture: await ref.read(autoCaptureStoreProvider).read(),
-    );
+    final settings = await ref.read(captureSettingsControllerProvider.future);
     final pending = await ref.read(captureRepositoryProvider).pending();
     if (pending case Ok(value: final pages) when pages.isNotEmpty) {
-      state = state.copyWith(pages: pages, folderId: pages.first.folderId);
-    } else {
       state = state.copyWith(
-        mode: await ref.read(captureModeStoreProvider).read(),
+        items: [for (final page in pages) TrayItem.pending(page)],
+        folderId: state.documentId == null
+            ? pages.first.folderId
+            : state.folderId,
+      );
+    }
+    state = state.copyWith(
+      note: !settings.introduced
+          ? CaptureNote.intro
+          : settings.guide == CaptureGuide.document
+          ? null
+          : CaptureNote.guideOn,
+    );
+    if (!settings.introduced) {
+      unawaited(
+        ref.read(captureSettingsControllerProvider.notifier).markIntroduced(),
       );
     }
     if (!await _camera.available()) {
@@ -61,49 +82,48 @@ class CaptureController extends _$CaptureController with _MadeDocuments {
     await _open();
   }
 
-  Future<void> _open() async {
-    final opening = await _camera.open();
-    state = state.copyWith(
-      phase: switch (opening) {
-        CameraOpening.ready => CapturePhase.live,
-        CameraOpening.denied => CapturePhase.denied,
-        CameraOpening.unavailable => CapturePhase.unavailable,
-      },
-    );
-  }
-
   Future<void> pause() async {
     if (state.phase != CapturePhase.live) return;
-    state = state.copyWith(phase: CapturePhase.paused);
+    state = state.copyWith(
+      phase: CapturePhase.paused,
+      lit: false,
+      zoom: state.zoomRange.min,
+      focus: null,
+      focusHeld: false,
+    );
     await _camera.close();
   }
 
   Future<void> resume() async {
-    if (state.phase == CapturePhase.paused) await _open();
+    if (state.phase == CapturePhase.paused ||
+        state.phase == CapturePhase.denied) {
+      await _open();
+    }
   }
 
-  Future<void> chooseMode(CaptureMode mode) async {
-    if (state.modeLocked || mode == state.mode) return;
-    state = state.copyWith(mode: mode);
-    await ref.read(captureModeStoreProvider).write(mode);
-  }
+  void cover() => state = state.copyWith(covered: state.covered + 1);
 
-  Future<void> setAutoCapture({required bool on}) async {
-    state = state.copyWith(autoCapture: on);
-    _armed = true;
-    await ref.read(autoCaptureStoreProvider).write(on: on);
-  }
+  void uncover() => state = state.copyWith(
+    covered: state.covered > 0 ? state.covered - 1 : 0,
+  );
+
+  void dismissNote() => state = state.copyWith(note: null);
 
   Future<void> outlineChanged(
-    OutlineStatus status,
+    OutlineView view,
+    CaptureHint? hint,
     TitleFor titleFor, {
     PageSize paper = PageSize.a4,
   }) async {
-    if (status == OutlineStatus.none) _armed = true;
-    if (status != OutlineStatus.steady || !_armed || !state.autoCapture) {
-      return;
-    }
-    if (state.storing || state.full || state.phase != CapturePhase.live) {
+    if (hint == CaptureHint.dark) await _darkScene();
+    if (view.status == OutlineStatus.none) _armed = true;
+    final settings = ref.read(captureSettingsControllerProvider.notifier);
+    if (view.status != OutlineStatus.steady ||
+        !_armed ||
+        !settings.current.autoCapture ||
+        hint == CaptureHint.moveCloser ||
+        state.busy ||
+        state.full) {
       return;
     }
     _armed = false;
@@ -117,7 +137,8 @@ class CaptureController extends _$CaptureController with _MadeDocuments {
     if (state.storing || state.full || state.phase != CapturePhase.live) {
       return;
     }
-    state = state.copyWith(storing: true, failure: null);
+    await commitRemoval();
+    state = state.copyWith(storing: true, failure: null, note: null);
     final shot = await _camera.takePicture();
     switch (shot) {
       case ShotFailed():
@@ -127,95 +148,48 @@ class CaptureController extends _$CaptureController with _MadeDocuments {
         );
       case ShotTaken(:final path):
         try {
-          await (state.perCapture
-              ? _storeAsDocument(path, titleFor)
-              : _store(path));
-          if (state.idCard && state.pages.length == 2) {
-            await finishCard(titleFor, paper: paper);
-          }
+          await _place(path, titleFor, paper);
         } finally {
           await _camera.forget(path);
         }
     }
   }
 
-  Future<void> _store(String path) async {
+  Future<void> _place(String path, TitleFor titleFor, PageSize paper) async {
+    final settings = ref.read(captureSettingsControllerProvider.notifier);
+    final current = settings.current;
+    final perCapture =
+        current.session == SessionMode.perCapture && !state.addingToDocument;
+    switch (current.guide) {
+      case CaptureGuide.idCard:
+        await _storeCardSide(path, titleFor, paper, perCapture: perCapture);
+      case CaptureGuide.businessCard:
+        await _storeBusinessCard(path, titleFor, perCapture: perCapture);
+      case CaptureGuide.document || CaptureGuide.book:
+        final facing = current.guide == CaptureGuide.book;
+        await (perCapture
+            ? _storeAsDocument(path, titleFor, facing: facing)
+            : _store(path, facing: facing));
+    }
+  }
+
+  Future<void> _store(String path, {required bool facing}) async {
     final retaking = state.retaking;
-    final replacing = retaking == null || retaking >= state.pages.length
+    final replaced = retaking == null
         ? null
-        : state.pages[retaking].fileId;
-    final stored = await ref
-        .read(captureRepositoryProvider)
-        .store(path, folderId: state.folderId, replacing: replacing);
-    switch (stored) {
-      case Err(:final failure):
-        state = state.copyWith(storing: false, failure: failure);
-      case Ok(value: final page):
-        final pages = [...state.pages];
-        if (retaking != null && replacing != null) {
-          pages[retaking] = page;
-        } else {
-          pages.add(page);
-        }
-        state = state.copyWith(pages: pages, storing: false, retaking: null);
+        : state.items.elementAtOrNull(retaking);
+    final replacing = replaced is PendingItem ? replaced.page.fileId : null;
+    final stored = await _keep(path, replacing: replacing);
+    if (stored case Ok(value: final page)) {
+      final items = [...state.items];
+      final item = TrayItem.pending(page, facing: facing);
+      if (retaking != null && replacing != null) {
+        items[retaking] = item;
+      } else {
+        items.add(item);
+      }
+      state = state.copyWith(items: items, storing: false, retaking: null);
+      ref.invalidate(pendingCaptureCountProvider);
     }
-  }
-
-  Future<void> finishCard(
-    TitleFor titleFor, {
-    PageSize paper = PageSize.a4,
-  }) async {
-    if (state.pages case [final front, ...final rest]) {
-      await _makeCard(front, rest.firstOrNull, titleFor, paper);
-    }
-  }
-
-  void retake(int index) => state = state.copyWith(retaking: index);
-
-  void cancelRetake() => state = state.copyWith(retaking: null);
-
-  Future<void> remove(int index) async {
-    final captures = ref.read(captureRepositoryProvider);
-    final result = state.perCapture
-        ? await captures.moveToRecentlyDeleted(state.documentIds[index])
-        : await captures.discard([state.pages[index].fileId]);
-    if (result case Err(:final failure)) {
-      state = state.copyWith(failure: failure);
-      return;
-    }
-    state = state.copyWith(
-      pages: [...state.pages]..removeAt(index),
-      documentIds: state.perCapture
-          ? ([...state.documentIds]..removeAt(index))
-          : state.documentIds,
-      retaking: null,
-    );
-    if (state.perCapture) ref.invalidate(folderDocumentsControllerProvider);
-  }
-
-  Future<Result<String, CaptureFailure>> finish(String title) async {
-    final result = await ref
-        .read(captureRepositoryProvider)
-        .finish(folderId: state.folderId, title: title, pages: state.pages);
-    switch (result) {
-      case Ok():
-        state = state.copyWith(pages: const [], retaking: null);
-        ref
-          ..invalidate(folderDocumentsControllerProvider)
-          ..invalidate(pendingCaptureCountProvider);
-        unawaited(ref.read(textQueueProvider.notifier).resumePending());
-      case Err(:final failure):
-        state = state.copyWith(failure: failure);
-    }
-    return result;
-  }
-
-  Future<void> discardAll() async {
-    final ids = [for (final page in state.pages) page.fileId];
-    if (ids.isNotEmpty) {
-      await ref.read(captureRepositoryProvider).discard(ids);
-    }
-    state = state.copyWith(pages: const [], retaking: null);
-    ref.invalidate(pendingCaptureCountProvider);
   }
 }

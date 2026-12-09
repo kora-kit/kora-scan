@@ -1,0 +1,145 @@
+part of 'capture_controller.dart';
+
+mixin _Store on _$CaptureController {
+  Future<Result<CapturedPage, CaptureFailure>> _keep(
+    String path, {
+    String? replacing,
+  }) async {
+    final stored = await ref
+        .read(captureRepositoryProvider)
+        .store(path, folderId: state.folderId, replacing: replacing);
+    if (stored case Err(:final failure)) {
+      state = state.copyWith(storing: false, failure: failure);
+    }
+    return stored;
+  }
+
+  void _refreshLibrary() {
+    ref
+      ..invalidate(folderDocumentsControllerProvider)
+      ..invalidate(pendingCaptureCountProvider);
+  }
+}
+
+mixin _Session on _Store {
+  Future<void> done(TitleFor titleFor, {required bool rightFirst}) async {
+    await commitRemoval();
+    final pending = state.pending;
+    if (pending.isEmpty) {
+      state = state.copyWith(leftWithDocuments: state.documentCount);
+      return;
+    }
+    final settings = ref.read(captureSettingsControllerProvider.notifier);
+    final captures = ref.read(captureRepositoryProvider);
+    final pages = [for (final item in pending) item.page];
+    final documentId = state.documentId;
+    final result = documentId != null
+        ? await captures.addToDocument(
+            documentId: documentId,
+            pages: pages,
+            look: settings.current.look,
+          )
+        : await captures.finish(
+            folderId: state.folderId,
+            title: titleFor(
+              state.startedAt ?? pages.first.capturedAt,
+              state.pendingPageCount,
+            ),
+            pages: pages,
+            look: settings.current.look,
+            facing: {
+              for (final (index, item) in pending.indexed)
+                if (item.facing) index,
+            },
+            rightFirst: rightFirst,
+          );
+    switch (result) {
+      case Err(:final failure):
+        state = state.copyWith(failure: failure);
+      case Ok(value: final id):
+        state = state.copyWith(
+          items: state.items.whereType<MadeItem>().toList(),
+          retaking: null,
+          opened: documentId == null ? id : null,
+          leftWithDocuments: documentId == null ? null : 0,
+        );
+        _refreshLibrary();
+        unawaited(ref.read(textQueueProvider.notifier).resumePending());
+    }
+  }
+
+  Future<void> discardAll() async {
+    await commitRemoval();
+    final ids = [
+      for (final item in state.pending) item.page.fileId,
+      ?state.cardFront?.fileId,
+    ];
+    if (ids.isNotEmpty) {
+      await ref.read(captureRepositoryProvider).discard(ids);
+    }
+    state = state.copyWith(
+      items: state.items.whereType<MadeItem>().toList(),
+      cardFront: null,
+      retaking: null,
+    );
+    ref.invalidate(pendingCaptureCountProvider);
+  }
+
+  void retake(int index) => state = state.copyWith(retaking: index);
+
+  void cancelRetake() => state = state.copyWith(retaking: null);
+
+  Future<void> remove(int index) async {
+    await commitRemoval();
+    final item = state.items.elementAtOrNull(index);
+    if (item == null) return;
+    state = state.copyWith(
+      items: [...state.items]..removeAt(index),
+      removed: (index: index, item: item),
+      retaking: null,
+    );
+  }
+
+  void undoRemove() {
+    final removed = state.removed;
+    if (removed == null) return;
+    final items = [...state.items]
+      ..insert(removed.index.clamp(0, state.items.length), removed.item);
+    state = state.copyWith(items: items, removed: null);
+  }
+
+  Future<void> commitRemoval() async {
+    final removed = state.removed;
+    if (removed == null) return;
+    state = state.copyWith(removed: null);
+    final captures = ref.read(captureRepositoryProvider);
+    final result = switch (removed.item) {
+      PendingItem(:final page) => await captures.discard([page.fileId]),
+      MadeItem(:final documentId) => await captures.moveToRecentlyDeleted(
+        documentId,
+      ),
+    };
+    if (result case Err(:final failure)) {
+      state = state.copyWith(failure: failure);
+    }
+    _refreshLibrary();
+  }
+
+  Future<void> move(int from, int to) async {
+    final items = [...state.items];
+    if (from < 0 || from >= items.length || to < 0 || to >= items.length) {
+      return;
+    }
+    items.insert(to, items.removeAt(from));
+    final previous = state.items;
+    state = state.copyWith(items: items);
+    final order = [
+      for (final item in items)
+        if (item case PendingItem(:final page)) page.fileId,
+    ];
+    final reordered = await ref.read(captureRepositoryProvider).reorder(order);
+    if (reordered case Err(:final failure)) {
+      state = state.copyWith(items: previous, failure: failure);
+    }
+  }
+}

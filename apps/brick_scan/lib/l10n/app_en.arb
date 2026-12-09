@@ -225,33 +225,9 @@
   "captureDeniedMessage": "Turn on camera access for Brick Scan in your device settings, or import images instead.",
   "captureUnavailableTitle": "The camera can’t be used right now",
   "captureUnavailableMessage": "No camera could be opened. You can import images instead.",
-  "captureModeOneDocument": "One document",
-  "captureModeDocumentPerCapture": "Document per picture",
-  "captureMadeDocument": "Document {number}",
-  "@captureMadeDocument": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "captureMadeDone": "Done, {count, plural, =1{1 document} other{{count} documents}} saved",
-  "@captureMadeDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "captureMoveToRecentlyDeleted": "Move to Recently deleted",
-  "captureModeIdCard": "ID card",
   "captureCardFront": "Take the front",
   "captureCardBack": "Take the back",
   "captureCardSkipBack": "Skip the back",
-  "captureCardHint": "Place the card on a plain surface. The front and back go on one page at real size.",
-  "autoCapture": "Automatic capture",
-  "autoCaptureOff": "Off",
-  "autoCaptureWaiting": "On, waiting for a steady page",
   "outlineNone": "No page in view",
   "outlineFound": "Page found",
   "outlineSteady": "Page steady",
@@ -264,18 +240,9 @@
       }
     }
   },
-  "captureFinish": "Finish with {count, plural, =1{1 page} other{{count} pages}}",
-  "@captureFinish": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "captureFull": "A scan can hold up to 200 pages. Finish this scan to keep going.",
   "captureRetake": "Retake",
   "captureRemove": "Remove from scan",
-  "captureKeepPage": "Keep this page",
   "captureLeaveTitle": "Keep the pages you took?",
   "captureKeepAsScan": "Keep as a scan",
   "captureDiscardPages": "Discard pages",
@@ -713,9 +680,6 @@
       }
     }
   },
-  "captureStatusSearching": "Looking for a page",
-  "captureStatusFound": "Page found",
-  "captureStatusLocked": "Edges locked",
   "capturePagesSoFar": "{count, plural, =1{1 page} other{{count} pages}}",
   "@capturePagesSoFar": {
     "placeholders": {
@@ -1271,10 +1235,7 @@
       }
     }
   },
-  "captureAutoSnapOn": "Auto-snap: on",
-  "captureAutoSnapOff": "Auto-snap: off",
   "captureClose": "Close the camera",
-  "captureFromPhotos": "Import from photos",
   "reviewEditPage": "Edit page",
   "reviewPageOf": "Page {number} of {count}",
   "reviewPixels": "{width} × {height} px",
@@ -1311,5 +1272,144 @@
         "type": "String"
       }
     }
-  }
+  },
+  "captureAutoShort": "Auto",
+  "captureAutoSwitch": "Take pictures automatically",
+  "captureAutoSwitchHint": "A picture is taken when the page is held steady",
+  "captureSessionShort": "Separate",
+  "captureSessionSwitch": "Each picture its own document",
+  "captureSessionHeader": "Start each scan as",
+  "captureSessionOne": "All pages in one document",
+  "captureSessionEach": "Each picture its own document",
+  "captureGridSwitch": "Framing grid",
+  "captureImportEdgesSwitch": "Find edges of imported pictures",
+  "captureImportEdgesHint": "Off keeps the whole picture",
+  "captureLookHeader": "Look for new pages",
+  "captureSettingsTitle": "Scan settings",
+  "captureSettingsOpen": "Scan settings",
+  "captureLightLabel": "Light",
+  "captureLightAuto": "Light: automatic",
+  "captureLightOn": "Light: on",
+  "captureLightOff": "Light: off",
+  "captureLightRefused": "The light is in use by another app",
+  "captureGuideLabel": "What you are scanning",
+  "captureGuideDocument": "Document",
+  "captureGuideIdCard": "ID card",
+  "captureGuideBook": "Book",
+  "captureGuideBusinessCard": "Business card",
+  "captureHintPointAtPage": "Point the camera at a page",
+  "captureHintMoveCloser": "Move closer to the page",
+  "captureHintDark": "Too dark. Turn on the light or find more light",
+  "captureHintGlare": "Glare on the page. Tilt the phone a little",
+  "captureHintTakeByHand": "No page edges found. Take the picture yourself",
+  "captureHoldStill": "Hold still",
+  "captureNextPage": "Next page",
+  "captureCardTurnOver": "Turn the card over",
+  "captureNoteIntro": "Hold the phone over a page. Brick takes the picture when it is steady",
+  "captureNoteGuideOn": "Scanning: {guide}",
+  "@captureNoteGuideOn": {
+    "placeholders": {
+      "guide": {
+        "type": "String"
+      }
+    }
+  },
+  "captureNoteSessionLater": "This applies from the next picture",
+  "captureNoteAutoLight": "The light turned on because it is dark",
+  "captureRetakeBanner": "Retaking page {number}",
+  "@captureRetakeBanner": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "captureCancelRetake": "Cancel retake",
+  "captureCameraView": "Camera view",
+  "captureFocusOnPage": "Focus on the page",
+  "captureHoldFocus": "Hold focus and exposure",
+  "captureZoom": "Zoom",
+  "captureZoomValue": "{value}×",
+  "@captureZoomValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "captureImport": "Import pictures or PDFs",
+  "captureDone": "Done, save {count, plural, =1{1 page} other{{count} pages}}",
+  "@captureDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureDoneDocuments": "Done, {count, plural, =1{1 document} other{{count} documents}} saved",
+  "@captureDoneDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureDoneShort": "Done",
+  "captureUndoRemove": "Undo",
+  "captureRemoved": "Removed from the scan",
+  "captureTrayTitle": "This scan",
+  "captureTrayPages": "Show the {count, plural, =1{1 page} other{{count} pages}} of this scan",
+  "@captureTrayPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureTrayDocuments": "Show the {count, plural, =1{1 document} other{{count} documents}} of this scan",
+  "@captureTrayDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureTrayPagesStat": "Pages",
+  "captureTrayDocumentsStat": "Documents",
+  "captureTrayEmpty": "Nothing scanned yet",
+  "captureTrayEmptyMessage": "Pages you take appear here",
+  "captureTrayItem": "Item {number}",
+  "@captureTrayItem": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "captureTrayMade": "Saved",
+  "captureTrayFacing": "Two pages",
+  "captureMoveEarlier": "Move earlier",
+  "captureMoveLater": "Move later",
+  "captureSaveFirstTitle": "Save the pages first?",
+  "captureSaveFirst": "The ID card guide makes its own document. Your {count, plural, =1{1 page} other{{count} pages}} will be saved as a document first.",
+  "@captureSaveFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureSaveFirstConfirm": "Save and continue",
+  "captureCardStepFront": "Front",
+  "captureCardStepBack": "Back",
+  "captureCardSteps": "ID card sides",
+  "captureCardRetakeFront": "Retake the front",
+  "captureCardFrontTitle": "The card front is not saved yet",
+  "captureCardKeepFront": "Keep it as a page",
+  "captureCardDiscardFront": "Discard the front",
+  "captureBookShutter": "Take two facing pages",
+  "captureBookRightFirst": "Right page first",
+  "captureBusinessShutter": "Take the business card",
+  "captureBusinessHint": "Fit the card inside the frame",
+  "captureTryAgain": "Try again"
 }

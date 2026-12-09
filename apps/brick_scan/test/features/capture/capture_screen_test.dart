@@ -4,6 +4,7 @@ import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,7 +61,7 @@ void main() {
       final world = CaptureWorld();
       await pumpCapture(tester, world);
       await shoot(tester, 3);
-      await tester.tap(control(l10n.captureFinish(3)));
+      await tester.tap(control(l10n.captureDone(3)));
       await tester.pumpAndSettle();
       final scan = world.captures.finished.single;
       expect(scan.fileIds, ['capture-0', 'capture-1', 'capture-2']);
@@ -82,14 +83,12 @@ void main() {
     final world = CaptureWorld();
     await pumpCapture(tester, world);
     await shoot(tester, 3);
-    await tester.tap(find.bySemanticsLabel(l10n.pageLabel(2)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.captureRetake));
-    await tester.pumpAndSettle();
+    await openTray(tester, l10n.captureTrayPages(3));
+    await trayAction(tester, 2, l10n.captureRetake);
     await tester.tap(control(l10n.captureRetakeShutter(2)));
     await tester.pumpAndSettle();
     expect(world.captures.held, {'capture-0', 'capture-3', 'capture-2'});
-    await tester.tap(control(l10n.captureFinish(3)));
+    await tester.tap(control(l10n.captureDone(3)));
     await tester.pumpAndSettle();
     expect(world.captures.finished.single.fileIds, [
       'capture-0',
@@ -98,16 +97,37 @@ void main() {
     ]);
   });
 
-  testWidgets('a page removed from the tray is discarded', (tester) async {
+  testWidgets('a removed page can be undone until the tray closes', (
+    tester,
+  ) async {
     final world = CaptureWorld();
     await pumpCapture(tester, world);
     await shoot(tester, 2);
-    await tester.tap(find.bySemanticsLabel(l10n.pageLabel(1)));
+    await openTray(tester, l10n.captureTrayPages(2));
+    await trayAction(tester, 1, l10n.captureRemove);
+    expect(world.captures.held, {'capture-0', 'capture-1'});
+    await tester.tap(find.text(l10n.captureUndoRemove));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.captureRemove));
+    await trayAction(tester, 2, l10n.captureRemove);
+    await closeSheet(tester);
+    expect(world.captures.held, {'capture-0'});
+    expect(control(l10n.captureDone(1)), findsOneWidget);
+  });
+
+  testWidgets('moving a page earlier changes the saved order', (tester) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 3);
+    await openTray(tester, l10n.captureTrayPages(3));
+    await trayAction(tester, 3, l10n.captureMoveEarlier);
+    await closeSheet(tester);
+    await tester.tap(control(l10n.captureDone(3)));
     await tester.pumpAndSettle();
-    expect(world.captures.held, {'capture-1'});
-    expect(control(l10n.captureFinish(1)), findsOneWidget);
+    expect(world.captures.finished.single.fileIds, [
+      'capture-0',
+      'capture-2',
+      'capture-1',
+    ]);
   });
 
   testWidgets('leaving and discarding leaves nothing stored', (tester) async {
@@ -132,8 +152,11 @@ void main() {
     await shoot(tester, 1);
     world.camera.failNext = true;
     await shoot(tester, 1);
-    expect(find.text(l10n.captureFailureCameraStopped), findsOneWidget);
-    expect(control(l10n.captureFinish(1)), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.captureFailureCameraStopped),
+      findsOneWidget,
+    );
+    expect(control(l10n.captureDone(1)), findsOneWidget);
   });
 
   testWidgets('an unreadable picture is not added and its file is forgotten', (
@@ -145,7 +168,10 @@ void main() {
       );
     await pumpCapture(tester, world);
     await shoot(tester, 1);
-    expect(find.text(l10n.captureFailureUnreadable), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.captureFailureUnreadable),
+      findsOneWidget,
+    );
     expect(world.captures.held, isEmpty);
     expect(world.camera.forgotten, ['/tmp/shot-0.jpg']);
   });
@@ -156,7 +182,7 @@ void main() {
     final world = CaptureWorld();
     await pumpCapture(tester, world, stressed: true);
     await shoot(tester, 2);
-    expect(control(l10n.captureFinish(2)), findsOneWidget);
+    expect(control(l10n.captureDone(2)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -169,9 +195,9 @@ void main() {
         await world.captures.store(path, folderId: 'receipts');
       }
       await pumpCapture(tester, world);
-      expect(control(l10n.captureFinish(2)), findsOneWidget);
+      expect(control(l10n.captureDone(2)), findsOneWidget);
       await shoot(tester, 1);
-      await tester.tap(control(l10n.captureFinish(3)));
+      await tester.tap(control(l10n.captureDone(3)));
       await tester.pumpAndSettle();
       final scan = world.captures.finished.single;
       expect(scan.folderId, 'receipts');
@@ -179,4 +205,31 @@ void main() {
       expect(world.captures.held, isEmpty);
     },
   );
+
+  testWidgets('new pages get the remembered look', (tester) async {
+    final world = CaptureWorld();
+    world.settings.settings = world.settings.settings.copyWith(
+      look: PageLook.greyscale,
+    );
+    await pumpCapture(tester, world);
+    await shoot(tester, 1);
+    await tester.tap(control(l10n.captureDone(1)));
+    await tester.pumpAndSettle();
+    expect(world.captures.looks, [PageLook.greyscale]);
+  });
+
+  testWidgets('pages taken for a document are added to it, then it closes', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world, documentId: 'letter');
+    expect(find.text(l10n.captureGuideIdCard), findsNothing);
+    await shoot(tester, 2);
+    await tester.tap(control(l10n.captureDone(2)));
+    await tester.pumpAndSettle();
+    expect(world.captures.added.single.documentId, 'letter');
+    expect(world.captures.added.single.fileIds, ['capture-0', 'capture-1']);
+    expect(world.captures.finished, isEmpty);
+    expect(find.byType(CaptureScreen), findsNothing);
+  });
 }

@@ -16,7 +16,7 @@ final class CaptureControllerProvider
     extends $NotifierProvider<CaptureController, CaptureState> {
   CaptureControllerProvider._({
     required CaptureControllerFamily super.from,
-    required String? super.argument,
+    required CaptureTarget super.argument,
   }) : super(
          retry: null,
          name: r'captureControllerProvider',
@@ -58,7 +58,7 @@ final class CaptureControllerProvider
   }
 }
 
-String _$captureControllerHash() => r'16002c8e8f383c8256112b3729c3586981cd9c4b';
+String _$captureControllerHash() => r'c362557f90892389c3b63a807f78d7e34b4a1aef';
 
 final class CaptureControllerFamily extends $Family
     with
@@ -67,7 +67,7 @@ final class CaptureControllerFamily extends $Family
           CaptureState,
           CaptureState,
           CaptureState,
-          String?
+          CaptureTarget
         > {
   CaptureControllerFamily._()
     : super(
@@ -78,18 +78,18 @@ final class CaptureControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  CaptureControllerProvider call(String? folderId) =>
-      CaptureControllerProvider._(argument: folderId, from: this);
+  CaptureControllerProvider call(CaptureTarget target) =>
+      CaptureControllerProvider._(argument: target, from: this);
 
   @override
   String toString() => r'captureControllerProvider';
 }
 
 abstract class _$CaptureController extends $Notifier<CaptureState> {
-  late final _$args = ref.$arg as String?;
-  String? get folderId => _$args;
+  late final _$args = ref.$arg as CaptureTarget;
+  CaptureTarget get target => _$args;
 
-  CaptureState build(String? folderId);
+  CaptureState build(CaptureTarget target);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {

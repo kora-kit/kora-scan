@@ -48,6 +48,9 @@ abstract interface class CaptureRepository {
     required String title,
     required List<CapturedPage> pages,
     PageLook look = PageLook.cleanColour,
+    Set<int> facing = const {},
+    bool rightFirst = false,
+    PageSize? size,
   });
 
   Future<Result<String, CaptureFailure>> addToDocument({

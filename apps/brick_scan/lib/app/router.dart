@@ -51,9 +51,14 @@ abstract final class AppRoutes {
         queryParameters: {folderNameParameter: name, folderIdParameter: ?id},
       ).toString();
 
-  static String captureLocation(String? folderId) => Uri(
+  static const captureDocumentParameter = 'document';
+
+  static String captureLocation(String? folderId, {String? documentId}) => Uri(
     path: capture,
-    queryParameters: {folderIdParameter: ?folderId},
+    queryParameters: {
+      folderIdParameter: ?folderId,
+      captureDocumentParameter: ?documentId,
+    },
   ).toString();
 
   static String searchLocation(String? folderId) => Uri(
@@ -139,6 +144,8 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.capture,
       builder: (context, state) => CaptureScreen(
         folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
+        documentId:
+            state.uri.queryParameters[AppRoutes.captureDocumentParameter],
       ),
     ),
     GoRoute(

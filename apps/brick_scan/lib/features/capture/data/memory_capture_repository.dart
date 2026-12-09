@@ -176,6 +176,7 @@ class MemoryCaptureRepository implements CaptureRepository {
   }
 
   final List<PageLook> looks = [];
+  final List<({Set<int> facing, bool rightFirst, PageSize? size})> shapes = [];
 
   @override
   Future<Result<String, CaptureFailure>> finish({
@@ -183,8 +184,12 @@ class MemoryCaptureRepository implements CaptureRepository {
     required String title,
     required List<CapturedPage> pages,
     PageLook look = PageLook.cleanColour,
+    Set<int> facing = const {},
+    bool rightFirst = false,
+    PageSize? size,
   }) async {
     looks.add(look);
+    shapes.add((facing: facing, rightFirst: rightFirst, size: size));
     final ids = [for (final page in pages) page.fileId];
     if (ids.isEmpty || !ids.every(held.contains)) {
       return const Err(CaptureNotFound());

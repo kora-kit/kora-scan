@@ -856,42 +856,6 @@ abstract class AppLocalizations {
   /// **'No camera could be opened. You can import images instead.'**
   String get captureUnavailableMessage;
 
-  /// No description provided for @captureModeOneDocument.
-  ///
-  /// In en, this message translates to:
-  /// **'One document'**
-  String get captureModeOneDocument;
-
-  /// No description provided for @captureModeDocumentPerCapture.
-  ///
-  /// In en, this message translates to:
-  /// **'Document per picture'**
-  String get captureModeDocumentPerCapture;
-
-  /// No description provided for @captureMadeDocument.
-  ///
-  /// In en, this message translates to:
-  /// **'Document {number}'**
-  String captureMadeDocument(int number);
-
-  /// No description provided for @captureMadeDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done, {count, plural, =1{1 document} other{{count} documents}} saved'**
-  String captureMadeDone(int count);
-
-  /// No description provided for @captureMoveToRecentlyDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Move to Recently deleted'**
-  String get captureMoveToRecentlyDeleted;
-
-  /// No description provided for @captureModeIdCard.
-  ///
-  /// In en, this message translates to:
-  /// **'ID card'**
-  String get captureModeIdCard;
-
   /// No description provided for @captureCardFront.
   ///
   /// In en, this message translates to:
@@ -909,30 +873,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip the back'**
   String get captureCardSkipBack;
-
-  /// No description provided for @captureCardHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Place the card on a plain surface. The front and back go on one page at real size.'**
-  String get captureCardHint;
-
-  /// No description provided for @autoCapture.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic capture'**
-  String get autoCapture;
-
-  /// No description provided for @autoCaptureOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get autoCaptureOff;
-
-  /// No description provided for @autoCaptureWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'On, waiting for a steady page'**
-  String get autoCaptureWaiting;
 
   /// No description provided for @outlineNone.
   ///
@@ -964,12 +904,6 @@ abstract class AppLocalizations {
   /// **'Retake page {number}'**
   String captureRetakeShutter(int number);
 
-  /// No description provided for @captureFinish.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish with {count, plural, =1{1 page} other{{count} pages}}'**
-  String captureFinish(int count);
-
   /// No description provided for @captureFull.
   ///
   /// In en, this message translates to:
@@ -987,12 +921,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from scan'**
   String get captureRemove;
-
-  /// No description provided for @captureKeepPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep this page'**
-  String get captureKeepPage;
 
   /// No description provided for @captureLeaveTitle.
   ///
@@ -2247,24 +2175,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong ({code}).'**
   String pdfImportUnexpected(String code);
-
-  /// No description provided for @captureStatusSearching.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking for a page'**
-  String get captureStatusSearching;
-
-  /// No description provided for @captureStatusFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Page found'**
-  String get captureStatusFound;
-
-  /// No description provided for @captureStatusLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Edges locked'**
-  String get captureStatusLocked;
 
   /// No description provided for @capturePagesSoFar.
   ///
@@ -3736,29 +3646,11 @@ abstract class AppLocalizations {
   /// **'{date}'**
   String docChanged(DateTime date);
 
-  /// No description provided for @captureAutoSnapOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-snap: on'**
-  String get captureAutoSnapOn;
-
-  /// No description provided for @captureAutoSnapOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-snap: off'**
-  String get captureAutoSnapOff;
-
   /// No description provided for @captureClose.
   ///
   /// In en, this message translates to:
   /// **'Close the camera'**
   String get captureClose;
-
-  /// No description provided for @captureFromPhotos.
-  ///
-  /// In en, this message translates to:
-  /// **'Import from photos'**
-  String get captureFromPhotos;
 
   /// No description provided for @reviewEditPage.
   ///
@@ -3783,6 +3675,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{page} · {size} · {look}'**
   String reviewMeta(String page, String size, String look);
+
+  /// No description provided for @captureAutoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get captureAutoShort;
+
+  /// No description provided for @captureAutoSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Take pictures automatically'**
+  String get captureAutoSwitch;
+
+  /// No description provided for @captureAutoSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A picture is taken when the page is held steady'**
+  String get captureAutoSwitchHint;
+
+  /// No description provided for @captureSessionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate'**
+  String get captureSessionShort;
+
+  /// No description provided for @captureSessionSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Each picture its own document'**
+  String get captureSessionSwitch;
+
+  /// No description provided for @captureSessionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Start each scan as'**
+  String get captureSessionHeader;
+
+  /// No description provided for @captureSessionOne.
+  ///
+  /// In en, this message translates to:
+  /// **'All pages in one document'**
+  String get captureSessionOne;
+
+  /// No description provided for @captureSessionEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Each picture its own document'**
+  String get captureSessionEach;
+
+  /// No description provided for @captureGridSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Framing grid'**
+  String get captureGridSwitch;
+
+  /// No description provided for @captureImportEdgesSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find edges of imported pictures'**
+  String get captureImportEdgesSwitch;
+
+  /// No description provided for @captureImportEdgesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off keeps the whole picture'**
+  String get captureImportEdgesHint;
+
+  /// No description provided for @captureLookHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for new pages'**
+  String get captureLookHeader;
+
+  /// No description provided for @captureSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan settings'**
+  String get captureSettingsTitle;
+
+  /// No description provided for @captureSettingsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan settings'**
+  String get captureSettingsOpen;
+
+  /// No description provided for @captureLightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get captureLightLabel;
+
+  /// No description provided for @captureLightAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Light: automatic'**
+  String get captureLightAuto;
+
+  /// No description provided for @captureLightOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Light: on'**
+  String get captureLightOn;
+
+  /// No description provided for @captureLightOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Light: off'**
+  String get captureLightOff;
+
+  /// No description provided for @captureLightRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The light is in use by another app'**
+  String get captureLightRefused;
+
+  /// No description provided for @captureGuideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What you are scanning'**
+  String get captureGuideLabel;
+
+  /// No description provided for @captureGuideDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get captureGuideDocument;
+
+  /// No description provided for @captureGuideIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get captureGuideIdCard;
+
+  /// No description provided for @captureGuideBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get captureGuideBook;
+
+  /// No description provided for @captureGuideBusinessCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Business card'**
+  String get captureGuideBusinessCard;
+
+  /// No description provided for @captureHintPointAtPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a page'**
+  String get captureHintPointAtPage;
+
+  /// No description provided for @captureHintMoveCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'Move closer to the page'**
+  String get captureHintMoveCloser;
+
+  /// No description provided for @captureHintDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Too dark. Turn on the light or find more light'**
+  String get captureHintDark;
+
+  /// No description provided for @captureHintGlare.
+  ///
+  /// In en, this message translates to:
+  /// **'Glare on the page. Tilt the phone a little'**
+  String get captureHintGlare;
+
+  /// No description provided for @captureHintTakeByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'No page edges found. Take the picture yourself'**
+  String get captureHintTakeByHand;
+
+  /// No description provided for @captureHoldStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still'**
+  String get captureHoldStill;
+
+  /// No description provided for @captureNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get captureNextPage;
+
+  /// No description provided for @captureCardTurnOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the card over'**
+  String get captureCardTurnOver;
+
+  /// No description provided for @captureNoteIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone over a page. Brick takes the picture when it is steady'**
+  String get captureNoteIntro;
+
+  /// No description provided for @captureNoteGuideOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning: {guide}'**
+  String captureNoteGuideOn(String guide);
+
+  /// No description provided for @captureNoteSessionLater.
+  ///
+  /// In en, this message translates to:
+  /// **'This applies from the next picture'**
+  String get captureNoteSessionLater;
+
+  /// No description provided for @captureNoteAutoLight.
+  ///
+  /// In en, this message translates to:
+  /// **'The light turned on because it is dark'**
+  String get captureNoteAutoLight;
+
+  /// No description provided for @captureRetakeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Retaking page {number}'**
+  String captureRetakeBanner(int number);
+
+  /// No description provided for @captureCancelRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel retake'**
+  String get captureCancelRetake;
+
+  /// No description provided for @captureCameraView.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera view'**
+  String get captureCameraView;
+
+  /// No description provided for @captureFocusOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on the page'**
+  String get captureFocusOnPage;
+
+  /// No description provided for @captureHoldFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold focus and exposure'**
+  String get captureHoldFocus;
+
+  /// No description provided for @captureZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get captureZoom;
+
+  /// No description provided for @captureZoomValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}×'**
+  String captureZoomValue(String value);
+
+  /// No description provided for @captureImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import pictures or PDFs'**
+  String get captureImport;
+
+  /// No description provided for @captureDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, save {count, plural, =1{1 page} other{{count} pages}}'**
+  String captureDone(int count);
+
+  /// No description provided for @captureDoneDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, {count, plural, =1{1 document} other{{count} documents}} saved'**
+  String captureDoneDocuments(int count);
+
+  /// No description provided for @captureDoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get captureDoneShort;
+
+  /// No description provided for @captureUndoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get captureUndoRemove;
+
+  /// No description provided for @captureRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the scan'**
+  String get captureRemoved;
+
+  /// No description provided for @captureTrayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan'**
+  String get captureTrayTitle;
+
+  /// No description provided for @captureTrayPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the {count, plural, =1{1 page} other{{count} pages}} of this scan'**
+  String captureTrayPages(int count);
+
+  /// No description provided for @captureTrayDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the {count, plural, =1{1 document} other{{count} documents}} of this scan'**
+  String captureTrayDocuments(int count);
+
+  /// No description provided for @captureTrayPagesStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get captureTrayPagesStat;
+
+  /// No description provided for @captureTrayDocumentsStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get captureTrayDocumentsStat;
+
+  /// No description provided for @captureTrayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scanned yet'**
+  String get captureTrayEmpty;
+
+  /// No description provided for @captureTrayEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages you take appear here'**
+  String get captureTrayEmptyMessage;
+
+  /// No description provided for @captureTrayItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {number}'**
+  String captureTrayItem(int number);
+
+  /// No description provided for @captureTrayMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get captureTrayMade;
+
+  /// No description provided for @captureTrayFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Two pages'**
+  String get captureTrayFacing;
+
+  /// No description provided for @captureMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get captureMoveEarlier;
+
+  /// No description provided for @captureMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get captureMoveLater;
+
+  /// No description provided for @captureSaveFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the pages first?'**
+  String get captureSaveFirstTitle;
+
+  /// No description provided for @captureSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'The ID card guide makes its own document. Your {count, plural, =1{1 page} other{{count} pages}} will be saved as a document first.'**
+  String captureSaveFirst(int count);
+
+  /// No description provided for @captureSaveFirstConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get captureSaveFirstConfirm;
+
+  /// No description provided for @captureCardStepFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get captureCardStepFront;
+
+  /// No description provided for @captureCardStepBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get captureCardStepBack;
+
+  /// No description provided for @captureCardSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card sides'**
+  String get captureCardSteps;
+
+  /// No description provided for @captureCardRetakeFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake the front'**
+  String get captureCardRetakeFront;
+
+  /// No description provided for @captureCardFrontTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The card front is not saved yet'**
+  String get captureCardFrontTitle;
+
+  /// No description provided for @captureCardKeepFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it as a page'**
+  String get captureCardKeepFront;
+
+  /// No description provided for @captureCardDiscardFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the front'**
+  String get captureCardDiscardFront;
+
+  /// No description provided for @captureBookShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Take two facing pages'**
+  String get captureBookShutter;
+
+  /// No description provided for @captureBookRightFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Right page first'**
+  String get captureBookRightFirst;
+
+  /// No description provided for @captureBusinessShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the business card'**
+  String get captureBusinessShutter;
+
+  /// No description provided for @captureBusinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit the card inside the frame'**
+  String get captureBusinessHint;
+
+  /// No description provided for @captureTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get captureTryAgain;
 }
 
 class _AppLocalizationsDelegate
