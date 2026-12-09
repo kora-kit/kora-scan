@@ -5,6 +5,7 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::api::types::ScanTextFile;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
     ScanPrintFile, ScanRedactionBox, ScanRestored,
@@ -15,7 +16,6 @@ use crate::api::types::{
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
 use crate::api::types::{ScanPageTextState, ScanSearchHit, ScanTextLine};
-use crate::commands::SearchText;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -27,6 +27,7 @@ use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, Ins
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
+use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::ranges::parse_ranges;
@@ -572,6 +573,42 @@ impl ScanEngine {
             .into_iter()
             .map(Into::into)
             .collect())
+    }
+
+    pub fn export_plain_text(
+        &self,
+        ticket: u64,
+        document_id: String,
+        destination: String,
+        page_marker: String,
+    ) -> Result<ScanTextFile, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(ExportPlainText {
+                document_id,
+                destination,
+                page_marker,
+                job,
+            })
+            .map(ScanTextFile::from)
+        })
+    }
+
+    pub fn export_word(
+        &self,
+        ticket: u64,
+        document_id: String,
+        destination: String,
+        with_images: bool,
+    ) -> Result<ScanTextFile, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(ExportWord {
+                document_id,
+                destination,
+                with_images,
+                job,
+            })
+            .map(ScanTextFile::from)
+        })
     }
 
     pub fn pending_text(&self) -> Result<Vec<String>, ScanFailure> {

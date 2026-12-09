@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1138500984;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 492429149;
 
 // Section: executor
 
@@ -842,6 +842,110 @@ fn wire__crate__api__engine__ScanEngine_export_pdf_impl(
                         api_document_id,
                         api_destination,
                         api_options,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__engine__ScanEngine_export_plain_text_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScanEngine_export_plain_text",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_ticket = <u64>::sse_decode(&mut deserializer);
+            let api_document_id = <String>::sse_decode(&mut deserializer);
+            let api_destination = <String>::sse_decode(&mut deserializer);
+            let api_page_marker = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::engine::ScanEngine::export_plain_text(
+                        &*api_that_guard,
+                        api_ticket,
+                        api_document_id,
+                        api_destination,
+                        api_page_marker,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__engine__ScanEngine_export_word_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScanEngine_export_word",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_ticket = <u64>::sse_decode(&mut deserializer);
+            let api_document_id = <String>::sse_decode(&mut deserializer);
+            let api_destination = <String>::sse_decode(&mut deserializer);
+            let api_with_images = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::engine::ScanEngine::export_word(
+                        &*api_that_guard,
+                        api_ticket,
+                        api_document_id,
+                        api_destination,
+                        api_with_images,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -4037,6 +4141,22 @@ impl SseDecode for crate::api::types::ScanSplitPart {
     }
 }
 
+impl SseDecode for crate::api::types::ScanTextFile {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_path = <String>::sse_decode(deserializer);
+        let mut var_pageCount = <u32>::sse_decode(deserializer);
+        let mut var_unreadPages = <u32>::sse_decode(deserializer);
+        let mut var_byteSize = <u64>::sse_decode(deserializer);
+        return crate::api::types::ScanTextFile {
+            path: var_path,
+            page_count: var_pageCount,
+            unread_pages: var_unreadPages,
+            byte_size: var_byteSize,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::ScanTextLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4122,53 +4242,55 @@ fn pde_ffi_dispatcher_primary_impl(
         16 => wire__crate__api__engine__ScanEngine_export_archive_impl(port, ptr, rust_vec_len, data_len),
         17 => wire__crate__api__engine__ScanEngine_export_images_impl(port, ptr, rust_vec_len, data_len),
         18 => wire__crate__api__engine__ScanEngine_export_pdf_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__engine__ScanEngine_find_outline_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__engine__ScanEngine_get_document_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__engine__ScanEngine_import_archive_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__engine__ScanEngine_import_image_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__engine__ScanEngine_import_pdf_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__engine__ScanEngine_inspect_archive_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__engine__ScanEngine_list_deleted_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__engine__ScanEngine_list_documents_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__engine__ScanEngine_list_folders_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__engine__ScanEngine_list_signatures_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__engine__ScanEngine_merge_documents_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__engine__ScanEngine_move_document_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__engine__ScanEngine_open_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__engine__ScanEngine_page_text_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__engine__ScanEngine_pending_captures_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__engine__ScanEngine_pending_text_impl(port, ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__engine__ScanEngine_place_signatures_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__engine__ScanEngine_prepare_print_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__engine__ScanEngine_preview_capture_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__engine__ScanEngine_preview_drawing_impl(port, ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__engine__ScanEngine_preview_stamp_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__engine__ScanEngine_purge_deleted_impl(port, ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__engine__ScanEngine_read_codes_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__engine__ScanEngine_recognise_text_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__engine__ScanEngine_redact_document_impl(port, ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__engine__ScanEngine_rename_document_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__engine__ScanEngine_rename_folder_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__engine__ScanEngine_render_back_original_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__engine__ScanEngine_render_original_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__engine__ScanEngine_render_page_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__engine__ScanEngine_render_signature_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__engine__ScanEngine_reorder_pages_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__engine__ScanEngine_restore_deleted_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__engine__ScanEngine_resume_text_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__engine__ScanEngine_retry_page_text_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__engine__ScanEngine_rotate_page_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__engine__ScanEngine_save_signature_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__engine__ScanEngine_search_text_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__engine__ScanEngine_set_back_corners_impl(port, ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__engine__ScanEngine_set_corners_impl(port, ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__engine__ScanEngine_set_look_impl(port, ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__engine__ScanEngine_set_page_size_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__engine__ScanEngine_split_facing_pages_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__engine__ScanEngine_stop_text_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__engine__ScanEngine_take_print_impl(port, ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__engine__ScanEngine_text_status_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__engine__ScanEngine_export_plain_text_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__engine__ScanEngine_export_word_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__engine__ScanEngine_find_outline_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__engine__ScanEngine_get_document_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__engine__ScanEngine_import_archive_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__engine__ScanEngine_import_image_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__engine__ScanEngine_import_pdf_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__engine__ScanEngine_inspect_archive_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__engine__ScanEngine_list_deleted_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__engine__ScanEngine_list_documents_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__engine__ScanEngine_list_folders_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__engine__ScanEngine_list_signatures_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__engine__ScanEngine_merge_documents_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__engine__ScanEngine_move_document_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__engine__ScanEngine_open_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__engine__ScanEngine_page_text_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__engine__ScanEngine_pending_captures_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__engine__ScanEngine_pending_text_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__engine__ScanEngine_place_signatures_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__engine__ScanEngine_prepare_print_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__engine__ScanEngine_preview_capture_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__engine__ScanEngine_preview_drawing_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__engine__ScanEngine_preview_stamp_impl(port, ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__engine__ScanEngine_purge_deleted_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__engine__ScanEngine_read_codes_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__engine__ScanEngine_recognise_text_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__engine__ScanEngine_redact_document_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__engine__ScanEngine_rename_document_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__engine__ScanEngine_rename_folder_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__engine__ScanEngine_render_back_original_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__engine__ScanEngine_render_original_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__engine__ScanEngine_render_page_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__engine__ScanEngine_render_signature_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__engine__ScanEngine_reorder_pages_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__engine__ScanEngine_restore_deleted_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__engine__ScanEngine_resume_text_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__engine__ScanEngine_retry_page_text_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__engine__ScanEngine_rotate_page_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__engine__ScanEngine_save_signature_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__engine__ScanEngine_search_text_impl(port, ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__engine__ScanEngine_set_back_corners_impl(port, ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__engine__ScanEngine_set_corners_impl(port, ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__engine__ScanEngine_set_look_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__engine__ScanEngine_set_page_size_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__engine__ScanEngine_split_facing_pages_impl(port, ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__engine__ScanEngine_stop_text_impl(port, ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__engine__ScanEngine_take_print_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__engine__ScanEngine_text_status_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4185,9 +4307,9 @@ fn pde_ffi_dispatcher_sync_impl(
         3 => wire__crate__api__engine__ScanEngine_command_names_impl(ptr, rust_vec_len, data_len),
         4 => wire__crate__api__engine__ScanEngine_corner_problem_impl(ptr, rust_vec_len, data_len),
         8 => wire__crate__api__engine__ScanEngine_default_corners_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__engine__ScanEngine_new_ticket_impl(ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__engine__ScanEngine_parse_page_ranges_impl(ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__engine__ScanEngine_new_ticket_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__engine__ScanEngine_parse_page_ranges_impl(ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4805,6 +4927,24 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanSplitPart {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanSplitPart {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanSplitPart> for crate::api::types::ScanSplitPart {
     fn into_into_dart(self) -> crate::api::types::ScanSplitPart {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ScanTextFile {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.path.into_into_dart().into_dart(),
+            self.page_count.into_into_dart().into_dart(),
+            self.unread_pages.into_into_dart().into_dart(),
+            self.byte_size.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanTextFile {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanTextFile> for crate::api::types::ScanTextFile {
+    fn into_into_dart(self) -> crate::api::types::ScanTextFile {
         self
     }
 }
@@ -5509,6 +5649,16 @@ impl SseEncode for crate::api::types::ScanSplitPart {
         <u32>::sse_encode(self.first, serializer);
         <u32>::sse_encode(self.last, serializer);
         <String>::sse_encode(self.title, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ScanTextFile {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.path, serializer);
+        <u32>::sse_encode(self.page_count, serializer);
+        <u32>::sse_encode(self.unread_pages, serializer);
+        <u64>::sse_encode(self.byte_size, serializer);
     }
 }
 

@@ -1,6 +1,7 @@
 use brick_engine::EngineError;
 use brick_scan_imaging::{FoundCode, InkPoint, Look, PageSize, Point, Quad};
 
+use crate::commands::TextFile;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
     ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
@@ -713,6 +714,25 @@ impl From<SearchHit> for ScanSearchHit {
             page_ids: hit.page_ids,
             excerpt: hit.excerpt,
             excerpt_marks: ranges(hit.excerpt_marks),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct ScanTextFile {
+    pub path: String,
+    pub page_count: u32,
+    pub unread_pages: u32,
+    pub byte_size: u64,
+}
+
+impl From<TextFile> for ScanTextFile {
+    fn from(file: TextFile) -> Self {
+        Self {
+            path: file.path,
+            page_count: file.page_count,
+            unread_pages: file.unread_pages,
+            byte_size: file.byte_size,
         }
     }
 }

@@ -11,6 +11,7 @@ mod commands;
 )]
 #[rustfmt::skip]
 mod frb_generated;
+pub mod docx;
 pub mod pdf;
 pub mod ranges;
 mod schema;

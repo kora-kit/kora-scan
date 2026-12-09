@@ -20,6 +20,7 @@ mod rows;
 mod search;
 mod signature;
 mod text;
+mod text_export;
 mod trash;
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -59,6 +60,7 @@ pub use text::{
     CancelText, PageText, PageTextState, PendingText, RecogniseText, RecognisedLine, ResumeText, RetryPageText,
     TextState, TextStatus,
 };
+pub use text_export::{ExportPlainText, ExportWord, TextFile};
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
 };
@@ -152,6 +154,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |_: PendingText| text::pending_text(&c))?;
     let c = context.clone();
     bus.register(move |command: SearchText| search::search_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: ExportPlainText| text_export::export_plain_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: ExportWord| text_export::export_word(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PreparePrint| print::prepare_print(&c, command))?;
     let c = context.clone();

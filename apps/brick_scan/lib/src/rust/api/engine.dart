@@ -101,6 +101,20 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required ScanPdfOptions options,
   });
 
+  Future<ScanTextFile> exportPlainText({
+    required BigInt ticket,
+    required String documentId,
+    required String destination,
+    required String pageMarker,
+  });
+
+  Future<ScanTextFile> exportWord({
+    required BigInt ticket,
+    required String documentId,
+    required String destination,
+    required bool withImages,
+  });
+
   Future<ScanCorners?> findOutline({
     required List<int> luma,
     required int width,

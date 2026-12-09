@@ -17,6 +17,7 @@ mod search;
 mod signatures;
 mod stamps;
 mod text;
+mod text_export;
 mod trash;
 mod upgrade;
 mod watermark;

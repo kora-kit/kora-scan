@@ -277,6 +277,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanSplitPart dco_decode_scan_split_part(dynamic raw);
 
   @protected
+  ScanTextFile dco_decode_scan_text_file(dynamic raw);
+
+  @protected
   ScanTextLine dco_decode_scan_text_line(dynamic raw);
 
   @protected
@@ -599,6 +602,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanSplitPart sse_decode_scan_split_part(SseDeserializer deserializer);
+
+  @protected
+  ScanTextFile sse_decode_scan_text_file(SseDeserializer deserializer);
 
   @protected
   ScanTextLine sse_decode_scan_text_line(SseDeserializer deserializer);
@@ -1001,6 +1007,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_split_part(ScanSplitPart self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_text_file(ScanTextFile self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_text_line(ScanTextLine self, SseSerializer serializer);
