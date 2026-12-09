@@ -55,7 +55,7 @@ final class PdfImportRepositoryProvider
 }
 
 String _$pdfImportRepositoryHash() =>
-    r'0815b05187aa4a8499e8d3c733c1d8e228e08476';
+    r'8e7ce9def388b7e81c66e283e27cd7c584aca160';
 
 @ProviderFor(pdfFileSource)
 final pdfFileSourceProvider = PdfFileSourceProvider._();
@@ -97,3 +97,44 @@ final class PdfFileSourceProvider
 }
 
 String _$pdfFileSourceHash() => r'ec8bfbab5cf1cb7b7ca742dddd05d041e926ef55';
+
+@ProviderFor(textFileSource)
+final textFileSourceProvider = TextFileSourceProvider._();
+
+final class TextFileSourceProvider
+    extends $FunctionalProvider<PdfFileSource, PdfFileSource, PdfFileSource>
+    with $Provider<PdfFileSource> {
+  TextFileSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'textFileSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$textFileSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<PdfFileSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PdfFileSource create(Ref ref) {
+    return textFileSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PdfFileSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PdfFileSource>(value),
+    );
+  }
+}
+
+String _$textFileSourceHash() => r'eb5003d0f7d37296cbe17bd5c20d88094f7f8e8e';

@@ -37,6 +37,7 @@ mod signature_photo;
 mod text;
 mod text_again;
 mod text_export;
+mod text_import;
 mod titles;
 mod trash;
 
@@ -105,6 +106,7 @@ pub use text::{
 };
 pub use text_again::RerecogniseText;
 pub use text_export::{ExportPlainText, ExportWord, TextFile};
+pub use text_import::{ImportText, MAX_TEXT_FILE_BYTES};
 pub use titles::SetPageWords;
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
@@ -125,6 +127,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: ImportImage| import::import_image(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ImportPdf| pdf_import::import_pdf(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ImportText| text_import::import_text(&c, command))?;
     let c = context.clone();
     bus.register(move |command: CreateDocument| document::create_document(&c, command))?;
     let c = context.clone();

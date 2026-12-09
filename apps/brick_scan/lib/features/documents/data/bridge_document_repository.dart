@@ -13,6 +13,7 @@ import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/page_trim.dart';
+import 'package:brick_scan/features/documents/domain/picture_converter.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
@@ -20,9 +21,10 @@ import 'package:brick_scan/src/rust/api/finish.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
 class BridgeDocumentRepository implements DocumentRepository {
-  const new(this._engine);
+  const new(this._engine, {this._pictures = const KeepPictures()});
 
   final Future<rust.ScanEngine> Function() _engine;
+  final PictureConverter _pictures;
 
   @override
   Future<Result<List<ScanDocument>, DocumentFailure>> listDocuments(
@@ -46,7 +48,13 @@ class BridgeDocumentRepository implements DocumentRepository {
       final engine = await _engine();
       final pages = <rust.ScanNewPage>[];
       for (final path in imagePaths) {
-        final image = await engine.importImage(path: path);
+        final picture = await _pictures.readable(path);
+        final rust.ScanImportedImage image;
+        try {
+          image = await engine.importImage(path: picture.path);
+        } finally {
+          await _pictures.release(picture);
+        }
         pages.add(
           rust.ScanNewPage(
             fileId: image.fileId,

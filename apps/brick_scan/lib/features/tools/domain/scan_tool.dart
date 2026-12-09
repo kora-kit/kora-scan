@@ -1,6 +1,6 @@
 enum ToolGroup { scan, bringIn, convert, edit, utilities }
 
-enum ToolNeed { nothing, document, severalPages, page }
+enum ToolNeed { nothing, document, severalPages, page, file }
 
 enum ToolSource { documents, photos, files }
 
@@ -22,6 +22,8 @@ enum ScanTool {
   textFile(ToolGroup.convert, ToolNeed.document),
   longPicture(ToolGroup.convert, ToolNeed.document),
   pagesToPhotos(ToolGroup.convert, ToolNeed.document),
+  textToPdf(ToolGroup.convert, ToolNeed.file),
+  markdownToPdf(ToolGroup.convert, ToolNeed.file),
   sign(ToolGroup.edit, ToolNeed.document),
   erase(ToolGroup.edit, ToolNeed.page),
   blackOut(ToolGroup.edit, ToolNeed.document),
@@ -42,7 +44,9 @@ enum ScanTool {
 
   ToolDestination get destination => InAppDestination(this);
 
-  bool get needsDocument => need != ToolNeed.nothing;
+  bool get needsDocument => need != ToolNeed.nothing && need != ToolNeed.file;
+
+  bool get needsFile => need == ToolNeed.file;
 
   bool get takesFiles => switch (this) {
     textFile ||
@@ -93,6 +97,10 @@ enum LaterTool {
   editPdfText,
   fillForms,
   pdfToSheets,
+  wordToPdf,
+  openDocumentToPdf,
+  rtfToPdf,
+  oldWordToPdf,
   officeToPdf,
   comparePdfs,
   repairPdf,

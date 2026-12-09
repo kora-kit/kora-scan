@@ -3,6 +3,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/data/memory_picture_converter.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
@@ -75,6 +76,7 @@ Future<List<String>> _open(
         signRepositoryProvider.overrideWithValue(sign),
         screenPostureProvider.overrideWithValue(MemoryScreenPosture()),
         pageImageSourceProvider.overrideWithValue(images ?? FakeImageSource()),
+        pictureConverterProvider.overrideWithValue(MemoryPictureConverter()),
         documentRepositoryProvider.overrideWithValue(documents),
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 9)),
       ],

@@ -47,6 +47,26 @@ void main() {
     expect(world.sign.lifts.single.region, isNull);
   });
 
+  test('a chosen picture the engine cannot read is converted once', () async {
+    world.images.picks.add(const ImagesChosen(['/in/sig.heic']));
+    world.pictures.converts['/in/sig.heic'] = '/made/picture.png';
+    await start(PhotoSource.image);
+    expect(state(PhotoSource.image).phase, PhotoPhase.review);
+    controller(PhotoSource.image).setStrength(0.7);
+    await _settle();
+    await _settle();
+    expect(world.pictures.asked, ['/in/sig.heic']);
+    expect(
+      world.sign.lifts.map((lift) => lift.path),
+      everyElement('/made/picture.png'),
+    );
+    expect(world.pictures.released, isEmpty);
+    container.dispose();
+    await _settle();
+    expect(world.pictures.released, ['/made/picture.png']);
+    container = ProviderContainer();
+  });
+
   test('choosing nothing says so and keeps nothing', () async {
     await start(PhotoSource.image);
     expect(state(PhotoSource.image).phase, PhotoPhase.nothingChosen);

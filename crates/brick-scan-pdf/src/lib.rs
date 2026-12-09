@@ -10,6 +10,9 @@ mod protect;
 mod render;
 mod shrink;
 mod text;
+mod typeset;
+mod typeset_rows;
+mod typeset_wrap;
 mod watermark;
 
 pub use assemble::{PickedPage, assemble};
@@ -21,4 +24,5 @@ pub use protect::{MAX_PASSWORD_BYTES, protect};
 pub use render::render_page;
 pub use shrink::{Shrink, shrink_images};
 pub use text::page_texts;
+pub use typeset::{Block, MAX_TABLE_COLUMNS, MAX_TYPESET_PAGES, Run, SheetSize, typeset};
 pub use watermark::{MAX_WATERMARK_CHARS, watermark};

@@ -9,6 +9,12 @@ extension PdfImportText on AppLocalizations {
     PdfTooLarge() => pdfImportTooLarge,
     PdfTooManyPages() => pdfImportTooManyPages,
     PdfFolderMissing() => pdfImportFolderMissing,
+    TextFileTooLarge() => textImportTooLarge,
+    TextFileNotText() => textImportNotText,
+    TextFileEmpty() => textImportEmpty,
+    TextFileCharacters() => textImportCharacters,
+    TextFileTooLong() => textImportTooLong,
+    TextFileTable() => textImportTable,
     PdfUnexpected(:final code) => pdfImportUnexpected(code),
   };
 
@@ -18,6 +24,11 @@ extension PdfImportText on AppLocalizations {
     PdfProtected() => exportImportAdviceProtected,
     PdfTooLarge() || PdfTooManyPages() => exportImportAdviceTooBig,
     PdfFolderMissing() => exportImportAdviceFolder,
+    TextFileTooLarge() || TextFileTooLong() => textImportAdviceTooBig,
+    TextFileNotText() => textImportAdviceNotText,
+    TextFileEmpty() => textImportAdviceEmpty,
+    TextFileCharacters() => textImportAdviceCharacters,
+    TextFileTable() => textImportAdviceTable,
     PdfUnexpected() => exportImportAdviceUnexpected,
   };
 }

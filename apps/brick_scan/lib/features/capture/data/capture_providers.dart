@@ -5,13 +5,16 @@ import 'package:brick_scan/features/capture/data/preferences_capture_settings_st
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'capture_providers.g.dart';
 
 @Riverpod(keepAlive: true)
-CaptureRepository captureRepository(Ref ref) =>
-    BridgeCaptureRepository(() => ref.read(scanEngineProvider.future));
+CaptureRepository captureRepository(Ref ref) => BridgeCaptureRepository(
+  () => ref.read(scanEngineProvider.future),
+  pictures: ref.read(pictureConverterProvider),
+);
 
 @riverpod
 PageCamera pageCamera(Ref ref) {

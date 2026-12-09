@@ -56,6 +56,7 @@ Future<void> pumpAt(
   FakeImageSource? source,
   MemoryPdfImportRepository? pdfs,
   MemoryPdfFileSource? pdfSource,
+  MemoryPdfFileSource? textSource,
   bool stressed = false,
   MemoryCodeActions? codeActions,
   MemoryTextRepository? texts,
@@ -160,6 +161,9 @@ Future<void> pumpAt(
         ),
         pdfFileSourceProvider.overrideWithValue(
           pdfSource ?? MemoryPdfFileSource(const []),
+        ),
+        textFileSourceProvider.overrideWithValue(
+          textSource ?? MemoryPdfFileSource(const []),
         ),
         libraryRepositoryProvider.overrideWithValue(
           MemoryLibraryRepository(

@@ -4,7 +4,18 @@ import 'package:file_picker/file_picker.dart';
 class FilePickerImageSource implements PageImageSource {
   const new();
 
-  static const _extensions = ['jpg', 'jpeg', 'png'];
+  static const _extensions = [
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'gif',
+    'bmp',
+    'tif',
+    'tiff',
+    'heic',
+    'heif',
+  ];
 
   @override
   Future<PickedImages> pickImages() async {

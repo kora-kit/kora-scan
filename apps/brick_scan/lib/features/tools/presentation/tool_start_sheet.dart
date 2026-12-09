@@ -44,16 +44,24 @@ class ToolStartSheet extends StatelessWidget {
           ],
         ),
         SizedBox(height: tokens.spacing.md),
-        BrickListItem(
-          title: l10n.toolsFromDocuments,
-          icon: Icons.folder_copy_outlined,
-          onTap: () => Navigator.of(context).pop(ToolSource.documents),
-        ),
-        BrickListItem(
-          title: l10n.toolsFromPhotos,
-          icon: Icons.photo_library_outlined,
-          onTap: () => Navigator.of(context).pop(ToolSource.photos),
-        ),
+        if (tool.needsFile)
+          BrickListItem(
+            title: l10n.toolsChooseFile,
+            icon: Icons.upload_file_outlined,
+            onTap: () => Navigator.of(context).pop(ToolSource.files),
+          ),
+        if (tool.needsDocument)
+          BrickListItem(
+            title: l10n.toolsFromDocuments,
+            icon: Icons.folder_copy_outlined,
+            onTap: () => Navigator.of(context).pop(ToolSource.documents),
+          ),
+        if (tool.needsDocument)
+          BrickListItem(
+            title: l10n.toolsFromPhotos,
+            icon: Icons.photo_library_outlined,
+            onTap: () => Navigator.of(context).pop(ToolSource.photos),
+          ),
         if (tool.takesFiles)
           BrickListItem(
             title: l10n.toolsFromFiles,

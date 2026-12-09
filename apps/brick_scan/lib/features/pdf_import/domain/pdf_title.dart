@@ -1,9 +1,12 @@
+import 'package:brick_scan/features/pdf_import/domain/text_file.dart';
+
 const maxPdfTitleLength = 80;
-const _extension = '.pdf';
+const List<String> _extensions = ['pdf', ...textFileExtensions];
 
 String pdfTitle(String fileName, String fallback) {
-  final name = fileName.toLowerCase().endsWith(_extension)
-      ? fileName.substring(0, fileName.length - _extension.length)
+  final extension = fileExtension(fileName);
+  final name = extension != null && _extensions.contains(extension)
+      ? fileName.substring(0, fileName.length - extension.length - 1)
       : fileName;
   final trimmed = name.trim();
   if (trimmed.isEmpty) return fallback;

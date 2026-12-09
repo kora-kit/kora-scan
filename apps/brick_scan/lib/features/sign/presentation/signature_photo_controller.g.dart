@@ -60,7 +60,7 @@ final class SignaturePhotoControllerProvider
 }
 
 String _$signaturePhotoControllerHash() =>
-    r'370bde7178ceaf0ffc8538d12f66863090c3dbfd';
+    r'9a4a7d7eea66407e291cb80b964bcbef20eb854a';
 
 final class SignaturePhotoControllerFamily extends $Family
     with
