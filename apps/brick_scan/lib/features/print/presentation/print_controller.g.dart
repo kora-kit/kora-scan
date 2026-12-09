@@ -58,7 +58,7 @@ final class PrintControllerProvider
   }
 }
 
-String _$printControllerHash() => r'b37a4df5e9e5811d96f7b5fdb030f51fe7cf63e3';
+String _$printControllerHash() => r'082e5e53ff52a8843e7f12dc53475d2496472564';
 
 final class PrintControllerFamily extends $Family
     with

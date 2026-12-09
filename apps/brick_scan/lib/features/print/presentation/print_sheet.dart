@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
+import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/print/domain/print_failure.dart';
 import 'package:brick_scan/features/print/presentation/print_controller.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -51,7 +53,17 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
     final l10n = AppLocalizations.of(context);
     final provider = printControllerProvider(widget.document.id);
     ref.listen(provider, (_, next) {
-      if (next.phase == PrintPhase.finished) Navigator.of(context).pop();
+      if (next.phase != PrintPhase.finished) return;
+      if (next.sent) {
+        BrickToast.show(
+          context,
+          message: l10n.exportPrintSent,
+          icon: Icons.print_outlined,
+          tone: BrickTone.success,
+          live: true,
+        );
+      }
+      Navigator.of(context).pop();
     });
     final printing = ref.watch(provider);
     final failure = printing.failure;
@@ -75,6 +87,24 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
             icon: Icons.error_outline,
           ),
           SizedBox(height: context.brick.spacing.md),
+          if (failure is PrintUnavailable) ...[
+            BrickButton(
+              label: l10n.exportSaveAsPdf,
+              icon: Icons.picture_as_pdf_outlined,
+              expand: true,
+              onPressed: () {
+                final opener = Navigator.of(context)..pop();
+                unawaited(
+                  ExportSheet.show(
+                    opener.context,
+                    widget.document,
+                    format: ExportFormat.pdf,
+                  ),
+                );
+              },
+            ),
+            SizedBox(height: context.brick.spacing.sm),
+          ],
           BrickButton(
             label: l10n.printClose,
             variant: BrickButtonVariant.secondary,
@@ -85,9 +115,11 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
       );
     }
     return BrickProgress(
-      label: l10n.printPreparing,
+      label: printing.total == 0
+          ? l10n.printPreparing
+          : l10n.exportStepPages(printing.done, printing.total),
       value: printing.total == 0 ? null : printing.done / printing.total,
-      cancelLabel: l10n.exportCancel,
+      cancelLabel: l10n.exportCancelPrinting,
       onCancel: ref.read(provider.notifier).cancel,
       cancelling: printing.cancelling,
     );

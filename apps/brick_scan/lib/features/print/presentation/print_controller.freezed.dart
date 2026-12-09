@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PrintState {
 
- PrintPhase get phase; int get done; int get total; bool get cancelling; int? get ticket; PrintFailure? get failure;
+ PrintPhase get phase; int get done; int get total; bool get cancelling; bool get sent; int? get ticket; PrintFailure? get failure;
 /// Create a copy of PrintState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PrintStateCopyWith<PrintState> get copyWith => _$PrintStateCopyWithImpl<PrintSt
 @override
 bool operator ==(Object other) {
   final _this = this as PrintState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PrintState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.done, _this.done) || other.done == _this.done)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.cancelling, _this.cancelling) || other.cancelling == _this.cancelling)&&(identical(other.ticket, _this.ticket) || other.ticket == _this.ticket)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PrintState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.done, _this.done) || other.done == _this.done)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.cancelling, _this.cancelling) || other.cancelling == _this.cancelling)&&(identical(other.sent, _this.sent) || other.sent == _this.sent)&&(identical(other.ticket, _this.ticket) || other.ticket == _this.ticket)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PrintState;
-  return Object.hash(runtimeType,_this.phase,_this.done,_this.total,_this.cancelling,_this.ticket,_this.failure);
+  return Object.hash(runtimeType,_this.phase,_this.done,_this.total,_this.cancelling,_this.sent,_this.ticket,_this.failure);
 }
 
 @override
 String toString() {
   final _this = this as PrintState;
-  return 'PrintState(phase: ${_this.phase}, done: ${_this.done}, total: ${_this.total}, cancelling: ${_this.cancelling}, ticket: ${_this.ticket}, failure: ${_this.failure})';
+  return 'PrintState(phase: ${_this.phase}, done: ${_this.done}, total: ${_this.total}, cancelling: ${_this.cancelling}, sent: ${_this.sent}, ticket: ${_this.ticket}, failure: ${_this.failure})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PrintStateCopyWith<$Res>  {
   factory $PrintStateCopyWith(PrintState value, $Res Function(PrintState) _then) = _$PrintStateCopyWithImpl;
 @useResult
 $Res call({
- PrintPhase phase, int done, int total, bool cancelling, int? ticket, PrintFailure? failure
+ PrintPhase phase, int done, int total, bool cancelling, bool sent, int? ticket, PrintFailure? failure
 });
 
 
@@ -68,12 +68,13 @@ class _$PrintStateCopyWithImpl<$Res>
 
 /// Create a copy of PrintState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? done = null,Object? total = null,Object? cancelling = null,Object? ticket = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? done = null,Object? total = null,Object? cancelling = null,Object? sent = null,Object? ticket = freezed,Object? failure = freezed,}) {
   return _then(PrintState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as PrintPhase,done: null == done ? _self.done : done // ignore: cast_nullable_to_non_nullable
 as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,cancelling: null == cancelling ? _self.cancelling : cancelling // ignore: cast_nullable_to_non_nullable
+as bool,sent: null == sent ? _self.sent : sent // ignore: cast_nullable_to_non_nullable
 as bool,ticket: freezed == ticket ? _self.ticket : ticket // ignore: cast_nullable_to_non_nullable
 as int?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as PrintFailure?,
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PrintPhase phase,  int done,  int total,  bool cancelling,  int? ticket,  PrintFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PrintPhase phase,  int done,  int total,  bool cancelling,  bool sent,  int? ticket,  PrintFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PrintState() when $default != null:
-return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure);case _:
+return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.sent,_that.ticket,_that.failure);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.ticket
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PrintPhase phase,  int done,  int total,  bool cancelling,  int? ticket,  PrintFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PrintPhase phase,  int done,  int total,  bool cancelling,  bool sent,  int? ticket,  PrintFailure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _PrintState():
-return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure);case _:
+return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.sent,_that.ticket,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.ticket
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PrintPhase phase,  int done,  int total,  bool cancelling,  int? ticket,  PrintFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PrintPhase phase,  int done,  int total,  bool cancelling,  bool sent,  int? ticket,  PrintFailure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _PrintState() when $default != null:
-return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure);case _:
+return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.sent,_that.ticket,_that.failure);case _:
   return null;
 
 }
@@ -217,13 +218,14 @@ return $default(_that.phase,_that.done,_that.total,_that.cancelling,_that.ticket
 
 
 class _PrintState implements PrintState {
-  const _PrintState({this.phase = PrintPhase.idle, this.done = 0, this.total = 0, this.cancelling = false, this.ticket, this.failure});
+  const _PrintState({this.phase = PrintPhase.idle, this.done = 0, this.total = 0, this.cancelling = false, this.sent = false, this.ticket, this.failure});
   
 
 @override@JsonKey() final  PrintPhase phase;
 @override@JsonKey() final  int done;
 @override@JsonKey() final  int total;
 @override@JsonKey() final  bool cancelling;
+@override@JsonKey() final  bool sent;
 @override final  int? ticket;
 @override final  PrintFailure? failure;
 
@@ -237,18 +239,18 @@ _$PrintStateCopyWith<_PrintState> get copyWith => __$PrintStateCopyWithImpl<_Pri
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PrintState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.done, done) || other.done == done)&&(identical(other.total, total) || other.total == total)&&(identical(other.cancelling, cancelling) || other.cancelling == cancelling)&&(identical(other.ticket, ticket) || other.ticket == ticket)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PrintState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.done, done) || other.done == done)&&(identical(other.total, total) || other.total == total)&&(identical(other.cancelling, cancelling) || other.cancelling == cancelling)&&(identical(other.sent, sent) || other.sent == sent)&&(identical(other.ticket, ticket) || other.ticket == ticket)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phase,done,total,cancelling,ticket,failure);
+    return Object.hash(runtimeType,phase,done,total,cancelling,sent,ticket,failure);
 }
 
 @override
 String toString() {
-    return 'PrintState(phase: $phase, done: $done, total: $total, cancelling: $cancelling, ticket: $ticket, failure: $failure)';
+    return 'PrintState(phase: $phase, done: $done, total: $total, cancelling: $cancelling, sent: $sent, ticket: $ticket, failure: $failure)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$PrintStateCopyWith<$Res> implements $PrintStateCopyWith<$
   factory _$PrintStateCopyWith(_PrintState value, $Res Function(_PrintState) _then) = __$PrintStateCopyWithImpl;
 @override @useResult
 $Res call({
- PrintPhase phase, int done, int total, bool cancelling, int? ticket, PrintFailure? failure
+ PrintPhase phase, int done, int total, bool cancelling, bool sent, int? ticket, PrintFailure? failure
 });
 
 
@@ -276,12 +278,13 @@ class __$PrintStateCopyWithImpl<$Res>
 
 /// Create a copy of PrintState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? done = null,Object? total = null,Object? cancelling = null,Object? ticket = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? done = null,Object? total = null,Object? cancelling = null,Object? sent = null,Object? ticket = freezed,Object? failure = freezed,}) {
   return _then(_PrintState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as PrintPhase,done: null == done ? _self.done : done // ignore: cast_nullable_to_non_nullable
 as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,cancelling: null == cancelling ? _self.cancelling : cancelling // ignore: cast_nullable_to_non_nullable
+as bool,sent: null == sent ? _self.sent : sent // ignore: cast_nullable_to_non_nullable
 as bool,ticket: freezed == ticket ? _self.ticket : ticket // ignore: cast_nullable_to_non_nullable
 as int?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as PrintFailure?,

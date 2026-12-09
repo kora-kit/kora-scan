@@ -1,12 +1,16 @@
 import 'dart:async';
 
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/export/data/export_providers.dart';
+import 'package:brick_scan/features/export/data/preferences_export_store.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
 import 'package:brick_scan/features/print/data/memory_print_repository.dart';
 import 'package:brick_scan/features/print/data/print_providers.dart';
 import 'package:brick_scan/features/print/domain/page_printer.dart';
 import 'package:brick_scan/features/print/domain/print_failure.dart';
 import 'package:brick_scan/features/print/presentation/print_sheet.dart';
+import 'package:brick_scan/features/text/data/memory_text_repository.dart';
+import 'package:brick_scan/features/text/data/text_providers.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -36,6 +40,8 @@ Future<void> _open(
       overrides: [
         printRepositoryProvider.overrideWithValue(repository),
         pagePrinterProvider.overrideWithValue(printer),
+        exportPreferencesProvider.overrideWithValue(MemoryExportStore()),
+        textRepositoryProvider.overrideWithValue(MemoryTextRepository()),
       ],
       child: MaterialApp(
         locale: locale,
@@ -111,13 +117,28 @@ void main() {
     await _open(tester, repository, printer);
     expect(find.text(_l10n.printUnavailable), findsOneWidget);
     expect(repository.waiting, isEmpty);
+    await tester.tap(find.text(_l10n.exportSaveAsPdf));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.printUnavailable), findsNothing);
+    expect(find.text(_l10n.exportSave), findsOneWidget);
+  });
+
+  testWidgets('a job handed to the printer is confirmed', (tester) async {
+    await _open(
+      tester,
+      MemoryPrintRepository(),
+      MemoryPagePrinter(),
+      settle: false,
+    );
+    expect(find.text(_l10n.exportPrintSent), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('stopping while preparing prints nothing', (tester) async {
     final repository = MemoryPrintRepository(gate: Completer<void>());
     final printer = MemoryPagePrinter();
     await _open(tester, repository, printer, settle: false);
-    await tester.tap(find.text(_l10n.exportCancel));
+    await tester.tap(find.text(_l10n.exportCancelPrinting));
     await tester.pump();
     repository.gate!.complete();
     await tester.pumpAndSettle();

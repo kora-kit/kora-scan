@@ -1833,6 +1833,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportPrintSent => 'Sent to the printer.';
+
+  @override
+  String get exportSaveAsPdf => 'Save as PDF instead';
+
+  @override
+  String get exportCancelPrinting => 'Cancel printing';
+
+  @override
   String get exportImportedHeader => 'Imported';
 
   @override

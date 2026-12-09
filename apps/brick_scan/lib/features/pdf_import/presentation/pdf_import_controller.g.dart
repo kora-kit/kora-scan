@@ -59,7 +59,7 @@ final class PdfImportControllerProvider
 }
 
 String _$pdfImportControllerHash() =>
-    r'0fa1c0e7f3f6472f51d88785f12bf5e3dde5fb22';
+    r'52847395d1419452b018bc575cbeaa63e524186d';
 
 final class PdfImportControllerFamily extends $Family
     with $ClassFamilyOverride<PdfImportController, bool, bool, bool, String?> {

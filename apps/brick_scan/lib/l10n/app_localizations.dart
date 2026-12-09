@@ -3052,6 +3052,24 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportPrintSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the printer.'**
+  String get exportPrintSent;
+
+  /// No description provided for @exportSaveAsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF instead'**
+  String get exportSaveAsPdf;
+
+  /// No description provided for @exportCancelPrinting.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel printing'**
+  String get exportCancelPrinting;
+
   /// No description provided for @exportImportedHeader.
   ///
   /// In en, this message translates to:

@@ -20,6 +20,7 @@ abstract class PrintState with _$PrintState {
     @Default(0) int done,
     @Default(0) int total,
     @Default(false) bool cancelling,
+    @Default(false) bool sent,
     int? ticket,
     PrintFailure? failure,
   }) = _PrintState;
@@ -59,12 +60,19 @@ class PrintController extends _$PrintController {
         final answer = await ref
             .read(pagePrinterProvider)
             .print(value, name: name);
-        state = answer == PrintHandOff.unavailable
-            ? const PrintState(
-                phase: PrintPhase.failed,
-                failure: PrintUnavailable(),
-              )
-            : const PrintState(phase: PrintPhase.finished);
+        state = switch (answer) {
+          PrintHandOff.unavailable => const PrintState(
+            phase: PrintPhase.failed,
+            failure: PrintUnavailable(),
+          ),
+          PrintHandOff.sent => const PrintState(
+            phase: PrintPhase.finished,
+            sent: true,
+          ),
+          PrintHandOff.dismissed => const PrintState(
+            phase: PrintPhase.finished,
+          ),
+        };
     }
   }
 
