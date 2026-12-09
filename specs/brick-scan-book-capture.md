@@ -97,12 +97,12 @@ Outline and status visual states, which are the answer to "what does the user se
 |---|---|---|---|---|---|---|---|
 | C3.1 | Close | top bar, leading | tap | none | with no pages, the camera stops and the user returns to where the scan started; with pages, a choice appears: keep as document, discard, keep scanning (CW2.7) | enabled | button, "Close scanner" |
 | C3.2 | Platform back | system | hardware back / edge swipe | none | as C3.1; on iOS the edge swipe is not a navigation gesture on this full-screen view, the close button is used | enabled | system |
-| C3.3 | Torch | top bar, trailing | tap | device has a torch | cycles off → on → off; the icon shows the state by shape, not only colour; the light turns off when C3 closes or the app is backgrounded (CB4.1) | hidden with no torch; disabled with a short reason when the system refuses it (heat, low battery); pulses once when the "too dark" hint shows | toggle button, "Light", value on or off |
+| C3.3 | Light | top bar, trailing | tap | device has a torch | cycles auto → on → off → auto (CBB8); the choice is remembered between scans; the icon shows the state by shape, not only colour; the light turns off when C3 closes or the app is backgrounded (CB4.1) | hidden with no torch; disabled with a short reason when the system refuses it (heat, low battery); pulses once when the "too dark" hint shows | toggle button, "Light", value on or off |
 | C3.4 | Settings shortcut | top bar, trailing | tap | none | C10 opens as a sheet over the paused preview; closing it returns to C3 | enabled | button, "Scanner settings" |
 | C3.5 | Preview | whole screen | tap | camera running | focus and exposure move to the tapped point; a small square appears there and fades; the outline and automatic capture keep working; no picture is taken (CBB4) | disabled while a capture is being stored | image, "Camera view"; the adjustable action "Focus on page" refocuses on the outline centre |
 | C3.6 | Preview | whole screen | double tap | camera running | nothing beyond C3.5; no zoom jump | — | — |
 | C3.7 | Preview | whole screen | pinch | camera supports zoom | preview zooms in or out within the camera's range; a small zoom readout appears near the shutter and fades; the outline follows the zoomed view (CBB5) | stops at the range ends | adjustable "Zoom" on the zoom readout, increase and decrease |
-| C3.8 | Preview | whole screen | long press | camera running | holds focus and exposure at the point until the next tap or until the page changes; a lock mark replaces the square (new in book, Open question 6) | — | adjustable action "Hold focus" |
+| C3.8 | Preview | whole screen | long press | camera running | holds focus and exposure at the point until the next tap or until the page changes; a lock mark replaces the square (new in book, decision 6) | — | adjustable action "Hold focus" |
 | C3.9 | Preview | whole screen | swipe left or right | none | moves to the next or previous mode chip, as C3.18 | — | the chips are the alternative |
 | C3.10 | Shutter | bottom centre | tap | camera running, under the page limit | a picture is taken at once whether or not an outline is shown (CW2.2); the screen dims briefly, a thumbnail of the page shrinks into the tray, the count rises by one, one haptic tap and, where allowed, a shutter sound (CB3.2, CBB7) | disabled while storing (CB3.3); disabled at the 200-page limit with the reason in the status band (CB3.6); disabled while the camera is lost | button, "Take picture", hint states page count |
 | C3.11 | Shutter | bottom centre | long press | none | same as tap; no burst | as C3.10 | — |
@@ -121,7 +121,7 @@ Outline and status visual states, which are the answer to "what does the user se
 | C3.24 | Limit note | status band | none | 200 pages in session (B10.2) | says the document is full, shutter disabled, Done stays | — | live region |
 | C3.25 | Camera lost | preview | tap "Try again" | another app took the camera, or a hardware error (CB5.1) | preview shows the camera stopped and a retry button; tray kept | — | alert text and "Try camera again" button |
 | C3.26 | Rotation | device | rotate | none | the controls stay along the bottom edge; their icons and labels turn to stay upright; the picture's orientation follows the device at the moment of capture. On a tablet the layout rotates fully with the controls along the trailing side | — | focus kept on the same control |
-| C3.27 | Backgrounding | app | leave and return | none | camera and torch are released at once (CW3.1); on return the preview restarts with the same tray, mode, zoom reset to the starting level, torch off | — | focus returns to the shutter |
+| C3.27 | Backgrounding | app | leave and return | none | camera and torch are released at once (CW3.1); on return the preview restarts with the same tray, mode, zoom reset to the starting level, light back in its chosen state | — | focus returns to the shutter |
 | C3.28 | Interruption during capture | app | call, alarm, system camera claim | capture in progress | the capture is either complete and in the tray or absent; never half shown (CW3.5) | — | announcement of the result on return |
 | C3.29 | Low storage | status band | none | free space below what one capture needs | shutter disabled; status says storage is full and offers Done for the pages taken (CB5.2); import is also disabled | — | live region |
 | C3.30 | Screen timeout | device | none | C3 visible | the screen stays awake while the viewfinder is visible and the camera runs | — | — |
@@ -255,7 +255,7 @@ Purpose: the capture defaults (section 7). Reached from C3.4 and from L11. Left 
 |---|---|---|---|---|---|---|---|
 | C10.1 | Take pictures automatically | list | tap | none | same setting as C3.15 | on by default | switch |
 | C10.2 | Start each scan as | list | tap | none | choice: all pages in one document / each picture its own document (CB7.5) | one document by default | radio group |
-| C10.3 | Light at start | list | tap | device has a torch | choice: off, or on when the scanner opens (CBB8) | off by default | radio group |
+| C10.3 | Light | list | tap | device has a torch | choice: auto, on or off; the same remembered choice as C3.3 (CBB8) | auto by default | radio group |
 | C10.4 | Framing grid | list | tap | none | shows thirds lines over the preview | off by default | switch |
 | C10.5 | Shutter sound | list | tap | the platform and region allow silencing | on or off | on by default; shown as on and disabled with a reason where the region requires a sound | switch |
 | C10.6 | Look for new pages | list | tap | none | choose the look given to new captures (E3 list) | see section 7 | radio group |
@@ -307,7 +307,7 @@ States: recognition progress is shown as in D7; if no text is found, the documen
 5. The user can tap the shutter or press a volume key at any time (C3.10, C3.19).
 6. The user taps Done (C3.13). E2 opens with all pages in order; finishing there creates one document (CW2.6) in the folder where the scan started.
 
-Branches: no page found for long, the status suggests taking it by hand (CB6.2: automatic capture never fires without an outline). Dark scene: the hint and pulse on the torch (C3.3, CB4.2). Page limit reached: C3.24. Storage full: C3.29. Camera taken by another app: C3.25. App ended by the system: next launch offers resume, keep or discard (CW3.4).
+Branches: no page found for long, the status suggests taking it by hand (CB6.2: automatic capture never fires without an outline). Dark scene: on auto the light comes on by itself; on off, the hint and a pulse on the light button (C3.3, CBB8). Page limit reached: C3.24. Storage full: C3.29. Camera taken by another app: C3.25. App ended by the system: next launch offers resume, keep or discard (CW3.4).
 
 ### CBW2. Each sheet its own document
 
@@ -362,13 +362,13 @@ Branches: no page found for long, the status suggests taking it by hand (CB6.2: 
 3. The outline MUST look different between found and steady by more than colour alone (line weight and fill).
 4. A short word hint SHOULD appear in the status band when the user can do something about it: hold still, move closer, use the light, take it by hand. Hints appear only after the condition lasts, so they do not flicker, and never more than one at a time.
 5. Each stage change is announced to the screen reader once (CB2.5, CB6.5); the counting stage is announced in words, not by a repeating sound.
-6. The settling period and stillness condition are owner decisions (Open question 2). The relation that matters: the ring fills over the same period that automatic capture waits, so a full ring always means a picture.
+6. The settling period is about one second of a steady outline with a still phone (decision 2: Brick's own value, tuned on our own test pages, not taken from any other app). The relation that matters: the ring fills over the same period that automatic capture waits, so a full ring always means a picture.
 7. The steadiness check MAY use the device's motion sensors as well as the outline. Motion data is never stored.
 
 ### CBB3. Lighting and sharpness hints (new in book)
 
-1. The preview assessment (section 8, `scan.capture.assess_preview`) MAY report the page as too dark, glared or blurred. These are hints only and MUST NOT block manual capture.
-2. When the preview is too dark for a while, the torch button pulses once and the hint suggests the light. The app never turns the torch on by itself (CB4.2).
+1. The preview assessment (section 8, `scan.capture.detect_preview`) MAY report the page as too dark, glared or blurred. These are hints only and MUST NOT block manual capture.
+2. When the preview is too dark for a while, the torch button pulses once and the hint suggests the light. With the light on auto, the app turns it on by itself instead (CBB8.2).
 3. When the preview is blurred, automatic capture waits; the ring does not fill. Manual capture still works.
 
 ### CBB4. Tap to focus (new in book)
@@ -383,7 +383,7 @@ Branches: no page found for long, the status suggests taking it by hand (CB6.2: 
 1. Pinch on the preview MUST zoom within the camera's supported range; the outline and automatic capture work on the zoomed view.
 2. A zoom readout appears while zooming, as a multiplier, and fades; it is an adjustable control for screen reader and keyboard users.
 3. Zoom resets to the starting level each time the scanner opens and on return from background.
-4. Zoom MUST NOT reduce the stored picture below what the camera's sensor gives at that zoom; where the camera only zooms digitally, the stored picture is the full frame and the zoomed area becomes the starting corners (Open question 5).
+4. Zoom MUST NOT reduce the stored picture below what the camera's sensor gives at that zoom; where the camera only zooms digitally, the stored picture is the full frame and the zoomed area becomes the starting corners (decision 5).
 
 ### CBB6. Volume keys and camera buttons (new in book)
 
@@ -395,16 +395,16 @@ Branches: no page found for long, the status suggests taking it by hand (CB6.2: 
 ### CBB7. Haptics and sound
 
 1. Each capture, manual or automatic, gives one short haptic tap where the device and the user's system settings allow (CB3.2). Starting a drag in the tray gives one light tick.
-2. The app SHOULD NOT vibrate during counting; the ring is the feedback (Open question 3).
+2. The app SHOULD NOT vibrate during counting; the ring is the feedback (decision 3).
 3. The shutter sound plays by default; the user can turn it off in C10 except where the platform or region requires it. With the device on silent, the sound follows the system.
 4. No haptic or sound is the only signal of anything: every one has a visual and screen reader counterpart.
 
 ### CBB8. Torch states
 
-1. The torch has two states the user controls: off and on (CB4.1). There is no automatic flash state (CB4.2; Open question 4).
-2. The torch button is hidden with no torch, disabled with a short reason when the system refuses (heat, low battery), and off whenever the viewfinder is not visible.
-3. "Light at start" (C10.3) lets the user choose that the torch is on when the scanner opens; it is off by default. This is the user's choice, so it does not break CB4.2.
-4. During a capture the torch stays as it is; the app does not fire a separate flash burst, so the picture matches the preview.
+1. The light has three states the user chooses, as in a phone camera: auto, on and off (owner decision 2026-12-09, decision 4; capture CB4 changed to match).
+2. Auto: the app turns the torch on while the preview stays too dark and off again when it is bright enough, so the picture still matches the preview. The status band says when auto has turned the light on.
+3. The chosen state is remembered between scans and launches as a UI preference (C10.3 sets the same choice). Auto is the default.
+4. During a capture the light stays as it is; the app does not fire a separate flash burst, so the picture matches the preview. The light button is hidden with no torch, disabled with a short reason when the system refuses (heat, low battery), and the torch is off whenever the viewfinder is not visible.
 
 ### CBB9. Session modes
 
@@ -424,7 +424,7 @@ Branches: no page found for long, the status suggests taking it by hand (CB6.2: 
 
 ### CBB11. Capture guides
 
-1. The mode chips choose a guide: Document (default), ID card (CB8), Book (new in book), Business card (new in book, if accepted). The chosen guide is not remembered between scans; each scan starts with Document (Open question 7).
+1. The mode chips choose a guide: Document (default), ID card (CB8), Book (new in book), Business card (new in book, if accepted). The chosen guide is remembered between scans as a UI preference (owner decision 2026-12-09, decision 7). When the scanner opens on a guide other than Document, the status band says which guide is on for a moment, so an ID card or book guide is never a surprise.
 2. ID card and Book guides work in both session modes. In per-capture mode an ID card makes one document with one page; a book capture makes one document with two pages.
 3. Switching guide with pages already taken keeps them; only ID card asks first, because its front and back belong together.
 4. Book capture splits at the guide line using the same split as E8 (PB6), so the split can be moved afterwards. Imported images are never split automatically.
@@ -446,7 +446,7 @@ Branches: no page found for long, the status suggests taking it by hand (CB6.2: 
 
 ### CBB14. Look for new pages
 
-1. New captures and imported pictures take the look chosen in C10.6. The default is an owner decision (Open question 8). Changing the setting never changes pages already taken.
+1. New captures and imported pictures take the look chosen in C10.6. The default is cleaned colour (decision 8). Changing the setting never changes pages already taken.
 
 ### CBB15. Interruption and storage
 
@@ -465,8 +465,8 @@ Branches: no page found for long, the status suggests taking it by hand (CB6.2: 
 | --- | --- | --- | --- |
 | Automatic capture | On | C3.15, C10.1 | Owner decision ("Start with auto-snap on until the person turns it off"); hands stay on the paper |
 | Session mode | All pages in one document | C3.16, C10.2 | CB7.1: the common job is one multi-page document |
-| Capture guide | Document | C3.17, per scan | Most scans are ordinary pages |
-| Torch | Off | C3.3, C10.3 | CB4.2: never on by itself; saves battery and avoids glare |
+| Capture guide | Document on first use, then the last one chosen | C3.17 | Owner decision 2026-12-09 |
+| Light | Auto, remembered | C3.3, C10.3 | Owner decision 2026-12-09: works like a phone camera |
 | Framing grid | Off | C10.4 | The outline already frames the page |
 | Shutter sound | On, where the system allows | C10.5 | Confirms a picture without looking; some regions require it |
 | Haptic on capture | Follows system settings | System settings | No separate app switch needed |
@@ -474,7 +474,7 @@ Branches: no page found for long, the status suggests taking it by hand (CB6.2: 
 | Focus | Continuous, tap to move | C3.5 | Works hands free; tap when needed |
 | Book page order | Left first; right first in right-to-left languages | C6.3 | PB6.3 |
 | ID card back | Asked for, can be skipped | C5.5 | CB8.5 |
-| Look for new pages | Owner decision; proposed cleaned colour | C10.6 | Open question 8 |
+| Look for new pages | Cleaned colour | C10.6 | Decision 8: readable pages without a step |
 | Find edges of imported pictures | On | C10.7 | TW1.3 |
 | Destination folder | Where the scan started; no folder from home | — | CW2 step 1 |
 | Photo finder window | Last 12 months | C11.2 | Photo finder FW1.6 |
@@ -487,15 +487,15 @@ Proposed, new in book:
 
 | Command | Input | Output | Failures |
 | --- | --- | --- | --- |
-| `scan.capture.assess_preview` (new) | reduced preview frame | four corners or none, and hints: too dark, glare, blurred, or none | damaged |
+| `scan.capture.detect_preview` (extended) | reduced preview frame | four corners or none, and hints: too dark, glare, blurred, or none | damaged |
 | `scan.capture.reorder` (new) | pending pages of a session, in a new order | session order | order is not a permutation |
 | `scan.capture.replace` (new) | pending page, new captured image | pending page at the same position | not found, storage full, damaged |
 
-`scan.capture.assess_preview` could instead extend `scan.capture.detect_preview` with the hints; the owner chooses (Open question 9). Steadiness across frames, focus, zoom, torch, volume keys and haptics are platform work in the app and need no command.
+The hints extend the existing `scan.capture.detect_preview` rather than adding a command (decision 9). Steadiness across frames, focus, zoom, torch, volume keys and haptics are platform work in the app and need no command.
 
 ## 9. Data (proposal, human-locked)
 
-Nothing new in the database. Pending pages and their session order are as capture spec section 7. These are UI preferences: automatic capture on or off, session mode default, light at start, framing grid, shutter sound, look for new pages, find edges of imported pictures, book page order. Preview frames, motion data, focus points and hints are never stored.
+Nothing new in the database. Pending pages and their session order are as capture spec section 7. These are UI preferences: automatic capture on or off, session mode default, light state, last capture guide, framing grid, shutter sound, look for new pages, find edges of imported pictures, book page order. Preview frames, motion data, focus points and hints are never stored.
 
 ## 10. Acceptance checks
 
@@ -504,7 +504,7 @@ Nothing new in the database. Pending pages and their session order are as captur
 3. With any sheet open over the viewfinder, a steady-page sequence fires nothing.
 4. A tap on the preview produces no new page.
 5. A volume key press on the viewfinder produces exactly one page and leaves the system volume unchanged.
-6. The torch is off after leaving the viewfinder, after backgrounding and after closing, whatever its state before.
+6. The torch is off after leaving the viewfinder, after backgrounding and after closing; the chosen light state is kept for the next scan.
 7. In book mode, N captures give 2N pages in the chosen order, each referring to its capture's original.
 8. In per-capture mode with an ID card guide, one front and back give one document of one page.
 9. Reordering a session by any permutation gives the same set of pending pages; a non-permutation changes nothing.
@@ -519,28 +519,30 @@ Nothing new in the database. Pending pages and their session order are as captur
 
 1. No account, sign-in or cloud step anywhere in capture or import; pictures never leave the device.
 2. No advert, upsell, locked mode, scan counter or watermark on any capture or import screen; every guide (ID card, book, business card) and import is free.
-3. The torch is never turned on by the app; there is no automatic flash, so the picture matches what the user sees.
+3. The app turns the light on only when the user chose auto; there is no separate flash burst, so the picture matches what the user sees.
 4. Photo import needs no library permission; only the optional photo finder asks, and it never changes the library.
 5. QR codes never open anything by themselves; web addresses are shown in full and opened only on request.
 6. The steady feedback is a filling ring and plain words, never a numeric countdown.
 7. Business card details are read on the device and become a contact file the user hands to the system; the app never touches contacts (RB9.4).
 8. Captures are encrypted the moment they are stored; a half-written capture is never shown.
 
-## 12. Open questions for the owner
+## 12. Decisions
 
-1. Answered: automatic capture starts on. `brick-scan-capture.md` CB6.1 and `brick-scan-mvp.md` B1.4 were amended in the same commit as this book.
-2. Settling period and stillness condition for automatic capture and the ring (CBB2.6): owner to choose; no rival figure is used.
-3. Should a light haptic tick also mark the moment the page becomes steady, or only the capture itself? Proposed: capture only.
-4. An automatic flash state was left out because CB4.2 says the app never turns the light on itself. Confirm, or allow an automatic state?
-5. Digital zoom: store the full frame with the zoomed area as starting corners (proposed), or store only the zoomed area?
-6. Long press on the preview to hold focus and exposure (C3.8): keep, or leave out for simplicity?
-7. Should the chosen capture guide (ID card, Book) be remembered between scans? Proposed: no, each scan starts on Document.
-8. Default look for new pages (C10.6): proposed cleaned colour; or original?
-9. `scan.capture.assess_preview` as a new command, or as extra output of `scan.capture.detect_preview`?
-10. Business card guide C12: place it in capture (proposed, M5 with RB9) or leave it as a document action only (D8)?
-11. Book guide C6 (automatic split at capture): accept for M3, building on PB6 from M2?
-12. Receiving pictures and PDFs shared from other apps (system share and "open with") and drag and drop on tablets: in scope for 1.0? Proposed: share and "open with" in M4 through the same C9 checks; drag and drop later.
-13. A cap on pictures picked in one import: B10 limits each file and a document at 200 pages; should a single picker selection above 200 pictures be refused at once or split into several documents? Proposed: refuse the extras with the page-limit reason.
+Recorded 2026-12-09 from the owner's comments on the audit page.
+
+1. Automatic capture starts on (capture CB6.1, MVP B1.4).
+2. Settling period: about one second of steady outline with a still phone, Brick's own value tuned on our own test pages (CBB2.6).
+3. Haptic: on capture only, not when the page becomes steady (CBB7).
+4. Light: three states, auto, on and off, like a phone camera; auto by default; the choice is remembered (CBB8). Capture CB4 changed to match.
+5. Digital zoom keeps the full frame and the zoomed area becomes the starting corners (CBB5.4).
+6. Long press on the preview holds focus and exposure (C3.8).
+7. The chosen capture guide is remembered between scans, and the scanner says which guide is on when it opens on one other than Document (CBB11.1).
+8. Default look for new pages: cleaned colour (C10.6).
+9. Preview hints extend `scan.capture.detect_preview`; no new command.
+10. Business card capture is a guide in the scanner, in M5 with the contact file (C12).
+11. The book guide comes in M3, building on PB6.
+12. Pictures and PDFs shared from other apps or opened with Brick Scan come in M4 through the C9 checks; drag and drop later.
+13. Picking more than 200 pictures imports up to the page limit and refuses the rest with the reason.
 
 ## 13. Sources
 

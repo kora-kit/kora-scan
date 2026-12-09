@@ -83,7 +83,7 @@ Out of scope: corner adjustment and looks after capture (`brick-scan-page-editin
 ### CB4. Lighting
 
 1. The user can turn the torch on and off when the device has one. The torch turns off when the capture screen closes.
-2. The app MAY suggest the torch when the preview is very dark. It never turns it on by itself.
+2. The light has three states the user chooses: auto, on and off. On auto the app turns the torch on while the preview is too dark. The choice is remembered. Changed 2026-12-09 by owner decision (capture book CBB8).
 
 ### CB5. Failures
 
