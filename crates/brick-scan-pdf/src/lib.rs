@@ -7,6 +7,7 @@ mod outline;
 mod protect;
 mod render;
 mod shrink;
+mod text;
 mod watermark;
 
 pub use assemble::{PickedPage, assemble};
@@ -15,4 +16,5 @@ pub use outline::{PageSize, PdfOutline, inspect};
 pub use protect::{MAX_PASSWORD_BYTES, protect};
 pub use render::render_page;
 pub use shrink::{Shrink, shrink_images};
+pub use text::page_texts;
 pub use watermark::{MAX_WATERMARK_CHARS, watermark};

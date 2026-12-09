@@ -6,7 +6,7 @@ use crate::commands::{
     ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
     RedactionBox, Refusal, Restored, Signature, SplitPart,
 };
-use crate::commands::{PageTextState, RecognisedLine, TextState};
+use crate::commands::{MarkedRange, PageTextState, RecognisedLine, SearchHit, TextState};
 use crate::ranges::PageRange;
 
 #[derive(Debug, Clone)]
@@ -676,6 +676,42 @@ impl From<RecognisedLine> for ScanTextLine {
             y: line.y,
             width: line.width,
             height: line.height,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct ScanMarkedRange {
+    pub start: u32,
+    pub length: u32,
+}
+
+#[derive(Clone)]
+pub struct ScanSearchHit {
+    pub document: ScanDocument,
+    pub title_marks: Vec<ScanMarkedRange>,
+    pub page_ids: Vec<String>,
+    pub excerpt: Option<String>,
+    pub excerpt_marks: Vec<ScanMarkedRange>,
+}
+
+impl From<SearchHit> for ScanSearchHit {
+    fn from(hit: SearchHit) -> Self {
+        let ranges = |marks: Vec<MarkedRange>| {
+            marks
+                .into_iter()
+                .map(|mark| ScanMarkedRange {
+                    start: mark.start,
+                    length: mark.length,
+                })
+                .collect()
+        };
+        Self {
+            document: hit.document.into(),
+            title_marks: ranges(hit.title_marks),
+            page_ids: hit.page_ids,
+            excerpt: hit.excerpt,
+            excerpt_marks: ranges(hit.excerpt_marks),
         }
     }
 }

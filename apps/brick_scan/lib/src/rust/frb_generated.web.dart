@@ -110,6 +110,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanInkPoint> dco_decode_list_scan_ink_point(dynamic raw);
 
   @protected
+  List<ScanMarkedRange> dco_decode_list_scan_marked_range(dynamic raw);
+
+  @protected
   List<ScanNewPage> dco_decode_list_scan_new_page(dynamic raw);
 
   @protected
@@ -132,6 +135,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanRefusedItem> dco_decode_list_scan_refused_item(dynamic raw);
+
+  @protected
+  List<ScanSearchHit> dco_decode_list_scan_search_hit(dynamic raw);
 
   @protected
   List<ScanSignature> dco_decode_list_scan_signature(dynamic raw);
@@ -226,6 +232,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanJobProgress dco_decode_scan_job_progress(dynamic raw);
 
   @protected
+  ScanMarkedRange dco_decode_scan_marked_range(dynamic raw);
+
+  @protected
   ScanNewPage dco_decode_scan_new_page(dynamic raw);
 
   @protected
@@ -257,6 +266,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanRestored dco_decode_scan_restored(dynamic raw);
+
+  @protected
+  ScanSearchHit dco_decode_scan_search_hit(dynamic raw);
 
   @protected
   ScanSignature dco_decode_scan_signature(dynamic raw);
@@ -380,6 +392,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScanMarkedRange> sse_decode_list_scan_marked_range(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanNewPage> sse_decode_list_scan_new_page(SseDeserializer deserializer);
 
   @protected
@@ -412,6 +429,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanRefusedItem> sse_decode_list_scan_refused_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ScanSearchHit> sse_decode_list_scan_search_hit(
     SseDeserializer deserializer,
   );
 
@@ -530,6 +552,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanJobProgress sse_decode_scan_job_progress(SseDeserializer deserializer);
 
   @protected
+  ScanMarkedRange sse_decode_scan_marked_range(SseDeserializer deserializer);
+
+  @protected
   ScanNewPage sse_decode_scan_new_page(SseDeserializer deserializer);
 
   @protected
@@ -565,6 +590,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanRestored sse_decode_scan_restored(SseDeserializer deserializer);
+
+  @protected
+  ScanSearchHit sse_decode_scan_search_hit(SseDeserializer deserializer);
 
   @protected
   ScanSignature sse_decode_scan_signature(SseDeserializer deserializer);
@@ -714,6 +742,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_marked_range(
+    List<ScanMarkedRange> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_new_page(
     List<ScanNewPage> self,
     SseSerializer serializer,
@@ -755,6 +789,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_scan_refused_item(
     List<ScanRefusedItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_search_hit(
+    List<ScanSearchHit> self,
     SseSerializer serializer,
   );
 
@@ -900,6 +940,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_scan_marked_range(
+    ScanMarkedRange self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_scan_new_page(ScanNewPage self, SseSerializer serializer);
 
   @protected
@@ -946,6 +992,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_restored(ScanRestored self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_search_hit(ScanSearchHit self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_signature(ScanSignature self, SseSerializer serializer);

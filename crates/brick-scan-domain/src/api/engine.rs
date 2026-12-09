@@ -14,7 +14,8 @@ use crate::api::types::{
     ScanImportedImage, ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture,
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
-use crate::api::types::{ScanPageTextState, ScanTextLine};
+use crate::api::types::{ScanPageTextState, ScanSearchHit, ScanTextLine};
+use crate::commands::SearchText;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -559,6 +560,14 @@ impl ScanEngine {
     pub fn page_text(&self, page_id: String) -> Result<Vec<ScanTextLine>, ScanFailure> {
         Ok(self
             .outcome(PageText { page_id })?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    pub fn search_text(&self, query: String, folder_id: Option<String>) -> Result<Vec<ScanSearchHit>, ScanFailure> {
+        Ok(self
+            .outcome(SearchText { query, folder_id })?
             .into_iter()
             .map(Into::into)
             .collect())

@@ -253,6 +253,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required double strokeWidth,
   });
 
+  Future<List<ScanSearchHit>> searchText({
+    required String query,
+    String? folderId,
+  });
+
   Future<ScanPage> setBackCorners({
     required String pageId,
     ScanCorners? corners,

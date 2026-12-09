@@ -4,7 +4,7 @@ use std::io::Read;
 use brick_engine::files::{FileKey, FileSeal};
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_pdf::{PageSize, PdfError, inspect};
+use brick_scan_pdf::{PageSize, PdfError, inspect, page_texts};
 use uuid::Uuid;
 
 use super::context::ScanContext;
@@ -12,6 +12,7 @@ use super::document::{Document, DocumentKind, document_title, folder_exists};
 use super::files::insert_file;
 use super::now;
 use super::refusal::{Outcome, Refusal};
+use crate::words::normalised;
 
 pub const MAX_PDF_BYTES: u64 = 200 * 1024 * 1024;
 pub const MAX_PDF_PAGES: usize = 500;
@@ -62,10 +63,11 @@ pub(super) fn store_pdfs<C: Command>(
             created_at: time,
             changed_at: time,
         };
-        prepared.push((document, outline.pages, bytes));
+        let texts = page_texts(&bytes);
+        prepared.push((document, outline.pages, bytes, texts));
     }
     let mut written: Vec<(String, FileSeal)> = Vec::with_capacity(prepared.len());
-    for (_, _, bytes) in &prepared {
+    for (_, _, bytes, _) in &prepared {
         let file_id = Uuid::now_v7().to_string();
         match context.files.write_bytes(&file_id, bytes) {
             Ok(seal) => written.push((file_id, seal)),
@@ -77,20 +79,20 @@ pub(super) fn store_pdfs<C: Command>(
     }
     let stored = context.store.command::<C, _>(|store| {
         store.transaction(|tx| {
-            for ((document, pages, _), (file_id, seal)) in prepared.iter().zip(&written) {
+            for ((document, pages, _, texts), (file_id, seal)) in prepared.iter().zip(&written) {
                 if let Some(folder_id) = &document.folder_id
                     && !folder_exists(tx, folder_id)?
                 {
                     return Ok(Err(Refusal::FolderNotFound));
                 }
                 insert_file(tx, file_id, PDF_FILE, seal, "complete", document.created_at)?;
-                insert_imported(tx, document, file_id, pages)?;
+                insert_imported(tx, document, file_id, pages, texts)?;
             }
             Ok(Ok(()))
         })
     });
     match stored {
-        Ok(Ok(())) => Ok(Ok(prepared.into_iter().map(|(document, _, _)| document).collect())),
+        Ok(Ok(())) => Ok(Ok(prepared.into_iter().map(|(document, _, _, _)| document).collect())),
         Ok(Err(refusal)) => {
             discard(context, &written);
             Ok(Err(refusal))
@@ -113,6 +115,7 @@ fn insert_imported(
     document: &Document,
     file_id: &str,
     pages: &[PageSize],
+    texts: &[String],
 ) -> Result<(), StorageError> {
     connection.execute(
         "INSERT INTO scan_documents (id, folder_id, title, kind, source_pdf_file_id, page_count, created_at, changed_at) \
@@ -127,14 +130,22 @@ fn insert_imported(
             document.changed_at
         ],
     )?;
-    for (index, size) in pages.iter().enumerate() {
+    for (position, size) in pages.iter().enumerate() {
         let (width, height) = pixel_size(*size);
-        let index = i64::try_from(index).unwrap_or(i64::MAX);
+        let index = i64::try_from(position).unwrap_or(i64::MAX);
+        let page_id = Uuid::now_v7().to_string();
         connection.execute(
             "INSERT INTO scan_pages (id, document_id, position, source_page_index, width, height) \
              VALUES (?1, ?2, ?3, ?3, ?4, ?5);",
-            params![Uuid::now_v7().to_string(), document.id, index, width, height],
+            params![page_id, document.id, index, width, height],
         )?;
+        let own = texts.get(position).map(|text| normalised(text)).unwrap_or_default();
+        if !own.is_empty() {
+            connection.execute(
+                "INSERT INTO scan_search (document_id, page_id, source, normalised_text) VALUES (?1, ?2, 'pdf', ?3);",
+                params![document.id, page_id, own],
+            )?;
+        }
     }
     Ok(())
 }

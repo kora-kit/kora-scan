@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -52670831;
+  int get rustContentHash => 1138500984;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -409,6 +409,12 @@ abstract class RustLibApi extends BaseApi {
     required ScanEngine that,
     required List<List<ScanInkPoint>> strokes,
     required double strokeWidth,
+  });
+
+  Future<List<ScanSearchHit>> crateApiEngineScanEngineSearchText({
+    required ScanEngine that,
+    required String query,
+    String? folderId,
   });
 
   Future<ScanPage> crateApiEngineScanEngineSetBackCorners({
@@ -2751,6 +2757,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<ScanSearchHit>> crateApiEngineScanEngineSearchText({
+    required ScanEngine that,
+    required String query,
+    String? folderId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(query, serializer);
+          sse_encode_opt_String(folderId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 58,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_scan_search_hit,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineSearchTextConstMeta,
+        argValues: [that, query, folderId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineSearchTextConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_search_text",
+        argNames: ["that", "query", "folderId"],
+      );
+
+  @override
   Future<ScanPage> crateApiEngineScanEngineSetBackCorners({
     required ScanEngine that,
     required String pageId,
@@ -2769,7 +2815,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 59,
             port: port_,
           );
         },
@@ -2809,7 +2855,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 59,
+            funcId: 60,
             port: port_,
           );
         },
@@ -2849,7 +2895,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 60,
+            funcId: 61,
             port: port_,
           );
         },
@@ -2889,7 +2935,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 62,
             port: port_,
           );
         },
@@ -2931,7 +2977,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 63,
             port: port_,
           );
         },
@@ -2973,7 +3019,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 63,
+            funcId: 64,
             port: port_,
           );
         },
@@ -3011,7 +3057,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 65,
             port: port_,
           );
         },
@@ -3049,7 +3095,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 66,
             port: port_,
           );
         },
@@ -3087,7 +3133,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 67,
             port: port_,
           );
         },
@@ -3122,7 +3168,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_64(ticket, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_scan_job_progress,
@@ -3305,6 +3351,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ScanMarkedRange> dco_decode_list_scan_marked_range(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_scan_marked_range).toList();
+  }
+
+  @protected
   List<ScanNewPage> dco_decode_list_scan_new_page(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_scan_new_page).toList();
@@ -3350,6 +3402,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<ScanRefusedItem> dco_decode_list_scan_refused_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_scan_refused_item).toList();
+  }
+
+  @protected
+  List<ScanSearchHit> dco_decode_list_scan_search_hit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_scan_search_hit).toList();
   }
 
   @protected
@@ -3676,6 +3734,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScanMarkedRange dco_decode_scan_marked_range(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScanMarkedRange(
+      start: dco_decode_u_32(arr[0]),
+      length: dco_decode_u_32(arr[1]),
+    );
+  }
+
+  @protected
   ScanNewPage dco_decode_scan_new_page(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -3828,6 +3898,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return ScanRestored(
       document: dco_decode_scan_document(arr[0]),
       folderMissing: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
+  ScanSearchHit dco_decode_scan_search_hit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ScanSearchHit(
+      document: dco_decode_scan_document(arr[0]),
+      titleMarks: dco_decode_list_scan_marked_range(arr[1]),
+      pageIds: dco_decode_list_String(arr[2]),
+      excerpt: dco_decode_opt_String(arr[3]),
+      excerptMarks: dco_decode_list_scan_marked_range(arr[4]),
     );
   }
 
@@ -4131,6 +4216,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ScanMarkedRange> sse_decode_list_scan_marked_range(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScanMarkedRange>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scan_marked_range(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<ScanNewPage> sse_decode_list_scan_new_page(
     SseDeserializer deserializer,
   ) {
@@ -4236,6 +4335,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <ScanRefusedItem>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_scan_refused_item(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ScanSearchHit> sse_decode_list_scan_search_hit(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScanSearchHit>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scan_search_hit(deserializer));
     }
     return ans_;
   }
@@ -4634,6 +4747,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScanMarkedRange sse_decode_scan_marked_range(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_start = sse_decode_u_32(deserializer);
+    var var_length = sse_decode_u_32(deserializer);
+    return ScanMarkedRange(start: var_start, length: var_length);
+  }
+
+  @protected
   ScanNewPage sse_decode_scan_new_page(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_fileId = sse_decode_String(deserializer);
@@ -4794,6 +4915,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return ScanRestored(
       document: var_document,
       folderMissing: var_folderMissing,
+    );
+  }
+
+  @protected
+  ScanSearchHit sse_decode_scan_search_hit(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_document = sse_decode_scan_document(deserializer);
+    var var_titleMarks = sse_decode_list_scan_marked_range(deserializer);
+    var var_pageIds = sse_decode_list_String(deserializer);
+    var var_excerpt = sse_decode_opt_String(deserializer);
+    var var_excerptMarks = sse_decode_list_scan_marked_range(deserializer);
+    return ScanSearchHit(
+      document: var_document,
+      titleMarks: var_titleMarks,
+      pageIds: var_pageIds,
+      excerpt: var_excerpt,
+      excerptMarks: var_excerptMarks,
     );
   }
 
@@ -5110,6 +5248,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_scan_marked_range(
+    List<ScanMarkedRange> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scan_marked_range(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_scan_new_page(
     List<ScanNewPage> self,
     SseSerializer serializer,
@@ -5202,6 +5352,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_scan_refused_item(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_scan_search_hit(
+    List<ScanSearchHit> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scan_search_hit(item, serializer);
     }
   }
 
@@ -5536,6 +5698,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_scan_marked_range(
+    ScanMarkedRange self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.start, serializer);
+    sse_encode_u_32(self.length, serializer);
+  }
+
+  @protected
   void sse_encode_scan_new_page(ScanNewPage self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.fileId, serializer);
@@ -5655,6 +5827,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_scan_document(self.document, serializer);
     sse_encode_bool(self.folderMissing, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_search_hit(
+    ScanSearchHit self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_document(self.document, serializer);
+    sse_encode_list_scan_marked_range(self.titleMarks, serializer);
+    sse_encode_list_String(self.pageIds, serializer);
+    sse_encode_opt_String(self.excerpt, serializer);
+    sse_encode_list_scan_marked_range(self.excerptMarks, serializer);
   }
 
   @protected
@@ -6154,6 +6339,15 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
     that: this,
     strokes: strokes,
     strokeWidth: strokeWidth,
+  );
+
+  Future<List<ScanSearchHit>> searchText({
+    required String query,
+    String? folderId,
+  }) => RustLib.instance.api.crateApiEngineScanEngineSearchText(
+    that: this,
+    query: query,
+    folderId: folderId,
   );
 
   Future<ScanPage> setBackCorners({
