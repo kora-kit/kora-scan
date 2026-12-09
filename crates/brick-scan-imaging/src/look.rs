@@ -21,20 +21,35 @@ pub enum Look {
     BlackWhite,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LookBase {
+    pub tones: RgbImage,
+    pub ink_threshold: Option<u8>,
+}
+
 pub fn render_look(page: &RgbImage, look: Look) -> RgbImage {
-    match look {
-        Look::Original => page.clone(),
-        Look::ShadowFree => shadow_free(page),
-        Look::CleanColour => clean_colour(page),
-        Look::Greyscale => greyscale(&clean_colour(page)),
-        Look::BlackWhite => black_and_white(&greyscale(&clean_colour(page))),
-    }
+    finish_look(&look_base(page, look), Adjustments::UNCHANGED)
 }
 
 pub fn render_adjusted_look(page: &RgbImage, look: Look, adjustments: Adjustments) -> RgbImage {
-    match look {
-        Look::BlackWhite => two_tone(&greyscale(&clean_colour(page)), adjustments),
-        _ => adjust(&render_look(page, look), adjustments),
+    finish_look(&look_base(page, look), adjustments)
+}
+
+pub fn look_base(page: &RgbImage, look: Look) -> LookBase {
+    let tones = match look {
+        Look::Original => page.clone(),
+        Look::ShadowFree => shadow_free(page),
+        Look::CleanColour => clean_colour(page),
+        Look::Greyscale | Look::BlackWhite => greyscale(&clean_colour(page)),
+    };
+    let ink_threshold = (look == Look::BlackWhite).then(|| ink_threshold(&tones));
+    LookBase { tones, ink_threshold }
+}
+
+pub fn finish_look(base: &LookBase, adjustments: Adjustments) -> RgbImage {
+    match base.ink_threshold {
+        Some(threshold) => two_tone(&base.tones, threshold, adjustments),
+        None => adjust(&base.tones, adjustments),
     }
 }
 
@@ -73,18 +88,17 @@ fn greyscale(page: &RgbImage) -> RgbImage {
     })
 }
 
-fn black_and_white(grey: &RgbImage) -> RgbImage {
-    two_tone(grey, Adjustments::UNCHANGED)
-}
-
-fn two_tone(grey: &RgbImage, adjustments: Adjustments) -> RgbImage {
+fn ink_threshold(grey: &RgbImage) -> u8 {
     let mut histogram = [0_u64; 256];
     for pixel in grey.pixels() {
         if let Some(bin) = histogram.get_mut(usize::from(pixel.0[0])) {
             *bin += 1;
         }
     }
-    let threshold = otsu_threshold(&histogram).clamp(MIN_INK_THRESHOLD, MAX_INK_THRESHOLD);
+    otsu_threshold(&histogram).clamp(MIN_INK_THRESHOLD, MAX_INK_THRESHOLD)
+}
+
+fn two_tone(grey: &RgbImage, threshold: u8, adjustments: Adjustments) -> RgbImage {
     RgbImage::from_fn(grey.width(), grey.height(), |x, y| {
         let v = grey.get_pixel_checked(x, y).map_or(0, |p| p.0[0]);
         Rgb([if adjustments.level(v) <= f64::from(threshold) {

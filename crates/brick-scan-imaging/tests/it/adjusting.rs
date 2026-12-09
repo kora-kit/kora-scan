@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use brick_scan_imaging::{Adjustments, Look, RgbImage, render_adjusted_look, render_look};
+use brick_scan_imaging::{Adjustments, Look, RgbImage, finish_look, look_base, render_adjusted_look, render_look};
 use image::Rgb;
 
 use crate::scene::{INK, PAPER, lum};
@@ -79,4 +79,38 @@ fn adjustments_outside_the_range_are_refused() {
     assert!(Adjustments::new(101, 0).is_none());
     assert!(Adjustments::new(0, -101).is_none());
     assert!(Adjustments::new(-100, 100).is_some());
+}
+
+const EVERY_LOOK: [Look; 5] = [
+    Look::Original,
+    Look::ShadowFree,
+    Look::CleanColour,
+    Look::Greyscale,
+    Look::BlackWhite,
+];
+
+#[test]
+fn a_look_finished_from_its_base_equals_the_one_step_render() {
+    for look in EVERY_LOOK {
+        let base = look_base(&page(), look);
+        for adjustments in [Adjustments::UNCHANGED, adjusted(35, -20), adjusted(-70, 55)] {
+            assert_eq!(
+                finish_look(&base, adjustments),
+                render_adjusted_look(&page(), look, adjustments),
+                "{look:?} {adjustments:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn only_black_and_white_splits_its_base_at_an_ink_threshold_and_that_base_is_the_grey_page() {
+    for look in EVERY_LOOK {
+        let base = look_base(&page(), look);
+        assert_eq!(base.ink_threshold.is_some(), look == Look::BlackWhite, "{look:?}");
+    }
+    assert_eq!(
+        look_base(&page(), Look::BlackWhite).tones,
+        render_look(&page(), Look::Greyscale)
+    );
 }
