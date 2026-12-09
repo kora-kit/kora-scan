@@ -1833,6 +1833,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportFindWords => 'Find words';
+
+  @override
+  String get exportFindLabel => 'Words to black out';
+
+  @override
+  String get exportFindAction => 'Black out every match';
+
+  @override
+  String get exportFindNote =>
+      'Each line where the words appear gets a black box. Recognised text can miss words, so check every page.';
+
+  @override
+  String get exportFindNone => 'No matches.';
+
+  @override
+  String exportFindCount(int count, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages pages',
+      one: '1 page',
+    );
+    return '$_temp0 on $_temp1. Check each page, because recognised text can miss words.';
+  }
+
+  @override
   String get exportPrintSent => 'Sent to the printer.';
 
   @override

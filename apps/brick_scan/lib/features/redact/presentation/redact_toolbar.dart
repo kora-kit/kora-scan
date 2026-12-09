@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/redact/domain/redact_box.dart';
 import 'package:brick_scan/features/redact/presentation/redact_controller.dart';
+import 'package:brick_scan/features/redact/presentation/redact_find_sheet.dart';
 import 'package:brick_scan/features/sign/presentation/page_switcher.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -40,6 +41,7 @@ class RedactToolbar extends ConsumerWidget {
             pageCount: pageCount,
             onShow: controller.showPage,
           ),
+        _FindRow(redact: redact, controller: controller),
         SizedBox(height: spacing.sm),
         Row(
           children: [
@@ -70,6 +72,58 @@ class RedactToolbar extends ConsumerWidget {
                     ? null
                     : () => controller.save(title),
               ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FindRow extends StatelessWidget {
+  const new({required this.redact, required this.controller});
+
+  final RedactState redact;
+  final RedactController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final spacing = context.brick.spacing;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (redact.found case final found?) ...[
+          SizedBox(height: spacing.sm),
+          BrickStatusBanner(
+            message: found.places == 0
+                ? l10n.exportFindNone
+                : l10n.exportFindCount(found.places, found.pages),
+            tone: found.places == 0 ? BrickTone.neutral : BrickTone.warning,
+            icon: Icons.manage_search_rounded,
+          ),
+        ],
+        SizedBox(height: spacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: BrickButton(
+                label: l10n.exportFindWords,
+                icon: Icons.search_rounded,
+                variant: BrickButtonVariant.tonal,
+                expand: true,
+                onPressed: () async {
+                  final query = await RedactFindSheet.show(context);
+                  if (query != null) await controller.findWords(query);
+                },
+              ),
+            ),
+            SizedBox(width: spacing.sm),
+            BrickIconButton(
+              icon: Icons.undo_rounded,
+              label: l10n.exportUndo,
+              onPressed: redact.history.isEmpty ? null : controller.undo,
             ),
           ],
         ),

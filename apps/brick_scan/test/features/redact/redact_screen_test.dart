@@ -12,6 +12,9 @@ import 'package:brick_scan/features/redact/presentation/redact_failure_text.dart
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/sign/data/memory_sign_repository.dart';
 import 'package:brick_scan/features/sign/data/sign_providers.dart';
+import 'package:brick_scan/features/text/data/memory_text_repository.dart';
+import 'package:brick_scan/features/text/data/text_providers.dart';
+import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -32,6 +35,7 @@ Future<_Opened> _open(
   WidgetTester tester,
   MemoryRedactRepository redact, {
   bool stressed = false,
+  List<FoundLine> Function(List<String> pages)? found,
 }) async {
   final documents = MemoryDocumentRepository();
   final created = await documents.createFromImages(
@@ -40,6 +44,11 @@ Future<_Opened> _open(
     imagePaths: ['/a.png', '/b.png'],
   );
   final lease = (created as Ok<ScanDocument, Object>).value;
+  final opened = await documents.getDocument(lease.id);
+  final pageIds = [
+    for (final page in (opened as Ok<DocumentDetail, Object>).value.pages)
+      page.id,
+  ];
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -63,6 +72,9 @@ Future<_Opened> _open(
         redactRepositoryProvider.overrideWithValue(redact),
         signRepositoryProvider.overrideWithValue(MemorySignRepository()),
         documentRepositoryProvider.overrideWithValue(documents),
+        textRepositoryProvider.overrideWithValue(
+          MemoryTextRepository(found: found?.call(pageIds) ?? const []),
+        ),
       ],
       child: MaterialApp.router(
         theme: stressed ? BrickTheme.dark() : BrickTheme.light(),
@@ -151,6 +163,59 @@ void main() {
     await tester.tap(find.text(_l10n.redactSave));
     await tester.pumpAndSettle();
     expect(redact.redacted.single.boxes, hasLength(1));
+  });
+
+  testWidgets('found words are boxed on every page and can be undone', (
+    tester,
+  ) async {
+    final redact = MemoryRedactRepository();
+    await _open(
+      tester,
+      redact,
+      found: (pages) => [
+        for (final page in pages)
+          (
+            pageId: page,
+            text: 'Account 1234',
+            x: 0.1,
+            y: 0.2,
+            width: 0.5,
+            height: 0.05,
+          ),
+      ],
+    );
+    await tester.tap(find.text(_l10n.exportFindWords));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(BrickInput), 'Account');
+    await tester.pump();
+    await tester.tap(find.text(_l10n.exportFindAction));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.exportFindCount(2, 2)), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(_l10n.exportUndo));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(_l10n.redactBoxLabel), findsNothing);
+    await tester.tap(find.text(_l10n.exportFindWords));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(BrickInput), 'Account');
+    await tester.pump();
+    await tester.tap(find.text(_l10n.exportFindAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.redactSave));
+    await tester.pumpAndSettle();
+    final sent = redact.redacted.single.boxes;
+    expect(sent.map((box) => box.pageId).toSet(), hasLength(2));
+  });
+
+  testWidgets('words that are not found are reported', (tester) async {
+    await _open(tester, MemoryRedactRepository());
+    await tester.tap(find.text(_l10n.exportFindWords));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(BrickInput), 'Nowhere');
+    await tester.pump();
+    await tester.tap(find.text(_l10n.exportFindAction));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.exportFindAction), findsNothing);
+    expect(find.text(_l10n.exportFindNone), findsOneWidget);
   });
 
   testWidgets('after saving, the original is deleted only when chosen', (

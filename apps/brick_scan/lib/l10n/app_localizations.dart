@@ -3052,6 +3052,42 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportFindWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Find words'**
+  String get exportFindWords;
+
+  /// No description provided for @exportFindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Words to black out'**
+  String get exportFindLabel;
+
+  /// No description provided for @exportFindAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Black out every match'**
+  String get exportFindAction;
+
+  /// No description provided for @exportFindNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each line where the words appear gets a black box. Recognised text can miss words, so check every page.'**
+  String get exportFindNote;
+
+  /// No description provided for @exportFindNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches.'**
+  String get exportFindNone;
+
+  /// No description provided for @exportFindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 place} other{{count} places}} on {pages, plural, =1{1 page} other{{pages} pages}}. Check each page, because recognised text can miss words.'**
+  String exportFindCount(int count, int pages);
+
   /// No description provided for @exportPrintSent.
   ///
   /// In en, this message translates to:

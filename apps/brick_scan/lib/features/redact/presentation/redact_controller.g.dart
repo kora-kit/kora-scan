@@ -58,7 +58,7 @@ final class RedactControllerProvider
   }
 }
 
-String _$redactControllerHash() => r'da6cd939bf145edf91763af9a9be5e6c554cc719';
+String _$redactControllerHash() => r'0dbca934237947013336508dab4c6f25692edca7';
 
 final class RedactControllerFamily extends $Family
     with
