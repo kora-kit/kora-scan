@@ -77,6 +77,17 @@ class SignPlacement {
   SignPlacement resizedBy(double dw, double pageAspect) =>
       _with(width: width + dw).fittedTo(pageAspect);
 
+  SignPlacement onPage(String other) => SignPlacement(
+    pageId: other,
+    signatureId: signatureId,
+    text: text,
+    inkAspect: inkAspect,
+    left: left,
+    top: top,
+    width: width,
+    turn: turn,
+  );
+
   SignPlacement turnedBy(double degrees) {
     final turned = (turn + degrees) % _fullTurn;
     return _with(turn: turned > _fullTurn / 2 ? turned - _fullTurn : turned);

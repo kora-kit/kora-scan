@@ -245,6 +245,36 @@ void main() {
     expect(placed.pageId, pages[1]);
   });
 
+  testWidgets(
+    'a stamp copied to the other page lands on both, undo takes it back',
+    (tester) async {
+      final sign = MemorySignRepository();
+      final pages = await _open(tester, sign: sign);
+      await tester.tap(find.text(_l10n.stampAdd));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(BrickInput), 'Paid');
+      await tester.tap(find.text(_l10n.stampPlace));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.exportCopyToPages));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.exportDone));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(_l10n.exportUndo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(_l10n.signPlacementLabel));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.exportCopyToPages));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.exportDone));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.signSave));
+      await tester.pumpAndSettle();
+      final placed = sign.placed.single.placements;
+      expect(placed.map((p) => p.pageId), pages);
+      expect(placed.map((p) => p.text), ['Paid', 'Paid']);
+    },
+  );
+
   testWidgets('a placed stamp can be turned and is sent turned', (
     tester,
   ) async {

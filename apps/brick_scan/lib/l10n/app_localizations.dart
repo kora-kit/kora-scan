@@ -3052,6 +3052,12 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportCopyToPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to other pages'**
+  String get exportCopyToPages;
+
   /// No description provided for @exportFindWords.
   ///
   /// In en, this message translates to:

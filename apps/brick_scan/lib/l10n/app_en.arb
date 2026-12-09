@@ -1005,6 +1005,7 @@
   "exportMarkings": "Include markings",
   "exportMarkingsHint": "Pen and highlighter are drawn on the pages. Notes become PDF notes.",
   "exportImagesMarkingsNote": "Pen and highlighter are drawn on the images. Notes are left out.",
+  "exportCopyToPages": "Copy to other pages",
   "exportFindWords": "Find words",
   "exportFindLabel": "Words to black out",
   "exportFindAction": "Black out every match",

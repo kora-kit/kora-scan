@@ -1,3 +1,6 @@
+import 'package:brick_scan/features/combine/presentation/page_strip.dart';
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
+import 'package:brick_scan/features/export/presentation/export_pages_sheet.dart';
 import 'package:brick_scan/features/sign/domain/saved_signature.dart';
 import 'package:brick_scan/features/sign/presentation/page_switcher.dart';
 import 'package:brick_scan/features/sign/presentation/sign_controller.dart';
@@ -95,21 +98,102 @@ class SignToolbar extends ConsumerWidget {
             ],
           )
         else
-          BrickButton(
+          _SelectedRow(
+            documentId: documentId,
+            selected: selected,
+            pageAspect: page?.aspect,
+            pageCount: pageCount,
+          ),
+        SizedBox(height: spacing.sm),
+        Row(
+          children: [
+            BrickIconButton(
+              icon: Icons.undo_rounded,
+              label: l10n.exportUndo,
+              onPressed: sign.history.isEmpty ? null : controller.undo,
+            ),
+            SizedBox(width: spacing.sm),
+            Expanded(
+              child: BrickButton(
+                label: l10n.signSave,
+                expand: true,
+                onPressed: sign.placements.isEmpty
+                    ? null
+                    : () => controller.save(title),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SelectedRow extends ConsumerWidget {
+  const new({
+    required this.documentId,
+    required this.selected,
+    required this.pageAspect,
+    required this.pageCount,
+  });
+
+  final String documentId;
+  final int selected;
+  final double? pageAspect;
+  final int pageCount;
+
+  Future<void> _copy(
+    BuildContext context,
+    WidgetRef ref,
+    List<ScanPage> pages,
+  ) async {
+    final controller = ref.read(signControllerProvider(documentId).notifier);
+    final aspect = pageAspect;
+    final current = ref
+        .read(signControllerProvider(documentId))
+        .placements[selected]
+        .pageId;
+    final others = [
+      for (final page in pages)
+        if (page.id != current) page,
+    ];
+    if (aspect == null || others.isEmpty) return;
+    final chosen = await ExportPagesSheet.show(
+      context,
+      pages: others,
+      chosen: null,
+    );
+    if (chosen != null) controller.copyTo(selected, chosen, aspect);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(signControllerProvider(documentId).notifier);
+    final pages = watchPages(ref, documentId);
+    return Row(
+      children: [
+        Expanded(
+          child: BrickButton(
             label: l10n.signRemove,
             icon: Icons.delete_outline,
             variant: BrickButtonVariant.secondary,
             expand: true,
             onPressed: () => controller.remove(selected),
           ),
-        SizedBox(height: spacing.sm),
-        BrickButton(
-          label: l10n.signSave,
-          expand: true,
-          onPressed: sign.placements.isEmpty
-              ? null
-              : () => controller.save(title),
         ),
+        if (pageCount > 1) ...[
+          SizedBox(width: context.brick.spacing.sm),
+          Expanded(
+            child: BrickButton(
+              label: l10n.exportCopyToPages,
+              icon: Icons.copy_all_rounded,
+              variant: BrickButtonVariant.secondary,
+              expand: true,
+              onPressed: () => _copy(context, ref, pages),
+            ),
+          ),
+        ],
       ],
     );
   }

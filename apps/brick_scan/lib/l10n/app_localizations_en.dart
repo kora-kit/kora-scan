@@ -1833,6 +1833,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportCopyToPages => 'Copy to other pages';
+
+  @override
   String get exportFindWords => 'Find words';
 
   @override

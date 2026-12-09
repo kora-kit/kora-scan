@@ -27,7 +27,12 @@ abstract class SignState with _$SignState {
     int? ticket,
     SignFailure? failure,
     DrawnSignature? drawn,
+    @Default(<List<SignPlacement>>[]) List<List<SignPlacement>> history,
   }) = _SignState;
+}
+
+extension on SignState {
+  SignState remembered() => copyWith(history: [...history, placements]);
 }
 
 @riverpod
@@ -45,7 +50,7 @@ class SignController extends _$SignController {
       inkAspect: signature.aspect,
       pageAspect: pageAspect,
     );
-    state = state.copyWith(
+    state = state.remembered().copyWith(
       placements: [...state.placements, placement],
       selected: state.placements.length,
       failure: null,
@@ -63,7 +68,7 @@ class SignController extends _$SignController {
       for (final p in state.placements)
         if (!p.needsDrawing) p,
     ];
-    state = state.copyWith(
+    state = state.remembered().copyWith(
       drawn: drawn,
       placements: [...kept, placement],
       selected: kept.length,
@@ -79,7 +84,7 @@ class SignController extends _$SignController {
       inkAspect: stamp.aspect,
       pageAspect: pageAspect,
     );
-    state = state.copyWith(
+    state = state.remembered().copyWith(
       placements: [...state.placements, placement],
       selected: state.placements.length,
       failure: null,
@@ -97,10 +102,31 @@ class SignController extends _$SignController {
   void turn(int index, double degrees) =>
       _replace(index, (p) => p.turnedBy(degrees));
 
-  void remove(int index) => state = state.copyWith(
+  void remove(int index) => state = state.remembered().copyWith(
     placements: [...state.placements]..removeAt(index),
     selected: null,
   );
+
+  void copyTo(int index, List<String> pageIds, double pageAspect) {
+    final source = state.placements[index];
+    state = state.remembered().copyWith(
+      placements: [
+        ...state.placements,
+        for (final pageId in pageIds)
+          if (pageId != source.pageId)
+            source.onPage(pageId).fittedTo(pageAspect),
+      ],
+    );
+  }
+
+  void undo() {
+    if (state.history.isEmpty) return;
+    state = state.copyWith(
+      placements: state.history.last,
+      history: state.history.sublist(0, state.history.length - 1),
+      selected: null,
+    );
+  }
 
   Future<void> save(String title) async {
     if (state.phase != SignPhase.editing || state.placements.isEmpty) return;
