@@ -342,6 +342,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required int quarterTurns,
   });
 
+  Future<List<ScanPage>> rotatePages({
+    required String documentId,
+    required List<String> pageIds,
+    required int quarterTurns,
+  });
+
   Future<ScanSignature> saveSignature({
     required List<List<ScanInkPoint>> strokes,
     required double strokeWidth,

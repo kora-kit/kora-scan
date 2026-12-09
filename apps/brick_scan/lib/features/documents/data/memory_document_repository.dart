@@ -238,11 +238,37 @@ class MemoryDocumentRepository implements DocumentRepository {
   }
 
   @override
-  Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId) async =>
-      _changePage(
-        pageId,
-        (page) => page.copyWith(quarterTurns: (page.quarterTurns + 1) % 4),
-      );
+  Future<Result<ScanPage, DocumentFailure>> rotatePage(
+    String pageId, {
+    int quarterTurns = 1,
+  }) async => _changePage(
+    pageId,
+    (page) =>
+        page.copyWith(quarterTurns: (page.quarterTurns + quarterTurns) % 4),
+  );
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> rotatePages(
+    String documentId,
+    List<String> pageIds, {
+    required int quarterTurns,
+  }) async {
+    final pages = _pages[documentId];
+    if (pages == null) return const Err(DocumentNotFound());
+    final chosen = pageIds.toSet();
+    if (!chosen.every((id) => pages.any((page) => page.id == id))) {
+      return const Err(DocumentPageNotFound());
+    }
+    final turned = [
+      for (final page in pages)
+        if (chosen.contains(page.id))
+          page.copyWith(quarterTurns: (page.quarterTurns + quarterTurns) % 4)
+        else
+          page,
+    ];
+    _pages[documentId] = turned;
+    return Ok([...turned]);
+  }
 
   Result<ScanPage, DocumentFailure> _changePage(
     String pageId,
@@ -357,6 +383,12 @@ class MemoryDocumentRepository implements DocumentRepository {
     final pages = _pages[documentId];
     if (pages == null || pages.isEmpty) return;
     pages[0] = pages[0].copyWith(card: card);
+  }
+
+  void makePdfPage(String documentId, int position) {
+    final pages = _pages[documentId];
+    if (pages == null || position >= pages.length) return;
+    pages[position] = pages[position].copyWith(fromPdf: true);
   }
 
   CardBack? _back(String pageId) => _pages.values

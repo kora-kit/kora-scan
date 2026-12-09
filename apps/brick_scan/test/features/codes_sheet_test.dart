@@ -21,6 +21,8 @@ Future<(MemoryDocumentRepository, String)> _flyer(List<PageCode> codes) async {
 Future<void> _openCodes(WidgetTester tester) async {
   await tester.tap(find.text(l10n.pageLabel(1)).first);
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text(l10n.codesAction));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(l10n.codesAction));
   await tester.pumpAndSettle();
 }

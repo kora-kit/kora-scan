@@ -155,11 +155,33 @@ class BridgeDocumentRepository implements DocumentRepository {
   }
 
   @override
-  Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId) {
+  Future<Result<ScanPage, DocumentFailure>> rotatePage(
+    String pageId, {
+    int quarterTurns = 1,
+  }) {
     return _guard(() async {
       return _page(
-        await (await _engine()).rotatePage(pageId: pageId, quarterTurns: 1),
+        await (await _engine()).rotatePage(
+          pageId: pageId,
+          quarterTurns: quarterTurns % 4,
+        ),
       );
+    });
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> rotatePages(
+    String documentId,
+    List<String> pageIds, {
+    required int quarterTurns,
+  }) {
+    return _guard(() async {
+      final pages = await (await _engine()).rotatePages(
+        documentId: documentId,
+        pageIds: pageIds,
+        quarterTurns: quarterTurns % 4,
+      );
+      return pages.map(_page).toList(growable: false);
     });
   }
 

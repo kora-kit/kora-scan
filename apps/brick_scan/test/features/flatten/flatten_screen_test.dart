@@ -6,6 +6,7 @@ import 'package:brick_scan/features/documents/data/memory_document_repository.da
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/editing/presentation/edit_history.dart';
 import 'package:brick_scan/features/flatten/data/flatten_providers.dart';
 import 'package:brick_scan/features/flatten/data/memory_flatten_repository.dart';
 import 'package:brick_scan/features/flatten/domain/flatten_failure.dart';
@@ -72,6 +73,27 @@ Future<(MemoryDocumentRepository, String, List<String>)> _scan(
 }
 
 void main() {
+  testWidgets('a kept flattening opened for a document can be undone', (
+    tester,
+  ) async {
+    final (documents, id, pages) = await _scan(2);
+    final repository = MemoryFlattenRepository(pages: pages);
+    await _open(
+      tester,
+      repository,
+      FlattenScreen(pageId: pages[1], documentId: id),
+      documents: documents,
+    );
+    await tester.tap(find.text(_l10n.flattenKeep));
+    await tester.pumpAndSettle();
+    expect(repository.flattened, {pages[1]});
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Navigator)),
+    );
+    await container.read(editHistoryProvider(id).notifier).undo();
+    expect(repository.flattened, isEmpty);
+  });
+
   testWidgets('the flattened page is shown first and kept only on request', (
     tester,
   ) async {

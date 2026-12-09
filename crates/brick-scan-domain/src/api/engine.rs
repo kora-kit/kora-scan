@@ -25,8 +25,8 @@ use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
     MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, ReadCodes, Refusal, RenameDocument, RenameFolder,
-    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetBackCorners, SetCorners, SetLook,
-    SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
+    RenderOriginal, RenderPage, ReorderPages, RotatePage, RotatePages, ScanContext, SetBackCorners, SetCorners,
+    SetLook, SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
@@ -228,6 +228,20 @@ impl ScanEngine {
 
     pub fn rotate_page(&self, page_id: String, quarter_turns: u8) -> Result<ScanPage, ScanFailure> {
         Ok(self.outcome(RotatePage { page_id, quarter_turns })?.into())
+    }
+
+    pub fn rotate_pages(
+        &self,
+        document_id: String,
+        page_ids: Vec<String>,
+        quarter_turns: u8,
+    ) -> Result<Vec<ScanPage>, ScanFailure> {
+        let pages = self.outcome(RotatePages {
+            document_id,
+            page_ids,
+            quarter_turns,
+        })?;
+        Ok(pages.into_iter().map(ScanPage::from).collect())
     }
 
     pub fn reorder_pages(&self, document_id: String, page_ids: Vec<String>) -> Result<Vec<ScanPage>, ScanFailure> {

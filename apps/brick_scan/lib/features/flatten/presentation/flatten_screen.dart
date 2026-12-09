@@ -7,14 +7,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FlattenScreen extends ConsumerWidget {
-  const new({required this.pageId, super.key});
+  const new({required this.pageId, this.documentId, super.key});
 
   final String pageId;
+  final String? documentId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = flattenControllerProvider(pageId);
+    final provider = flattenControllerProvider(pageId, documentId: documentId);
     ref.listen(provider, (previous, next) {
       if (next.saved && !(previous?.saved ?? false)) {
         Navigator.of(context).maybePop();

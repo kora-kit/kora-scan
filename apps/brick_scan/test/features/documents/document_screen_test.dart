@@ -111,7 +111,7 @@ void main() {
     await _pageAction(tester, 1, l10n.pageSizeAction(l10n.pageSizeAutomatic));
     await tester.tap(find.text(l10n.pageSizeIdCard));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.pageSizeEveryPage));
+    await tester.tap(find.text(l10n.editingSizeEveryPage));
     await tester.pumpAndSettle();
     expect((await _detail(repository, scan.id))!.pages.map((p) => p.pageSize), [
       PageSize.idCard,
@@ -124,7 +124,7 @@ void main() {
     final scan = await _scan(repository, 2);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
     await _pageAction(tester, 2, l10n.pageDelete);
-    await tester.tap(find.text(l10n.pageDelete).last);
+    await tester.tap(find.text(l10n.editingDeletePages(1)));
     await tester.pumpAndSettle();
     expect(find.byType(BrickMediaTile), findsOneWidget);
     expect((await _detail(repository, scan.id))!.pages, hasLength(1));
@@ -137,9 +137,7 @@ void main() {
     final scan = await _scan(repository, 1);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
     await _pageAction(tester, 1, l10n.pageDelete);
-    await tester.tap(find.text(l10n.pageDelete).last);
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.documentFailureLastPage), findsOneWidget);
+    expect(find.text(l10n.editingLastPage), findsOneWidget);
     expect(find.byType(BrickMediaTile), findsOneWidget);
   });
 

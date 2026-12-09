@@ -3,6 +3,8 @@ import 'package:brick_scan/features/documents/presentation/corner_editor_screen.
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/editing/presentation/page_grid_screen.dart';
+import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
 import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
 import 'package:brick_scan/features/finder/presentation/finder_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_all_screen.dart';
@@ -38,6 +40,9 @@ abstract final class AppRoutes {
   static const erase = '$document/page/:$pageIdParameter/erase';
   static const flatten = '$document/page/:$pageIdParameter/flatten';
   static const flattenAll = '$document/flatten';
+  static const review = '$document/review';
+  static const pages = '$document/pages';
+  static const freshParameter = 'fresh';
   static const sign = '$document/sign';
   static const redact = '$document/redact';
   static const found = '$document/found';
@@ -98,6 +103,18 @@ abstract final class AppRoutes {
 
   static String markupPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/markup';
+
+  static String reviewLocation(
+    String documentId, {
+    String? pageId,
+    bool fresh = false,
+  }) => Uri(
+    path: '${documentPath(documentId)}/review',
+    queryParameters: {pageIdParameter: ?pageId, if (fresh) freshParameter: '1'},
+  ).toString();
+
+  static String pagesPath(String documentId) =>
+      '${documentPath(documentId)}/pages';
 
   static String facingSplitPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/split';
@@ -176,11 +193,26 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.flatten,
       builder: (context, state) => FlattenScreen(
         pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+        documentId: state.pathParameters[AppRoutes.documentIdParameter],
       ),
     ),
     GoRoute(
       path: AppRoutes.flattenAll,
       builder: (context, state) => FlattenAllScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.review,
+      builder: (context, state) => ReviewStudioScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+        fresh: state.uri.queryParameters.containsKey(AppRoutes.freshParameter),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.pages,
+      builder: (context, state) => PageGridScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
       ),
     ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:brick_scan/app/result.dart';
@@ -7,6 +8,8 @@ import 'package:brick_scan/features/documents/presentation/document_controller.d
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_line.dart';
 import 'package:brick_scan/features/documents/presentation/page_preview.dart';
+import 'package:brick_scan/features/editing/presentation/discard_sheet.dart';
+import 'package:brick_scan/features/editing/presentation/edit_history.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +31,27 @@ class _FacingSplitScreenState extends ConsumerState<FacingSplitScreen> {
   bool _rightFirst = false;
   bool _saving = false;
   DocumentFailure? _failure;
+  bool _leaving = false;
+
+  bool get _changed => _splitAt != 0.5 || _rightFirst;
+
+  void _leave() {
+    setState(() => _leaving = true);
+    context.pop();
+  }
+
+  Future<void> _cancel() async {
+    final choice = await DiscardSheet.showTool(context, canSave: true);
+    if (!mounted) return;
+    switch (choice) {
+      case DiscardChoice.keepEditing:
+        return;
+      case DiscardChoice.discard:
+        _leave();
+      case DiscardChoice.save:
+        await _confirm();
+    }
+  }
 
   Future<void> _confirm() async {
     setState(() => _saving = true);
@@ -40,7 +64,8 @@ class _FacingSplitScreenState extends ConsumerState<FacingSplitScreen> {
         );
     if (!mounted) return;
     if (failure == null) {
-      context.pop();
+      await ref.read(editHistoryProvider(widget.documentId).notifier).changed();
+      if (mounted) _leave();
       return;
     }
     setState(() {
@@ -60,59 +85,67 @@ class _FacingSplitScreenState extends ConsumerState<FacingSplitScreen> {
       _ => null,
     };
     final failure = _failure;
-    return BrickScaffold(
-      title: l10n.facingSplitTitle,
-      banner: failure == null
-          ? null
-          : BrickStatusBanner(
-              message: l10n.documentFailure(failure),
-              tone: BrickTone.danger,
-              icon: Icons.error_outline,
-            ),
-      primaryAction: BrickButton(
-        label: l10n.facingSplitConfirm,
-        icon: Icons.check,
-        loading: _saving,
-        expand: true,
-        onPressed: page == null ? null : _confirm,
-      ),
-      body: BrickAsyncView<ScanPage>(
-        state: switch (document) {
-          AsyncLoading() => const BrickLoading(),
-          AsyncData(value: Err(:final failure)) => BrickLoadFailed(failure),
-          AsyncError() => const BrickLoadFailed(DocumentUnexpected('app')),
-          _ when page == null => const BrickLoadFailed(DocumentPageNotFound()),
-          _ => BrickLoaded(page),
-        },
-        isEmpty: (_) => false,
-        data: (_, page) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _SplitPreview(
-                page: page,
-                splitAt: _splitAt,
-                onChanged: (value) => setState(() => _splitAt = value),
+    return PopScope(
+      canPop: _leaving || !_changed,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) unawaited(_cancel());
+      },
+      child: BrickScaffold(
+        title: l10n.facingSplitTitle,
+        banner: failure == null
+            ? null
+            : BrickStatusBanner(
+                message: l10n.documentFailure(failure),
+                tone: BrickTone.danger,
+                icon: Icons.error_outline,
               ),
-            ),
-            SizedBox(height: spacing.sm),
-            BrickSegmentedChoice<bool>(
-              segments: [
-                BrickSegment(value: false, label: l10n.facingSplitLeftFirst),
-                BrickSegment(value: true, label: l10n.facingSplitRightFirst),
-              ],
-              selected: _rightFirst,
-              onChanged: (value) => setState(() => _rightFirst = value),
-            ),
-          ],
+        primaryAction: BrickButton(
+          label: l10n.facingSplitConfirm,
+          icon: Icons.check,
+          loading: _saving,
+          expand: true,
+          onPressed: page == null ? null : _confirm,
         ),
-        empty: (_) => const SizedBox.shrink(),
-        error: (_, failure) => BrickEmptyState(
-          icon: Icons.error_outline,
-          title: l10n.documentFailure(
-            failure is DocumentFailure
-                ? failure
-                : const DocumentUnexpected('app'),
+        body: BrickAsyncView<ScanPage>(
+          state: switch (document) {
+            AsyncLoading() => const BrickLoading(),
+            AsyncData(value: Err(:final failure)) => BrickLoadFailed(failure),
+            AsyncError() => const BrickLoadFailed(DocumentUnexpected('app')),
+            _ when page == null => const BrickLoadFailed(
+              DocumentPageNotFound(),
+            ),
+            _ => BrickLoaded(page),
+          },
+          isEmpty: (_) => false,
+          data: (_, page) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _SplitPreview(
+                  page: page,
+                  splitAt: _splitAt,
+                  onChanged: (value) => setState(() => _splitAt = value),
+                ),
+              ),
+              SizedBox(height: spacing.sm),
+              BrickSegmentedChoice<bool>(
+                segments: [
+                  BrickSegment(value: false, label: l10n.facingSplitLeftFirst),
+                  BrickSegment(value: true, label: l10n.facingSplitRightFirst),
+                ],
+                selected: _rightFirst,
+                onChanged: (value) => setState(() => _rightFirst = value),
+              ),
+            ],
+          ),
+          empty: (_) => const SizedBox.shrink(),
+          error: (_, failure) => BrickEmptyState(
+            icon: Icons.error_outline,
+            title: l10n.documentFailure(
+              failure is DocumentFailure
+                  ? failure
+                  : const DocumentUnexpected('app'),
+            ),
           ),
         ),
       ),

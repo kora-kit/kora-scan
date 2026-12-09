@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/page_preview.dart';
+import 'package:brick_scan/features/editing/domain/page_edit.dart';
+import 'package:brick_scan/features/editing/presentation/edit_history.dart';
 import 'package:brick_scan/features/flatten/data/flatten_providers.dart';
 import 'package:brick_scan/features/flatten/domain/flatten_failure.dart';
 import 'package:brick_scan/features/sign/domain/saved_signature.dart';
@@ -32,7 +34,7 @@ abstract class FlattenState with _$FlattenState {
 @riverpod
 class FlattenController extends _$FlattenController {
   @override
-  FlattenState build(String pageId) {
+  FlattenState build(String pageId, {String? documentId}) {
     unawaited(Future.microtask(_load));
     return const FlattenState();
   }
@@ -71,6 +73,12 @@ class FlattenController extends _$FlattenController {
     if (!ref.mounted) return;
     switch (result) {
       case Ok():
+        final document = documentId;
+        if (document != null) {
+          ref
+              .read(editHistoryProvider(document).notifier)
+              .record(FlattenEdit(pageId: pageId, on: true));
+        }
         ref
           ..invalidate(pagePreviewProvider)
           ..invalidate(documentControllerProvider);
