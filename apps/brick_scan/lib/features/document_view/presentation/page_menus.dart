@@ -1,11 +1,12 @@
 import 'package:brick_scan/features/document_view/domain/page_tool.dart';
 import 'package:brick_scan/features/document_view/presentation/page_tool_text.dart';
 import 'package:brick_scan/features/document_view/presentation/tool_sheet.dart';
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<PageTool?> showPageMenu(BuildContext context) {
+Future<PageTool?> showPageMenu(BuildContext context, ScanPage page) {
   final l10n = AppLocalizations.of(context);
   return ToolSheet.show<PageTool>(
     context: context,
@@ -19,7 +20,7 @@ Future<PageTool?> showPageMenu(BuildContext context) {
               value: tool,
               label: l10n.pageTool(tool),
               icon: pageToolIcon(tool),
-              blockedReason: switch (pageToolBlock(tool)) {
+              blockedReason: switch (pageToolBlock(tool, page)) {
                 final block? => l10n.pageBlock(block),
                 null => null,
               },

@@ -44,7 +44,10 @@ final class ToolNotYet extends ToolState {
 
 ToolState toolState(PageTool tool, ScanPage page) {
   final block = switch (tool) {
-    PageTool.corners || PageTool.look => scannedOnly(page),
+    PageTool.corners ||
+    PageTool.look ||
+    PageTool.brightness => scannedOnly(page),
+    PageTool.trim ||
     PageTool.size ||
     PageTool.split ||
     PageTool.erase ||
@@ -52,10 +55,7 @@ ToolState toolState(PageTool tool, ScanPage page) {
     _ => null,
   };
   if (block != null) return ToolBlocked(block);
-  return switch (tool) {
-    PageTool.trim || PageTool.brightness => const ToolNotYet(),
-    _ => const ToolReady(),
-  };
+  return const ToolReady();
 }
 
 bool toolListed(PageTool tool, ScanPage page, int pageCount) => switch (tool) {

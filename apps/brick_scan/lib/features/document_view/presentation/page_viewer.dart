@@ -119,7 +119,7 @@ class _PageViewerState extends ConsumerState<PageViewer> {
                 },
                 onFind: () => setState(() => _finding = true),
                 onMore: () async {
-                  final tool = await showPageMenu(context);
+                  final tool = await showPageMenu(context, pages[_index]);
                   if (tool != null && mounted) await _tool(tool);
                 },
               ),

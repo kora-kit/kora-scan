@@ -1,3 +1,6 @@
+import 'package:brick_scan/features/documents/domain/scan_page.dart';
+import 'package:brick_scan/features/editing/domain/page_rules.dart';
+
 enum PageTool {
   edit,
   look,
@@ -14,10 +17,15 @@ enum PageTool {
   copyImage,
 }
 
-enum PageToolBlock { notInThisVersion, noImageClipboard }
+enum PageToolBlock { pdfPage, cardPage, noImageClipboard }
 
-PageToolBlock? pageToolBlock(PageTool tool) => switch (tool) {
-  PageTool.brightness || PageTool.trim => PageToolBlock.notInThisVersion,
+PageToolBlock? pageToolBlock(PageTool tool, ScanPage page) => switch (tool) {
+  PageTool.brightness when page.fromPdf => PageToolBlock.pdfPage,
+  PageTool.trim => switch (plainScanOnly(page)) {
+    ToolBlock.pdfPage => PageToolBlock.pdfPage,
+    ToolBlock.cardPage => PageToolBlock.cardPage,
+    null => null,
+  },
   PageTool.copyImage => PageToolBlock.noImageClipboard,
   _ => null,
 };

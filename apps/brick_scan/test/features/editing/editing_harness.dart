@@ -8,6 +8,7 @@ import 'package:brick_scan/features/documents/presentation/corner_editor_screen.
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/editing/presentation/page_grid_screen.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
+import 'package:brick_scan/features/editing/presentation/trim_editor_screen.dart';
 import 'package:brick_scan/features/flatten/data/flatten_providers.dart';
 import 'package:brick_scan/features/flatten/data/memory_flatten_repository.dart';
 import 'package:brick_scan/features/text/data/memory_text_repository.dart';
@@ -76,6 +77,13 @@ Future<void> pumpEditing(
       GoRoute(
         path: AppRoutes.corners,
         builder: (context, state) => CornerEditorScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.trim,
+        builder: (context, state) => TrimEditorScreen(
           documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
           pageId: state.pathParameters[AppRoutes.pageIdParameter]!,
         ),

@@ -9,6 +9,7 @@ import 'package:brick_scan/features/documents/presentation/facing_split_screen.d
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/editing/presentation/page_grid_screen.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
+import 'package:brick_scan/features/editing/presentation/trim_editor_screen.dart';
 import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
 import 'package:brick_scan/features/finder/presentation/finder_screen.dart';
 import 'package:brick_scan/features/flatten/presentation/flatten_all_screen.dart';
@@ -39,6 +40,7 @@ abstract final class AppRoutes {
   static const document = '/document/:$documentIdParameter';
   static const corners = '$document/page/:$pageIdParameter/corners';
   static const backCorners = '$document/page/:$pageIdParameter/back-corners';
+  static const trim = '$document/page/:$pageIdParameter/trim';
   static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const markup = '$document/page/:$pageIdParameter/markup';
   static const erase = '$document/page/:$pageIdParameter/erase';
@@ -136,6 +138,9 @@ abstract final class AppRoutes {
 
   static String cornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/corners';
+
+  static String trimPath(String documentId, String pageId) =>
+      '${documentPath(documentId)}/page/$pageId/trim';
 
   static String backCornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/back-corners';
@@ -319,6 +324,13 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.corners,
       builder: (context, state) => CornerEditorScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+        pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.trim,
+      builder: (context, state) => TrimEditorScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
         pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
       ),

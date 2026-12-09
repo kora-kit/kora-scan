@@ -3,6 +3,7 @@ import 'package:brick_scan/features/codes/presentation/codes_sheet.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
 import 'package:brick_scan/features/editing/domain/page_edit.dart';
 import 'package:brick_scan/features/editing/domain/page_order.dart';
+import 'package:brick_scan/features/editing/presentation/adjust_sheet.dart';
 import 'package:brick_scan/features/editing/presentation/document_pages.dart';
 import 'package:brick_scan/features/editing/presentation/edit_history.dart';
 import 'package:brick_scan/features/editing/presentation/looks_sheet.dart';
@@ -114,8 +115,10 @@ abstract final class PageToolsMenu {
           pages: [page],
           pageCount: pageOrder(ref, documentId).length,
         );
-      case PageTool.trim || PageTool.brightness:
-        return;
+      case PageTool.trim:
+        await context.push(AppRoutes.trimPath(documentId, id));
+      case PageTool.brightness:
+        await AdjustSheet.show(context, documentId: documentId, pageId: id);
     }
   }
 }
