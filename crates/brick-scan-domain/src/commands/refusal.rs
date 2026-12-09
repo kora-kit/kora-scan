@@ -28,6 +28,10 @@ pub enum Refusal {
     SignatureNotFound,
     SignatureOutOfBounds,
     NoPlacements,
+    ArchiveDamaged,
+    ArchiveNotRecognised,
+    ArchiveTooNew,
+    UnsupportedArchiveItem,
 }
 
 impl Refusal {
@@ -60,6 +64,10 @@ impl Refusal {
             Self::SignatureNotFound => "scan.signature.not_found",
             Self::SignatureOutOfBounds => "scan.signature.out_of_bounds",
             Self::NoPlacements => "scan.signature.no_placements",
+            Self::ArchiveDamaged => "scan.data.damaged",
+            Self::ArchiveNotRecognised => "scan.data.not_an_archive",
+            Self::ArchiveTooNew => "scan.data.newer_version",
+            Self::UnsupportedArchiveItem => "scan.data.unsupported_item",
         }
     }
 }

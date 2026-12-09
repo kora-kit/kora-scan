@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 593017545;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -694223180;
 
 // Section: executor
 
@@ -795,6 +795,51 @@ fn wire__crate__api__engine__ScanEngine_get_document_impl(
         },
     )
 }
+fn wire__crate__api__engine__ScanEngine_import_archive_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScanEngine_import_archive",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_ticket = <u64>::sse_decode(&mut deserializer);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::engine::ScanEngine::import_archive(&*api_that_guard, api_ticket, api_path)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__engine__ScanEngine_import_image_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -832,6 +877,49 @@ fn wire__crate__api__engine__ScanEngine_import_image_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::engine::ScanEngine::import_image(&*api_that_guard, api_path)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__engine__ScanEngine_inspect_archive_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScanEngine_inspect_archive",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::engine::ScanEngine::inspect_archive(&*api_that_guard, api_path)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2092,6 +2180,18 @@ impl SseDecode for Vec<crate::api::types::ScanPlacement> {
     }
 }
 
+impl SseDecode for Vec<crate::api::types::ScanRefusedItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::types::ScanRefusedItem>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::types::ScanSignature> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2157,6 +2257,28 @@ impl SseDecode for Option<Vec<String>> {
         } else {
             return None;
         }
+    }
+}
+
+impl SseDecode for crate::api::types::ScanArchiveInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_version = <u32>::sse_decode(deserializer);
+        let mut var_writer = <String>::sse_decode(deserializer);
+        let mut var_createdMillis = <i64>::sse_decode(deserializer);
+        let mut var_folders = <u32>::sse_decode(deserializer);
+        let mut var_documents = <u32>::sse_decode(deserializer);
+        let mut var_pages = <u32>::sse_decode(deserializer);
+        let mut var_signatures = <u32>::sse_decode(deserializer);
+        return crate::api::types::ScanArchiveInfo {
+            version: var_version,
+            writer: var_writer,
+            created_millis: var_createdMillis,
+            folders: var_folders,
+            documents: var_documents,
+            pages: var_pages,
+            signatures: var_signatures,
+        };
     }
 }
 
@@ -2274,6 +2396,26 @@ impl SseDecode for crate::api::types::ScanFolder {
             id: var_id,
             name: var_name,
             created_at: var_createdAt,
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::ScanImportReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_foldersCreated = <u32>::sse_decode(deserializer);
+        let mut var_documents = <u32>::sse_decode(deserializer);
+        let mut var_pages = <u32>::sse_decode(deserializer);
+        let mut var_signatures = <u32>::sse_decode(deserializer);
+        let mut var_refused = <Vec<crate::api::types::ScanRefusedItem>>::sse_decode(deserializer);
+        let mut var_cancelled = <bool>::sse_decode(deserializer);
+        return crate::api::types::ScanImportReport {
+            folders_created: var_foldersCreated,
+            documents: var_documents,
+            pages: var_pages,
+            signatures: var_signatures,
+            refused: var_refused,
+            cancelled: var_cancelled,
         };
     }
 }
@@ -2408,6 +2550,18 @@ impl SseDecode for crate::api::types::ScanPlacement {
     }
 }
 
+impl SseDecode for crate::api::types::ScanRefusedItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_item = <String>::sse_decode(deserializer);
+        let mut var_code = <String>::sse_decode(deserializer);
+        return crate::api::types::ScanRefusedItem {
+            item: var_item,
+            code: var_code,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::ScanSignature {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2500,28 +2654,30 @@ fn pde_ffi_dispatcher_primary_impl(
         15 => wire__crate__api__engine__ScanEngine_export_images_impl(port, ptr, rust_vec_len, data_len),
         16 => wire__crate__api__engine__ScanEngine_export_pdf_impl(port, ptr, rust_vec_len, data_len),
         17 => wire__crate__api__engine__ScanEngine_get_document_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__engine__ScanEngine_import_image_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__engine__ScanEngine_list_documents_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__engine__ScanEngine_list_folders_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__engine__ScanEngine_list_signatures_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__engine__ScanEngine_merge_documents_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__engine__ScanEngine_move_document_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__engine__ScanEngine_open_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__engine__ScanEngine_pending_captures_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__engine__ScanEngine_place_signatures_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__engine__ScanEngine_preview_capture_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__engine__ScanEngine_rename_document_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__engine__ScanEngine_rename_folder_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__engine__ScanEngine_render_original_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__engine__ScanEngine_render_page_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__engine__ScanEngine_render_signature_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__engine__ScanEngine_reorder_pages_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__engine__ScanEngine_rotate_page_impl(port, ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__engine__ScanEngine_save_signature_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__engine__ScanEngine_set_corners_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__engine__ScanEngine_set_look_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__engine__ScanEngine_set_unlocked_impl(port, ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__engine__ScanEngine_import_archive_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__engine__ScanEngine_import_image_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__engine__ScanEngine_inspect_archive_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__engine__ScanEngine_list_documents_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__engine__ScanEngine_list_folders_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__engine__ScanEngine_list_signatures_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__engine__ScanEngine_merge_documents_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__engine__ScanEngine_move_document_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__engine__ScanEngine_open_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__engine__ScanEngine_pending_captures_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__engine__ScanEngine_place_signatures_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__engine__ScanEngine_preview_capture_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__engine__ScanEngine_rename_document_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__engine__ScanEngine_rename_folder_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__engine__ScanEngine_render_original_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__engine__ScanEngine_render_page_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__engine__ScanEngine_render_signature_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__engine__ScanEngine_reorder_pages_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__engine__ScanEngine_rotate_page_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__engine__ScanEngine_save_signature_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__engine__ScanEngine_set_corners_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__engine__ScanEngine_set_look_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__engine__ScanEngine_set_unlocked_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2538,9 +2694,9 @@ fn pde_ffi_dispatcher_sync_impl(
         3 => wire__crate__api__engine__ScanEngine_command_names_impl(ptr, rust_vec_len, data_len),
         4 => wire__crate__api__engine__ScanEngine_corner_problem_impl(ptr, rust_vec_len, data_len),
         7 => wire__crate__api__engine__ScanEngine_default_corners_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__engine__ScanEngine_new_ticket_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__engine__ScanEngine_parse_page_ranges_impl(ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__engine__ScanEngine_new_ticket_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__engine__ScanEngine_parse_page_ranges_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2561,6 +2717,27 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<ScanEngine>> for ScanEngine {
     }
 }
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ScanArchiveInfo {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.version.into_into_dart().into_dart(),
+            self.writer.into_into_dart().into_dart(),
+            self.created_millis.into_into_dart().into_dart(),
+            self.folders.into_into_dart().into_dart(),
+            self.documents.into_into_dart().into_dart(),
+            self.pages.into_into_dart().into_dart(),
+            self.signatures.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanArchiveInfo {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanArchiveInfo> for crate::api::types::ScanArchiveInfo {
+    fn into_into_dart(self) -> crate::api::types::ScanArchiveInfo {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::types::ScanArchiveSummary {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -2691,6 +2868,26 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanFolder {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanFolder {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanFolder> for crate::api::types::ScanFolder {
     fn into_into_dart(self) -> crate::api::types::ScanFolder {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ScanImportReport {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.folders_created.into_into_dart().into_dart(),
+            self.documents.into_into_dart().into_dart(),
+            self.pages.into_into_dart().into_dart(),
+            self.signatures.into_into_dart().into_dart(),
+            self.refused.into_into_dart().into_dart(),
+            self.cancelled.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanImportReport {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanImportReport> for crate::api::types::ScanImportReport {
+    fn into_into_dart(self) -> crate::api::types::ScanImportReport {
         self
     }
 }
@@ -2838,6 +3035,22 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanPlacement {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanPlacement {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanPlacement> for crate::api::types::ScanPlacement {
     fn into_into_dart(self) -> crate::api::types::ScanPlacement {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ScanRefusedItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.item.into_into_dart().into_dart(),
+            self.code.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::ScanRefusedItem {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ScanRefusedItem> for crate::api::types::ScanRefusedItem {
+    fn into_into_dart(self) -> crate::api::types::ScanRefusedItem {
         self
     }
 }
@@ -3041,6 +3254,16 @@ impl SseEncode for Vec<crate::api::types::ScanPlacement> {
     }
 }
 
+impl SseEncode for Vec<crate::api::types::ScanRefusedItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::types::ScanRefusedItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::types::ScanSignature> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3098,6 +3321,19 @@ impl SseEncode for Option<Vec<String>> {
         if let Some(value) = self {
             <Vec<String>>::sse_encode(value, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::types::ScanArchiveInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.version, serializer);
+        <String>::sse_encode(self.writer, serializer);
+        <i64>::sse_encode(self.created_millis, serializer);
+        <u32>::sse_encode(self.folders, serializer);
+        <u32>::sse_encode(self.documents, serializer);
+        <u32>::sse_encode(self.pages, serializer);
+        <u32>::sse_encode(self.signatures, serializer);
     }
 }
 
@@ -3171,6 +3407,18 @@ impl SseEncode for crate::api::types::ScanFolder {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.name, serializer);
         <i64>::sse_encode(self.created_at, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ScanImportReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.folders_created, serializer);
+        <u32>::sse_encode(self.documents, serializer);
+        <u32>::sse_encode(self.pages, serializer);
+        <u32>::sse_encode(self.signatures, serializer);
+        <Vec<crate::api::types::ScanRefusedItem>>::sse_encode(self.refused, serializer);
+        <bool>::sse_encode(self.cancelled, serializer);
     }
 }
 
@@ -3252,6 +3500,14 @@ impl SseEncode for crate::api::types::ScanPlacement {
         <f64>::sse_encode(self.left, serializer);
         <f64>::sse_encode(self.top, serializer);
         <f64>::sse_encode(self.width, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ScanRefusedItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.item, serializer);
+        <String>::sse_encode(self.code, serializer);
     }
 }
 

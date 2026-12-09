@@ -1,0 +1,394 @@
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::{Read, Seek};
+
+use brick_engine::sql::{OptionalExtension, params};
+use brick_engine::{Command, CommandError, JobContext};
+use brick_scan_imaging::{MAX_IMAGE_BYTES, Point, Quad, decode, decode_ink};
+use uuid::Uuid;
+use zip::ZipArchive;
+
+use super::archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, DocumentEntry, Manifest, PageEntry};
+use super::combine::{Built, store_all};
+use super::context::ScanContext;
+use super::document::{Document, DocumentKind, MAX_PAGES, NewPage, document_title};
+use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
+use super::folder::MAX_FOLDER_NAME_CHARS;
+use super::now;
+use super::refusal::{Outcome, Refusal};
+use super::rows::look_from_name;
+use super::signature::store_signature;
+
+pub const MAX_ARCHIVE_ENTRIES: usize = 100_000;
+const MAX_JSON_BYTES: u64 = 4 * 1024 * 1024;
+const MILLIS: i64 = 1000;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArchiveInfo {
+    pub version: u32,
+    pub writer: String,
+    pub created: i64,
+    pub folders: u32,
+    pub documents: u32,
+    pub pages: u32,
+    pub signatures: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RefusedItem {
+    pub item: String,
+    pub code: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImportReport {
+    pub folders_created: u32,
+    pub documents: u32,
+    pub pages: u32,
+    pub signatures: u32,
+    pub refused: Vec<RefusedItem>,
+    pub cancelled: bool,
+}
+
+pub struct InspectArchive {
+    pub path: String,
+}
+
+impl Command for InspectArchive {
+    const NAME: &'static str = "scan.data.inspect";
+    type Output = Outcome<ArchiveInfo>;
+}
+
+pub struct ImportArchive {
+    pub path: String,
+    pub job: JobContext,
+}
+
+impl Command for ImportArchive {
+    const NAME: &'static str = "scan.data.import";
+    type Output = Outcome<ImportReport>;
+}
+
+type Zip = ZipArchive<File>;
+type ReadPages = Vec<(NewPage, (u32, u32))>;
+
+struct Progress<'a> {
+    job: &'a JobContext,
+    done: u64,
+    total: u64,
+}
+
+impl Progress<'_> {
+    fn step(&self) -> Result<(), CommandError> {
+        self.job.advance::<ImportArchive>(self.done, Some(self.total))
+    }
+}
+
+pub(super) fn inspect_archive(command: &InspectArchive) -> Outcome<ArchiveInfo> {
+    let (_, manifest) = open_checked(&command.path)?;
+    Ok(ArchiveInfo {
+        version: manifest.version,
+        writer: manifest.writer,
+        created: manifest.created,
+        folders: manifest.counts.folders,
+        documents: manifest.counts.documents,
+        pages: manifest.counts.pages,
+        signatures: manifest.counts.signatures,
+    })
+}
+
+pub(super) fn import_archive(
+    context: &ScanContext,
+    command: ImportArchive,
+) -> Result<Outcome<ImportReport>, CommandError> {
+    let (mut zip, manifest) = match open_checked(&command.path) {
+        Ok(opened) => opened,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let mut report = ImportReport {
+        folders_created: 0,
+        documents: 0,
+        pages: 0,
+        signatures: 0,
+        refused: Vec::new(),
+        cancelled: false,
+    };
+    let folders = map_folders(context, &manifest, &mut report)?;
+    let total = u64::from(manifest.counts.pages) + u64::try_from(manifest.signatures.len()).unwrap_or(u64::MAX);
+    let mut progress = Progress {
+        job: &command.job,
+        done: 0,
+        total,
+    };
+    for id in &manifest.documents {
+        if cancelled(progress.step(), &mut report)? {
+            return Ok(Ok(report));
+        }
+        let outcome = import_document(context, &mut zip, id, &folders, &mut progress);
+        match outcome {
+            Ok(Ok(pages)) => {
+                report.documents += 1;
+                report.pages += pages;
+            }
+            Ok(Err(refusal)) => report.refused.push(refused(&format!("documents/{id}"), refusal)),
+            Err(CommandError::Cancelled(_)) => {
+                report.cancelled = true;
+                return Ok(Ok(report));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    for id in &manifest.signatures {
+        if cancelled(progress.step(), &mut report)? {
+            return Ok(Ok(report));
+        }
+        match import_signature(context, &mut zip, id)? {
+            Ok(()) => report.signatures += 1,
+            Err(refusal) => report.refused.push(refused(&format!("signatures/{id}"), refusal)),
+        }
+        progress.done += 1;
+    }
+    command.job.advance::<ImportArchive>(total, Some(total))?;
+    Ok(Ok(report))
+}
+
+fn cancelled(step: Result<(), CommandError>, report: &mut ImportReport) -> Result<bool, CommandError> {
+    match step {
+        Ok(()) => Ok(false),
+        Err(CommandError::Cancelled(_)) => {
+            report.cancelled = true;
+            Ok(true)
+        }
+        Err(error) => Err(error),
+    }
+}
+
+fn refused(item: &str, refusal: Refusal) -> RefusedItem {
+    RefusedItem {
+        item: item.to_owned(),
+        code: refusal.code().to_owned(),
+    }
+}
+
+fn open_checked(path: &str) -> Outcome<(Zip, Manifest)> {
+    let file = File::open(path).map_err(|_| Refusal::ArchiveDamaged)?;
+    let mut zip = ZipArchive::new(file).map_err(|_| Refusal::ArchiveNotRecognised)?;
+    if zip.is_empty() || zip.len() > MAX_ARCHIVE_ENTRIES {
+        return Err(Refusal::ArchiveDamaged);
+    }
+    for index in 0..zip.len() {
+        let entry = zip.by_index_raw(index).map_err(|_| Refusal::ArchiveDamaged)?;
+        let name = entry.name().map_err(|_| Refusal::ArchiveDamaged)?.into_owned();
+        let safe = entry
+            .enclosed_name()
+            .is_some_and(|enclosed| enclosed.to_str() == Some(name.as_str()))
+            && !name.contains('\\')
+            && !name.split('/').any(|part| part == ".." || part == ".")
+            && !entry.is_symlink()
+            && matches!(
+                entry.compression(),
+                zip::CompressionMethod::Stored | zip::CompressionMethod::Deflated
+            );
+        if !safe || (index == 0 && name != "manifest.json") {
+            return Err(Refusal::ArchiveDamaged);
+        }
+    }
+    let bytes = read_entry(&mut zip, "manifest.json", MAX_JSON_BYTES)?;
+    let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|_| Refusal::ArchiveNotRecognised)?;
+    if value.get("format").and_then(serde_json::Value::as_str) != Some(ARCHIVE_FORMAT) {
+        return Err(Refusal::ArchiveNotRecognised);
+    }
+    let version = value.get("version").and_then(serde_json::Value::as_u64);
+    if version.is_none_or(|v| v > u64::from(ARCHIVE_VERSION)) {
+        return Err(Refusal::ArchiveTooNew);
+    }
+    let manifest: Manifest = serde_json::from_value(value).map_err(|_| Refusal::ArchiveDamaged)?;
+    Ok((zip, manifest))
+}
+
+fn read_entry<R: Read + Seek>(zip: &mut ZipArchive<R>, name: &str, limit: u64) -> Outcome<Vec<u8>> {
+    let entry = zip.by_name(name).map_err(|_| Refusal::ArchiveDamaged)?;
+    if entry.size() > limit {
+        return Err(Refusal::ArchiveDamaged);
+    }
+    let mut bytes = Vec::new();
+    entry
+        .take(limit + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| Refusal::ArchiveDamaged)?;
+    if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > limit {
+        return Err(Refusal::ArchiveDamaged);
+    }
+    Ok(bytes)
+}
+
+fn map_folders(
+    context: &ScanContext,
+    manifest: &Manifest,
+    report: &mut ImportReport,
+) -> Result<HashMap<String, String>, CommandError> {
+    let mut mapped = HashMap::new();
+    for folder in &manifest.folders {
+        let name = folder.name.trim();
+        if name.is_empty() || name.chars().count() > MAX_FOLDER_NAME_CHARS {
+            report
+                .refused
+                .push(refused(&format!("folders/{}", folder.id), Refusal::InvalidTitle));
+            continue;
+        }
+        let (id, created) = context.store.command::<ImportArchive, _>(|store| {
+            let connection = store.connection();
+            let existing: Option<String> = connection
+                .query_row(
+                    "SELECT id FROM scan_folders WHERE name = ?1 COLLATE NOCASE;",
+                    params![name],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(id) = existing {
+                return Ok((id, false));
+            }
+            let id = Uuid::now_v7().to_string();
+            connection.execute(
+                "INSERT INTO scan_folders (id, name, created_at) VALUES (?1, ?2, ?3);",
+                params![id, name, now()],
+            )?;
+            Ok((id, true))
+        })?;
+        report.folders_created += u32::from(created);
+        mapped.insert(folder.id.clone(), id);
+    }
+    Ok(mapped)
+}
+
+fn import_document(
+    context: &ScanContext,
+    zip: &mut Zip,
+    id: &str,
+    folders: &HashMap<String, String>,
+    progress: &mut Progress<'_>,
+) -> Result<Outcome<u32>, CommandError> {
+    let base = format!("documents/{id}");
+    let entry: DocumentEntry = match read_entry(zip, &format!("{base}/document.json"), MAX_JSON_BYTES)
+        .and_then(|bytes| serde_json::from_slice(&bytes).map_err(|_| Refusal::ArchiveDamaged))
+    {
+        Ok(entry) => entry,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    if entry.kind != "scanned" {
+        return Ok(Err(Refusal::UnsupportedArchiveItem));
+    }
+    let Some(title) = document_title(&entry.title) else {
+        return Ok(Err(Refusal::InvalidTitle));
+    };
+    if entry.pages.is_empty() || entry.pages.len() > MAX_PAGES {
+        return Ok(Err(Refusal::TooManyPages));
+    }
+    let mut copied = Vec::new();
+    let result = import_pages(context, zip, &base, &entry.pages, progress, &mut copied);
+    let pages = match result {
+        Ok(Ok(pages)) => pages,
+        other => {
+            remove_files(context, &copied)?;
+            return other.map(|outcome| outcome.map(|_| 0));
+        }
+    };
+    let count = u32::try_from(pages.len()).unwrap_or(u32::MAX);
+    let time = now();
+    let created = if entry.created > 0 {
+        entry.created / MILLIS
+    } else {
+        time
+    };
+    let built = Built {
+        document: Document {
+            id: Uuid::now_v7().to_string(),
+            folder_id: entry.folder_id.as_ref().and_then(|f| folders.get(f).cloned()),
+            title,
+            kind: DocumentKind::Scanned,
+            page_count: count,
+            created_at: created,
+            changed_at: time,
+        },
+        pages,
+    };
+    let stored = store_all::<ImportArchive>(context, std::slice::from_ref(&built));
+    if !matches!(stored, Ok(Ok(()))) {
+        remove_files(context, &copied)?;
+    }
+    Ok(stored?.map(|()| count))
+}
+
+fn import_pages(
+    context: &ScanContext,
+    zip: &mut Zip,
+    base: &str,
+    entries: &[PageEntry],
+    progress: &mut Progress<'_>,
+    copied: &mut Vec<String>,
+) -> Result<Outcome<ReadPages>, CommandError> {
+    let mut pages = Vec::with_capacity(entries.len());
+    for entry in entries {
+        progress.step()?;
+        if !entry.file.starts_with("pages/") || entry.file.contains("..") {
+            return Ok(Err(Refusal::ArchiveDamaged));
+        }
+        let bytes = match read_entry(zip, &format!("{base}/{}", entry.file), MAX_IMAGE_BYTES) {
+            Ok(bytes) => bytes,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        let Ok(image) = decode(&bytes) else {
+            return Ok(Err(Refusal::DamagedImage));
+        };
+        let (width, height) = (image.width(), image.height());
+        let corners = entry.corners.map(quad);
+        if corners.as_ref().is_some_and(|c| c.validate(width, height).is_err()) {
+            return Ok(Err(Refusal::InvalidCorners));
+        }
+        let Some(look) = look_from_name(&entry.look) else {
+            return Ok(Err(Refusal::ArchiveDamaged));
+        };
+        let file_id = Uuid::now_v7().to_string();
+        let seal = context
+            .files
+            .write_bytes(&file_id, &bytes)
+            .map_err(|e| CommandError::failed::<ImportArchive>(e.to_string()))?;
+        copied.push(file_id.clone());
+        context.store.command::<ImportArchive, _>(|store| {
+            insert_unclaimed(store.connection(), &file_id, ORIGINAL_IMAGE, &seal, now())
+        })?;
+        pages.push((
+            NewPage {
+                file_id,
+                corners,
+                look,
+                quarter_turns: entry.quarter_turns % 4,
+            },
+            (width, height),
+        ));
+        progress.done += 1;
+    }
+    Ok(Ok(pages))
+}
+
+fn quad(corners: [[f64; 2]; 4]) -> Quad {
+    let [tl, tr, br, bl] = corners.map(|[x, y]| Point::new(x, y));
+    Quad {
+        top_left: tl,
+        top_right: tr,
+        bottom_right: br,
+        bottom_left: bl,
+    }
+}
+
+fn import_signature(context: &ScanContext, zip: &mut Zip, id: &str) -> Result<Outcome<()>, CommandError> {
+    let bytes = match read_entry(zip, &format!("signatures/{id}.png"), MAX_IMAGE_BYTES) {
+        Ok(bytes) => bytes,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let Ok(ink) = decode_ink(&bytes) else {
+        return Ok(Err(Refusal::DamagedImage));
+    };
+    store_signature::<ImportArchive>(context, &bytes, ink.width(), ink.height())?;
+    Ok(Ok(()))
+}

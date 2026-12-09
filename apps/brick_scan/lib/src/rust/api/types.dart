@@ -8,7 +8,50 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+
+class ScanArchiveInfo {
+  final int version;
+  final String writer;
+  final PlatformInt64 createdMillis;
+  final int folders;
+  final int documents;
+  final int pages;
+  final int signatures;
+
+  const ScanArchiveInfo({
+    required this.version,
+    required this.writer,
+    required this.createdMillis,
+    required this.folders,
+    required this.documents,
+    required this.pages,
+    required this.signatures,
+  });
+
+  @override
+  int get hashCode =>
+      version.hashCode ^
+      writer.hashCode ^
+      createdMillis.hashCode ^
+      folders.hashCode ^
+      documents.hashCode ^
+      pages.hashCode ^
+      signatures.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanArchiveInfo &&
+          runtimeType == other.runtimeType &&
+          version == other.version &&
+          writer == other.writer &&
+          createdMillis == other.createdMillis &&
+          folders == other.folders &&
+          documents == other.documents &&
+          pages == other.pages &&
+          signatures == other.signatures;
+}
 
 class ScanArchiveSummary {
   final String path;
@@ -221,6 +264,45 @@ class ScanFolder {
           id == other.id &&
           name == other.name &&
           createdAt == other.createdAt;
+}
+
+class ScanImportReport {
+  final int foldersCreated;
+  final int documents;
+  final int pages;
+  final int signatures;
+  final List<ScanRefusedItem> refused;
+  final bool cancelled;
+
+  const ScanImportReport({
+    required this.foldersCreated,
+    required this.documents,
+    required this.pages,
+    required this.signatures,
+    required this.refused,
+    required this.cancelled,
+  });
+
+  @override
+  int get hashCode =>
+      foldersCreated.hashCode ^
+      documents.hashCode ^
+      pages.hashCode ^
+      signatures.hashCode ^
+      refused.hashCode ^
+      cancelled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanImportReport &&
+          runtimeType == other.runtimeType &&
+          foldersCreated == other.foldersCreated &&
+          documents == other.documents &&
+          pages == other.pages &&
+          signatures == other.signatures &&
+          refused == other.refused &&
+          cancelled == other.cancelled;
 }
 
 class ScanImportedImage {
@@ -457,6 +539,24 @@ class ScanPlacement {
           left == other.left &&
           top == other.top &&
           width == other.width;
+}
+
+class ScanRefusedItem {
+  final String item;
+  final String code;
+
+  const ScanRefusedItem({required this.item, required this.code});
+
+  @override
+  int get hashCode => item.hashCode ^ code.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanRefusedItem &&
+          runtimeType == other.runtimeType &&
+          item == other.item &&
+          code == other.code;
 }
 
 class ScanSignature {

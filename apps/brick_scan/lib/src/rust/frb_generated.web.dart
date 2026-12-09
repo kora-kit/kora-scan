@@ -104,6 +104,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPlacement> dco_decode_list_scan_placement(dynamic raw);
 
   @protected
+  List<ScanRefusedItem> dco_decode_list_scan_refused_item(dynamic raw);
+
+  @protected
   List<ScanSignature> dco_decode_list_scan_signature(dynamic raw);
 
   @protected
@@ -120,6 +123,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<String>? dco_decode_opt_list_String(dynamic raw);
+
+  @protected
+  ScanArchiveInfo dco_decode_scan_archive_info(dynamic raw);
 
   @protected
   ScanArchiveSummary dco_decode_scan_archive_summary(dynamic raw);
@@ -141,6 +147,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanFolder dco_decode_scan_folder(dynamic raw);
+
+  @protected
+  ScanImportReport dco_decode_scan_import_report(dynamic raw);
 
   @protected
   ScanImportedImage dco_decode_scan_imported_image(dynamic raw);
@@ -165,6 +174,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPlacement dco_decode_scan_placement(dynamic raw);
+
+  @protected
+  ScanRefusedItem dco_decode_scan_refused_item(dynamic raw);
 
   @protected
   ScanSignature dco_decode_scan_signature(dynamic raw);
@@ -277,6 +289,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScanRefusedItem> sse_decode_list_scan_refused_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanSignature> sse_decode_list_scan_signature(
     SseDeserializer deserializer,
   );
@@ -303,6 +320,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
 
   @protected
+  ScanArchiveInfo sse_decode_scan_archive_info(SseDeserializer deserializer);
+
+  @protected
   ScanArchiveSummary sse_decode_scan_archive_summary(
     SseDeserializer deserializer,
   );
@@ -326,6 +346,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanFolder sse_decode_scan_folder(SseDeserializer deserializer);
+
+  @protected
+  ScanImportReport sse_decode_scan_import_report(SseDeserializer deserializer);
 
   @protected
   ScanImportedImage sse_decode_scan_imported_image(
@@ -354,6 +377,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPlacement sse_decode_scan_placement(SseDeserializer deserializer);
+
+  @protected
+  ScanRefusedItem sse_decode_scan_refused_item(SseDeserializer deserializer);
 
   @protected
   ScanSignature sse_decode_scan_signature(SseDeserializer deserializer);
@@ -491,6 +517,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_refused_item(
+    List<ScanRefusedItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_signature(
     List<ScanSignature> self,
     SseSerializer serializer,
@@ -521,6 +553,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_archive_info(
+    ScanArchiveInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_scan_archive_summary(
     ScanArchiveSummary self,
     SseSerializer serializer,
@@ -549,6 +587,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_folder(ScanFolder self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_import_report(
+    ScanImportReport self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_imported_image(
@@ -582,6 +626,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_placement(ScanPlacement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_refused_item(
+    ScanRefusedItem self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_signature(ScanSignature self, SseSerializer serializer);

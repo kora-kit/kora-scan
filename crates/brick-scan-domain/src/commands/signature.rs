@@ -98,18 +98,27 @@ pub(super) fn save_signature(
         Err(_) => return Ok(Err(Refusal::InvalidDrawing)),
     };
     let bytes = encode_ink(&ink).map_err(|e| CommandError::failed::<SaveSignature>(e.to_string()))?;
+    store_signature::<SaveSignature>(context, &bytes, ink.width(), ink.height()).map(Ok)
+}
+
+pub(super) fn store_signature<C: Command>(
+    context: &ScanContext,
+    bytes: &[u8],
+    width: u32,
+    height: u32,
+) -> Result<Signature, CommandError> {
     let file_id = Uuid::now_v7().to_string();
     let seal = context
         .files
-        .write_bytes(&file_id, &bytes)
-        .map_err(|e| CommandError::failed::<SaveSignature>(e.to_string()))?;
+        .write_bytes(&file_id, bytes)
+        .map_err(|e| CommandError::failed::<C>(e.to_string()))?;
     let signature = Signature {
         id: Uuid::now_v7().to_string(),
-        width: ink.width(),
-        height: ink.height(),
+        width,
+        height,
         created_at: now(),
     };
-    let stored = context.store.command::<SaveSignature, _>(|store| {
+    let stored = context.store.command::<C, _>(|store| {
         store.transaction(|tx| {
             insert_file(tx, &file_id, SIGNATURE_DRAWING, &seal, "complete", signature.created_at)?;
             tx.execute(
@@ -130,7 +139,7 @@ pub(super) fn save_signature(
         let _ = context.files.remove(&file_id);
         return Err(error);
     }
-    Ok(Ok(signature))
+    Ok(signature)
 }
 
 pub(super) fn list_signatures(context: &ScanContext) -> Result<Outcome<Vec<Signature>>, CommandError> {

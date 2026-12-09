@@ -92,7 +92,14 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanDocumentDetail> getDocument({required String id});
 
+  Future<ScanImportReport> importArchive({
+    required BigInt ticket,
+    required String path,
+  });
+
   Future<ScanImportedImage> importImage({required String path});
+
+  Future<ScanArchiveInfo> inspectArchive({required String path});
 
   Future<List<ScanDocument>> listDocuments({String? folderId});
 

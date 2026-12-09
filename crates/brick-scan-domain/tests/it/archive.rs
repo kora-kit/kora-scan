@@ -170,3 +170,180 @@ fn a_cancelled_or_refused_archive_leaves_no_file() {
         0
     );
 }
+
+fn export_all(engine: &ScanEngine, dir: &Path) -> PathBuf {
+    let out = dir.join("all.brickscan.zip");
+    engine
+        .export_archive(engine.new_ticket(), None, true, out.to_string_lossy().into_owned())
+        .unwrap();
+    out
+}
+
+type Shape = (Option<String>, String, Vec<(String, u8, bool)>);
+
+fn shape(engine: &ScanEngine) -> Vec<Shape> {
+    let folders = engine.list_folders().unwrap();
+    let mut documents: Vec<Shape> = Vec::new();
+    let mut scopes: Vec<Option<String>> = folders.iter().map(|f| Some(f.id.clone())).collect();
+    scopes.push(None);
+    for scope in scopes {
+        let name = scope
+            .as_ref()
+            .and_then(|id| folders.iter().find(|f| &f.id == id).map(|f| f.name.clone()));
+        for document in engine.list_documents(scope.clone()).unwrap() {
+            if scope.is_none() && document.folder_id.is_some() {
+                continue;
+            }
+            let detail = engine.get_document(document.id).unwrap();
+            let pages = detail
+                .pages
+                .iter()
+                .map(|p| (p.look.clone(), p.quarter_turns, p.corners.is_some()))
+                .collect();
+            documents.push((name.clone(), detail.document.title, pages));
+        }
+    }
+    documents.sort();
+    documents
+}
+
+#[test]
+fn importing_everything_into_an_empty_app_gives_the_same_library() {
+    let source_dir = tempfile::tempdir().unwrap();
+    let source = open(&source_dir, 1).unwrap();
+    library(&source, source_dir.path());
+    let archive = export_all(&source, source_dir.path());
+    let target_dir = tempfile::tempdir().unwrap();
+    let target = open(&target_dir, 2).unwrap();
+    let info = target.inspect_archive(archive.to_string_lossy().into_owned()).unwrap();
+    assert_eq!(
+        (info.version, info.documents, info.pages, info.signatures),
+        (1, 2, 3, 1)
+    );
+    let report = target
+        .import_archive(target.new_ticket(), archive.to_string_lossy().into_owned())
+        .unwrap();
+    assert!(report.refused.is_empty());
+    assert_eq!((report.folders_created, report.documents, report.pages), (1, 2, 3));
+    assert_eq!(shape(&target), shape(&source));
+    assert_eq!(target.list_signatures().unwrap().len(), 1);
+}
+
+#[test]
+fn importing_the_same_archive_twice_adds_copies_and_keeps_what_was_there() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    library(&engine, dir.path());
+    let before = shape(&engine);
+    let archive = export_all(&engine, dir.path());
+    for _ in 0..2 {
+        engine
+            .import_archive(engine.new_ticket(), archive.to_string_lossy().into_owned())
+            .unwrap();
+    }
+    let after = shape(&engine);
+    assert_eq!(after.len(), before.len() * 3);
+    assert!(before.iter().all(|d| after.iter().filter(|a| *a == d).count() == 3));
+    assert_eq!(engine.list_folders().unwrap().len(), 1);
+}
+
+fn handmade(dir: &Path, entries: &[(&str, &[u8])]) -> String {
+    let path = dir.join("made.brickscan.zip");
+    let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+    for (name, bytes) in entries {
+        zip.start_file(*name, zip::write::SimpleFileOptions::default()).unwrap();
+        std::io::Write::write_all(&mut zip, bytes).unwrap();
+    }
+    zip.finish().unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+fn library_bytes(dir: &Path) -> Vec<(String, u64)> {
+    let mut files: Vec<(String, u64)> = walk(dir)
+        .into_iter()
+        .filter(|p| !p.to_string_lossy().contains("made.brickscan"))
+        .map(|p| (p.to_string_lossy().into_owned(), std::fs::metadata(&p).unwrap().len()))
+        .collect();
+    files.sort();
+    files
+}
+
+fn walk(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .flat_map(|e| {
+            let path = e.unwrap().path();
+            if path.is_dir() { walk(&path) } else { vec![path] }
+        })
+        .collect()
+}
+
+const NEWER: &[u8] = br#"{"format":"brick-scan-archive","version":2,"writer":"Brick Scan 9.0.0"}"#;
+
+#[test]
+fn an_archive_from_a_newer_version_is_refused_before_anything_changes() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    library(&engine, dir.path());
+    let before = library_bytes(dir.path());
+    let path = handmade(dir.path(), &[("manifest.json", NEWER)]);
+    assert_eq!(
+        engine.inspect_archive(path.clone()).unwrap_err().code,
+        "scan.data.newer_version"
+    );
+    let refused = engine.import_archive(engine.new_ticket(), path).unwrap_err();
+    assert_eq!(refused.code, "scan.data.newer_version");
+    assert_eq!(library_bytes(dir.path()), before);
+}
+
+#[test]
+fn an_archive_with_a_path_leaving_its_root_is_refused_and_nothing_is_written() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let archive = export_all(&engine, dir.path());
+    let manifest = entries(&archive).remove(0).1;
+    let before = library_bytes(dir.path());
+    let path = handmade(
+        dir.path(),
+        &[("manifest.json", &manifest), ("documents/../../escape.txt", b"x")],
+    );
+    let refused = engine.import_archive(engine.new_ticket(), path).unwrap_err();
+    assert_eq!(refused.code, "scan.data.damaged");
+    assert_eq!(library_bytes(dir.path()), before);
+}
+
+#[test]
+fn a_file_that_is_not_an_archive_of_this_app_is_named_as_such() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let other = handmade(
+        dir.path(),
+        &[("manifest.json", br#"{"format":"something-else","version":1}"#)],
+    );
+    assert_eq!(
+        engine.inspect_archive(other).unwrap_err().code,
+        "scan.data.not_an_archive"
+    );
+    let text = dir.path().join("notes.txt");
+    std::fs::write(&text, b"hello").unwrap();
+    let plain = engine.inspect_archive(text.to_string_lossy().into_owned());
+    assert_eq!(plain.unwrap_err().code, "scan.data.not_an_archive");
+}
+
+#[test]
+fn a_cancelled_import_keeps_finished_documents_and_reports_it_stopped() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    library(&engine, dir.path());
+    let archive = export_all(&engine, dir.path());
+    let target_dir = tempfile::tempdir().unwrap();
+    let target = open(&target_dir, 2).unwrap();
+    let ticket = target.new_ticket();
+    target.cancel_ticket(ticket);
+    let report = target
+        .import_archive(ticket, archive.to_string_lossy().into_owned())
+        .unwrap();
+    assert!(report.cancelled);
+    assert_eq!(report.documents, 0);
+    assert!(shape(&target).is_empty());
+}

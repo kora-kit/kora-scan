@@ -2,8 +2,8 @@ use brick_engine::EngineError;
 use brick_scan_imaging::{InkPoint, Look, Point, Quad};
 
 use crate::commands::{
-    ArchiveSummary, Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportedImage, NewPage, Page,
-    PendingCapture, Placement, Refusal, Signature, SplitPart,
+    ArchiveInfo, ArchiveSummary, Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportReport,
+    ImportedImage, NewPage, Page, PendingCapture, Placement, Refusal, Signature, SplitPart,
 };
 use crate::ranges::PageRange;
 
@@ -370,6 +370,67 @@ impl From<ArchiveSummary> for ScanArchiveSummary {
             pages: summary.pages,
             signatures: summary.signatures,
             byte_size: summary.byte_size,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanArchiveInfo {
+    pub version: u32,
+    pub writer: String,
+    pub created_millis: i64,
+    pub folders: u32,
+    pub documents: u32,
+    pub pages: u32,
+    pub signatures: u32,
+}
+
+impl From<ArchiveInfo> for ScanArchiveInfo {
+    fn from(info: ArchiveInfo) -> Self {
+        Self {
+            version: info.version,
+            writer: info.writer,
+            created_millis: info.created,
+            folders: info.folders,
+            documents: info.documents,
+            pages: info.pages,
+            signatures: info.signatures,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanRefusedItem {
+    pub item: String,
+    pub code: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanImportReport {
+    pub folders_created: u32,
+    pub documents: u32,
+    pub pages: u32,
+    pub signatures: u32,
+    pub refused: Vec<ScanRefusedItem>,
+    pub cancelled: bool,
+}
+
+impl From<ImportReport> for ScanImportReport {
+    fn from(report: ImportReport) -> Self {
+        Self {
+            folders_created: report.folders_created,
+            documents: report.documents,
+            pages: report.pages,
+            signatures: report.signatures,
+            refused: report
+                .refused
+                .into_iter()
+                .map(|r| ScanRefusedItem {
+                    item: r.item,
+                    code: r.code,
+                })
+                .collect(),
+            cancelled: report.cancelled,
         }
     }
 }
