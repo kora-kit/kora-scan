@@ -1,6 +1,6 @@
 # Brick Scan spec book, area T: the tools hub — behavioural specification
 
-Status: draft for owner review, 2026-12-09. Written with the `brick-clean-room-spec` skill by an observer session that read no Brick source code. The hub's shape comes from a screenshot the owner took of a commercial scanner's tools tab, and from using that app as a user on the owner's phone. That app is named only on the owner's audit page. Tool names, icons, artwork, grouping wording and order are not copied: every name below is our own, and each tool leads to a Brick screen that the other chapters already define, or to a new one defined here. Commit messages were read only to mark what is already built; no code was read.
+Status: draft for owner review, 2026-12-09. Written with the `brick-clean-room-spec` skill by an observer session that read no Brick source code. The hub's shape comes from a screenshot the owner took of a commercial scanner's tools tab, and from using that app as a user on the owner's iPhone 15 on 2026-12-09 (taps and screenshots through a test helper the owner approved; no view hierarchy or accessibility data was read). That app is named only on the owner's audit page. Tool names, icons, artwork, grouping wording and order are not copied: every name below is our own, and each tool leads to a Brick screen that the other chapters already define, or to a new one defined here. Commit messages were read only to mark what is already built; no code was read.
 
 MUST, SHOULD and MAY are used as in RFC 2119. Behaviour ids are TBB1 to TBB8. Screens are T1 to T4.
 
@@ -64,9 +64,10 @@ Layout: a title, a search button, then groups, each with a heading and a grid of
 |---|---|---|---|---|---|---|---|
 | T1.1 | Tool tile | grid | tap | none | a tool that asks nothing opens its screen. A tool that needs a document opens T1.6 first, and one that needs pages opens T1.6 then a page picker (TBB2) | a tile whose tool cannot run now (camera missing, storage full) stays visible and says why on tap | button, label is the tile name; hint says what it asks for |
 | T1.2 | Tool tile | grid | long press | none | a short description of the tool in a small sheet, with "open" | — | the description is the accessibility hint, so no gesture is needed |
-| T1.3 | Search | top bar | tap | none | a field opens over the title; typing filters tiles across groups by name and by a few words we give each tool (for example "compress" finds "make the file smaller"); empty groups hide; no match shows the empty state with "scan pages" as its action | — | search field "Find a tool"; results count announced |
+| T1.3 | Search | top bar | tap | none | a field opens over the title; before typing it lists the tools the user opened most recently (never a promoted list); typing filters tiles across groups by name and by a few words we give each tool (for example "compress" finds "make the file smaller"); empty groups hide; no match shows the empty state with "scan pages" as its action | — | search field "Find a tool"; results count announced |
 | T1.4 | Group heading | above each grid | none | none | static | — | heading |
 | T1.5 | Grid | screen | swipe up or down | more than fits | scrolls; the title collapses into the top bar | — | list of groups |
+| T1.11 | Tool start page | full screen | none | tool needs a document or file | before the picker, a short page with the tool's name, one line on what it does and a small drawing of the result, then source tiles: my documents (T1.6), photos, files. Only the sources the tool can use are shown. One touch less is allowed: when the user opened the tool from a document, this page is skipped | — | heading, then buttons "From my documents", "From photos", "From files" |
 | T1.6 | Document picker | full-screen sheet | tap a document | tool needs a document | the library list with thumbnails, search and folder pills, one choice (or several for merge). Each row can be opened in a full-size preview before choosing (book section 6.4). Choosing continues into the tool | documents that the tool cannot use (an imported PDF it cannot change, a busy document) are shown with the reason and cannot be chosen | list, each row "Choose <title>" |
 | T1.7 | Empty library | T1.6 | none | no documents | the shared empty state: no documents yet, with "scan pages" and "import" | — | — |
 | T1.8 | Back | system | back | T1.6 open | closes the picker, back to T1 | — | — |
@@ -87,6 +88,7 @@ Purpose: turn a document's pages into one tall picture, for messaging apps that 
 | T2.4 | Share | bottom, primary | tap | at least one page | builds the picture (progress if long), then the system share sheet | disabled with zero pages; refused with a reason above the picture height limit (TBB6) | button "Share long picture" |
 | T2.5 | Save to Photos | bottom | tap | photo permission | as share, written to the phone's photos after a plain explanation (suite rule 55) | — | button |
 | T2.6 | Back | top / system | tap / back | none | closes, nothing stored | — | — |
+| T2.7 | From photos instead | start page T1.11 | tap | none | picks pictures (for example screenshots) instead of a document; where neighbouring pictures repeat the same strip at their joining edges, the repeat is removed so the long picture reads continuously; the user can turn that off (TBB6.3) | on by default | switch "Remove repeated overlap" |
 
 ### T3. Pictures from a PDF (new, thin)
 
@@ -154,7 +156,7 @@ Purpose: count repeated objects in a photo (boxes, pipes, coins) on the device. 
 
 ### TBB3. Tool search
 
-1. Search matches tile names and our own keywords per tool, ignoring case and accents, in the app language.
+1. Search matches tile names and our own keywords per tool, ignoring case and accents, in the app language. differs: the observed app matched names only, so a word like "smaller" found nothing.
 
 ### TBB4. Whiteboard and slide look
 
@@ -162,12 +164,13 @@ Purpose: count repeated objects in a photo (boxes, pipes, coins) on the device. 
 
 ### TBB5. Code-only scan
 
-1. From the QR tile, C3 looks for codes only: a code found shows C7 at once, no page is taken, and nothing is stored unless the user asks to keep a page.
+1. From the QR tile, C3 shows a square frame with corner marks and a moving line inside it, no shutter, and a "turn on the light" button that appears when the scene is dark. It looks for codes only: a code found shows C7 at once, no page is taken, and nothing is stored unless the user asks to keep a page.
 
 ### TBB6. Long picture limits
 
 1. The long picture MUST stay within a height limit that the platform's photo apps can open, chosen by the owner. Over it, the tool says so and offers fewer pages or a smaller width.
 2. Pages are scaled to the narrowest common width that keeps text readable; pages are never cropped.
+3. Pictures joined from photos MAY have a repeated overlap removed when the bottom of one matches the top of the next; the join is shown in the preview and can be undone.
 
 ### TBB7. One review screen for the session and for saving
 
@@ -206,8 +209,12 @@ Proposal, human-locked. Counting result: points stored as a page marking of kind
 | Remove handwriting from forms | needs a model to tell handwriting from print; eraser E5 covers manual removal |
 | To spreadsheet, to presentation | out of scope (MVP, export chapter) |
 | Stitch a very large sheet from several photos | out of scope for 1.0 (MVP) |
+| Measure lengths and areas with the camera (AR ruler) | not a document job; platform AR; owner decision for later |
+| 3D object scanning | not a document job |
+| Scrolling screenshot of another app or a web page | needs screen recording or the network |
 | Lock one document with its own password | the app lock and PDF password cover it; per-document lock is an owner decision |
 | Promotional banner, what's new feed | not part of a quiet, free app |
+| Use counters ("N free uses left") and tools that open a subscription screen (observed on counting and lock) | Brick never meters or locks a tool (MVP B11) |
 
 ## 10. Acceptance checks
 
