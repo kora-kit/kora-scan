@@ -41,7 +41,7 @@ final class LockControllerProvider
   }
 }
 
-String _$lockControllerHash() => r'faa8b6051e13daba7a8767512670e7f372b66109';
+String _$lockControllerHash() => r'daf2301ce167c904c69b4d8a44f903e30f860e0e';
 
 abstract class _$LockController extends $Notifier<LockState> {
   LockState build();

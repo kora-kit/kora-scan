@@ -872,3 +872,12 @@ pub(crate) fn points_from_flat(flat: &[f64]) -> Vec<Point> {
         .map(|[x, y]| Point { x: *x, y: *y })
         .collect()
 }
+
+#[derive(Clone)]
+pub struct ScanMarkColour {
+    pub kind: String,
+    pub name: String,
+    pub red: u8,
+    pub green: u8,
+    pub blue: u8,
+}

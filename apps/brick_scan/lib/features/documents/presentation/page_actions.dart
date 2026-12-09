@@ -17,6 +17,7 @@ enum _PageAction {
   look,
   size,
   split,
+  markup,
   codes,
   rotate,
   earlier,
@@ -78,6 +79,11 @@ Future<void> showPageActions(
         ],
       ],
       BrickSheetAction(
+        value: _PageAction.markup,
+        label: l10n.markupAction,
+        icon: Icons.border_color_outlined,
+      ),
+      BrickSheetAction(
         value: _PageAction.codes,
         label: l10n.codesAction,
         icon: Icons.qr_code_scanner,
@@ -131,6 +137,8 @@ Future<void> showPageActions(
       );
     case _PageAction.split:
       await context.push(AppRoutes.facingSplitPath(documentId, page.id));
+    case _PageAction.markup:
+      await context.push(AppRoutes.markupPath(documentId, page.id));
     case _PageAction.codes:
       await showPageCodes(context, page.id);
     case _PageAction.rotate:

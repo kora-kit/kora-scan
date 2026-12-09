@@ -48,7 +48,7 @@ pub use folder::{
 pub use import::{ImportImage, ImportedImage};
 pub use markup::{
     AddMarking, DeleteMarking, HIGHLIGHT_COLOURS, ListMarkings, MAX_MARK_WIDTH, MAX_MARKINGS, MAX_NOTE_CHARS,
-    MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking,
+    MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking, marking_colours,
 };
 pub use page::{
     DeletePage, DetectEdges, MAX_PREVIEW_SIDE, ReadCodes, RenderOriginal, RenderPage, ReorderPages, RotatePage,

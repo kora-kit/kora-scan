@@ -27,7 +27,7 @@ pub use commands::{
 pub use commands::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
 pub use commands::{
     AddMarking, DeleteMarking, HIGHLIGHT_COLOURS, ListMarkings, MAX_MARK_WIDTH, MAX_MARKINGS, MAX_NOTE_CHARS,
-    MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking,
+    MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking, marking_colours,
 };
 pub use commands::{
     CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, Document, DocumentDetail, DocumentKind, Folder,

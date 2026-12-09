@@ -16,7 +16,7 @@ use crate::api::types::{
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
 use crate::api::types::{ScanContact, ScanTextFile, ScanTitleSuggestions};
-use crate::api::types::{ScanMarking, marking_kind_from_code, points_from_flat};
+use crate::api::types::{ScanMarkColour, ScanMarking, marking_kind_from_code, points_from_flat};
 use crate::api::types::{ScanPageTextState, ScanSearchHit, ScanTextLine};
 use crate::commands::FindText;
 use crate::commands::{
@@ -26,7 +26,7 @@ use crate::commands::{
     RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetBackCorners, SetCorners, SetLook,
     SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
-use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking};
+use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -816,6 +816,20 @@ impl ScanEngine {
             .validate(width, height)
             .err()
             .map(|problem| corner_problem_code(problem).to_owned())
+    }
+
+    #[frb(sync)]
+    pub fn marking_colours() -> Vec<ScanMarkColour> {
+        marking_colours()
+            .into_iter()
+            .map(|(kind, name, [red, green, blue])| ScanMarkColour {
+                kind: kind.name().to_owned(),
+                name: name.to_owned(),
+                red,
+                green,
+                blue,
+            })
+            .collect()
     }
 
     #[frb(sync)]

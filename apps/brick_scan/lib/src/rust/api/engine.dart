@@ -172,6 +172,9 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<ScanSignature>> listSignatures();
 
+  static List<ScanMarkColour> markingColours() =>
+      RustLib.instance.api.crateApiEngineScanEngineMarkingColours();
+
   Future<ScanDocument> mergeDocuments({
     required BigInt ticket,
     required List<String> documentIds,

@@ -2751,6 +2751,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{After 1 min} other{After {count} min}}'**
   String lockDelayMinutes(int count);
+
+  /// No description provided for @markupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark up'**
+  String get markupAction;
+
+  /// No description provided for @markupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark up'**
+  String get markupTitle;
+
+  /// No description provided for @markupLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the page'**
+  String get markupLoading;
+
+  /// No description provided for @markupPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page to mark up'**
+  String get markupPageLabel;
+
+  /// No description provided for @markupHighlighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get markupHighlighter;
+
+  /// No description provided for @markupPen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get markupPen;
+
+  /// No description provided for @markupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get markupNote;
+
+  /// No description provided for @markupMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get markupMove;
+
+  /// No description provided for @markupRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get markupRemove;
+
+  /// No description provided for @markupToolsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get markupToolsLabel;
+
+  /// No description provided for @markupColoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get markupColoursLabel;
+
+  /// No description provided for @markupWidthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get markupWidthsLabel;
+
+  /// No description provided for @markupColourInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get markupColourInk;
+
+  /// No description provided for @markupColourRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get markupColourRed;
+
+  /// No description provided for @markupColourBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get markupColourBlue;
+
+  /// No description provided for @markupColourGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get markupColourGreen;
+
+  /// No description provided for @markupColourYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get markupColourYellow;
+
+  /// No description provided for @markupColourPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get markupColourPink;
+
+  /// No description provided for @markupWidthThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get markupWidthThin;
+
+  /// No description provided for @markupWidthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get markupWidthMedium;
+
+  /// No description provided for @markupWidthThick.
+  ///
+  /// In en, this message translates to:
+  /// **'Thick'**
+  String get markupWidthThick;
+
+  /// No description provided for @markupUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get markupUndo;
+
+  /// No description provided for @markupList.
+  ///
+  /// In en, this message translates to:
+  /// **'Markings'**
+  String get markupList;
+
+  /// No description provided for @markupHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide markings'**
+  String get markupHide;
+
+  /// No description provided for @markupHideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay on the page and come back when you turn this off.'**
+  String get markupHideHint;
+
+  /// No description provided for @markupHintDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw on the page with your finger.'**
+  String get markupHintDraw;
+
+  /// No description provided for @markupHintNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the page where the note belongs.'**
+  String get markupHintNote;
+
+  /// No description provided for @markupHintMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a marking, then drag it or use the arrows.'**
+  String get markupHintMove;
+
+  /// No description provided for @markupHintRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a marking to remove it.'**
+  String get markupHintRemove;
+
+  /// No description provided for @markupHintHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Markings are hidden. Turn them back on to edit.'**
+  String get markupHintHidden;
+
+  /// No description provided for @markupPenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour} pen stroke'**
+  String markupPenLabel(String colour);
+
+  /// No description provided for @markupHighlightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour} highlight'**
+  String markupHighlightLabel(String colour);
+
+  /// No description provided for @markupNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour} note: {words}'**
+  String markupNoteLabel(String colour, String words);
+
+  /// No description provided for @markupNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get markupNoteTitle;
+
+  /// No description provided for @markupNoteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Note text'**
+  String get markupNoteText;
+
+  /// No description provided for @markupNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see this in the app. It is exported as a PDF note.'**
+  String get markupNoteHint;
+
+  /// No description provided for @markupNoteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get markupNoteSave;
+
+  /// No description provided for @markupNoteAtCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note at the centre of the page'**
+  String get markupNoteAtCentre;
+
+  /// No description provided for @markupListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is marked on this page yet.'**
+  String get markupListEmpty;
+
+  /// No description provided for @markupEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the note'**
+  String get markupEdit;
+
+  /// No description provided for @markupDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this marking'**
+  String get markupDelete;
+
+  /// No description provided for @markupNudgeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get markupNudgeUp;
+
+  /// No description provided for @markupNudgeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get markupNudgeDown;
+
+  /// No description provided for @markupNudgeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get markupNudgeLeft;
+
+  /// No description provided for @markupNudgeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get markupNudgeRight;
+
+  /// No description provided for @markupPageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This page no longer exists.'**
+  String get markupPageMissing;
+
+  /// No description provided for @markupPageUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This page could not be opened.'**
+  String get markupPageUnreadable;
+
+  /// No description provided for @markupGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That marking was already removed.'**
+  String get markupGone;
+
+  /// No description provided for @markupTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'A page holds at most {count} markings. Remove some to add more.'**
+  String markupTooMany(int count);
+
+  /// No description provided for @markupNoteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A note holds at most {count} characters.'**
+  String markupNoteTooLong(int count);
+
+  /// No description provided for @markupNoteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something in the note first.'**
+  String get markupNoteEmpty;
+
+  /// No description provided for @markupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That marking could not be saved.'**
+  String get markupInvalid;
+
+  /// No description provided for @markupUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Marking up failed ({code}).'**
+  String markupUnexpected(String code);
 }
 
 class _AppLocalizationsDelegate

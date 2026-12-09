@@ -430,6 +430,15 @@ fn colour_rgb(kind: MarkingKind, colour: &str) -> [u8; 3] {
     }
 }
 
+pub fn marking_colours() -> Vec<(MarkingKind, &'static str, [u8; 3])> {
+    let of = |kind: MarkingKind, names: &'static [&'static str]| {
+        names.iter().map(move |name| (kind, *name, colour_rgb(kind, name)))
+    };
+    of(MarkingKind::Pen, &PEN_COLOURS)
+        .chain(of(MarkingKind::Highlight, &HIGHLIGHT_COLOURS))
+        .collect()
+}
+
 pub(super) struct ShownMarks {
     pub(super) strokes: Vec<PageStroke>,
     notes: Vec<MarkNote>,

@@ -129,6 +129,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanInkPoint> dco_decode_list_scan_ink_point(dynamic raw);
 
   @protected
+  List<ScanMarkColour> dco_decode_list_scan_mark_colour(dynamic raw);
+
+  @protected
   List<ScanMarkedRange> dco_decode_list_scan_marked_range(dynamic raw);
 
   @protected
@@ -267,6 +270,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanJobProgress dco_decode_scan_job_progress(dynamic raw);
+
+  @protected
+  ScanMarkColour dco_decode_scan_mark_colour(dynamic raw);
 
   @protected
   ScanMarkedRange dco_decode_scan_marked_range(dynamic raw);
@@ -463,6 +469,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScanMarkColour> sse_decode_list_scan_mark_colour(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanMarkedRange> sse_decode_list_scan_marked_range(
     SseDeserializer deserializer,
   );
@@ -641,6 +652,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanJobProgress sse_decode_scan_job_progress(SseDeserializer deserializer);
+
+  @protected
+  ScanMarkColour sse_decode_scan_mark_colour(SseDeserializer deserializer);
 
   @protected
   ScanMarkedRange sse_decode_scan_marked_range(SseDeserializer deserializer);
@@ -877,6 +891,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_mark_colour(
+    List<ScanMarkColour> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_marked_range(
     List<ScanMarkedRange> self,
     SseSerializer serializer,
@@ -1095,6 +1115,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_scan_job_progress(
     ScanJobProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_mark_colour(
+    ScanMarkColour self,
     SseSerializer serializer,
   );
 

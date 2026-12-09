@@ -1674,4 +1674,178 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get markupAction => 'Mark up';
+
+  @override
+  String get markupTitle => 'Mark up';
+
+  @override
+  String get markupLoading => 'Opening the page';
+
+  @override
+  String get markupPageLabel => 'Page to mark up';
+
+  @override
+  String get markupHighlighter => 'Highlighter';
+
+  @override
+  String get markupPen => 'Pen';
+
+  @override
+  String get markupNote => 'Note';
+
+  @override
+  String get markupMove => 'Move';
+
+  @override
+  String get markupRemove => 'Remove';
+
+  @override
+  String get markupToolsLabel => 'Tool';
+
+  @override
+  String get markupColoursLabel => 'Colour';
+
+  @override
+  String get markupWidthsLabel => 'Width';
+
+  @override
+  String get markupColourInk => 'Ink';
+
+  @override
+  String get markupColourRed => 'Red';
+
+  @override
+  String get markupColourBlue => 'Blue';
+
+  @override
+  String get markupColourGreen => 'Green';
+
+  @override
+  String get markupColourYellow => 'Yellow';
+
+  @override
+  String get markupColourPink => 'Pink';
+
+  @override
+  String get markupWidthThin => 'Thin';
+
+  @override
+  String get markupWidthMedium => 'Medium';
+
+  @override
+  String get markupWidthThick => 'Thick';
+
+  @override
+  String get markupUndo => 'Undo';
+
+  @override
+  String get markupList => 'Markings';
+
+  @override
+  String get markupHide => 'Hide markings';
+
+  @override
+  String get markupHideHint =>
+      'They stay on the page and come back when you turn this off.';
+
+  @override
+  String get markupHintDraw => 'Draw on the page with your finger.';
+
+  @override
+  String get markupHintNote => 'Tap the page where the note belongs.';
+
+  @override
+  String get markupHintMove => 'Tap a marking, then drag it or use the arrows.';
+
+  @override
+  String get markupHintRemove => 'Tap a marking to remove it.';
+
+  @override
+  String get markupHintHidden =>
+      'Markings are hidden. Turn them back on to edit.';
+
+  @override
+  String markupPenLabel(String colour) {
+    return '$colour pen stroke';
+  }
+
+  @override
+  String markupHighlightLabel(String colour) {
+    return '$colour highlight';
+  }
+
+  @override
+  String markupNoteLabel(String colour, String words) {
+    return '$colour note: $words';
+  }
+
+  @override
+  String get markupNoteTitle => 'Note';
+
+  @override
+  String get markupNoteText => 'Note text';
+
+  @override
+  String get markupNoteHint =>
+      'Only you see this in the app. It is exported as a PDF note.';
+
+  @override
+  String get markupNoteSave => 'Save note';
+
+  @override
+  String get markupNoteAtCentre => 'Add a note at the centre of the page';
+
+  @override
+  String get markupListEmpty => 'Nothing is marked on this page yet.';
+
+  @override
+  String get markupEdit => 'Edit the note';
+
+  @override
+  String get markupDelete => 'Delete this marking';
+
+  @override
+  String get markupNudgeUp => 'Move up';
+
+  @override
+  String get markupNudgeDown => 'Move down';
+
+  @override
+  String get markupNudgeLeft => 'Move left';
+
+  @override
+  String get markupNudgeRight => 'Move right';
+
+  @override
+  String get markupPageMissing => 'This page no longer exists.';
+
+  @override
+  String get markupPageUnreadable => 'This page could not be opened.';
+
+  @override
+  String get markupGone => 'That marking was already removed.';
+
+  @override
+  String markupTooMany(int count) {
+    return 'A page holds at most $count markings. Remove some to add more.';
+  }
+
+  @override
+  String markupNoteTooLong(int count) {
+    return 'A note holds at most $count characters.';
+  }
+
+  @override
+  String get markupNoteEmpty => 'Write something in the note first.';
+
+  @override
+  String get markupInvalid => 'That marking could not be saved.';
+
+  @override
+  String markupUnexpected(String code) {
+    return 'Marking up failed ($code).';
+  }
 }
