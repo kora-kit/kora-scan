@@ -1,5 +1,5 @@
 use brick_engine::EngineError;
-use brick_scan_imaging::{FoundCode, InkPoint, Look, PageSize, Point, Quad};
+use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point, Quad};
 
 use crate::commands::FoundLine;
 use crate::commands::{
@@ -153,6 +153,7 @@ impl TryFrom<ScanNewPage> for NewPage {
             quarter_turns: page.quarter_turns,
             page_size: None,
             card: None,
+            erase: Vec::new(),
         })
     }
 }
@@ -242,6 +243,7 @@ pub struct ScanPage {
     pub from_pdf: bool,
     pub page_size: Option<String>,
     pub card: Option<ScanCard>,
+    pub erased: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -284,6 +286,7 @@ impl From<Page> for ScanPage {
             quarter_turns: page.quarter_turns,
             from_pdf: page.source_page.is_some(),
             page_size: page.page_size.map(size_code),
+            erased: page.erased,
             card: page.card.map(|card| ScanCard {
                 paper: size_code(card.paper),
                 back: card.back.map(|back| ScanCardBack {
@@ -880,4 +883,28 @@ pub struct ScanMarkColour {
     pub red: u8,
     pub green: u8,
     pub blue: u8,
+}
+
+#[derive(Clone)]
+pub struct ScanEraseStroke {
+    pub width: f64,
+    pub points: Vec<f64>,
+}
+
+impl From<ScanEraseStroke> for EraseStroke {
+    fn from(stroke: ScanEraseStroke) -> Self {
+        Self {
+            width: stroke.width,
+            points: stroke.points.as_chunks::<2>().0.iter().map(|[x, y]| (*x, *y)).collect(),
+        }
+    }
+}
+
+impl From<EraseStroke> for ScanEraseStroke {
+    fn from(stroke: EraseStroke) -> Self {
+        Self {
+            width: stroke.width,
+            points: stroke.points.into_iter().flat_map(|(x, y)| [x, y]).collect(),
+        }
+    }
 }

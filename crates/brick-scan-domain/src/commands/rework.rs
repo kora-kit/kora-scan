@@ -124,6 +124,7 @@ where
                 quarter_turns: 0,
                 page_size: page.card.as_ref().map(|card| card.paper),
                 card: None,
+                erase: Vec::new(),
             },
             (sheet.width(), sheet.height()),
         )))

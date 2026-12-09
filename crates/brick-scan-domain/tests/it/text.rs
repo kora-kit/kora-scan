@@ -47,11 +47,11 @@ pub fn recognised(engine: &ScanEngine, dir: &Path, title: &str, pages: &[&[&str]
     (document, states.into_iter().map(|page| page.page_id).collect())
 }
 
-fn texts(lines: &[ScanTextLine]) -> Vec<&str> {
+pub fn texts(lines: &[ScanTextLine]) -> Vec<&str> {
     lines.iter().map(|line| line.text.as_str()).collect()
 }
 
-fn states(engine: &ScanEngine, document: &str) -> Vec<String> {
+pub fn states(engine: &ScanEngine, document: &str) -> Vec<String> {
     engine
         .text_status(document.into())
         .unwrap()

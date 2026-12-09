@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use brick_engine::sql::{Connection, OptionalExtension, Row, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Look, PageSize, Quad};
+use brick_scan_imaging::{EraseStroke, Look, PageSize, Quad};
 use uuid::Uuid;
 
 use super::capture::{claim_pending, pending_size};
@@ -10,6 +10,7 @@ use super::card::{Card, insert_card, with_cards};
 use super::context::ScanContext;
 use super::now;
 use super::refusal::{Outcome, Refusal};
+use super::retouch::store_erase;
 use super::rows::{corner_values, corners_at, look_from_name, look_name, size_from_name, size_name};
 
 pub const MAX_TITLE_CHARS: usize = 80;
@@ -44,6 +45,7 @@ pub struct Page {
     pub source_page: Option<u32>,
     pub page_size: Option<PageSize>,
     pub card: Option<Card>,
+    pub erased: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -60,6 +62,7 @@ pub struct NewPage {
     pub quarter_turns: u8,
     pub page_size: Option<PageSize>,
     pub card: Option<Card>,
+    pub erase: Vec<EraseStroke>,
 }
 
 pub struct CreateDocument {
@@ -160,7 +163,9 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
     let mut statement = connection.prepare(
         "SELECT id, position, width, height, look, quarter_turns, \
          top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
-         source_page_index, page_size FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
+         source_page_index, page_size, \
+         EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = scan_pages.id AND r.erase_strokes IS NOT NULL) \
+         FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
     )?;
     let pages = statement
         .query_map(params![document_id], |row| {
@@ -176,6 +181,7 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
                 source_page: row.get(14)?,
                 page_size: row.get::<_, Option<String>>(15)?.as_deref().and_then(size_from_name),
                 card: None,
+                erased: row.get(16)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
@@ -310,6 +316,9 @@ pub(super) fn insert_page(
     )?;
     if let Some(card) = &page.card {
         insert_card(connection, &id, card)?;
+    }
+    if !page.erase.is_empty() {
+        store_erase(connection, &id, &page.erase)?;
     }
     Ok(id)
 }

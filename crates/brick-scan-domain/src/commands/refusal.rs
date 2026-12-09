@@ -56,6 +56,8 @@ pub enum Refusal {
     TooManyMarkings,
     NoteTooLong,
     InvalidMarking,
+    InvalidErase,
+    EraseTooLarge,
 }
 
 impl Refusal {
@@ -116,6 +118,8 @@ impl Refusal {
             Self::TooManyMarkings => "scan.markup.too_many",
             Self::NoteTooLong => "scan.markup.note_too_long",
             Self::InvalidMarking => "scan.markup.invalid",
+            Self::InvalidErase => "scan.retouch.invalid",
+            Self::EraseTooLarge => "scan.retouch.mask_too_large",
         }
     }
 }

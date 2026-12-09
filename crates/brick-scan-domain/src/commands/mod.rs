@@ -18,6 +18,7 @@ mod pdf_import;
 mod print;
 mod redact;
 mod refusal;
+mod retouch;
 mod rework;
 mod rows;
 mod search;
@@ -59,6 +60,7 @@ pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use print::{PreparePrint, PrintFile, TakePrint};
 pub use redact::{RedactDocument, RedactionBox};
 pub use refusal::{Outcome, Refusal};
+pub use retouch::{GetErase, MAX_ERASE_COVER, MAX_ERASE_STROKES, MAX_ERASE_WIDTH, PreviewErase, SetErase};
 pub use search::{FindText, FoundLine, MarkedRange, SearchHit, SearchText};
 pub use signature::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
@@ -211,6 +213,12 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: DeleteMarking| markup::delete(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: ListMarkings| markup::list(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: SetErase| retouch::set_erase(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: GetErase| retouch::get_erase(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: PreviewErase| retouch::preview_erase(&c, &command))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
     Ok(())

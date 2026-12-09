@@ -122,6 +122,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanDocument> dco_decode_list_scan_document(dynamic raw);
 
   @protected
+  List<ScanEraseStroke> dco_decode_list_scan_erase_stroke(dynamic raw);
+
+  @protected
   List<ScanFolder> dco_decode_list_scan_folder(dynamic raw);
 
   @protected
@@ -245,6 +248,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanDrawnInk dco_decode_scan_drawn_ink(dynamic raw);
+
+  @protected
+  ScanEraseStroke dco_decode_scan_erase_stroke(dynamic raw);
 
   @protected
   ScanExportedFile dco_decode_scan_exported_file(dynamic raw);
@@ -458,6 +464,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScanEraseStroke> sse_decode_list_scan_erase_stroke(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanFolder> sse_decode_list_scan_folder(SseDeserializer deserializer);
 
   @protected
@@ -625,6 +636,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanDrawnInk sse_decode_scan_drawn_ink(SseDeserializer deserializer);
+
+  @protected
+  ScanEraseStroke sse_decode_scan_erase_stroke(SseDeserializer deserializer);
 
   @protected
   ScanExportedFile sse_decode_scan_exported_file(SseDeserializer deserializer);
@@ -875,6 +889,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_erase_stroke(
+    List<ScanEraseStroke> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_folder(
     List<ScanFolder> self,
     SseSerializer serializer,
@@ -1080,6 +1100,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_drawn_ink(ScanDrawnInk self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_erase_stroke(
+    ScanEraseStroke self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_exported_file(

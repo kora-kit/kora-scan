@@ -18,6 +18,7 @@ use super::export::{PRODUCER, pdf_bytes, writable_destination};
 use super::folder::{Folder, list_folders};
 use super::pdf_import::source_pdf;
 use super::refusal::{Outcome, Refusal};
+use super::retouch::stored_erase;
 use super::rows::{look_name, size_name};
 use super::signature::{Signature, list_signatures};
 use crate::pdf::Paper;
@@ -105,6 +106,14 @@ pub(super) struct PageEntry {
     pub(super) card: Option<CardEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) markings: Vec<MarkingEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) erase: Vec<EraseEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct EraseEntry {
+    pub(super) width: f64,
+    pub(super) points: Vec<[f64; 2]>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -313,6 +322,7 @@ fn write_archive(
             }
             let mut entry = page_entry(page, file);
             entry.markings = marking_entries(context, page)?;
+            entry.erase = erase_entries(context, page)?;
             if let Some(card) = &page.card {
                 let back = match &card.back {
                     None => None,
@@ -395,7 +405,21 @@ fn page_entry(page: &Page, file: String) -> PageEntry {
         page_size: page.page_size.map(|size| size_name(size).to_owned()),
         card: None,
         markings: Vec::new(),
+        erase: Vec::new(),
     }
+}
+
+fn erase_entries(context: &ScanContext, page: &Page) -> Result<Vec<EraseEntry>, CommandError> {
+    let stored = context
+        .store
+        .command::<ExportArchive, _>(|store| stored_erase(store.connection(), &page.id))?;
+    Ok(stored
+        .into_iter()
+        .map(|stroke| EraseEntry {
+            width: stroke.width,
+            points: stroke.points.into_iter().map(|(x, y)| [x, y]).collect(),
+        })
+        .collect())
 }
 
 fn marking_entries(context: &ScanContext, page: &Page) -> Result<Vec<MarkingEntry>, CommandError> {

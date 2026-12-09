@@ -16,6 +16,7 @@ mod pdf_import;
 mod print;
 mod protect;
 mod redact;
+mod retouch;
 mod search;
 mod signatures;
 mod stamps;

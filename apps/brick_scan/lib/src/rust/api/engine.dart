@@ -96,6 +96,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<void> discardCaptures({required List<String> fileIds});
 
+  Future<List<ScanEraseStroke>> eraseStrokes({required String pageId});
+
   Future<ScanArchiveSummary> exportArchive({
     required BigInt ticket,
     List<String>? folderIds,
@@ -230,6 +232,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required double strokeWidth,
   });
 
+  Future<Uint8List> previewErase({
+    required String pageId,
+    required List<ScanEraseStroke> strokes,
+    required int maxSide,
+  });
+
   Future<ScanDrawnInk> previewStamp({required String text});
 
   Future<ScanContact> proposeContact({required String documentId});
@@ -313,6 +321,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});
+
+  Future<ScanPage> setErase({
+    required String pageId,
+    required List<ScanEraseStroke> strokes,
+  });
 
   Future<ScanPage> setLook({required String pageId, required String look});
 

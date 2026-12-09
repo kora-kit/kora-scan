@@ -4,7 +4,7 @@ use std::io::{Read, Seek};
 
 use brick_engine::sql::{OptionalExtension, params};
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{MAX_IMAGE_BYTES, PageSize, Point, Quad, decode, decode_ink};
+use brick_scan_imaging::{EraseStroke, MAX_IMAGE_BYTES, PageSize, Point, Quad, decode, decode_ink};
 use brick_scan_pdf::{PickedPage, assemble, inspect};
 use uuid::Uuid;
 use zip::ZipArchive;
@@ -23,6 +23,7 @@ use super::markup::{AddMarking, MAX_MARKINGS, Marking, MarkingKind, checked};
 use super::now;
 use super::pdf_import::{MAX_PDF_BYTES, MAX_PDF_PAGES, refusal_for, store_pdfs};
 use super::refusal::{Outcome, Refusal};
+use super::retouch::sound;
 use super::rows::{look_from_name, size_from_name};
 use super::signature::store_signature;
 
@@ -366,6 +367,17 @@ fn import_pages(
                 Err(refusal) => return Ok(Err(refusal)),
             },
         };
+        let erase: Vec<EraseStroke> = entry
+            .erase
+            .iter()
+            .map(|stroke| EraseStroke {
+                width: stroke.width,
+                points: stroke.points.iter().map(|[x, y]| (*x, *y)).collect(),
+            })
+            .collect();
+        if entry.card.is_some() && !erase.is_empty() || !sound(&erase) {
+            return Ok(Err(Refusal::ArchiveDamaged));
+        }
         let file_id = store_original(context, &bytes, copied)?;
         pages.push((
             NewPage {
@@ -375,6 +387,7 @@ fn import_pages(
                 quarter_turns: entry.quarter_turns % 4,
                 page_size,
                 card,
+                erase,
             },
             (width, height),
         ));

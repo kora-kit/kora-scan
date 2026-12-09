@@ -16,8 +16,8 @@ use crate::api::types::{
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
 use crate::api::types::{ScanContact, ScanTextFile, ScanTitleSuggestions};
+use crate::api::types::{ScanEraseStroke, ScanPageTextState, ScanSearchHit, ScanTextLine};
 use crate::api::types::{ScanMarkColour, ScanMarking, marking_kind_from_code, points_from_flat};
-use crate::api::types::{ScanPageTextState, ScanSearchHit, ScanTextLine};
 use crate::commands::FindText;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
@@ -32,6 +32,7 @@ use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeTe
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
+use crate::commands::{GetErase, PreviewErase, SetErase};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
@@ -732,6 +733,36 @@ impl ScanEngine {
             .into_iter()
             .map(Into::into)
             .collect())
+    }
+
+    pub fn set_erase(&self, page_id: String, strokes: Vec<ScanEraseStroke>) -> Result<ScanPage, ScanFailure> {
+        Ok(self
+            .outcome(SetErase {
+                page_id,
+                strokes: strokes.into_iter().map(Into::into).collect(),
+            })?
+            .into())
+    }
+
+    pub fn erase_strokes(&self, page_id: String) -> Result<Vec<ScanEraseStroke>, ScanFailure> {
+        Ok(self
+            .outcome(GetErase { page_id })?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    pub fn preview_erase(
+        &self,
+        page_id: String,
+        strokes: Vec<ScanEraseStroke>,
+        max_side: u32,
+    ) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(PreviewErase {
+            page_id,
+            strokes: strokes.into_iter().map(Into::into).collect(),
+            max_side,
+        })
     }
 
     pub fn pending_text(&self) -> Result<Vec<String>, ScanFailure> {

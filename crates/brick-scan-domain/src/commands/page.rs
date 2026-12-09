@@ -156,7 +156,8 @@ fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<Stored
             "SELECT p.document_id, p.id, p.position, p.width, p.height, p.look, p.quarter_turns, \
              p.top_left_x, p.top_left_y, p.top_right_x, p.top_right_y, \
              p.bottom_right_x, p.bottom_right_y, p.bottom_left_x, p.bottom_left_y, \
-             f.id, f.file_key, p.source_page_index, s.id, s.file_key, p.page_size \
+             f.id, f.file_key, p.source_page_index, s.id, s.file_key, p.page_size, \
+             EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.erase_strokes IS NOT NULL) \
              FROM scan_pages p LEFT JOIN scan_files f ON f.id = p.original_file_id \
              JOIN scan_documents d ON d.id = p.document_id \
              LEFT JOIN scan_files s ON s.id = d.source_pdf_file_id \
@@ -181,6 +182,7 @@ fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<Stored
                         source_page: row.get(17)?,
                         page_size: row.get::<_, Option<String>>(20)?.as_deref().and_then(size_from_name),
                         card: None,
+                        erased: row.get(21)?,
                     },
                     original: file_id.zip(file_key),
                     source_pdf: source_id.zip(source_key),
@@ -502,6 +504,7 @@ pub(super) fn split_facing_pages(
                     quarter_turns: page.quarter_turns,
                     page_size: page.page_size,
                     card: None,
+                    erase: Vec::new(),
                 };
                 made.push(insert_page(
                     tx,
