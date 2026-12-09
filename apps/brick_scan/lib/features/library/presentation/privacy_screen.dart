@@ -43,6 +43,7 @@ class PrivacyScreen extends StatelessWidget {
     ];
     return BrickScaffold(
       title: l10n.libraryPrivacyTitle,
+      largeTitle: true,
       body: ListView(
         children: [
           Padding(

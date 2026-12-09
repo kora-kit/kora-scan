@@ -99,6 +99,7 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
     final failure = _failure;
     return BrickScaffold(
       title: widget.title,
+      largeTitle: true,
       actions: [
         BrickButton(
           label: l10n.searchOpen,

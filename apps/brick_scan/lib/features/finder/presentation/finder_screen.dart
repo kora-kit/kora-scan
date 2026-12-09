@@ -26,6 +26,7 @@ class FinderScreen extends ConsumerWidget {
     final picked = finder.selected.length;
     return BrickScaffold(
       title: l10n.finderTitle,
+      largeTitle: true,
       banner: importFailure != null
           ? BrickStatusBanner(
               message: l10n.documentFailure(importFailure),

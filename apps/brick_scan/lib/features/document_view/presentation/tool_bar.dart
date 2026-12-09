@@ -17,13 +17,20 @@ class ToolBar extends StatelessWidget {
     return Semantics(
       container: true,
       label: AppLocalizations.of(context).documentToolsLabel,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: tokens.colors.surfaceRaised,
-          border: Border(top: BorderSide(color: tokens.colors.outline)),
+      child: SafeArea(
+        top: false,
+        minimum: EdgeInsets.fromLTRB(
+          tokens.spacing.page,
+          0,
+          tokens.spacing.page,
+          tokens.spacing.sm,
         ),
-        child: SafeArea(
-          top: false,
+        child: BrickGlass(
+          tint: BrickGlassTint.chrome,
+          thickness: BrickGlassThickness.thick,
+          edge: BrickGlassEdge.all,
+          borderRadius: tokens.radius.large,
+          floating: true,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(
