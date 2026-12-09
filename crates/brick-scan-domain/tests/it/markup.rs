@@ -185,3 +185,184 @@ fn deleting_a_page_removes_its_markings_and_leaves_the_other_pages() {
     );
     assert_eq!(engine.list_markings(ids[1].clone()).unwrap().len(), 1);
 }
+
+fn pdf_options(markings: bool) -> brick_scan_domain::api::types::ScanPdfOptions {
+    brick_scan_domain::api::types::ScanPdfOptions {
+        paper: "fit_image".into(),
+        target_bytes: None,
+        password: None,
+        watermark: None,
+        text_layer: false,
+        markings,
+    }
+}
+
+fn exported(engine: &ScanEngine, dir: &std::path::Path, document: &str, name: &str, markings: bool) -> Vec<u8> {
+    let out = dir.join(name);
+    engine
+        .export_pdf(
+            engine.new_ticket(),
+            document.into(),
+            out.to_string_lossy().into_owned(),
+            pdf_options(markings),
+        )
+        .unwrap();
+    std::fs::read(out).unwrap()
+}
+
+fn red(pixel: &image::Rgb<u8>) -> bool {
+    pixel.0[0] > 150 && pixel.0[1] < 110 && pixel.0[2] < 110
+}
+
+fn at(image: &image::RgbImage, x: f64, y: f64) -> image::Rgb<u8> {
+    *image.get_pixel(
+        (x * f64::from(image.width())) as u32,
+        (y * f64::from(image.height())) as u32,
+    )
+}
+
+fn note_texts(pdf: &[u8]) -> Vec<String> {
+    let document = lopdf::Document::load_mem(pdf).unwrap();
+    let mut texts = Vec::new();
+    for id in document.get_pages().values() {
+        let Ok(annotations) = document.get_dictionary(*id).unwrap().get(b"Annots") else {
+            continue;
+        };
+        for annotation in annotations.as_array().unwrap() {
+            let note = document.get_dictionary(annotation.as_reference().unwrap()).unwrap();
+            let lopdf::Object::String(bytes, _) = note.get(b"Contents").unwrap() else {
+                panic!("contents is not a string");
+            };
+            let units: Vec<u16> = bytes[2..]
+                .chunks(2)
+                .map(|pair| u16::from_be_bytes([pair[0], pair[1]]))
+                .collect();
+            texts.push(String::from_utf16(&units).unwrap());
+        }
+    }
+    texts
+}
+
+#[test]
+fn an_exported_pdf_draws_strokes_keeps_notes_as_annotations_and_can_leave_both_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let document = engine
+        .create_document(None, "Notes".into(), vec![import(&engine, dir.path(), "a")])
+        .unwrap()
+        .id;
+    let page = engine.get_document(document.clone()).unwrap().pages[0].id.clone();
+    let bare = exported(&engine, dir.path(), &document, "bare.pdf", true);
+    engine
+        .add_stroke(
+            page.clone(),
+            "pen".into(),
+            "red".into(),
+            0.08,
+            vec![0.2, 0.25, 0.8, 0.25],
+        )
+        .unwrap();
+    engine
+        .add_note(page.clone(), "ink".into(), 0.5, 0.75, "Ask about the deposit".into())
+        .unwrap();
+    let marked = exported(&engine, dir.path(), &document, "marked.pdf", true);
+    let shown = brick_scan_pdf::render_page(&marked, 0, 600).unwrap();
+    assert!(red(&at(&shown, 0.5, 0.25)), "{:?}", at(&shown, 0.5, 0.25));
+    assert!(!red(&at(&shown, 0.5, 0.75)));
+    assert_eq!(note_texts(&marked), ["Ask about the deposit"]);
+    let text = lopdf::Document::load_mem(&marked).unwrap().extract_text(&[1]).unwrap();
+    assert!(!text.contains("deposit"), "{text:?}");
+    let without = exported(&engine, dir.path(), &document, "without.pdf", false);
+    assert!(note_texts(&without).is_empty());
+    assert_eq!(
+        brick_scan_pdf::render_page(&without, 0, 600).unwrap(),
+        brick_scan_pdf::render_page(&bare, 0, 600).unwrap()
+    );
+}
+
+#[test]
+fn previews_and_exported_images_show_strokes_and_the_plain_preview_does_not() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let document = engine
+        .create_document(None, "Notes".into(), vec![import(&engine, dir.path(), "a")])
+        .unwrap()
+        .id;
+    let page = engine.get_document(document.clone()).unwrap().pages[0].id.clone();
+    let plain_before = engine.render_page_unmarked(page.clone(), 400).unwrap();
+    engine
+        .add_stroke(
+            page.clone(),
+            "pen".into(),
+            "red".into(),
+            0.08,
+            vec![0.2, 0.25, 0.8, 0.25],
+        )
+        .unwrap();
+    engine.rotate_page(page.clone(), 1).unwrap();
+    let decoded = |bytes: &[u8]| image::load_from_memory(bytes).unwrap().to_rgb8();
+    let preview = decoded(&engine.render_page(page.clone(), 400).unwrap());
+    assert!(red(&at(&preview, 0.75, 0.5)), "{:?}", at(&preview, 0.75, 0.5));
+    assert!(!red(&at(&preview, 0.25, 0.5)));
+    let plain = decoded(&engine.render_page_unmarked(page.clone(), 400).unwrap());
+    assert!(!red(&at(&plain, 0.75, 0.5)));
+    engine.rotate_page(page.clone(), 3).unwrap();
+    assert_eq!(engine.render_page_unmarked(page, 400).unwrap(), plain_before);
+    let folder = dir.path().join("out");
+    std::fs::create_dir(&folder).unwrap();
+    let files = engine
+        .export_images(
+            engine.new_ticket(),
+            document,
+            None,
+            "png".into(),
+            folder.to_string_lossy().into_owned(),
+            "Notes".into(),
+        )
+        .unwrap();
+    let image = image::open(&files[0]).unwrap().to_rgb8();
+    assert!(red(&at(&image, 0.5, 0.25)), "{:?}", at(&image, 0.5, 0.25));
+}
+
+#[test]
+fn markings_on_an_imported_pdf_page_are_exported_and_the_stored_pdf_is_untouched() {
+    use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let mut pdf = Pdf::new();
+    pdf.catalog(Ref::new(1)).pages(Ref::new(2));
+    pdf.pages(Ref::new(2)).kids([Ref::new(10)]).count(1);
+    pdf.page(Ref::new(10))
+        .media_box(Rect::new(0.0, 0.0, 600.0, 300.0))
+        .parent(Ref::new(2))
+        .contents(Ref::new(11))
+        .finish();
+    let mut drawing = Content::new();
+    drawing
+        .set_fill_rgb(0.0, 0.0, 1.0)
+        .rect(0.0, 0.0, 100.0, 300.0)
+        .fill_nonzero();
+    pdf.stream(Ref::new(11), &drawing.finish());
+    let path = dir.path().join("in.pdf");
+    std::fs::write(&path, pdf.finish()).unwrap();
+    let document = engine
+        .import_pdf(path.to_string_lossy().into_owned(), None, "Lease".into())
+        .unwrap()
+        .id;
+    let page = engine.get_document(document.clone()).unwrap().pages[0].id.clone();
+    let stored = crate::documents::stored_files(&dir);
+    engine.rotate_page(page.clone(), 1).unwrap();
+    engine
+        .add_stroke(page.clone(), "pen".into(), "red".into(), 0.1, vec![0.5, 0.6, 0.5, 0.9])
+        .unwrap();
+    engine
+        .add_note(page, "ink".into(), 0.5, 0.5, "Sign here".into())
+        .unwrap();
+    let marked = exported(&engine, dir.path(), &document, "marked.pdf", true);
+    let shown = brick_scan_pdf::render_page(&marked, 0, 600).unwrap();
+    assert_eq!(shown.dimensions(), (300, 600));
+    assert!(red(&at(&shown, 0.5, 0.75)), "{:?}", at(&shown, 0.5, 0.75));
+    assert!(!red(&at(&shown, 0.5, 0.3)));
+    assert_eq!(note_texts(&marked), ["Sign here"]);
+    assert_eq!(crate::documents::stored_files(&dir), stored);
+}

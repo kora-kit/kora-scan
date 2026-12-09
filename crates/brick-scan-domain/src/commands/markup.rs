@@ -1,6 +1,7 @@
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::Point;
+use brick_scan_imaging::{PageStroke, Point};
+use brick_scan_pdf::{MarkNote, MarkStroke, PageMarks};
 use uuid::Uuid;
 
 use super::context::ScanContext;
@@ -414,4 +415,83 @@ pub(super) fn list(context: &ScanContext, command: &ListMarkings) -> Result<Outc
             .collect();
         Ok(Ok(markings))
     })
+}
+
+fn colour_rgb(kind: MarkingKind, colour: &str) -> [u8; 3] {
+    match (kind, colour) {
+        (MarkingKind::Highlight, "green") => [140, 230, 115],
+        (MarkingKind::Highlight, "pink") => [255, 153, 204],
+        (MarkingKind::Highlight, "blue") => [128, 204, 255],
+        (MarkingKind::Highlight, _) => [255, 235, 51],
+        (_, "red") => [209, 38, 38],
+        (_, "blue") => [31, 89, 217],
+        (_, "green") => [26, 140, 64],
+        _ => [23, 28, 51],
+    }
+}
+
+pub(super) struct ShownMarks {
+    pub(super) strokes: Vec<PageStroke>,
+    notes: Vec<MarkNote>,
+}
+
+impl ShownMarks {
+    pub(super) fn is_empty(&self) -> bool {
+        self.strokes.is_empty() && self.notes.is_empty()
+    }
+
+    pub(super) fn for_pdf(self, area: Option<[f64; 4]>) -> PageMarks {
+        PageMarks {
+            area,
+            strokes: self
+                .strokes
+                .into_iter()
+                .map(|stroke| MarkStroke {
+                    points: stroke.points,
+                    width: stroke.width,
+                    rgb: stroke.rgb.map(|c| f64::from(c) / 255.0),
+                    highlight: stroke.highlight,
+                })
+                .collect(),
+            notes: self.notes,
+        }
+    }
+}
+
+pub(super) fn shown_marks(
+    connection: &Connection,
+    page_id: &str,
+    quarter_turns: u8,
+) -> Result<ShownMarks, StorageError> {
+    let mut marks = ShownMarks {
+        strokes: Vec::new(),
+        notes: Vec::new(),
+    };
+    for marking in stored_markings(connection, page_id)? {
+        let rgb = colour_rgb(marking.kind, &marking.colour);
+        match (marking.at, marking.note, marking.width) {
+            (Some(at), Some(text), _) => {
+                let at = shown_point(at, quarter_turns);
+                marks.notes.push(MarkNote {
+                    x: at.x,
+                    y: at.y,
+                    text,
+                    rgb: rgb.map(|c| f64::from(c) / 255.0),
+                });
+            }
+            (_, _, Some(width)) => marks.strokes.push(PageStroke {
+                points: marking
+                    .points
+                    .iter()
+                    .map(|p| shown_point(*p, quarter_turns))
+                    .map(|p| (p.x, p.y))
+                    .collect(),
+                width,
+                rgb,
+                highlight: marking.kind == MarkingKind::Highlight,
+            }),
+            _ => {}
+        }
+    }
+    Ok(marks)
 }

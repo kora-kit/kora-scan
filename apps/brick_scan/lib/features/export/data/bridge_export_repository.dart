@@ -52,6 +52,7 @@ class BridgeExportRepository implements ExportRepository {
           password: password,
           watermark: watermark,
           textLayer: true,
+          markings: true,
         ),
       );
       return (

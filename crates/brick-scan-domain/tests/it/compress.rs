@@ -53,6 +53,7 @@ fn export(
             password: None,
             watermark: None,
             text_layer: false,
+            markings: true,
         },
     )
 }

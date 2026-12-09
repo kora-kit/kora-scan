@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::context::ScanContext;
 use super::document::{read_document, read_pages};
-use super::export::pdf_bytes;
+use super::export::{FULL_SIZE, Layout, pdf_bytes_at};
 use super::files::{insert_unclaimed, remove_files};
 use super::now;
 use super::refusal::{Outcome, Refusal};
@@ -55,7 +55,12 @@ pub(super) fn prepare_print(context: &ScanContext, command: PreparePrint) -> Res
         return Ok(Err(Refusal::DocumentNotFound));
     };
     let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
-    let made = pdf_bytes::<PreparePrint>(context, &document, &pages, paper, |done| {
+    let layout = Layout {
+        paper,
+        text: false,
+        markings: true,
+    };
+    let made = pdf_bytes_at::<PreparePrint>(context, &document, &pages, layout, FULL_SIZE, |done| {
         command.job.advance::<PreparePrint>(done, Some(total))
     })?;
     let bytes = match made {

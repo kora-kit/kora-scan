@@ -4,13 +4,15 @@ use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_imaging::{
-    FoundCode, Look, PageSize, Point, Quad, RgbImage, decode, detect_page, encode_jpeg, find_codes, fit_within,
+    FoundCode, Look, PageSize, Point, Quad, RgbImage, decode, detect_page, draw_strokes, encode_jpeg, find_codes,
+    fit_within,
 };
 
 use super::card::{read_card, render_whole};
 use super::context::ScanContext;
 use super::document::{MAX_PAGES, NewPage, Page, insert_page, read_pages};
 use super::files::remove_files;
+use super::markup::shown_marks;
 use super::now;
 use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
 use super::refusal::{Outcome, Refusal};
@@ -105,6 +107,7 @@ impl Command for DeletePage {
 pub struct RenderPage {
     pub page_id: String,
     pub max_side: u32,
+    pub markings: bool,
 }
 
 impl Command for RenderPage {
@@ -416,6 +419,13 @@ pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outco
         Ok(rendered) => rendered,
         Err(refusal) => return Ok(Err(refusal)),
     };
+    let mut rendered = fit_within(&rendered, command.max_side.clamp(1, MAX_PREVIEW_SIDE));
+    if command.markings {
+        let marks = context
+            .store
+            .command::<RenderPage, _>(|store| shown_marks(store.connection(), &page.id, page.quarter_turns))?;
+        draw_strokes(&mut rendered, &marks.strokes);
+    }
     Ok(Ok(preview::<RenderPage>(&rendered, command.max_side)?))
 }
 

@@ -2,19 +2,20 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{RgbImage, STAMP_FONT, encode_jpeg, encode_png, fit_within};
+use brick_scan_imaging::{RgbImage, STAMP_FONT, draw_strokes, encode_jpeg, encode_png, fit_within};
 
 use super::card::render_whole;
 use super::compress::{MIN_TARGET_BYTES, sized_pdf};
 use super::context::ScanContext;
 use brick_scan_pdf::{
-    LayerLine, MAX_PASSWORD_BYTES, PdfError, PickedPage, Shrink, assemble, protect, shrink_images, text_layer,
-    watermark,
+    LayerLine, MAX_PASSWORD_BYTES, PageMarks, PdfError, PickedPage, Shrink, assemble, mark_up, protect, shrink_images,
+    text_layer, watermark,
 };
 
 use super::text::{RecognisedLine, page_lines};
 
 use super::document::{Document, Page, read_document, read_pages};
+use super::markup::shown_marks;
 use super::page::load_original;
 use super::pdf_import::{refusal_for, source_pdf};
 use super::refusal::{Outcome, Refusal};
@@ -32,6 +33,7 @@ pub struct ExportPdf {
     pub password: Option<String>,
     pub watermark: Option<String>,
     pub text_layer: bool,
+    pub markings: bool,
     pub job: JobContext,
 }
 
@@ -79,6 +81,7 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
     let layout = Layout {
         paper,
         text: command.text_layer,
+        markings: command.markings,
     };
     let made = match command.target_bytes {
         Some(target) if target < MIN_TARGET_BYTES => return Ok(Err(Refusal::TargetTooSmall)),
@@ -151,7 +154,11 @@ pub(super) fn pdf_bytes<C: Command>(
         context,
         document,
         pages,
-        Layout { paper, text: false },
+        Layout {
+            paper,
+            text: false,
+            markings: false,
+        },
         FULL_SIZE,
         progress,
     )
@@ -161,6 +168,7 @@ pub(super) fn pdf_bytes<C: Command>(
 pub(super) struct Layout {
     pub(super) paper: Paper,
     pub(super) text: bool,
+    pub(super) markings: bool,
 }
 
 pub(super) fn pdf_bytes_at<C: Command>(
@@ -215,7 +223,25 @@ pub(super) fn pdf_bytes_at<C: Command>(
         })
         .collect::<Vec<_>>();
     progress(u64::try_from(pages.len()).unwrap_or(u64::MAX))?;
-    Ok(assemble(&[&source, &scanned], &picks).map_err(refusal_for))
+    let whole = match assemble(&[&source, &scanned], &picks) {
+        Ok(whole) => whole,
+        Err(error) => return Ok(Err(refusal_for(error))),
+    };
+    if !layout.markings {
+        return Ok(Ok(whole));
+    }
+    let marks = context.store.command::<C, _>(|store| {
+        let connection = store.connection();
+        let mut marks = Vec::with_capacity(pages.len());
+        for page in pages {
+            marks.push(match page.source_page {
+                Some(_) => shown_marks(connection, &page.id, page.quarter_turns)?.for_pdf(None),
+                None => PageMarks::default(),
+            });
+        }
+        Ok(marks)
+    })?;
+    Ok(mark_up(&whole, &marks).map_err(|_| Refusal::ExportFailed))
 }
 
 fn scanned_pdf<C: Command>(
@@ -248,6 +274,24 @@ fn scanned_pdf<C: Command>(
     }
     let placements = builder.placements().to_vec();
     let bytes = builder.finish(title, PRODUCER);
+    let bytes = if layout.markings {
+        let marks = context.store.command::<C, _>(|store| {
+            let connection = store.connection();
+            let mut marks = Vec::with_capacity(pages.len());
+            for (page, placed) in pages.iter().zip(&placements) {
+                let (x, y) = (f64::from(placed.origin.0), f64::from(placed.origin.1));
+                let area = [x, y, x + f64::from(placed.size.0), y + f64::from(placed.size.1)];
+                marks.push(shown_marks(connection, &page.id, page.quarter_turns)?.for_pdf(Some(area)));
+            }
+            Ok(marks)
+        })?;
+        match mark_up(&bytes, &marks) {
+            Ok(marked) => marked,
+            Err(_) => return Ok(Err(Refusal::ExportFailed)),
+        }
+    } else {
+        bytes
+    };
     if !layout.text {
         return Ok(Ok(bytes));
     }
@@ -405,7 +449,7 @@ fn write_images(
     let width = pages.len().to_string().len();
     for (done, (index, page)) in (0_u64..).zip(pages.iter().enumerate()) {
         command.job.advance::<ExportImages>(done, Some(total))?;
-        let image = match rendered::<ExportImages>(context, page)? {
+        let image = match rendered_marked::<ExportImages>(context, page)? {
             Ok(image) => image,
             Err(refusal) => return Ok(Err(refusal)),
         };
@@ -439,6 +483,23 @@ pub(super) fn rendered<C: Command>(context: &ScanContext, page: &Page) -> Result
         Err(refusal) => return Ok(Err(refusal)),
     };
     Ok(Ok(fit_within(&rendered, EXPORT_MAX_SIDE)))
+}
+
+pub(super) fn rendered_marked<C: Command>(
+    context: &ScanContext,
+    page: &Page,
+) -> Result<Outcome<RgbImage>, CommandError> {
+    let mut image = match rendered::<C>(context, page)? {
+        Ok(image) => image,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let marks = context
+        .store
+        .command::<C, _>(|store| shown_marks(store.connection(), &page.id, page.quarter_turns))?;
+    if !marks.is_empty() {
+        draw_strokes(&mut image, &marks.strokes);
+    }
+    Ok(Ok(image))
 }
 
 fn publish(written: &[(PathBuf, PathBuf)]) -> Outcome<Vec<String>> {

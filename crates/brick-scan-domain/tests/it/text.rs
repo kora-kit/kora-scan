@@ -266,6 +266,7 @@ fn an_exported_pdf_carries_the_recognised_words_on_their_pages_unless_declined()
             password: None,
             watermark: Some("Copy".into()),
             text_layer,
+            markings: true,
         };
         engine
             .export_pdf(

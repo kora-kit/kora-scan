@@ -808,6 +808,7 @@ class ScanPdfOptions {
   final String? password;
   final String? watermark;
   final bool textLayer;
+  final bool markings;
 
   const ScanPdfOptions({
     required this.paper,
@@ -815,6 +816,7 @@ class ScanPdfOptions {
     this.password,
     this.watermark,
     required this.textLayer,
+    required this.markings,
   });
 
   @override
@@ -823,7 +825,8 @@ class ScanPdfOptions {
       targetBytes.hashCode ^
       password.hashCode ^
       watermark.hashCode ^
-      textLayer.hashCode;
+      textLayer.hashCode ^
+      markings.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -834,7 +837,8 @@ class ScanPdfOptions {
           targetBytes == other.targetBytes &&
           password == other.password &&
           watermark == other.watermark &&
-          textLayer == other.textLayer;
+          textLayer == other.textLayer &&
+          markings == other.markings;
 }
 
 class ScanPendingCapture {

@@ -29,6 +29,7 @@ fn export(
             password: password.map(Into::into),
             watermark: watermark.map(Into::into),
             text_layer: false,
+            markings: true,
         },
     )
 }

@@ -267,6 +267,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<Uint8List> renderPage({required String pageId, required int maxSide});
 
+  Future<Uint8List> renderPageUnmarked({
+    required String pageId,
+    required int maxSide,
+  });
+
   Future<Uint8List> renderSignature({required String id});
 
   Future<List<ScanPage>> reorderPages({

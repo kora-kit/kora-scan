@@ -4,6 +4,7 @@ mod assemble;
 mod fixtures;
 mod inspect;
 mod layer;
+mod marks;
 mod protect;
 mod render;
 mod shrink;

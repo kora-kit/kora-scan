@@ -236,7 +236,19 @@ impl ScanEngine {
     }
 
     pub fn render_page(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
-        self.outcome(RenderPage { page_id, max_side })
+        self.outcome(RenderPage {
+            page_id,
+            max_side,
+            markings: true,
+        })
+    }
+
+    pub fn render_page_unmarked(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(RenderPage {
+            page_id,
+            max_side,
+            markings: false,
+        })
     }
 
     pub fn render_original(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
@@ -332,6 +344,7 @@ impl ScanEngine {
                 password: options.password,
                 watermark: options.watermark,
                 text_layer: options.text_layer,
+                markings: options.markings,
                 job: guard.context(),
             })
             .map(ScanExportedFile::from)

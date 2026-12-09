@@ -29,6 +29,7 @@ fn a_password_export_cannot_be_read_without_the_password() {
                 password: Some("tulip-7".into()),
                 watermark: None,
                 text_layer: false,
+                markings: true,
             },
         )
         .unwrap();
@@ -56,6 +57,7 @@ fn an_empty_password_is_refused_and_nothing_unprotected_is_written() {
             password: Some(String::new()),
             watermark: None,
             text_layer: false,
+            markings: true,
         },
     );
     assert_eq!(failure_code(refused), "scan.export.bad_password");
@@ -79,6 +81,7 @@ fn a_size_limit_counts_the_encrypted_file() {
                     password,
                     watermark: None,
                     text_layer: false,
+                    markings: true,
                 },
             )
             .unwrap()
