@@ -3,31 +3,20 @@ use std::collections::HashMap;
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
-use brick_scan_imaging::{
-    InkPoint, Look, RgbImage, RgbaImage, decode_ink, encode_ink, encode_jpeg, rasterize_ink, stamp,
-};
-use brick_scan_pdf::{PickedPage, assemble};
+use brick_scan_imaging::{InkPoint, RgbImage, RgbaImage, decode_ink, encode_ink, rasterize_ink, stamp};
 use uuid::Uuid;
 
-use super::card::render_whole;
-use super::combine::{Built, copy_page, store_all};
 use super::context::ScanContext;
-use super::document::{Document, DocumentKind, NewPage, Page, document_title, read_document, read_pages};
-use super::export::{PRODUCER, pdf_bytes};
-use super::files::{ORIGINAL_IMAGE, insert_file, insert_unclaimed, remove_files};
+use super::document::{Document, Page, document_title, read_document, read_pages};
+use super::files::{insert_file, remove_files};
 use super::now;
-use super::page::load_original;
-use super::pdf_import::{refusal_for, store_pdfs};
 use super::refusal::{Outcome, Refusal};
-use crate::pdf::{Paper, PdfBuilder};
+use super::rework::Rework;
 
 pub const MAX_PLACEMENTS: usize = 50;
 pub const MIN_SIGNATURE_WIDTH: f64 = 0.05;
 const SIGNATURE_DRAWING: &str = "signature_drawing";
 const INK_SCALE: f32 = 3.0;
-const SIGNED_QUALITY: u8 = 92;
-
-type SizedPage = (NewPage, (u32, u32));
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Signature {
@@ -282,174 +271,24 @@ pub(super) fn place_signatures(
             };
         }
     }
-    let mut copied = Vec::new();
-    let signing = Signing {
+    Rework {
         context,
         job: &command.job,
-        by_page: &by_page,
-        inks: &inks,
-    };
-    if pages.iter().any(|page| page.source_page.is_some()) {
-        return signing.pdf(&document, &pages, title);
-    }
-    let result = signing.pages(&pages, &mut copied);
-    let time = now();
-    let stored = match result {
-        Ok(Ok(new_pages)) => {
-            let built = Built {
-                document: Document {
-                    id: Uuid::now_v7().to_string(),
-                    folder_id: document.folder_id,
-                    title,
-                    kind: DocumentKind::Scanned,
-                    page_count: u32::try_from(new_pages.len()).unwrap_or(u32::MAX),
-                    created_at: time,
-                    changed_at: time,
-                },
-                pages: new_pages,
-            };
-            store_all::<PlaceSignatures>(context, std::slice::from_ref(&built))
-                .map(|outcome| outcome.map(|()| built.document))
-        }
-        Ok(Err(refusal)) => Ok(Err(refusal)),
-        Err(error) => Err(error),
-    };
-    if !matches!(stored, Ok(Ok(_))) {
-        remove_files(context, &copied)?;
-    }
-    stored
-}
-
-struct Signing<'a> {
-    context: &'a ScanContext,
-    job: &'a JobContext,
-    by_page: &'a HashMap<&'a str, Vec<&'a Placement>>,
-    inks: &'a HashMap<Option<String>, RgbaImage>,
-}
-
-impl Signing<'_> {
-    fn pages(&self, pages: &[Page], copied: &mut Vec<String>) -> Result<Outcome<Vec<SizedPage>>, CommandError> {
-        let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
-        let mut made = Vec::with_capacity(pages.len());
-        for (done, page) in (0_u64..).zip(pages) {
-            self.job.advance::<PlaceSignatures>(done, Some(total))?;
-            let next = match self.by_page.get(page.id.as_str()) {
-                Some(placements) => self.signed(page, placements, copied)?,
-                None => match copy_page::<PlaceSignatures>(self.context, page, copied)? {
-                    Some(new) => Ok((new, (page.width, page.height))),
-                    None => Err(Refusal::ImageNotFound),
-                },
-            };
-            match next {
-                Ok(next) => made.push(next),
-                Err(refusal) => return Ok(Err(refusal)),
+        touched: |page: &Page| by_page.contains_key(page.id.as_str()),
+        draw: |page: &Page, sheet: &mut RgbImage| {
+            for placement in by_page.get(page.id.as_str()).map(Vec::as_slice).unwrap_or_default() {
+                let Some(ink) = inks.get(&placement.signature_id) else {
+                    return Err(Refusal::SignatureNotFound);
+                };
+                let Some((left, top, width, height)) = box_on(placement, ink, sheet.width(), sheet.height()) else {
+                    return Err(Refusal::SignatureOutOfBounds);
+                };
+                stamp(sheet, ink, left, top, width, height);
             }
-        }
-        self.job.advance::<PlaceSignatures>(total, Some(total))?;
-        Ok(Ok(made))
+            Ok(())
+        },
     }
-
-    fn signed(
-        &self,
-        page: &Page,
-        placements: &[&Placement],
-        copied: &mut Vec<String>,
-    ) -> Result<Outcome<SizedPage>, CommandError> {
-        let sheet = match self.sheet(page, placements)? {
-            Ok(sheet) => sheet,
-            Err(refusal) => return Ok(Err(refusal)),
-        };
-        let bytes =
-            encode_jpeg(&sheet, SIGNED_QUALITY).map_err(|e| CommandError::failed::<PlaceSignatures>(e.to_string()))?;
-        let file_id = Uuid::now_v7().to_string();
-        let seal = self
-            .context
-            .files
-            .write_bytes(&file_id, &bytes)
-            .map_err(|e| CommandError::failed::<PlaceSignatures>(e.to_string()))?;
-        copied.push(file_id.clone());
-        self.context.store.command::<PlaceSignatures, _>(|store| {
-            insert_unclaimed(store.connection(), &file_id, ORIGINAL_IMAGE, &seal, now())
-        })?;
-        Ok(Ok((
-            NewPage {
-                file_id,
-                corners: None,
-                look: Look::Original,
-                quarter_turns: 0,
-                page_size: page.card.as_ref().map(|card| card.paper),
-                card: None,
-            },
-            (sheet.width(), sheet.height()),
-        )))
-    }
-
-    fn sheet(&self, page: &Page, placements: &[&Placement]) -> Result<Outcome<RgbImage>, CommandError> {
-        let original = match load_original::<PlaceSignatures>(self.context, &page.id)? {
-            Ok((_, original)) => original,
-            Err(refusal) => return Ok(Err(refusal)),
-        };
-        let mut sheet =
-            match render_whole::<PlaceSignatures>(self.context, page, &original, page.look, page.quarter_turns)? {
-                Ok(sheet) => sheet,
-                Err(refusal) => return Ok(Err(refusal)),
-            };
-        for placement in placements {
-            let Some(ink) = self.inks.get(&placement.signature_id) else {
-                return Ok(Err(Refusal::SignatureNotFound));
-            };
-            let Some((left, top, width, height)) = box_on(placement, ink, sheet.width(), sheet.height()) else {
-                return Ok(Err(Refusal::SignatureOutOfBounds));
-            };
-            stamp(&mut sheet, ink, left, top, width, height);
-        }
-        Ok(Ok(sheet))
-    }
-
-    fn pdf(&self, document: &Document, pages: &[Page], title: String) -> Result<Outcome<Document>, CommandError> {
-        let whole = match pdf_bytes::<PlaceSignatures>(self.context, document, pages, Paper::FitImage, |_| Ok(()))? {
-            Ok(whole) => whole,
-            Err(refusal) => return Ok(Err(refusal)),
-        };
-        let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
-        let mut builder = PdfBuilder::new(Paper::FitImage);
-        let mut picks = Vec::with_capacity(pages.len());
-        let mut signed = 0;
-        for (done, (index, page)) in (0_u64..).zip(pages.iter().enumerate()) {
-            self.job.advance::<PlaceSignatures>(done, Some(total))?;
-            let Some(placements) = self.by_page.get(page.id.as_str()) else {
-                picks.push(PickedPage {
-                    source: 0,
-                    index,
-                    quarter_turns: 0,
-                });
-                continue;
-            };
-            let sheet = match self.sheet(page, placements)? {
-                Ok(sheet) => sheet,
-                Err(refusal) => return Ok(Err(refusal)),
-            };
-            let jpeg = encode_jpeg(&sheet, SIGNED_QUALITY)
-                .map_err(|e| CommandError::failed::<PlaceSignatures>(e.to_string()))?;
-            builder.add_jpeg_page(&jpeg, sheet.width(), sheet.height(), None);
-            picks.push(PickedPage {
-                source: 1,
-                index: signed,
-                quarter_turns: 0,
-            });
-            signed += 1;
-        }
-        let sheets = builder.finish(&title, PRODUCER);
-        let bytes = match assemble(&[&whole, &sheets], &picks) {
-            Ok(bytes) => bytes,
-            Err(error) => return Ok(Err(refusal_for(error))),
-        };
-        self.job.advance::<PlaceSignatures>(total, Some(total))?;
-        Ok(
-            store_pdfs::<PlaceSignatures>(self.context, vec![(document.folder_id.clone(), title, bytes)])?
-                .map(|mut stored| stored.remove(0)),
-        )
-    }
+    .document::<PlaceSignatures>(&document, &pages, title)
 }
 
 fn box_on(placement: &Placement, ink: &RgbaImage, page_width: u32, page_height: u32) -> Option<(u32, u32, u32, u32)> {

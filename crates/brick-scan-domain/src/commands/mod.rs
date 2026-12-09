@@ -13,6 +13,7 @@ mod import;
 mod page;
 mod pdf_import;
 mod refusal;
+mod rework;
 mod rows;
 mod signature;
 mod trash;
