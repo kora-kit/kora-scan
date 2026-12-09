@@ -155,10 +155,7 @@ class HomeDock extends StatelessWidget {
           label: l10n.libraryTitle,
         ),
         BrickTabItem(icon: Icons.file_open_outlined, label: l10n.libraryImport),
-        BrickTabItem(
-          icon: Icons.delete_outline_rounded,
-          label: l10n.libraryDockDeleted,
-        ),
+        BrickTabItem(icon: Icons.apps_rounded, label: l10n.toolsTitle),
         BrickTabItem(
           icon: Icons.settings_outlined,
           label: l10n.librarySettings,
@@ -166,7 +163,7 @@ class HomeDock extends StatelessWidget {
       ],
       onSelected: (index) => switch (index) {
         1 => onImport(),
-        2 => context.push(AppRoutes.recentlyDeleted),
+        2 => context.push(AppRoutes.tools),
         3 => context.push(AppRoutes.settings),
         _ => null,
       },

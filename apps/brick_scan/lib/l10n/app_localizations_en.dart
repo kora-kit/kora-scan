@@ -153,9 +153,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryScan => 'Scan';
 
   @override
-  String get libraryDockDeleted => 'Deleted';
-
-  @override
   String libraryScanInto(String name) {
     return 'Scan into $name';
   }
@@ -5399,4 +5396,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveScanCompare => 'Show without look';
+
+  @override
+  String get toolsTitle => 'Tools';
+
+  @override
+  String get toolsSearch => 'Find a tool';
+
+  @override
+  String get toolsSearchClear => 'Clear';
+
+  @override
+  String get toolsNoMatch => 'No tool has that name';
+
+  @override
+  String get toolsGroupScan => 'Scan';
+
+  @override
+  String get toolsGroupBringIn => 'Bring in';
+
+  @override
+  String get toolsGroupConvert => 'Convert';
+
+  @override
+  String get toolsGroupEdit => 'Edit';
+
+  @override
+  String get toolsGroupUtilities => 'Utilities';
+
+  @override
+  String get toolScanPages => 'Scan pages';
+
+  @override
+  String get toolScanPagesWords => 'camera paper document photo capture';
+
+  @override
+  String get toolIdCard => 'ID card copy';
+
+  @override
+  String get toolIdCardWords => 'identity licence passport both sides';
+
+  @override
+  String get toolBook => 'Book pages';
+
+  @override
+  String get toolBookWords => 'facing spread two pages magazine';
+
+  @override
+  String get toolBusinessCard => 'Business card';
+
+  @override
+  String get toolBusinessCardWords => 'contact visiting name card';
+
+  @override
+  String get toolImportPictures => 'Import pictures';
+
+  @override
+  String get toolImportPicturesWords => 'photos gallery images files';
+
+  @override
+  String get toolImportPdfs => 'Import PDFs';
+
+  @override
+  String get toolImportPdfsWords => 'files open add';
+
+  @override
+  String get toolTextFile => 'Text or Word file';
+
+  @override
+  String get toolTextFileWords => 'convert export docx txt recognised words';
+
+  @override
+  String get toolSign => 'Sign';
+
+  @override
+  String get toolSignWords => 'signature autograph initials';
+
+  @override
+  String get toolErase => 'Erase marks';
+
+  @override
+  String get toolEraseWords => 'remove finger stain clean retouch';
+
+  @override
+  String get toolBlackOut => 'Black out';
+
+  @override
+  String get toolBlackOutWords => 'redact hide cover private';
+
+  @override
+  String get toolStamps => 'Text and date stamps';
+
+  @override
+  String get toolStampsWords => 'stamp label paid approved';
+
+  @override
+  String get toolMerge => 'Merge';
+
+  @override
+  String get toolMergeWords => 'combine join documents together';
+
+  @override
+  String get toolTakeOutPages => 'Take out pages';
+
+  @override
+  String get toolTakeOutPagesWords => 'split extract separate divide';
+
+  @override
+  String get toolReorderPages => 'Reorder pages';
+
+  @override
+  String get toolReorderPagesWords => 'arrange move sort order';
+
+  @override
+  String get toolPrint => 'Print';
+
+  @override
+  String get toolPrintWords => 'printer paper copy';
+
+  @override
+  String get toolLockApp => 'Lock the app';
+
+  @override
+  String get toolLockAppWords => 'privacy passcode face fingerprint security';
+
+  @override
+  String get toolsPickDocument => 'Choose a document';
+
+  @override
+  String get toolsPickLoading => 'Loading documents';
+
+  @override
+  String get toolsPickSearch => 'Search documents';
+
+  @override
+  String get toolsPickNoMatch => 'No document has that name';
+
+  @override
+  String get toolsPickNeedsPages => 'Needs two or more pages';
+
+  @override
+  String toolsPickRow(String title) {
+    return 'Choose $title';
+  }
+
+  @override
+  String toolsPickRefused(String title, String reason) {
+    return '$title, cannot be chosen: $reason';
+  }
+
+  @override
+  String get toolsPickPage => 'Choose a page';
+
+  @override
+  String toolsPickPageLabel(int number) {
+    return 'Page $number';
+  }
 }

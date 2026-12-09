@@ -29,6 +29,7 @@ import 'package:brick_scan/features/sign/presentation/signature_pad_screen.dart'
 import 'package:brick_scan/features/sign/presentation/signature_photo_screen.dart';
 import 'package:brick_scan/features/text/presentation/found_screen.dart';
 import 'package:brick_scan/features/text/presentation/search_screen.dart';
+import 'package:brick_scan/features/tools/presentation/tools_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -45,6 +46,7 @@ abstract final class AppRoutes {
   static const captureFileParameter = 'file';
   static const recentlyDeleted = '/deleted';
   static const settings = '/settings';
+  static const tools = '/tools';
   static const privacy = '/privacy';
   static const search = '/search';
   static const finder = '/find';
@@ -160,6 +162,11 @@ abstract final class AppRoutes {
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
 
+  static String stampsLocation(String documentId) => Uri(
+    path: signPath(documentId),
+    queryParameters: {stampParameter: '1'},
+  ).toString();
+
   static String signaturePhotoLocation(String source) => Uri(
     path: signaturePhoto,
     queryParameters: {sourceParameter: source},
@@ -272,6 +279,10 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.tools,
+      builder: (context, state) => const ToolsScreen(),
     ),
     GoRoute(
       path: AppRoutes.search,

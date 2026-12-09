@@ -1,0 +1,260 @@
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/capture/data/capture_providers.dart';
+import 'package:brick_scan/features/capture/data/preferences_capture_settings_store.dart';
+import 'package:brick_scan/features/capture/domain/capture_settings.dart';
+import 'package:brick_scan/features/documents/data/document_providers.dart';
+import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/library/data/library_providers.dart';
+import 'package:brick_scan/features/library/data/memory_library_preferences.dart';
+import 'package:brick_scan/features/library/data/memory_library_repository.dart';
+import 'package:brick_scan/features/tools/domain/scan_tool.dart';
+import 'package:brick_scan/features/tools/presentation/tool_text.dart';
+import 'package:brick_scan/features/tools/presentation/tools_screen.dart';
+import 'package:brick_scan/features/trash/data/memory_trash_repository.dart';
+import 'package:brick_scan/features/trash/data/trash_providers.dart';
+import 'package:brick_scan/features/vault/data/memory_vault_repository.dart';
+import 'package:brick_scan/features/vault/data/vault_providers.dart';
+import 'package:brick_scan/l10n/app_localizations.dart';
+import 'package:brick_scan/l10n/app_localizations_en.dart';
+import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+final l10n = AppLocalizationsEn();
+
+class ToolsWorld {
+  final documents = MemoryDocumentRepository();
+  final settings = MemoryCaptureSettingsStore(
+    const CaptureSettings(guide: CaptureGuide.book),
+  );
+
+  Future<ScanDocument> add(String title, {int pages = 1}) async {
+    final made = await documents.createFromImages(
+      folderId: null,
+      title: title,
+      imagePaths: [for (var i = 0; i < pages; i++) '/$title-$i.jpg'],
+    );
+    return (made as Ok<ScanDocument, Object>).value;
+  }
+}
+
+Widget _marker(String text) => BrickScaffold(body: Text(text));
+
+Future<void> pumpTools(
+  WidgetTester tester,
+  ToolsWorld world, {
+  bool stressed = false,
+}) async {
+  final trash = MemoryTrashRepository();
+  final router = GoRouter(
+    initialLocation: AppRoutes.tools,
+    routes: [
+      GoRoute(
+        path: AppRoutes.tools,
+        builder: (context, state) => const ToolsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.capture,
+        builder: (context, state) => _marker('capture-screen'),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => _marker('settings-screen'),
+      ),
+      GoRoute(
+        path: AppRoutes.redact,
+        builder: (context, state) => _marker(
+          'redact-${state.pathParameters[AppRoutes.documentIdParameter]}',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.split,
+        builder: (context, state) => _marker(
+          'split-${state.pathParameters[AppRoutes.documentIdParameter]}',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.erase,
+        builder: (context, state) =>
+            _marker('erase-${state.pathParameters[AppRoutes.pageIdParameter]}'),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        vaultRepositoryProvider.overrideWithValue(MemoryVaultRepository()),
+        documentRepositoryProvider.overrideWithValue(world.documents),
+        trashRepositoryProvider.overrideWithValue(trash),
+        libraryRepositoryProvider.overrideWithValue(
+          MemoryLibraryRepository(documents: world.documents, trash: trash),
+        ),
+        libraryPreferencesProvider.overrideWithValue(
+          MemoryLibraryPreferences(),
+        ),
+        captureSettingsStoreProvider.overrideWithValue(world.settings),
+      ],
+      child: MaterialApp.router(
+        theme: stressed ? BrickTheme.dark() : BrickTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+        builder: stressed
+            ? (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(2)),
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: child ?? const SizedBox(),
+                ),
+              )
+            : null,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Finder tile(ScanTool tool) => find.byKey(ValueKey(tool));
+
+Future<void> openTile(WidgetTester tester, ScanTool tool) async {
+  await tester.ensureVisible(tile(tool));
+  await tester.pumpAndSettle();
+  await tester.tap(tile(tool));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('every tool has a tile under the heading of its group', (
+    tester,
+  ) async {
+    await pumpTools(tester, ToolsWorld());
+    for (final group in ToolGroup.values) {
+      expect(find.text(l10n.toolGroupName(group)), findsOneWidget);
+    }
+    for (final tool in ScanTool.values) {
+      expect(
+        find.descendant(
+          of: tile(tool),
+          matching: find.text(l10n.toolName(tool)),
+        ),
+        findsOneWidget,
+      );
+    }
+    for (final tool in ScanTool.values) {
+      final own = tester.getTopLeft(find.text(l10n.toolGroupName(tool.group)));
+      expect(tester.getTopLeft(tile(tool)).dy, greaterThan(own.dy));
+      final next = tool.group.index + 1;
+      if (next < ToolGroup.values.length) {
+        final following = tester.getTopLeft(
+          find.text(l10n.toolGroupName(ToolGroup.values[next])),
+        );
+        expect(tester.getTopLeft(tile(tool)).dy, lessThan(following.dy));
+      }
+    }
+  });
+
+  testWidgets('a tool that needs nothing opens its screen at once', (
+    tester,
+  ) async {
+    final world = ToolsWorld();
+    await pumpTools(tester, world);
+    await openTile(tester, ScanTool.idCard);
+    expect(find.text('capture-screen'), findsOneWidget);
+    expect(world.settings.settings.guide, CaptureGuide.idCard);
+  });
+
+  testWidgets('a tool that needs a document asks for one, then opens', (
+    tester,
+  ) async {
+    final world = ToolsWorld();
+    final lease = await world.add('Lease');
+    await pumpTools(tester, world);
+    await openTile(tester, ScanTool.blackOut);
+    expect(find.text(l10n.toolsPickDocument), findsOneWidget);
+    expect(find.text('redact-${lease.id}'), findsNothing);
+    await tester.tap(find.text('Lease'));
+    await tester.pumpAndSettle();
+    expect(find.text('redact-${lease.id}'), findsOneWidget);
+  });
+
+  testWidgets('a document with one page cannot be chosen for taking out '
+      'pages and says why', (tester) async {
+    final world = ToolsWorld();
+    await world.add('Receipt');
+    final report = await world.add('Report', pages: 3);
+    await pumpTools(tester, world);
+    await openTile(tester, ScanTool.takeOutPages);
+    expect(find.text(l10n.toolsPickNeedsPages), findsOneWidget);
+    await tester.tap(find.text('Receipt'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsPickDocument), findsOneWidget);
+    await tester.tap(find.text('Report'));
+    await tester.pumpAndSettle();
+    expect(find.text('split-${report.id}'), findsOneWidget);
+  });
+
+  testWidgets('erasing asks which page when the document has several', (
+    tester,
+  ) async {
+    final world = ToolsWorld();
+    await world.add('Report', pages: 2);
+    await pumpTools(tester, world);
+    await openTile(tester, ScanTool.erase);
+    await tester.tap(find.text('Report'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsPickPage), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(l10n.toolsPickPageLabel(2)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('erase-'), findsOneWidget);
+  });
+
+  testWidgets('with no documents the picker offers to scan, never an error', (
+    tester,
+  ) async {
+    await pumpTools(tester, ToolsWorld());
+    await openTile(tester, ScanTool.sign);
+    expect(find.text(l10n.libraryEmptyTitle), findsOneWidget);
+    await tester.tap(find.widgetWithText(BrickButton, l10n.libraryScan));
+    await tester.pumpAndSettle();
+    expect(find.text('capture-screen'), findsOneWidget);
+  });
+
+  testWidgets('searching by a keyword shows that tool and hides groups '
+      'with no match', (tester) async {
+    await pumpTools(tester, ToolsWorld());
+    await tester.tap(find.bySemanticsLabel(l10n.toolsSearch));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'Rédact');
+    await tester.pumpAndSettle();
+    expect(tile(ScanTool.blackOut), findsOneWidget);
+    expect(tile(ScanTool.sign), findsNothing);
+    expect(find.text(l10n.toolGroupName(ToolGroup.scan)), findsNothing);
+    await tester.enterText(find.byType(EditableText), 'zzzz');
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsNoMatch), findsOneWidget);
+  });
+
+  testWidgets('the hub and its picker fit at text scale 2.0 right to left', (
+    tester,
+  ) async {
+    final world = ToolsWorld();
+    await world.add('A document with quite a long title to wrap', pages: 2);
+    await pumpTools(tester, world, stressed: true);
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byType(BrickRoundButton),
+      findsNWidgets(ScanTool.values.length),
+    );
+    final first = tester.getTopRight(tile(ScanTool.scanPages));
+    final second = tester.getTopRight(tile(ScanTool.idCard));
+    await openTile(tester, ScanTool.reorderPages);
+    expect(find.text(l10n.toolsPickDocument), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(first.dy != second.dy || second.dx < first.dx, isTrue);
+  });
+}

@@ -80,7 +80,6 @@
   "libraryRenameFolder": "Rename folder",
   "libraryDeleteFolder": "Delete folder",
   "libraryScan": "Scan",
-  "libraryDockDeleted": "Deleted",
   "libraryScanInto": "Scan into {name}",
   "@libraryScanInto": {
     "placeholders": {
@@ -3393,5 +3392,79 @@
       }
     }
   },
-  "saveScanCompare": "Show without look"
+  "saveScanCompare": "Show without look",
+  "toolsTitle": "Tools",
+  "toolsSearch": "Find a tool",
+  "toolsSearchClear": "Clear",
+  "toolsNoMatch": "No tool has that name",
+  "toolsGroupScan": "Scan",
+  "toolsGroupBringIn": "Bring in",
+  "toolsGroupConvert": "Convert",
+  "toolsGroupEdit": "Edit",
+  "toolsGroupUtilities": "Utilities",
+  "toolScanPages": "Scan pages",
+  "toolScanPagesWords": "camera paper document photo capture",
+  "toolIdCard": "ID card copy",
+  "toolIdCardWords": "identity licence passport both sides",
+  "toolBook": "Book pages",
+  "toolBookWords": "facing spread two pages magazine",
+  "toolBusinessCard": "Business card",
+  "toolBusinessCardWords": "contact visiting name card",
+  "toolImportPictures": "Import pictures",
+  "toolImportPicturesWords": "photos gallery images files",
+  "toolImportPdfs": "Import PDFs",
+  "toolImportPdfsWords": "files open add",
+  "toolTextFile": "Text or Word file",
+  "toolTextFileWords": "convert export docx txt recognised words",
+  "toolSign": "Sign",
+  "toolSignWords": "signature autograph initials",
+  "toolErase": "Erase marks",
+  "toolEraseWords": "remove finger stain clean retouch",
+  "toolBlackOut": "Black out",
+  "toolBlackOutWords": "redact hide cover private",
+  "toolStamps": "Text and date stamps",
+  "toolStampsWords": "stamp label paid approved",
+  "toolMerge": "Merge",
+  "toolMergeWords": "combine join documents together",
+  "toolTakeOutPages": "Take out pages",
+  "toolTakeOutPagesWords": "split extract separate divide",
+  "toolReorderPages": "Reorder pages",
+  "toolReorderPagesWords": "arrange move sort order",
+  "toolPrint": "Print",
+  "toolPrintWords": "printer paper copy",
+  "toolLockApp": "Lock the app",
+  "toolLockAppWords": "privacy passcode face fingerprint security",
+  "toolsPickDocument": "Choose a document",
+  "toolsPickLoading": "Loading documents",
+  "toolsPickSearch": "Search documents",
+  "toolsPickNoMatch": "No document has that name",
+  "toolsPickNeedsPages": "Needs two or more pages",
+  "toolsPickRow": "Choose {title}",
+  "@toolsPickRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPickRefused": "{title}, cannot be chosen: {reason}",
+  "@toolsPickRefused": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPickPage": "Choose a page",
+  "toolsPickPageLabel": "Page {number}",
+  "@toolsPickPageLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }
