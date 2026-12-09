@@ -301,8 +301,8 @@ abstract class AppLocalizations {
   /// No description provided for @documentDeleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'“{title}” and all its pages will be removed from this device. This can’t be undone.'**
-  String documentDeleteMessage(String title);
+  /// **'“{title}” moves to Recently deleted. You can restore it there for {days} days.'**
+  String documentDeleteMessage(String title, int days);
 
   /// No description provided for @documentKeep.
   ///
@@ -1299,6 +1299,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong ({code}). Nothing was created.'**
   String signUnexpected(String code);
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get trashTitle;
+
+  /// No description provided for @trashOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get trashOpen;
+
+  /// No description provided for @trashEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recently deleted'**
+  String get trashEmptyTitle;
+
+  /// No description provided for @trashEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted scans stay here for {days} days, then they are removed for good.'**
+  String trashEmptyMessage(int days);
+
+  /// No description provided for @trashDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Removed today} =1{1 day left} other{{count} days left}}'**
+  String trashDaysLeft(int count);
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get trashRestore;
+
+  /// No description provided for @trashRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for good'**
+  String get trashRemove;
+
+  /// No description provided for @trashRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for good?'**
+  String get trashRemoveTitle;
+
+  /// No description provided for @trashRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” and all its pages will be removed from this device. This can’t be undone.'**
+  String trashRemoveMessage(String title);
+
+  /// No description provided for @trashEmptyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Recently deleted'**
+  String get trashEmptyAction;
+
+  /// No description provided for @trashEmptyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Recently deleted?'**
+  String get trashEmptyConfirmTitle;
+
+  /// No description provided for @trashEmptyConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every scan here will be removed from this device. This can’t be undone.'**
+  String get trashEmptyConfirmMessage;
+
+  /// No description provided for @trashEmptyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get trashEmptyConfirm;
+
+  /// No description provided for @trashKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get trashKeep;
+
+  /// No description provided for @trashRestoredUnfiled.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is back in Unfiled scans because its folder no longer exists.'**
+  String trashRestoredUnfiled(String title);
+
+  /// No description provided for @trashFailureNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That scan is no longer in Recently deleted.'**
+  String get trashFailureNotFound;
+
+  /// No description provided for @trashFailureUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String trashFailureUnexpected(String code);
+
+  /// No description provided for @trashRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get trashRetry;
 }
 
 class _AppLocalizationsDelegate

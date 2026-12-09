@@ -55,11 +55,14 @@
   "documentTitleLabel": "Title",
   "documentDelete": "Delete scan",
   "documentDeleteTitle": "Delete this scan?",
-  "documentDeleteMessage": "“{title}” and all its pages will be removed from this device. This can’t be undone.",
+  "documentDeleteMessage": "“{title}” moves to Recently deleted. You can restore it there for {days} days.",
   "@documentDeleteMessage": {
     "placeholders": {
       "title": {
         "type": "String"
+      },
+      "days": {
+        "type": "int"
       }
     }
   },
@@ -385,5 +388,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "trashTitle": "Recently deleted",
+  "trashOpen": "Recently deleted",
+  "trashEmptyTitle": "Nothing recently deleted",
+  "trashEmptyMessage": "Deleted scans stay here for {days} days, then they are removed for good.",
+  "@trashEmptyMessage": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashDaysLeft": "{count, plural, =0{Removed today} =1{1 day left} other{{count} days left}}",
+  "@trashDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRestore": "Restore",
+  "trashRemove": "Delete for good",
+  "trashRemoveTitle": "Delete for good?",
+  "trashRemoveMessage": "“{title}” and all its pages will be removed from this device. This can’t be undone.",
+  "@trashRemoveMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trashEmptyAction": "Empty Recently deleted",
+  "trashEmptyConfirmTitle": "Empty Recently deleted?",
+  "trashEmptyConfirmMessage": "Every scan here will be removed from this device. This can’t be undone.",
+  "trashEmptyConfirm": "Empty",
+  "trashKeep": "Keep",
+  "trashRestoredUnfiled": "“{title}” is back in Unfiled scans because its folder no longer exists.",
+  "@trashRestoredUnfiled": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trashFailureNotFound": "That scan is no longer in Recently deleted.",
+  "trashFailureUnexpected": "Something went wrong ({code}).",
+  "@trashFailureUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "trashRetry": "Try again"
 }

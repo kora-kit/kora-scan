@@ -32,6 +32,11 @@ class VaultScreen extends ConsumerWidget {
             AppRoutes.folderLocation(id: null, name: l10n.vaultUnfiled),
           ),
         ),
+        BrickButton(
+          label: l10n.trashOpen,
+          variant: BrickButtonVariant.quiet,
+          onPressed: () => context.push(AppRoutes.recentlyDeleted),
+        ),
       ],
       primaryAction: BrickButton(
         label: l10n.vaultNewFolder,

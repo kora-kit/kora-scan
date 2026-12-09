@@ -201,7 +201,8 @@ fn select(context: &ScanContext, scope: &ArchiveScope) -> Result<Outcome<Selecti
 }
 
 fn document_ids(connection: &Connection) -> Result<Vec<String>, StorageError> {
-    let mut statement = connection.prepare("SELECT id FROM scan_documents ORDER BY created_at, id;")?;
+    let mut statement =
+        connection.prepare("SELECT id FROM scan_documents WHERE deleted_at IS NULL ORDER BY created_at, id;")?;
     let ids = statement
         .query_map([], |row| row.get(0))?
         .collect::<Result<Vec<_>, _>>()?;

@@ -10,6 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'types.dart';
 
 // These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `outcome`, `with_ticket`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `list_deleted_at`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
 abstract class ScanEngine implements RustOpaqueInterface {
@@ -101,6 +102,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanArchiveInfo> inspectArchive({required String path});
 
+  Future<List<ScanDeletedDocument>> listDeleted();
+
   Future<List<ScanDocument>> listDocuments({String? folderId});
 
   Future<List<ScanFolder>> listFolders();
@@ -145,6 +148,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required int maxSide,
   });
 
+  Future<int> purgeDeleted({String? id});
+
   Future<ScanDocument> renameDocument({
     required String id,
     required String title,
@@ -165,6 +170,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String documentId,
     required List<String> pageIds,
   });
+
+  Future<ScanRestored> restoreDeleted({required String id});
 
   Future<ScanPage> rotatePage({
     required String pageId,

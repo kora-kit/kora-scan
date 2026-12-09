@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
+import 'package:brick_scan/features/trash/domain/deleted_scan.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,7 +84,7 @@ Future<void> _confirmDelete(
   final confirmed = await BrickConfirmSheet.show(
     context: context,
     title: l10n.documentDeleteTitle,
-    message: l10n.documentDeleteMessage(document.title),
+    message: l10n.documentDeleteMessage(document.title, keepDeletedDays),
     confirmLabel: l10n.documentDelete,
     cancelLabel: l10n.documentKeep,
   );

@@ -12,6 +12,7 @@ mod page;
 mod refusal;
 mod rows;
 mod signature;
+mod trash;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -40,6 +41,9 @@ pub use refusal::{Outcome, Refusal};
 pub use signature::{
     DeleteSignature, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures, Placement, RenderSignature,
     SaveSignature, Signature,
+};
+pub use trash::{
+    DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
 };
 
 pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), CommandError> {
@@ -95,6 +99,14 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderSignature| signature::render_signature(&c, command))?;
     let c = context.clone();
     bus.register(move |command: PlaceSignatures| signature::place_signatures(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ListDeleted| trash::list_deleted(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: RestoreDeleted| trash::restore_deleted(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: PurgeDeleted| trash::purge_deleted(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: PurgeExpired| trash::purge_expired(&c, &command))?;
     bus.register(move |command: InspectArchive| Ok(archive_import::inspect_archive(&command)))?;
     let c = context.clone();
     bus.register(move |command: ImportArchive| archive_import::import_archive(&c, command))?;
@@ -117,7 +129,7 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     Ok(())
 }
 
-fn now() -> i64 {
+pub(crate) fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))

@@ -5,7 +5,7 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
-use crate::api::types::{ScanArchiveInfo, ScanArchiveSummary, ScanImportReport};
+use crate::api::types::{ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanImportReport, ScanRestored};
 use crate::api::types::{
     ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
     ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanPlacement,
@@ -20,6 +20,7 @@ use crate::commands::{
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, InspectArchive};
 use crate::commands::{DeleteSignature, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
+use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
@@ -43,6 +44,7 @@ impl ScanEngine {
             .commands(move |bus, store| register(bus, &ScanContext::new(store.clone(), files)))
             .open(database, &key)?;
         engine.dispatch(SweepFiles)?;
+        engine.dispatch(PurgeExpired { now: now() })?;
         Ok(Self {
             engine,
             tickets: Tickets::default(),
@@ -380,6 +382,25 @@ impl ScanEngine {
         self.with_ticket(ticket, |job| {
             self.outcome(ImportArchive { path, job }).map(ScanImportReport::from)
         })
+    }
+
+    pub fn list_deleted(&self) -> Result<Vec<ScanDeletedDocument>, ScanFailure> {
+        self.list_deleted_at(now())
+    }
+
+    #[frb(ignore)]
+    pub fn list_deleted_at(&self, now: i64) -> Result<Vec<ScanDeletedDocument>, ScanFailure> {
+        self.engine.dispatch(PurgeExpired { now })?;
+        let listed = self.engine.dispatch(ListDeleted { now })?;
+        Ok(listed.into_iter().map(ScanDeletedDocument::from).collect())
+    }
+
+    pub fn restore_deleted(&self, id: String) -> Result<ScanRestored, ScanFailure> {
+        self.outcome(RestoreDeleted { id }).map(ScanRestored::from)
+    }
+
+    pub fn purge_deleted(&self, id: Option<String>) -> Result<u32, ScanFailure> {
+        self.outcome(PurgeDeleted { id })
     }
 
     fn with_ticket<T>(

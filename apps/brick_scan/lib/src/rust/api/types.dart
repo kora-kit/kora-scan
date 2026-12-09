@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanArchiveInfo {
   final int version;
@@ -137,6 +137,31 @@ class ScanCorners {
           bottomRightY == other.bottomRightY &&
           bottomLeftX == other.bottomLeftX &&
           bottomLeftY == other.bottomLeftY;
+}
+
+class ScanDeletedDocument {
+  final ScanDocument document;
+  final PlatformInt64 deletedAt;
+  final int daysLeft;
+
+  const ScanDeletedDocument({
+    required this.document,
+    required this.deletedAt,
+    required this.daysLeft,
+  });
+
+  @override
+  int get hashCode =>
+      document.hashCode ^ deletedAt.hashCode ^ daysLeft.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanDeletedDocument &&
+          runtimeType == other.runtimeType &&
+          document == other.document &&
+          deletedAt == other.deletedAt &&
+          daysLeft == other.daysLeft;
 }
 
 class ScanDocument {
@@ -557,6 +582,24 @@ class ScanRefusedItem {
           runtimeType == other.runtimeType &&
           item == other.item &&
           code == other.code;
+}
+
+class ScanRestored {
+  final ScanDocument document;
+  final bool folderMissing;
+
+  const ScanRestored({required this.document, required this.folderMissing});
+
+  @override
+  int get hashCode => document.hashCode ^ folderMissing.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanRestored &&
+          runtimeType == other.runtimeType &&
+          document == other.document &&
+          folderMissing == other.folderMissing;
 }
 
 class ScanSignature {

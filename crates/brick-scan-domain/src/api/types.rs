@@ -2,8 +2,8 @@ use brick_engine::EngineError;
 use brick_scan_imaging::{InkPoint, Look, Point, Quad};
 
 use crate::commands::{
-    ArchiveInfo, ArchiveSummary, Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportReport,
-    ImportedImage, NewPage, Page, PendingCapture, Placement, Refusal, Signature, SplitPart,
+    ArchiveInfo, ArchiveSummary, DeletedDocument, Document, DocumentDetail, DocumentKind, ExportedFile, Folder,
+    ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, Refusal, Restored, Signature, SplitPart,
 };
 use crate::ranges::PageRange;
 
@@ -431,6 +431,38 @@ impl From<ImportReport> for ScanImportReport {
                 })
                 .collect(),
             cancelled: report.cancelled,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanDeletedDocument {
+    pub document: ScanDocument,
+    pub deleted_at: i64,
+    pub days_left: u32,
+}
+
+impl From<DeletedDocument> for ScanDeletedDocument {
+    fn from(deleted: DeletedDocument) -> Self {
+        Self {
+            document: deleted.document.into(),
+            deleted_at: deleted.deleted_at,
+            days_left: deleted.days_left,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanRestored {
+    pub document: ScanDocument,
+    pub folder_missing: bool,
+}
+
+impl From<Restored> for ScanRestored {
+    fn from(restored: Restored) -> Self {
+        Self {
+            document: restored.document.into(),
+            folder_missing: restored.folder_missing,
         }
     }
 }

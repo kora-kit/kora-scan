@@ -78,6 +78,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<ScanDeletedDocument> dco_decode_list_scan_deleted_document(dynamic raw);
+
+  @protected
   List<ScanDocument> dco_decode_list_scan_document(dynamic raw);
 
   @protected
@@ -132,6 +135,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCorners dco_decode_scan_corners(dynamic raw);
 
   @protected
+  ScanDeletedDocument dco_decode_scan_deleted_document(dynamic raw);
+
+  @protected
   ScanDocument dco_decode_scan_document(dynamic raw);
 
   @protected
@@ -175,6 +181,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanRefusedItem dco_decode_scan_refused_item(dynamic raw);
+
+  @protected
+  ScanRestored dco_decode_scan_restored(dynamic raw);
 
   @protected
   ScanSignature dco_decode_scan_signature(dynamic raw);
@@ -253,6 +262,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<ScanDeletedDocument> sse_decode_list_scan_deleted_document(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanDocument> sse_decode_list_scan_document(
     SseDeserializer deserializer,
   );
@@ -329,6 +343,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanCorners sse_decode_scan_corners(SseDeserializer deserializer);
 
   @protected
+  ScanDeletedDocument sse_decode_scan_deleted_document(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanDocument sse_decode_scan_document(SseDeserializer deserializer);
 
   @protected
@@ -378,6 +397,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanRefusedItem sse_decode_scan_refused_item(SseDeserializer deserializer);
+
+  @protected
+  ScanRestored sse_decode_scan_restored(SseDeserializer deserializer);
 
   @protected
   ScanSignature sse_decode_scan_signature(SseDeserializer deserializer);
@@ -466,6 +488,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_deleted_document(
+    List<ScanDeletedDocument> self,
     SseSerializer serializer,
   );
 
@@ -566,6 +594,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_corners(ScanCorners self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_deleted_document(
+    ScanDeletedDocument self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_scan_document(ScanDocument self, SseSerializer serializer);
 
   @protected
@@ -630,6 +664,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanRefusedItem self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_restored(ScanRestored self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_signature(ScanSignature self, SseSerializer serializer);

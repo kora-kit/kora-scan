@@ -129,8 +129,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentDeleteTitle => 'Delete this scan?';
 
   @override
-  String documentDeleteMessage(String title) {
-    return '“$title” and all its pages will be removed from this device. This can’t be undone.';
+  String documentDeleteMessage(String title, int days) {
+    return '“$title” moves to Recently deleted. You can restore it there for $days days.';
   }
 
   @override
@@ -713,4 +713,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String signUnexpected(String code) {
     return 'Something went wrong ($code). Nothing was created.';
   }
+
+  @override
+  String get trashTitle => 'Recently deleted';
+
+  @override
+  String get trashOpen => 'Recently deleted';
+
+  @override
+  String get trashEmptyTitle => 'Nothing recently deleted';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Deleted scans stay here for $days days, then they are removed for good.';
+  }
+
+  @override
+  String trashDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+      zero: 'Removed today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String get trashRemove => 'Delete for good';
+
+  @override
+  String get trashRemoveTitle => 'Delete for good?';
+
+  @override
+  String trashRemoveMessage(String title) {
+    return '“$title” and all its pages will be removed from this device. This can’t be undone.';
+  }
+
+  @override
+  String get trashEmptyAction => 'Empty Recently deleted';
+
+  @override
+  String get trashEmptyConfirmTitle => 'Empty Recently deleted?';
+
+  @override
+  String get trashEmptyConfirmMessage =>
+      'Every scan here will be removed from this device. This can’t be undone.';
+
+  @override
+  String get trashEmptyConfirm => 'Empty';
+
+  @override
+  String get trashKeep => 'Keep';
+
+  @override
+  String trashRestoredUnfiled(String title) {
+    return '“$title” is back in Unfiled scans because its folder no longer exists.';
+  }
+
+  @override
+  String get trashFailureNotFound =>
+      'That scan is no longer in Recently deleted.';
+
+  @override
+  String trashFailureUnexpected(String code) {
+    return 'Something went wrong ($code).';
+  }
+
+  @override
+  String get trashRetry => 'Try again';
 }

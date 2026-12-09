@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::context::ScanContext;
 use super::document::folder_exists;
-use super::files::{orphan_document_files, remove_files};
+
 use super::now;
 use super::refusal::{Outcome, Refusal};
 
@@ -147,12 +147,11 @@ fn rename_row(connection: &Connection, id: &str, name: &str) -> Result<Option<Op
 
 pub(super) fn delete_folder(context: &ScanContext, command: DeleteFolder) -> Result<Outcome<()>, CommandError> {
     let DeleteFolder { id, documents } = command;
-    let orphaned = context.store.command::<DeleteFolder, _>(|store| {
+    context.store.command::<DeleteFolder, _>(|store| {
         store.transaction(|tx| {
             if !folder_exists(tx, &id)? {
                 return Ok(Err(Refusal::FolderNotFound));
             }
-            let mut orphaned = Vec::new();
             match documents {
                 FolderDocuments::MoveOut => {
                     tx.execute(
@@ -161,25 +160,15 @@ pub(super) fn delete_folder(context: &ScanContext, command: DeleteFolder) -> Res
                     )?;
                 }
                 FolderDocuments::Delete => {
-                    let mut statement = tx.prepare("SELECT id FROM scan_documents WHERE folder_id = ?1;")?;
-                    let ids = statement
-                        .query_map(params![id], |row| row.get::<_, String>(0))?
-                        .collect::<Result<Vec<_>, _>>()?;
-                    for document_id in ids {
-                        orphaned.extend(orphan_document_files(tx, &document_id)?);
-                        tx.execute("DELETE FROM scan_documents WHERE id = ?1;", params![document_id])?;
-                    }
+                    tx.execute(
+                        "UPDATE scan_documents SET deleted_at = ?2, deleted_from_folder_id = folder_id, folder_id = NULL \
+                         WHERE folder_id = ?1;",
+                        params![id, now()],
+                    )?;
                 }
             }
             tx.execute("DELETE FROM scan_folders WHERE id = ?1;", params![id])?;
-            Ok(Ok(orphaned))
-        })
-    })?;
-    match orphaned {
-        Ok(ids) => {
-            remove_files(context, &ids)?;
             Ok(Ok(()))
-        }
-        Err(refusal) => Ok(Err(refusal)),
-    }
+        })
+    })
 }

@@ -32,5 +32,8 @@ pub use commands::{
     DeleteSignature, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures, Placement, RenderSignature,
     SaveSignature, Signature,
 };
+pub use commands::{
+    DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
+};
 pub use commands::{MergeDocuments, SplitDocument, SplitPart};
 pub use schema::SCAN_SCHEMA;

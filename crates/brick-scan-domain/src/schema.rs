@@ -43,6 +43,11 @@ pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
             name: "pending_captures",
             sql: include_str!("../migrations/scan/0008_pending_captures.sql"),
         },
+        Migration {
+            version: 9,
+            name: "recently_deleted",
+            sql: include_str!("../migrations/scan/0009_recently_deleted.sql"),
+        },
     ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };

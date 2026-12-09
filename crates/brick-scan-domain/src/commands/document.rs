@@ -7,7 +7,6 @@ use uuid::Uuid;
 
 use super::capture::{claim_pending, pending_size};
 use super::context::ScanContext;
-use super::files::{orphan_document_files, remove_files};
 use super::now;
 use super::refusal::{Outcome, Refusal};
 use super::rows::{corner_values, corners_at, look_from_name, look_name};
@@ -115,9 +114,9 @@ impl Command for DeleteDocument {
     type Output = Outcome<()>;
 }
 
-const DOCUMENT_COLUMNS: &str = "id, folder_id, title, kind, page_count, created_at, changed_at";
+pub(super) const DOCUMENT_COLUMNS: &str = "id, folder_id, title, kind, page_count, created_at, changed_at";
 
-fn document_from(row: &Row<'_>) -> Result<Document, brick_engine::sql::Error> {
+pub(super) fn document_from(row: &Row<'_>) -> Result<Document, brick_engine::sql::Error> {
     let kind: String = row.get(3)?;
     Ok(Document {
         id: row.get(0)?,
@@ -137,7 +136,7 @@ fn document_from(row: &Row<'_>) -> Result<Document, brick_engine::sql::Error> {
 pub(super) fn read_document(connection: &Connection, id: &str) -> Result<Option<Document>, StorageError> {
     Ok(connection
         .query_row(
-            &format!("SELECT {DOCUMENT_COLUMNS} FROM scan_documents WHERE id = ?1;"),
+            &format!("SELECT {DOCUMENT_COLUMNS} FROM scan_documents WHERE id = ?1 AND deleted_at IS NULL;"),
             params![id],
             document_from,
         )
@@ -311,7 +310,8 @@ pub(super) fn list_documents(
             return Ok(Err(Refusal::FolderNotFound));
         }
         let mut statement = connection.prepare(&format!(
-            "SELECT {DOCUMENT_COLUMNS} FROM scan_documents WHERE folder_id IS ?1 ORDER BY changed_at DESC, id DESC;"
+            "SELECT {DOCUMENT_COLUMNS} FROM scan_documents WHERE folder_id IS ?1 AND deleted_at IS NULL \
+             ORDER BY changed_at DESC, id DESC;"
         ))?;
         let documents = statement
             .query_map(params![command.folder_id], document_from)?
@@ -374,21 +374,16 @@ pub(super) fn move_document(context: &ScanContext, command: MoveDocument) -> Res
 }
 
 pub(super) fn delete_document(context: &ScanContext, command: DeleteDocument) -> Result<Outcome<()>, CommandError> {
-    let orphaned = context.store.command::<DeleteDocument, _>(|store| {
-        store.transaction(|tx| {
-            if read_document(tx, &command.id)?.is_none() {
-                return Ok(Err(Refusal::DocumentNotFound));
-            }
-            let orphaned = orphan_document_files(tx, &command.id)?;
-            tx.execute("DELETE FROM scan_documents WHERE id = ?1;", params![command.id])?;
-            Ok(Ok(orphaned))
+    context.store.command::<DeleteDocument, _>(|store| {
+        let moved = store.connection().execute(
+            "UPDATE scan_documents SET deleted_at = ?2, deleted_from_folder_id = folder_id, folder_id = NULL \
+             WHERE id = ?1 AND deleted_at IS NULL;",
+            params![command.id, now()],
+        )?;
+        Ok(if moved == 1 {
+            Ok(())
+        } else {
+            Err(Refusal::DocumentNotFound)
         })
-    })?;
-    match orphaned {
-        Ok(ids) => {
-            remove_files(context, &ids)?;
-            Ok(Ok(()))
-        }
-        Err(refusal) => Ok(Err(refusal)),
-    }
+    })
 }

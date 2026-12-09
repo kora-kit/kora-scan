@@ -230,7 +230,7 @@ fn renaming_and_moving_persist_and_missing_targets_change_nothing() {
 }
 
 #[test]
-fn deleting_a_document_removes_its_files_and_nothing_else() {
+fn a_deleted_document_is_hidden_and_its_files_stay_until_removed_for_good() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
     let gone = engine
@@ -244,12 +244,18 @@ fn deleting_a_document_removes_its_files_and_nothing_else() {
         .create_document(None, "New".into(), vec![import(&engine, dir.path(), "c")])
         .unwrap();
     engine.delete_document(gone.id.clone()).unwrap();
-    assert_eq!(stored_files(&dir).len(), 1);
+    assert_eq!(stored_files(&dir).len(), 3);
     assert_eq!(
         failure_code(engine.get_document(gone.id.clone())),
         "scan.document.not_found"
     );
-    assert_eq!(failure_code(engine.delete_document(gone.id)), "scan.document.not_found");
+    assert_eq!(
+        failure_code(engine.delete_document(gone.id.clone())),
+        "scan.document.not_found"
+    );
+    assert_eq!(engine.list_documents(None).unwrap().len(), 1);
+    assert_eq!(engine.purge_deleted(Some(gone.id)).unwrap(), 1);
+    assert_eq!(stored_files(&dir).len(), 1);
     assert_eq!(engine.get_document(kept.id).unwrap().pages.len(), 1);
 }
 
@@ -266,7 +272,7 @@ fn deleting_a_folder_moves_its_documents_out_or_deletes_them_as_chosen() {
             vec![import(&engine, dir.path(), "a")],
         )
         .unwrap();
-    engine
+    let gone = engine
         .create_document(
             Some(drop_all.id.clone()),
             "Gone".into(),
@@ -277,7 +283,13 @@ fn deleting_a_folder_moves_its_documents_out_or_deletes_them_as_chosen() {
     engine.delete_folder(drop_all.id, true).unwrap();
     let root: Vec<String> = engine.list_documents(None).unwrap().into_iter().map(|d| d.id).collect();
     assert_eq!(root, [moved.id]);
-    assert_eq!(stored_files(&dir).len(), 1);
+    let deleted: Vec<String> = engine
+        .list_deleted()
+        .unwrap()
+        .into_iter()
+        .map(|d| d.document.id)
+        .collect();
+    assert_eq!(deleted, [gone.id]);
     assert!(engine.list_folders().unwrap().is_empty());
 }
 
