@@ -1,3 +1,4 @@
+import 'package:brick_scan/app/accent.dart';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/document_view/presentation/page_viewer.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
@@ -20,6 +21,7 @@ class PageViewerScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(documentControllerProvider(documentId));
     return BrickDarkZone(
+      accent: scanAccent,
       child: BrickScaffold(
         immersive: true,
         padded: false,
