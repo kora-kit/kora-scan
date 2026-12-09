@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_sheet.dart';
-import 'package:brick_scan/features/capture/presentation/capture_tray_sheet.dart';
 import 'package:brick_scan/features/codes/presentation/codes_sheet.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
@@ -78,8 +78,16 @@ final class CaptureFlows {
 
   Future<void> openSettings() => _covered(() => showCaptureSettings(context));
 
-  Future<void> openTray() async {
-    await _covered(() => showCaptureTray(context, target));
+  Future<void> openPages() async {
+    await _covered(
+      () => context.push<void>(
+        AppRoutes.capturePagesLocation(
+          target.folderId,
+          documentId: target.documentId,
+          item: _state.items.length - 1,
+        ),
+      ),
+    );
     if (_state.items.isNotEmpty) await _controller.commitRemoval();
   }
 

@@ -172,6 +172,171 @@ final class MadeDocumentPreviewFamily extends $Family
   String toString() => r'madeDocumentPreviewProvider';
 }
 
+@ProviderFor(capturePagePreview)
+final capturePagePreviewProvider = CapturePagePreviewFamily._();
+
+final class CapturePagePreviewProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Result<Uint8List, CaptureFailure>>,
+          Result<Uint8List, CaptureFailure>,
+          FutureOr<Result<Uint8List, CaptureFailure>>
+        >
+    with
+        $FutureModifier<Result<Uint8List, CaptureFailure>>,
+        $FutureProvider<Result<Uint8List, CaptureFailure>> {
+  CapturePagePreviewProvider._({
+    required CapturePagePreviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'capturePagePreviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$capturePagePreviewHash();
+
+  @override
+  String toString() {
+    return r'capturePagePreviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Result<Uint8List, CaptureFailure>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Result<Uint8List, CaptureFailure>> create(Ref ref) {
+    final argument = this.argument as String;
+    return capturePagePreview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CapturePagePreviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$capturePagePreviewHash() =>
+    r'ac395ffaf481b3e10463cdcae0dea6d7a288dab3';
+
+final class CapturePagePreviewFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<Result<Uint8List, CaptureFailure>>,
+          String
+        > {
+  CapturePagePreviewFamily._()
+    : super(
+        retry: null,
+        name: r'capturePagePreviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  CapturePagePreviewProvider call(String fileId) =>
+      CapturePagePreviewProvider._(argument: fileId, from: this);
+
+  @override
+  String toString() => r'capturePagePreviewProvider';
+}
+
+@ProviderFor(madeDocumentPagePreview)
+final madeDocumentPagePreviewProvider = MadeDocumentPagePreviewFamily._();
+
+final class MadeDocumentPagePreviewProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Result<Uint8List, CaptureFailure>>,
+          Result<Uint8List, CaptureFailure>,
+          FutureOr<Result<Uint8List, CaptureFailure>>
+        >
+    with
+        $FutureModifier<Result<Uint8List, CaptureFailure>>,
+        $FutureProvider<Result<Uint8List, CaptureFailure>> {
+  MadeDocumentPagePreviewProvider._({
+    required MadeDocumentPagePreviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'madeDocumentPagePreviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$madeDocumentPagePreviewHash();
+
+  @override
+  String toString() {
+    return r'madeDocumentPagePreviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Result<Uint8List, CaptureFailure>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Result<Uint8List, CaptureFailure>> create(Ref ref) {
+    final argument = this.argument as String;
+    return madeDocumentPagePreview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MadeDocumentPagePreviewProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$madeDocumentPagePreviewHash() =>
+    r'197791981a1763b077a8d23a1f60e2cf9179906b';
+
+final class MadeDocumentPagePreviewFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<Result<Uint8List, CaptureFailure>>,
+          String
+        > {
+  MadeDocumentPagePreviewFamily._()
+    : super(
+        retry: null,
+        name: r'madeDocumentPagePreviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  MadeDocumentPagePreviewProvider call(String documentId) =>
+      MadeDocumentPagePreviewProvider._(argument: documentId, from: this);
+
+  @override
+  String toString() => r'madeDocumentPagePreviewProvider';
+}
+
 @ProviderFor(pendingCaptureCount)
 final pendingCaptureCountProvider = PendingCaptureCountProvider._();
 

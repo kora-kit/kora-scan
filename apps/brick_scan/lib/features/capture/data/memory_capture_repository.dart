@@ -250,6 +250,7 @@ class MemoryCaptureRepository implements CaptureRepository {
   }
 
   final List<PageLook> looks = [];
+  final List<List<PageCorners?>> finishedCorners = [];
   final List<({Set<int> facing, bool rightFirst, PageSize? size})> shapes = [];
 
   @override
@@ -270,6 +271,7 @@ class MemoryCaptureRepository implements CaptureRepository {
     }
     _pending.removeWhere((page) => ids.contains(page.fileId));
     finished.add((folderId: folderId, title: title, fileIds: ids));
+    finishedCorners.add([for (final page in pages) page.detected]);
     final id = 'document-${finished.length}';
     _made.add(id);
     return Ok(id);

@@ -28,7 +28,7 @@ class LiveOutlineOverlay extends ConsumerWidget {
           ? const SizedBox.expand()
           : CustomPaint(
               size: Size.infinite,
-              painter: _FractionOutlinePainter(
+              painter: FractionOutlinePainter(
                 corners: corners,
                 color: steady ? tokens.colors.success : tokens.colors.primary,
                 fill: steady
@@ -43,7 +43,7 @@ class LiveOutlineOverlay extends ConsumerWidget {
   }
 }
 
-class _FractionOutlinePainter extends CustomPainter {
+class FractionOutlinePainter extends CustomPainter {
   const new({
     required this.corners,
     required this.color,
@@ -113,7 +113,7 @@ class _FractionOutlinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FractionOutlinePainter old) =>
+  bool shouldRepaint(FractionOutlinePainter old) =>
       old.corners != corners ||
       old.color != color ||
       old.fill != fill ||

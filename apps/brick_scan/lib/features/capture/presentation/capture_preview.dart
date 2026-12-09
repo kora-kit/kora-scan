@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'capture_preview.g.dart';
 
 const _traySide = 256;
+const _pageSide = 1280;
 
 @riverpod
 Future<Result<Uint8List, CaptureFailure>> capturePreview(
@@ -20,6 +21,18 @@ Future<Result<Uint8List, CaptureFailure>> madeDocumentPreview(
   Ref ref,
   String documentId,
 ) => ref.read(captureRepositoryProvider).previewDocument(documentId, _traySide);
+
+@riverpod
+Future<Result<Uint8List, CaptureFailure>> capturePagePreview(
+  Ref ref,
+  String fileId,
+) => ref.read(captureRepositoryProvider).preview(fileId, _pageSide);
+
+@riverpod
+Future<Result<Uint8List, CaptureFailure>> madeDocumentPagePreview(
+  Ref ref,
+  String documentId,
+) => ref.read(captureRepositoryProvider).previewDocument(documentId, _pageSide);
 
 @riverpod
 Future<int> pendingCaptureCount(Ref ref) async =>

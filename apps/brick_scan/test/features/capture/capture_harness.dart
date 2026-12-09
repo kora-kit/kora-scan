@@ -163,6 +163,7 @@ Future<void> pumpCapture(
               state.uri.queryParameters[AppRoutes.captureDocumentParameter],
         ),
       ),
+      ...captureDetailRoutes,
       GoRoute(
         path: AppRoutes.document,
         builder: (context, state) => BrickScaffold(
@@ -214,20 +215,34 @@ Future<void> shoot(WidgetTester tester, int times) async {
   }
 }
 
-Future<void> openTray(WidgetTester tester, String label) async {
+Future<void> openPages(WidgetTester tester, String label) async {
   await tester.tap(find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}')));
   await tester.pumpAndSettle();
 }
 
-Future<void> trayAction(WidgetTester tester, int item, String action) async {
-  await tester.tap(find.bySemanticsLabel(l10n.captureTrayItem(item)));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(action));
+Future<void> openTray(WidgetTester tester, String label) async {
+  await openPages(tester, label);
+  await tester.tap(control(l10n.capturePagesAll));
   await tester.pumpAndSettle();
 }
 
-Future<void> closeSheet(WidgetTester tester) async {
-  await tester.tap(find.bySemanticsLabel(l10n.captureClose).last);
+Future<void> showPage(WidgetTester tester, int item) async {
+  if (find.text(l10n.captureTrayTitle).evaluate().isEmpty) {
+    await tester.tap(control(l10n.capturePagesAll));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.bySemanticsLabel(l10n.captureTrayItem(item)).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> trayAction(WidgetTester tester, int item, String action) async {
+  await showPage(tester, item);
+  await tester.tap(control(action));
+  await tester.pumpAndSettle();
+}
+
+Future<void> closePages(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
 }
 

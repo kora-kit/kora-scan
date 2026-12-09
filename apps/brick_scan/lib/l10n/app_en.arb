@@ -743,7 +743,6 @@
   },
   "captureFull": "A scan can hold up to 200 pages. Finish this scan to keep going.",
   "captureRetake": "Retake",
-  "captureRemove": "Remove from scan",
   "captureLeaveTitle": "Keep the pages you took?",
   "captureKeepAsScan": "Keep as a scan",
   "captureDiscardPages": "Discard pages",
@@ -3176,5 +3175,12 @@
     }
   },
   "documentToolPin": "Pin to top",
-  "documentToolUnpin": "Unpin"
+  "documentToolUnpin": "Unpin",
+  "capturePagesAll": "All pages",
+  "captureDeletePage": "Delete",
+  "captureCornersWhole": "Whole photo",
+  "captureCornersFindAgain": "Find edges again",
+  "captureCornersSave": "Save",
+  "captureCornersNoEdges": "No page edges were found in this photo.",
+  "captureCornersHint": "Drag a corner or an edge until the outline fits the page."
 }

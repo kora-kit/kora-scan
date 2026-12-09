@@ -108,6 +108,28 @@ mixin _Session on _Store {
     ref.invalidate(pendingCaptureCountProvider);
   }
 
+  Future<CaptureFailure?> setCorners(String fileId, PageCorners corners) async {
+    final saved = await ref
+        .read(captureRepositoryProvider)
+        .setCorners(fileId, corners);
+    switch (saved) {
+      case Err(:final failure):
+        return failure;
+      case Ok(value: final page):
+        state = state.copyWith(
+          items: [
+            for (final item in state.items)
+              if (item case PendingItem(page: CapturedPage(fileId: final id))
+                  when id == fileId)
+                item.copyWith(page: page)
+              else
+                item,
+          ],
+        );
+        return null;
+    }
+  }
+
   Future<void> retake(int index) async {
     await commitRemoval();
     state = state.copyWith(retaking: index);

@@ -1912,12 +1912,6 @@ abstract class AppLocalizations {
   /// **'Retake'**
   String get captureRetake;
 
-  /// No description provided for @captureRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from scan'**
-  String get captureRemove;
-
   /// No description provided for @captureLeaveTitle.
   ///
   /// In en, this message translates to:
@@ -7837,6 +7831,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unpin'**
   String get documentToolUnpin;
+
+  /// No description provided for @capturePagesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All pages'**
+  String get capturePagesAll;
+
+  /// No description provided for @captureDeletePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get captureDeletePage;
+
+  /// No description provided for @captureCornersWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole photo'**
+  String get captureCornersWhole;
+
+  /// No description provided for @captureCornersFindAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Find edges again'**
+  String get captureCornersFindAgain;
+
+  /// No description provided for @captureCornersSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get captureCornersSave;
+
+  /// No description provided for @captureCornersNoEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'No page edges were found in this photo.'**
+  String get captureCornersNoEdges;
+
+  /// No description provided for @captureCornersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a corner or an edge until the outline fits the page.'**
+  String get captureCornersHint;
 }
 
 class _AppLocalizationsDelegate
