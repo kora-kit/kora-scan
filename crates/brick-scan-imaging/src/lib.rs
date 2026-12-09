@@ -28,7 +28,7 @@ pub use detect::detect_page;
 pub use encode::{encode_jpeg, encode_png, fit_within};
 pub use erase::{EraseStroke, erase_coverage, fill_erased};
 pub use error::{CornerProblem, ImagingError};
-pub use flatten::{FlatLine, MAX_FLAT_LINES, Surface, estimate_surface, flatten};
+pub use flatten::{FlatLine, MAX_FLAT_LINES, Surface, estimate_surface, flatten, looks_written};
 pub use frame::{MAX_FRAME_SIDE, find_outline};
 pub use geometry::{MIN_PAGE_AREA_FRACTION, Point, Quad};
 pub use image::{RgbImage, RgbaImage};

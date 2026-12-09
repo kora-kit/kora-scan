@@ -5,7 +5,6 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
-use crate::api::types::ScanFlattenReport;
 use crate::api::types::ScanFoundLine;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
@@ -18,6 +17,7 @@ use crate::api::types::{
 };
 use crate::api::types::{ScanContact, ScanTextFile, ScanTitleSuggestions};
 use crate::api::types::{ScanEraseStroke, ScanPageTextState, ScanSearchHit, ScanTextLine};
+use crate::api::types::{ScanFlattenReport, ScanPhotoCheck};
 use crate::api::types::{ScanMarkColour, ScanMarking, marking_kind_from_code, points_from_flat};
 use crate::commands::FindText;
 use crate::commands::{
@@ -31,6 +31,7 @@ use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, Upda
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
+use crate::commands::{CheckPhoto, ForgetPhotos, KnownPhotos, MarkPhotos, PhotoMark};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{Flatten, FlattenTarget, GetErase, PreviewErase, PreviewFlatten, SetErase};
@@ -797,6 +798,27 @@ impl ScanEngine {
 
     pub fn preview_flatten(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
         self.outcome(PreviewFlatten { page_id, max_side })
+    }
+
+    pub fn check_photo(&self, image: Vec<u8>) -> Result<ScanPhotoCheck, ScanFailure> {
+        Ok(self.outcome(CheckPhoto { image })?.into())
+    }
+
+    pub fn mark_photos(&self, photo_ids: Vec<String>, imported: bool) -> Result<(), ScanFailure> {
+        let mark = if imported {
+            PhotoMark::Imported
+        } else {
+            PhotoMark::Dismissed
+        };
+        Ok(self.engine.dispatch(MarkPhotos { photo_ids, mark })?)
+    }
+
+    pub fn known_photos(&self, photo_ids: Vec<String>) -> Result<Vec<String>, ScanFailure> {
+        Ok(self.engine.dispatch(KnownPhotos { photo_ids })?)
+    }
+
+    pub fn forget_photos(&self) -> Result<u32, ScanFailure> {
+        Ok(self.engine.dispatch(ForgetPhotos)?)
     }
 
     pub fn pending_text(&self) -> Result<Vec<String>, ScanFailure> {

@@ -3,6 +3,7 @@ use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point
 
 use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
+use crate::commands::PhotoCheck;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
     ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
@@ -925,6 +926,25 @@ impl From<FlattenReport> for ScanFlattenReport {
             flattened: report.flattened,
             refused: report.refused,
             cancelled: report.cancelled,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanPhotoCheck {
+    pub corners: Option<ScanCorners>,
+    pub width: u32,
+    pub height: u32,
+    pub document: bool,
+}
+
+impl From<PhotoCheck> for ScanPhotoCheck {
+    fn from(check: PhotoCheck) -> Self {
+        Self {
+            corners: check.corners.map(ScanCorners::from),
+            width: check.width,
+            height: check.height,
+            document: check.document,
         }
     }
 }

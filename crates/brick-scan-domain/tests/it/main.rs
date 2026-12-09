@@ -10,6 +10,7 @@ mod compress;
 mod contacts;
 mod documents;
 mod export;
+mod finder;
 mod flatten;
 mod markup;
 mod pages;

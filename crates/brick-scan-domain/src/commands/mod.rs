@@ -10,6 +10,7 @@ mod context;
 mod document;
 mod export;
 mod files;
+mod finder;
 mod flatten;
 mod folder;
 mod import;
@@ -45,6 +46,10 @@ pub use document::{
 };
 pub use export::{ExportImages, ExportPdf, ExportedFile};
 pub use files::SweepFiles;
+pub use finder::{
+    CheckPhoto, ForgetPhotos, KnownPhotos, MAX_PHOTO_ID_CHARS, MAX_PHOTO_IDS, MIN_PHOTO_PAGE_FRACTION, MarkPhotos,
+    PhotoCheck, PhotoMark,
+};
 pub use flatten::{Flatten, FlattenReport, FlattenTarget, PreviewFlatten};
 pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
@@ -225,6 +230,13 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: Flatten| flatten::flatten(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PreviewFlatten| flatten::preview_flatten(&c, &command))?;
+    bus.register(|command: CheckPhoto| Ok(finder::check(&command)))?;
+    let c = context.clone();
+    bus.register(move |command: MarkPhotos| finder::mark(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: KnownPhotos| finder::known(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |_: ForgetPhotos| finder::forget(&c))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
     Ok(())

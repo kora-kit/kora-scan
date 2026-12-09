@@ -14,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _ImportChoice { images, pdfs }
+enum _ImportChoice { images, pdfs, find }
 
 class FolderScreen extends ConsumerStatefulWidget {
   const new({required this.folderId, required this.title, super.key});
@@ -46,6 +46,11 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
           label: l10n.documentsImportPdfs,
           icon: Icons.picture_as_pdf_outlined,
         ),
+        BrickSheetAction(
+          value: _ImportChoice.find,
+          label: l10n.finderMenu,
+          icon: Icons.image_search_outlined,
+        ),
       ],
     );
     if (!mounted) return;
@@ -56,6 +61,8 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
         await _importImages();
       case _ImportChoice.pdfs:
         await _importPdfs();
+      case _ImportChoice.find:
+        await context.push(AppRoutes.finderLocation(widget.folderId));
     }
   }
 

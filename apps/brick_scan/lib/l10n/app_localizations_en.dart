@@ -2113,4 +2113,184 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get flattenPageSeparator => ', ';
+
+  @override
+  String get finderMenu => 'Find documents in photos';
+
+  @override
+  String get finderTitle => 'Find documents in photos';
+
+  @override
+  String get finderIntroTitle => 'Look through your photos for documents';
+
+  @override
+  String get finderIntroMessage =>
+      'Brick Scan checks the photos on this device for papers, receipts, cards and whiteboards. The check happens on this device only, and nothing in your photo library is changed or deleted.';
+
+  @override
+  String get finderIntroContinue => 'Continue';
+
+  @override
+  String get finderIntroCancel => 'Not now';
+
+  @override
+  String get finderDeniedTitle => 'The photo library is off for Brick Scan';
+
+  @override
+  String get finderDeniedMessage =>
+      'You can still pick the photos yourself, or turn on photo access in the system settings.';
+
+  @override
+  String get finderPickPhotos => 'Pick photos to import';
+
+  @override
+  String get finderOpenSettings => 'Open settings';
+
+  @override
+  String get finderLimitedNote =>
+      'Brick Scan can see only the photos you shared with it.';
+
+  @override
+  String get finderChangeShared => 'Change shared photos';
+
+  @override
+  String get finderWindowLabel => 'How far back to look';
+
+  @override
+  String get finderWindowThreeMonths => '3 months';
+
+  @override
+  String get finderWindowYear => '12 months';
+
+  @override
+  String get finderWindowEverything => 'All photos';
+
+  @override
+  String get finderHint =>
+      'Choose how far back to look, then start. Results appear as they are found.';
+
+  @override
+  String get finderStart => 'Find documents';
+
+  @override
+  String get finderResume => 'Continue searching';
+
+  @override
+  String get finderAfresh => 'Start again';
+
+  @override
+  String get finderStop => 'Stop';
+
+  @override
+  String finderProgress(int checked, int total) {
+    return '$checked of $total photos checked';
+  }
+
+  @override
+  String finderSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos could not be read and were skipped',
+      one: '1 photo could not be read and was skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finderFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Search finished. $count photos look like documents.',
+      one: 'Search finished. 1 photo looks like a document.',
+      zero: 'Search finished. No document photos were found in this range.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finderMonth(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String finderPhotoLabel(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Photo from $dateString';
+  }
+
+  @override
+  String finderImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count photos',
+      one: 'Import 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finderDismiss => 'Do not suggest again';
+
+  @override
+  String get finderTogether => 'Import as one document';
+
+  @override
+  String get finderTogetherHint =>
+      'In date order. Otherwise each photo becomes its own document.';
+
+  @override
+  String finderImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents made',
+      one: '1 document made',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finderPhotoUnreadable => 'A photo could not be read.';
+
+  @override
+  String finderUnexpected(String code) {
+    return 'Finding photos failed ($code).';
+  }
+
+  @override
+  String get finderForgetTitle => 'Forget reviewed photos';
+
+  @override
+  String get finderForgetHint =>
+      'Photos you imported or turned down can then be suggested again.';
+
+  @override
+  String get finderForgetMessage =>
+      'Brick Scan remembers which photos you imported or turned down so it does not suggest them twice. Your photos and documents are not touched.';
+
+  @override
+  String get finderForgetConfirm => 'Forget';
+
+  @override
+  String get finderForgetCancel => 'Keep';
+
+  @override
+  String finderForgotten(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos forgotten',
+      one: '1 photo forgotten',
+      zero: 'Nothing was remembered',
+    );
+    return '$_temp0';
+  }
 }

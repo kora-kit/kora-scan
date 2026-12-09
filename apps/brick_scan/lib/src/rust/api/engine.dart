@@ -38,6 +38,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   bool cancelTicket({required BigInt ticket});
 
+  Future<ScanPhotoCheck> checkPhoto({required List<int> image});
+
   List<String> commandNames();
 
   static String? cornerProblem({
@@ -159,6 +161,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required bool enabled,
   });
 
+  Future<int> forgetPhotos();
+
   Future<ScanDocumentDetail> getDocument({required String id});
 
   Future<ScanImportReport> importArchive({
@@ -176,6 +180,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanArchiveInfo> inspectArchive({required String path});
 
+  Future<List<String>> knownPhotos({required List<String> photoIds});
+
   Future<List<ScanDeletedDocument>> listDeleted();
 
   Future<List<ScanDocument>> listDocuments({String? folderId});
@@ -185,6 +191,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<List<ScanMarking>> listMarkings({required String pageId});
 
   Future<List<ScanSignature>> listSignatures();
+
+  Future<void> markPhotos({
+    required List<String> photoIds,
+    required bool imported,
+  });
 
   static List<ScanMarkColour> markingColours() =>
       RustLib.instance.api.crateApiEngineScanEngineMarkingColours();

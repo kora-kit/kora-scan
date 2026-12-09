@@ -308,6 +308,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPendingCapture dco_decode_scan_pending_capture(dynamic raw);
 
   @protected
+  ScanPhotoCheck dco_decode_scan_photo_check(dynamic raw);
+
+  @protected
   ScanPlacement dco_decode_scan_placement(dynamic raw);
 
   @protected
@@ -705,6 +708,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPendingCapture sse_decode_scan_pending_capture(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanPhotoCheck sse_decode_scan_photo_check(SseDeserializer deserializer);
 
   @protected
   ScanPlacement sse_decode_scan_placement(SseDeserializer deserializer);
@@ -1197,6 +1203,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_scan_pending_capture(
     ScanPendingCapture self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_photo_check(
+    ScanPhotoCheck self,
     SseSerializer serializer,
   );
 

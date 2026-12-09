@@ -312,7 +312,7 @@ fn confident(chains: &[Chain], levels: &[f64]) -> bool {
         && reach(&mut chains.iter().flatten().map(|(u, _)| *u)) >= MIN_REACH
 }
 
-pub fn estimate_surface(straight: &RgbImage) -> Option<Surface> {
+fn written_lines(straight: &RgbImage) -> Option<Vec<Chain>> {
     let longest = straight.width().max(straight.height());
     let small = if longest > WORK_SIDE {
         let scale = f64::from(WORK_SIDE) / f64::from(longest);
@@ -340,7 +340,7 @@ pub fn estimate_surface(straight: &RgbImage) -> Option<Surface> {
         .flat_map(|found| found.windows(2).map(|pair| pair[1] - pair[0]))
         .collect();
     let reach = (median(gaps)? * 0.35).max(2.0);
-    let mut chains: Vec<Chain> = chains(&centres, reach)
+    let lines = chains(&centres, reach)
         .into_iter()
         .filter(|chain| chain.len() * 4 >= STRIPS)
         .map(|chain| {
@@ -353,6 +353,15 @@ pub fn estimate_surface(straight: &RgbImage) -> Option<Surface> {
                 .collect()
         })
         .collect();
+    Some(lines)
+}
+
+pub fn looks_written(straight: &RgbImage) -> bool {
+    written_lines(straight).is_some_and(|lines| lines.len() >= MIN_LINES)
+}
+
+pub fn estimate_surface(straight: &RgbImage) -> Option<Surface> {
+    let mut chains = written_lines(straight)?;
     let (found, levels) = fitted(&chains)?;
     let misfits: Vec<f64> = chains
         .iter()

@@ -30,6 +30,10 @@ pub use commands::{
     MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking, marking_colours,
 };
 pub use commands::{
+    CheckPhoto, ForgetPhotos, KnownPhotos, MAX_PHOTO_ID_CHARS, MAX_PHOTO_IDS, MIN_PHOTO_PAGE_FRACTION, MarkPhotos,
+    PhotoCheck, PhotoMark,
+};
+pub use commands::{
     CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, Document, DocumentDetail, DocumentKind, Folder,
     FolderDocuments, GetDocument, ImportImage, ImportedImage, ListDocuments, ListFolders, MAX_FOLDER_NAME_CHARS,
     MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder,

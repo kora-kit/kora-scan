@@ -3483,6 +3483,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **', '**
   String get flattenPageSeparator;
+
+  /// No description provided for @finderMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Find documents in photos'**
+  String get finderMenu;
+
+  /// No description provided for @finderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find documents in photos'**
+  String get finderTitle;
+
+  /// No description provided for @finderIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look through your photos for documents'**
+  String get finderIntroTitle;
+
+  /// No description provided for @finderIntroMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan checks the photos on this device for papers, receipts, cards and whiteboards. The check happens on this device only, and nothing in your photo library is changed or deleted.'**
+  String get finderIntroMessage;
+
+  /// No description provided for @finderIntroContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get finderIntroContinue;
+
+  /// No description provided for @finderIntroCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get finderIntroCancel;
+
+  /// No description provided for @finderDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo library is off for Brick Scan'**
+  String get finderDeniedTitle;
+
+  /// No description provided for @finderDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still pick the photos yourself, or turn on photo access in the system settings.'**
+  String get finderDeniedMessage;
+
+  /// No description provided for @finderPickPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick photos to import'**
+  String get finderPickPhotos;
+
+  /// No description provided for @finderOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get finderOpenSettings;
+
+  /// No description provided for @finderLimitedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan can see only the photos you shared with it.'**
+  String get finderLimitedNote;
+
+  /// No description provided for @finderChangeShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Change shared photos'**
+  String get finderChangeShared;
+
+  /// No description provided for @finderWindowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How far back to look'**
+  String get finderWindowLabel;
+
+  /// No description provided for @finderWindowThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get finderWindowThreeMonths;
+
+  /// No description provided for @finderWindowYear.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months'**
+  String get finderWindowYear;
+
+  /// No description provided for @finderWindowEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'All photos'**
+  String get finderWindowEverything;
+
+  /// No description provided for @finderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how far back to look, then start. Results appear as they are found.'**
+  String get finderHint;
+
+  /// No description provided for @finderStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Find documents'**
+  String get finderStart;
+
+  /// No description provided for @finderResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue searching'**
+  String get finderResume;
+
+  /// No description provided for @finderAfresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get finderAfresh;
+
+  /// No description provided for @finderStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get finderStop;
+
+  /// No description provided for @finderProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{checked} of {total} photos checked'**
+  String finderProgress(int checked, int total);
+
+  /// No description provided for @finderSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo could not be read and was skipped} other{{count} photos could not be read and were skipped}}'**
+  String finderSkipped(int count);
+
+  /// No description provided for @finderFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Search finished. No document photos were found in this range.} =1{Search finished. 1 photo looks like a document.} other{Search finished. {count} photos look like documents.}}'**
+  String finderFinished(int count);
+
+  /// No description provided for @finderMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String finderMonth(DateTime date);
+
+  /// No description provided for @finderPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo from {date}'**
+  String finderPhotoLabel(DateTime date);
+
+  /// No description provided for @finderImport.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 photo} other{Import {count} photos}}'**
+  String finderImport(int count);
+
+  /// No description provided for @finderDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not suggest again'**
+  String get finderDismiss;
+
+  /// No description provided for @finderTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Import as one document'**
+  String get finderTogether;
+
+  /// No description provided for @finderTogetherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In date order. Otherwise each photo becomes its own document.'**
+  String get finderTogetherHint;
+
+  /// No description provided for @finderImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document made} other{{count} documents made}}'**
+  String finderImported(int count);
+
+  /// No description provided for @finderPhotoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo could not be read.'**
+  String get finderPhotoUnreadable;
+
+  /// No description provided for @finderUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding photos failed ({code}).'**
+  String finderUnexpected(String code);
+
+  /// No description provided for @finderForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget reviewed photos'**
+  String get finderForgetTitle;
+
+  /// No description provided for @finderForgetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos you imported or turned down can then be suggested again.'**
+  String get finderForgetHint;
+
+  /// No description provided for @finderForgetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan remembers which photos you imported or turned down so it does not suggest them twice. Your photos and documents are not touched.'**
+  String get finderForgetMessage;
+
+  /// No description provided for @finderForgetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get finderForgetConfirm;
+
+  /// No description provided for @finderForgetCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get finderForgetCancel;
+
+  /// No description provided for @finderForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing was remembered} =1{1 photo forgotten} other{{count} photos forgotten}}'**
+  String finderForgotten(int count);
 }
 
 class _AppLocalizationsDelegate
