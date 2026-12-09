@@ -1438,6 +1438,132 @@ abstract class AppLocalizations {
   /// **'Something went wrong ({code}). Nothing was created.'**
   String combineUnexpected(String code);
 
+  /// No description provided for @redactMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Redact'**
+  String get redactMenu;
+
+  /// No description provided for @redactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Redact'**
+  String get redactTitle;
+
+  /// No description provided for @redactWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the redacted copy'**
+  String get redactWorking;
+
+  /// No description provided for @redactNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag over what you want to hide. The new copy is solid black there and nothing under it can be recovered.'**
+  String get redactNotice;
+
+  /// No description provided for @redactedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (redacted)'**
+  String redactedTitle(String title);
+
+  /// No description provided for @redactAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add box'**
+  String get redactAdd;
+
+  /// No description provided for @redactRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove box'**
+  String get redactRemove;
+
+  /// No description provided for @redactSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save redacted copy'**
+  String get redactSave;
+
+  /// No description provided for @redactBoxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden area'**
+  String get redactBoxLabel;
+
+  /// No description provided for @redactPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page. Drag to hide an area.'**
+  String get redactPageLabel;
+
+  /// No description provided for @redactWider.
+  ///
+  /// In en, this message translates to:
+  /// **'Make wider'**
+  String get redactWider;
+
+  /// No description provided for @redactNarrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Make narrower'**
+  String get redactNarrower;
+
+  /// No description provided for @redactTaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make taller'**
+  String get redactTaller;
+
+  /// No description provided for @redactShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make shorter'**
+  String get redactShorter;
+
+  /// No description provided for @redactNothingBoxed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark at least one area to hide.'**
+  String get redactNothingBoxed;
+
+  /// No description provided for @redactBoxOutOfPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep every box inside the page.'**
+  String get redactBoxOutOfPage;
+
+  /// No description provided for @redactBoxTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'A box is too small. Make it larger or remove it.'**
+  String get redactBoxTooSmall;
+
+  /// No description provided for @redactDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Redacted copy saved'**
+  String get redactDoneTitle;
+
+  /// No description provided for @redactDoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The original still shows everything you hid. Delete the original? It stays in Recently deleted for {days} days.'**
+  String redactDoneMessage(int days);
+
+  /// No description provided for @redactDeleteSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the original'**
+  String get redactDeleteSource;
+
+  /// No description provided for @redactKeepSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get redactKeepSource;
+
   /// No description provided for @signMenu.
   ///
   /// In en, this message translates to:

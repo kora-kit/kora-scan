@@ -3,6 +3,7 @@ import 'package:brick_scan/features/documents/presentation/corner_editor_screen.
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
@@ -23,6 +24,7 @@ abstract final class AppRoutes {
   static const backCorners = '$document/page/:$pageIdParameter/back-corners';
   static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const sign = '$document/sign';
+  static const redact = '$document/redact';
   static const documentIdParameter = 'id';
   static const pageIdParameter = 'page';
   static const folderIdParameter = 'id';
@@ -43,6 +45,9 @@ abstract final class AppRoutes {
 
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
+
+  static String redactPath(String documentId) =>
+      '${documentPath(documentId)}/redact';
 
   static String cornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/corners';
@@ -91,6 +96,12 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.sign,
       builder: (context, state) => SignScreen(
+        documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.redact,
+      builder: (context, state) => RedactScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
       ),
     ),

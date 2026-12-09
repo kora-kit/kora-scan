@@ -811,6 +811,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get redactMenu => 'Redact';
+
+  @override
+  String get redactTitle => 'Redact';
+
+  @override
+  String get redactWorking => 'Making the redacted copy';
+
+  @override
+  String get redactNotice =>
+      'Drag over what you want to hide. The new copy is solid black there and nothing under it can be recovered.';
+
+  @override
+  String redactedTitle(String title) {
+    return '$title (redacted)';
+  }
+
+  @override
+  String get redactAdd => 'Add box';
+
+  @override
+  String get redactRemove => 'Remove box';
+
+  @override
+  String get redactSave => 'Save redacted copy';
+
+  @override
+  String get redactBoxLabel => 'Hidden area';
+
+  @override
+  String get redactPageLabel => 'Page. Drag to hide an area.';
+
+  @override
+  String get redactWider => 'Make wider';
+
+  @override
+  String get redactNarrower => 'Make narrower';
+
+  @override
+  String get redactTaller => 'Make taller';
+
+  @override
+  String get redactShorter => 'Make shorter';
+
+  @override
+  String get redactNothingBoxed => 'Mark at least one area to hide.';
+
+  @override
+  String get redactBoxOutOfPage => 'Keep every box inside the page.';
+
+  @override
+  String get redactBoxTooSmall =>
+      'A box is too small. Make it larger or remove it.';
+
+  @override
+  String get redactDoneTitle => 'Redacted copy saved';
+
+  @override
+  String redactDoneMessage(int days) {
+    return 'The original still shows everything you hid. Delete the original? It stays in Recently deleted for $days days.';
+  }
+
+  @override
+  String get redactDeleteSource => 'Delete the original';
+
+  @override
+  String get redactKeepSource => 'Keep both';
+
+  @override
   String get signMenu => 'Sign';
 
   @override

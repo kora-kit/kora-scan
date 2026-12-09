@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _DocumentAction { export, sign, merge, split, rename, delete }
+enum _DocumentAction { export, sign, redact, merge, split, rename, delete }
 
 Future<void> showDocumentActions(
   BuildContext context,
@@ -33,6 +33,11 @@ Future<void> showDocumentActions(
         value: _DocumentAction.sign,
         label: l10n.signMenu,
         icon: Icons.draw_outlined,
+      ),
+      BrickSheetAction(
+        value: _DocumentAction.redact,
+        label: l10n.redactMenu,
+        icon: Icons.hide_source_outlined,
       ),
       BrickSheetAction(
         value: _DocumentAction.merge,
@@ -64,6 +69,8 @@ Future<void> showDocumentActions(
       await ExportSheet.show(context, document);
     case _DocumentAction.sign:
       await context.push(AppRoutes.signPath(document.id));
+    case _DocumentAction.redact:
+      await context.push(AppRoutes.redactPath(document.id));
     case _DocumentAction.merge:
       await MergeSheet.show(context, document);
     case _DocumentAction.split:
