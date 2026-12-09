@@ -2136,6 +2136,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get incomingUnsupported =>
+      'Brick Scan can only take in pictures and PDF files, so nothing was added.';
+
+  @override
+  String get incomingTooLarge =>
+      'That file is too big, so nothing was added. A picture can be up to 50 MB and a PDF up to 200 MB.';
+
+  @override
+  String incomingTooMany(int count) {
+    return 'One document holds up to $count pages, so nothing was added. Send fewer pictures at a time.';
+  }
+
+  @override
+  String get incomingUnreadable =>
+      'The other app did not hand the file over, so nothing was added. Try sending it again.';
+
+  @override
   String capturePagesSoFar(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
