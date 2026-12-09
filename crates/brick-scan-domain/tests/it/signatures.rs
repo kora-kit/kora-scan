@@ -13,7 +13,7 @@ fn stroke(points: &[(f32, f32)]) -> Vec<ScanInkPoint> {
         .collect()
 }
 
-fn scribble() -> Vec<Vec<ScanInkPoint>> {
+pub fn scribble() -> Vec<Vec<ScanInkPoint>> {
     vec![
         stroke(&[(100.0, 50.0), (140.0, 70.0), (180.0, 40.0)]),
         stroke(&[(120.0, 80.0)]),

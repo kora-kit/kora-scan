@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use brick_scan_domain::MAX_PDF_PAGES;
-use brick_scan_domain::api::types::{ScanCorners, ScanSplitPart};
+use brick_scan_domain::api::types::{ScanCorners, ScanPlacement, ScanSplitPart};
 use lopdf::encryption::{EncryptionState, EncryptionVersion};
 use lopdf::{Document, Object, Permissions, StringFormat};
 use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
@@ -240,4 +240,54 @@ fn an_imported_pdf_splits_into_new_pdfs_by_range() {
     assert_eq!(counts, [1, 2]);
     assert!(parts.iter().all(|part| part.imported_pdf));
     assert_eq!(engine.get_document(imported.id).unwrap().pages.len(), 3);
+}
+
+#[test]
+fn signing_an_imported_pdf_bakes_only_the_signed_page() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let path = write(dir.path(), "in.pdf", &pdf_bytes(2));
+    let imported = engine.import_pdf(path, None, "Lease".into()).unwrap();
+    let pages = engine.get_document(imported.id.clone()).unwrap().pages;
+    let signed = engine
+        .place_signatures(
+            engine.new_ticket(),
+            imported.id.clone(),
+            vec![ScanPlacement {
+                page_id: pages[1].id.clone(),
+                signature_id: None,
+                left: 0.6,
+                top: 0.2,
+                width: 0.3,
+            }],
+            Some(crate::signatures::scribble()),
+            6.0,
+            "Lease (signed)".into(),
+        )
+        .unwrap();
+    assert!(signed.imported_pdf);
+    assert_eq!(signed.page_count, 2);
+    let out = dir.path().join("signed.pdf");
+    engine
+        .export_pdf(
+            engine.new_ticket(),
+            signed.id,
+            "a4".into(),
+            out.to_string_lossy().into_owned(),
+        )
+        .unwrap();
+    let exported = Document::load_mem(&fs::read(out).unwrap()).unwrap();
+    let images = exported
+        .objects
+        .values()
+        .filter(|object| {
+            object.as_stream().is_ok_and(|s| {
+                s.dict
+                    .get(b"Subtype")
+                    .is_ok_and(|k| k.as_name().is_ok_and(|n| n == b"Image"))
+            })
+        })
+        .count();
+    assert_eq!(images, 1);
+    assert_eq!(engine.get_document(imported.id).unwrap().pages.len(), 2);
 }
