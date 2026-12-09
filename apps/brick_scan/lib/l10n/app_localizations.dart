@@ -4131,6 +4131,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get captureTryAgain;
+
+  /// No description provided for @captureImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get captureImportTitle;
+
+  /// No description provided for @captureImportIntoScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures are added to this scan. PDFs become their own documents.'**
+  String get captureImportIntoScan;
+
+  /// No description provided for @captureImportCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get captureImportCancel;
+
+  /// No description provided for @captureImportPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'From photos'**
+  String get captureImportPhotos;
+
+  /// No description provided for @captureImportFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF files'**
+  String get captureImportFiles;
 }
 
 class _AppLocalizationsDelegate

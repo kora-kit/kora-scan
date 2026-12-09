@@ -68,6 +68,29 @@ mixin _Session on _Store {
     }
   }
 
+  Future<void> importPictures() async {
+    await commitRemoval();
+    final source = ref.read(pageImageSourceProvider);
+    final picked = await source.pickImages();
+    if (picked is! ImagesChosen) return;
+    state = state.copyWith(storing: true, failure: null, note: null);
+    try {
+      for (final path in picked.paths) {
+        if (state.full) break;
+        final stored = await _keep(path);
+        if (stored case Ok(value: final page)) {
+          state = state.copyWith(
+            items: [...state.items, TrayItem.pending(page)],
+          );
+        }
+      }
+    } finally {
+      await source.discardPicked();
+      state = state.copyWith(storing: false);
+      ref.invalidate(pendingCaptureCountProvider);
+    }
+  }
+
   Future<void> discardAll() async {
     await commitRemoval();
     final ids = [

@@ -8,6 +8,8 @@ import 'package:brick_scan/features/capture/presentation/capture_tray_sheet.dart
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/import/presentation/import_pdfs.dart';
+import 'package:brick_scan/features/import/presentation/import_source_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,17 +21,11 @@ enum _Leave { keep, discard }
 enum _Front { keep, discard }
 
 final class CaptureFlows {
-  const new({
-    required this.context,
-    required this.ref,
-    required this.target,
-    required this.importInstead,
-  });
+  const new({required this.context, required this.ref, required this.target});
 
   final BuildContext context;
   final WidgetRef ref;
   final CaptureTarget target;
-  final Future<void> Function() importInstead;
 
   CaptureController get _controller =>
       ref.read(captureControllerProvider(target).notifier);
@@ -84,6 +80,20 @@ final class CaptureFlows {
   Future<void> openTray() async {
     await _covered(() => showCaptureTray(context, target));
     if (_state.items.isNotEmpty) await _controller.commitRemoval();
+  }
+
+  Future<void> importIntoScan() async {
+    final source = await _covered(
+      () => showImportSourceSheet(context, intoScan: true),
+    );
+    switch (source) {
+      case ImportSource.photos:
+        await _covered(_controller.importPictures);
+      case ImportSource.files:
+        await _covered(() => importPdfs(context, ref, _state.folderId));
+      case null:
+        break;
+    }
   }
 
   Future<void> close() async {

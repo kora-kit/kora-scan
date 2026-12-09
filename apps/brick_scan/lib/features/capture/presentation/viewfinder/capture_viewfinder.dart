@@ -112,7 +112,7 @@ class CaptureViewfinder extends ConsumerWidget {
               steadiness: live.outline.steadiness,
               onShutter: () => unawaited(flows.shutter()),
               onTray: () => unawaited(flows.openTray()),
-              onImport: () => unawaited(flows.importInstead()),
+              onImport: () => unawaited(flows.importIntoScan()),
               onDone: () => unawaited(flows.done()),
               onUndo: controller.undoRemove,
             ),

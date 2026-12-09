@@ -9,6 +9,8 @@ import 'package:brick_scan/features/capture/presentation/live_outline.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/capture_viewfinder.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
+import 'package:brick_scan/features/import/presentation/import_pdfs.dart';
+import 'package:brick_scan/features/import/presentation/import_source_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,12 +36,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   CaptureController get _controller =>
       ref.read(captureControllerProvider(_target).notifier);
 
-  CaptureFlows get _flows => CaptureFlows(
-    context: context,
-    ref: ref,
-    target: _target,
-    importInstead: _importInstead,
-  );
+  CaptureFlows get _flows =>
+      CaptureFlows(context: context, ref: ref, target: _target);
 
   @override
   void initState() {
@@ -58,6 +56,18 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   Future<void> _importInstead() async {
+    final source = await showImportSourceSheet(context);
+    if (!mounted || source == null) return;
+    switch (source) {
+      case ImportSource.photos:
+        await _importImages();
+      case ImportSource.files:
+        await importPdfs(context, ref, widget.folderId);
+    }
+    if (mounted) context.pop();
+  }
+
+  Future<void> _importImages() async {
     final title = AppLocalizations.of(context).defaultTitle;
     final documents = folderDocumentsControllerProvider(widget.folderId);
     final kept = ref.listenManual(documents, (_, _) {});
@@ -66,9 +76,6 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       await ref.read(documents.notifier).importImages(title);
     } finally {
       kept.close();
-    }
-    if (mounted && ref.read(captureControllerProvider(_target)).items.isEmpty) {
-      context.pop();
     }
   }
 

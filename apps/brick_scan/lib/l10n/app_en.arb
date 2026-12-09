@@ -1411,5 +1411,10 @@
   "captureBookRightFirst": "Right page first",
   "captureBusinessShutter": "Take the business card",
   "captureBusinessHint": "Fit the card inside the frame",
-  "captureTryAgain": "Try again"
+  "captureTryAgain": "Try again",
+  "captureImportTitle": "Import",
+  "captureImportIntoScan": "Pictures are added to this scan. PDFs become their own documents.",
+  "captureImportCancel": "Cancel",
+  "captureImportPhotos": "From photos",
+  "captureImportFiles": "PDF files"
 }

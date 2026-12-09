@@ -2544,4 +2544,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureTryAgain => 'Try again';
+
+  @override
+  String get captureImportTitle => 'Import';
+
+  @override
+  String get captureImportIntoScan =>
+      'Pictures are added to this scan. PDFs become their own documents.';
+
+  @override
+  String get captureImportCancel => 'Cancel';
+
+  @override
+  String get captureImportPhotos => 'From photos';
+
+  @override
+  String get captureImportFiles => 'PDF files';
 }

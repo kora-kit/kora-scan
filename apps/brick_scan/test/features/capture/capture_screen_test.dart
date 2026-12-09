@@ -46,6 +46,8 @@ void main() {
     expect(find.text(l10n.captureDeniedTitle), findsOneWidget);
     await tester.tap(find.text(l10n.captureImportInstead));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.captureImportPhotos));
+    await tester.pumpAndSettle();
     expect(find.byType(CaptureScreen), findsNothing);
     final listed = await world.documents.listDocuments(null);
     expect(listed, isA<Ok<List<ScanDocument>, DocumentFailure>>());
@@ -231,5 +233,26 @@ void main() {
     expect(world.captures.added.single.fileIds, ['capture-0', 'capture-1']);
     expect(world.captures.finished, isEmpty);
     expect(find.byType(CaptureScreen), findsNothing);
+  });
+
+  testWidgets('pictures imported during a scan join it in picked order', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    world.source.picks.add(const ImagesChosen(['/tmp/a.jpg', '/tmp/b.jpg']));
+    await pumpCapture(tester, world);
+    await shoot(tester, 1);
+    await tester.tap(find.bySemanticsLabel(l10n.captureImport));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.captureImportIntoScan), findsOneWidget);
+    await tester.tap(find.text(l10n.captureImportPhotos));
+    await tester.pumpAndSettle();
+    await tester.tap(control(l10n.captureDone(3)));
+    await tester.pumpAndSettle();
+    expect(world.captures.finished.single.fileIds, [
+      'capture-0',
+      'capture-1',
+      'capture-2',
+    ]);
   });
 }
