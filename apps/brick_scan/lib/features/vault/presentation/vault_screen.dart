@@ -3,10 +3,9 @@ import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
-import 'package:brick_scan/features/vault/presentation/folder_name_sheet.dart';
 import 'package:brick_scan/features/vault/presentation/vault_controller.dart';
 import 'package:brick_scan/features/vault/presentation/vault_failure_text.dart';
-import 'package:brick_scan/features/vault/presentation/vault_overview.dart';
+import 'package:brick_scan/features/vault/presentation/vault_home.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,32 +17,15 @@ class VaultScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final folders = ref.watch(vaultControllerProvider);
-    final state = _loadState(folders);
     return BrickScaffold(
-      title: l10n.vaultTitle,
-      largeTitle: true,
-      actions: [
-        BrickButton(
-          label: l10n.searchOpen,
-          icon: Icons.search,
-          variant: BrickButtonVariant.quiet,
-          onPressed: () => context.push(AppRoutes.searchLocation(null)),
-        ),
-      ],
+      padded: false,
       banner: const _UnfinishedScan(),
-      floatingAction: BrickFab(
-        icon: Icons.create_new_folder_outlined,
-        label: l10n.vaultNewFolder,
-        extended: true,
-        onPressed: () => FolderNameSheet.showCreate(context),
-      ),
       body: BrickAsyncView<List<ScanFolder>>(
-        state: state,
+        state: _loadState(folders),
         isEmpty: (_) => false,
-        data: (_, value) => VaultOverview(folders: value),
-        empty: (_) => const VaultOverview(folders: []),
+        data: (_, value) => VaultHome(folders: value),
+        empty: (_) => const VaultHome(folders: []),
         error: (_, failure) => _VaultError(failure: failure),
       ),
     );

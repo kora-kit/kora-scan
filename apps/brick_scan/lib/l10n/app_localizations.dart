@@ -2248,42 +2248,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong ({code}).'**
   String pdfImportUnexpected(String code);
 
-  /// No description provided for @vaultHeroLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Your private vault'**
-  String get vaultHeroLabel;
-
-  /// No description provided for @vaultHeroFolders.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No folders} =1{1 folder} other{{count} folders}}'**
-  String vaultHeroFolders(int count);
-
-  /// No description provided for @vaultHeroDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Every scan is encrypted and stays on this phone.'**
-  String get vaultHeroDetail;
-
-  /// No description provided for @vaultOnDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'On device only'**
-  String get vaultOnDevice;
-
-  /// No description provided for @vaultShortcutsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shortcuts'**
-  String get vaultShortcutsTitle;
-
-  /// No description provided for @vaultFoldersSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Your folders'**
-  String get vaultFoldersSection;
-
   /// No description provided for @captureStatusSearching.
   ///
   /// In en, this message translates to:
@@ -3717,6 +3681,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Nothing was remembered} =1{1 photo forgotten} other{{count} photos forgotten}}'**
   String finderForgotten(int count);
+
+  /// No description provided for @vaultHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BrickScan Vault'**
+  String get vaultHomeTitle;
+
+  /// No description provided for @vaultHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted · 100% on this phone'**
+  String get vaultHomeSubtitle;
+
+  /// No description provided for @vaultSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search names or text in your scans'**
+  String get vaultSearchHint;
+
+  /// No description provided for @vaultDocsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 doc} other{{count} docs}} · local'**
+  String vaultDocsSummary(int count);
+
+  /// No description provided for @vaultScanDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan document'**
+  String get vaultScanDocument;
+
+  /// No description provided for @vaultImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import into this folder'**
+  String get vaultImport;
+
+  /// No description provided for @docPagesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pp'**
+  String docPagesShort(int count);
+
+  /// No description provided for @docKindPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get docKindPdf;
+
+  /// No description provided for @docChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String docChanged(DateTime date);
 }
 
 class _AppLocalizationsDelegate

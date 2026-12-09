@@ -42,7 +42,7 @@ Future<MemoryVaultRepository> _pump(
 }
 
 Future<void> _choose(WidgetTester tester, String folder, String action) async {
-  await tester.tap(find.widgetWithText(BrickListItem, folder));
+  await tester.longPress(_pill(folder));
   await tester.pumpAndSettle();
   await tester.tap(find.text(action));
   await tester.pumpAndSettle();
@@ -55,6 +55,11 @@ Future<void> _rename(WidgetTester tester, String from, String to) async {
   await tester.pumpAndSettle();
 }
 
+Finder _pill(String name) => find.descendant(
+  of: find.byType(BrickPillBar<String?>),
+  matching: find.text(name),
+);
+
 void main() {
   testWidgets('the rename sheet starts from the current name', (tester) async {
     await _pump(tester, [_folder('a', 'Receipts')]);
@@ -66,7 +71,7 @@ void main() {
   testWidgets('a renamed folder is listed under its new name', (tester) async {
     await _pump(tester, [_folder('a', 'Receipts')]);
     await _rename(tester, 'Receipts', 'Bills');
-    expect(find.widgetWithText(BrickListItem, 'Bills'), findsOneWidget);
+    expect(_pill('Bills'), findsOneWidget);
     expect(find.text('Receipts'), findsNothing);
     expect(find.byType(BrickInput), findsNothing);
   });
@@ -77,7 +82,7 @@ void main() {
     await _pump(tester, [_folder('a', 'Receipts'), _folder('b', 'Taxes')]);
     await _rename(tester, 'Receipts', 'taxes');
     expect(find.text(_l10n.vaultFailureInvalidName), findsOneWidget);
-    expect(find.widgetWithText(BrickListItem, 'Receipts'), findsOneWidget);
+    expect(_pill('Receipts'), findsOneWidget);
   });
 
   testWidgets('renaming a folder that is already gone says so and drops it', (
@@ -93,7 +98,7 @@ void main() {
     await tester.tap(find.text(_l10n.vaultSave));
     await tester.pumpAndSettle();
     expect(find.text(_l10n.vaultFailureFolderNotFound), findsOneWidget);
-    expect(find.widgetWithText(BrickListItem, 'Receipts'), findsNothing);
+    expect(_pill('Receipts'), findsNothing);
   });
 
   testWidgets('deleting names the folder before anything is removed', (
@@ -105,7 +110,7 @@ void main() {
       find.text(_l10n.vaultDeleteFolderMessage('Receipts')),
       findsOneWidget,
     );
-    expect(find.widgetWithText(BrickListItem, 'Receipts'), findsOneWidget);
+    expect(_pill('Receipts'), findsOneWidget);
   });
 
   testWidgets('keeping the folder closes the sheet and changes nothing', (
@@ -116,7 +121,7 @@ void main() {
     await tester.tap(find.text(_l10n.vaultKeepFolder));
     await tester.pumpAndSettle();
     expect(find.text(_l10n.vaultDeleteFolderTitle), findsNothing);
-    expect(find.widgetWithText(BrickListItem, 'Receipts'), findsOneWidget);
+    expect(_pill('Receipts'), findsOneWidget);
   });
 
   testWidgets('confirming removes only that folder', (tester) async {
@@ -126,7 +131,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_l10n.vaultDeleteFolderTitle), findsNothing);
     expect(find.text('Receipts'), findsNothing);
-    expect(find.widgetWithText(BrickListItem, 'Taxes'), findsOneWidget);
+    expect(_pill('Taxes'), findsOneWidget);
   });
 
   testWidgets('deleting the last folder brings back the empty state', (

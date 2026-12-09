@@ -713,19 +713,6 @@
       }
     }
   },
-  "vaultHeroLabel": "Your private vault",
-  "vaultHeroFolders": "{count, plural, =0{No folders} =1{1 folder} other{{count} folders}}",
-  "@vaultHeroFolders": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultHeroDetail": "Every scan is encrypted and stays on this phone.",
-  "vaultOnDevice": "On device only",
-  "vaultShortcutsTitle": "Shortcuts",
-  "vaultFoldersSection": "Your folders",
   "captureStatusSearching": "Looking for a page",
   "captureStatusFound": "Page found",
   "captureStatusLocked": "Edges locked",
@@ -742,8 +729,12 @@
   "textPagesRead": "{done} of {total} pages read",
   "@textPagesRead": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "textStop": "Stop",
@@ -755,13 +746,17 @@
   "textStopped": "Reading stopped. {pages}.",
   "@textStopped": {
     "placeholders": {
-      "pages": {"type": "String"}
+      "pages": {
+        "type": "String"
+      }
     }
   },
   "textFailed": "{count, plural, =1{1 page could not be read.} other{{count} pages could not be read.}}",
   "@textFailed": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "textNotRead": "The text of this document has not been read yet.",
@@ -772,7 +767,9 @@
   "textFailureUnexpected": "Something went wrong ({code}).",
   "@textFailureUnexpected": {
     "placeholders": {
-      "code": {"type": "String"}
+      "code": {
+        "type": "String"
+      }
     }
   },
   "searchOpen": "Search",
@@ -793,13 +790,17 @@
   "exportTextPageMarker": "Page {page}",
   "@exportTextPageMarker": {
     "placeholders": {
-      "page": {"type": "String"}
+      "page": {
+        "type": "String"
+      }
     }
   },
   "exportTextUnread": "{count, plural, =1{1 page has not been read yet and will be empty in the file.} other{{count} pages have not been read yet and will be empty in the file.}}",
   "@exportTextUnread": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "textFailureNotRead": "The text of this document has not been read yet. Read it first, then try again.",
@@ -810,8 +811,13 @@
   "titleIdeaDated": "{heading} {date}",
   "@titleIdeaDated": {
     "placeholders": {
-      "heading": {"type": "String"},
-      "date": {"type": "DateTime", "format": "yMMMd"}
+      "heading": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
     }
   },
   "contactMenu": "Make a contact",
@@ -828,23 +834,37 @@
   "foundTitle": "Found: {query}",
   "@foundTitle": {
     "placeholders": {
-      "query": {"type": "String"}
+      "query": {
+        "type": "String"
+      }
     }
   },
   "foundPosition": "Match {match} of {total}, page {page}",
   "@foundPosition": {
     "placeholders": {
-      "match": {"type": "int"},
-      "total": {"type": "int"},
-      "page": {"type": "int"}
+      "match": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
     }
   },
   "foundOnPage": "{count, plural, =1{1 match on this page} other{{count} matches on this page, match {focused} in focus}}: {text}",
   "@foundOnPage": {
     "placeholders": {
-      "count": {"type": "int"},
-      "focused": {"type": "int"},
-      "text": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "focused": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
     }
   },
   "foundPrevious": "Previous",
@@ -854,8 +874,12 @@
   "textChipReading": "Reading {done} of {total}",
   "@textChipReading": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "textChipWaiting": "Waiting to read",
@@ -875,7 +899,9 @@
   "lockDelayMinutes": "{count, plural, =1{After 1 min} other{After {count} min}}",
   "@lockDelayMinutes": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "markupAction": "Mark up",
@@ -909,14 +935,30 @@
   "markupHintRemove": "Tap a marking to remove it.",
   "markupHintHidden": "Markings are hidden. Turn them back on to edit.",
   "markupPenLabel": "{colour} pen stroke",
-  "@markupPenLabel": {"placeholders": {"colour": {"type": "String"}}},
+  "@markupPenLabel": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
   "markupHighlightLabel": "{colour} highlight",
-  "@markupHighlightLabel": {"placeholders": {"colour": {"type": "String"}}},
+  "@markupHighlightLabel": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
   "markupNoteLabel": "{colour} note: {words}",
   "@markupNoteLabel": {
     "placeholders": {
-      "colour": {"type": "String"},
-      "words": {"type": "String"}
+      "colour": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      }
     }
   },
   "markupNoteTitle": "Note",
@@ -935,13 +977,31 @@
   "markupPageUnreadable": "This page could not be opened.",
   "markupGone": "That marking was already removed.",
   "markupTooMany": "A page holds at most {count} markings. Remove some to add more.",
-  "@markupTooMany": {"placeholders": {"count": {"type": "int"}}},
+  "@markupTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "markupNoteTooLong": "A note holds at most {count} characters.",
-  "@markupNoteTooLong": {"placeholders": {"count": {"type": "int"}}},
+  "@markupNoteTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "markupNoteEmpty": "Write something in the note first.",
   "markupInvalid": "That marking could not be saved.",
   "markupUnexpected": "Marking up failed ({code}).",
-  "@markupUnexpected": {"placeholders": {"code": {"type": "String"}}},
+  "@markupUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "exportMarkings": "Include markings",
   "exportMarkingsHint": "Pen and highlighter are drawn on the pages. Notes become PDF notes.",
   "exportImagesMarkingsNote": "Pen and highlighter are drawn on the images. Notes are left out.",
@@ -976,14 +1036,26 @@
   "eraseRepaint": "Change the painted area",
   "eraseShowBefore": "Show before",
   "erasePaintedCount": "{count, plural, =0{Nothing is painted} =1{1 painted stroke} other{{count} painted strokes}}",
-  "@erasePaintedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@erasePaintedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "erasePageMissing": "This page no longer exists.",
   "erasePageUnreadable": "This page could not be opened.",
   "eraseNotScanned": "Only scanned pages can be erased.",
   "eraseTooLarge": "The painted area covers more than half of the page, so there is too little paper left to fill it from.",
   "eraseInvalid": "That painted area could not be used.",
   "eraseUnexpected": "Erasing failed ({code}).",
-  "@eraseUnexpected": {"placeholders": {"code": {"type": "String"}}},
+  "@eraseUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "cornersErasedNote": "This page has erased areas. After moving the corners, check them in Erase.",
   "flattenAction": "Flatten curved page",
   "flattenStop": "Stop flattening",
@@ -1001,7 +1073,13 @@
   "flattenNotScanned": "Only scanned pages can be flattened.",
   "flattenNothingToGoBy": "This page cannot be flattened. It has too few lines of text to tell how it curves.",
   "flattenUnexpected": "Flattening failed ({code}).",
-  "@flattenUnexpected": {"placeholders": {"code": {"type": "String"}}},
+  "@flattenUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "flattenAllMenu": "Flatten every page",
   "flattenAllTitle": "Flatten every page",
   "flattenAllHint": "Each page is checked for curved lines and levelled. Pages that cannot be flattened are left as they are. The original photos are kept.",
@@ -1009,15 +1087,51 @@
   "flattenAllStop": "Stop flattening every page",
   "flattenAllCancel": "Cancel",
   "flattenAllProgress": "Page {done} of {total}",
-  "@flattenAllProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@flattenAllProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "flattenAllDone": "{count, plural, =0{No page was flattened} =1{1 page is flattened} other{{count} pages are flattened}}",
-  "@flattenAllDone": {"placeholders": {"count": {"type": "int"}}},
+  "@flattenAllDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "flattenAllStopped": "{count, plural, =1{1 page is back as it was} other{{count} pages are back as they were}}",
-  "@flattenAllStopped": {"placeholders": {"count": {"type": "int"}}},
+  "@flattenAllStopped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "flattenAllCancelled": "{count, plural, =0{Cancelled before any page was changed} =1{Cancelled after 1 page} other{Cancelled after {count} pages}}",
-  "@flattenAllCancelled": {"placeholders": {"count": {"type": "int"}}},
+  "@flattenAllCancelled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "flattenAllRefused": "{count, plural, =1{Page {pages} could not be flattened and was left as it is} other{Pages {pages} could not be flattened and were left as they are}}",
-  "@flattenAllRefused": {"placeholders": {"count": {"type": "int"}, "pages": {"type": "String"}}},
+  "@flattenAllRefused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
   "flattenPageSeparator": ", ",
   "finderMenu": "Find documents in photos",
   "finderTitle": "Find documents in photos",
@@ -1041,30 +1155,120 @@
   "finderAfresh": "Start again",
   "finderStop": "Stop",
   "finderProgress": "{checked} of {total} photos checked",
-  "@finderProgress": {"placeholders": {"checked": {"type": "int"}, "total": {"type": "int"}}},
+  "@finderProgress": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "finderSkipped": "{count, plural, =1{1 photo could not be read and was skipped} other{{count} photos could not be read and were skipped}}",
-  "@finderSkipped": {"placeholders": {"count": {"type": "int"}}},
+  "@finderSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "finderFinished": "{count, plural, =0{Search finished. No document photos were found in this range.} =1{Search finished. 1 photo looks like a document.} other{Search finished. {count} photos look like documents.}}",
-  "@finderFinished": {"placeholders": {"count": {"type": "int"}}},
+  "@finderFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "finderMonth": "{date}",
-  "@finderMonth": {"placeholders": {"date": {"type": "DateTime", "format": "yMMMM"}}},
+  "@finderMonth": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMM"
+      }
+    }
+  },
   "finderPhotoLabel": "Photo from {date}",
-  "@finderPhotoLabel": {"placeholders": {"date": {"type": "DateTime", "format": "yMMMd"}}},
+  "@finderPhotoLabel": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
   "finderImport": "{count, plural, =1{Import 1 photo} other{Import {count} photos}}",
-  "@finderImport": {"placeholders": {"count": {"type": "int"}}},
+  "@finderImport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "finderDismiss": "Do not suggest again",
   "finderTogether": "Import as one document",
   "finderTogetherHint": "In date order. Otherwise each photo becomes its own document.",
   "finderImported": "{count, plural, =1{1 document made} other{{count} documents made}}",
-  "@finderImported": {"placeholders": {"count": {"type": "int"}}},
+  "@finderImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "finderPhotoUnreadable": "A photo could not be read.",
   "finderUnexpected": "Finding photos failed ({code}).",
-  "@finderUnexpected": {"placeholders": {"code": {"type": "String"}}},
+  "@finderUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "finderForgetTitle": "Forget reviewed photos",
   "finderForgetHint": "Photos you imported or turned down can then be suggested again.",
   "finderForgetMessage": "Brick Scan remembers which photos you imported or turned down so it does not suggest them twice. Your photos and documents are not touched.",
   "finderForgetConfirm": "Forget",
   "finderForgetCancel": "Keep",
   "finderForgotten": "{count, plural, =0{Nothing was remembered} =1{1 photo forgotten} other{{count} photos forgotten}}",
-  "@finderForgotten": {"placeholders": {"count": {"type": "int"}}}
+  "@finderForgotten": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHomeTitle": "BrickScan Vault",
+  "vaultHomeSubtitle": "Encrypted · 100% on this phone",
+  "vaultSearchHint": "Search names or text in your scans",
+  "vaultDocsSummary": "{count, plural, =1{1 doc} other{{count} docs}} · local",
+  "@vaultDocsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultScanDocument": "Scan document",
+  "vaultImport": "Import into this folder",
+  "docPagesShort": "{count} pp",
+  "@docPagesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docKindPdf": "PDF",
+  "docChanged": "{date}",
+  "@docChanged": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  }
 }

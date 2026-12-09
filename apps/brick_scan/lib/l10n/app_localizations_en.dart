@@ -1342,34 +1342,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vaultHeroLabel => 'Your private vault';
-
-  @override
-  String vaultHeroFolders(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count folders',
-      one: '1 folder',
-      zero: 'No folders',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get vaultHeroDetail =>
-      'Every scan is encrypted and stays on this phone.';
-
-  @override
-  String get vaultOnDevice => 'On device only';
-
-  @override
-  String get vaultShortcutsTitle => 'Shortcuts';
-
-  @override
-  String get vaultFoldersSection => 'Your folders';
-
-  @override
   String get captureStatusSearching => 'Looking for a page';
 
   @override
@@ -2292,5 +2264,47 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'Nothing was remembered',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get vaultHomeTitle => 'BrickScan Vault';
+
+  @override
+  String get vaultHomeSubtitle => 'Encrypted · 100% on this phone';
+
+  @override
+  String get vaultSearchHint => 'Search names or text in your scans';
+
+  @override
+  String vaultDocsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count docs',
+      one: '1 doc',
+    );
+    return '$_temp0 · local';
+  }
+
+  @override
+  String get vaultScanDocument => 'Scan document';
+
+  @override
+  String get vaultImport => 'Import into this folder';
+
+  @override
+  String docPagesShort(int count) {
+    return '$count pp';
+  }
+
+  @override
+  String get docKindPdf => 'PDF';
+
+  @override
+  String docChanged(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
   }
 }

@@ -36,12 +36,17 @@ Future<void> _pump(
 }
 
 Future<void> _create(WidgetTester tester, String name) async {
-  await tester.tap(find.text(_l10n.vaultNewFolder).first);
+  await tester.tap(find.bySemanticsLabel(_l10n.vaultNewFolder));
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(BrickInput), name);
   await tester.tap(find.text(_l10n.vaultCreate));
   await tester.pumpAndSettle();
 }
+
+Finder _pill(String name) => find.descendant(
+  of: find.byType(BrickPillBar<String?>),
+  matching: find.text(name),
+);
 
 void main() {
   testWidgets('an unfinished scan left by a closed app is offered for review', (
@@ -90,24 +95,26 @@ void main() {
     await _create(tester, 'receipts');
     expect(find.byType(BrickInput), findsOneWidget);
     expect(find.text(_l10n.vaultFailureInvalidName), findsOneWidget);
-    expect(find.byType(BrickListItem), findsOneWidget);
+    expect(_pill('Receipts'), findsOneWidget);
   });
 
-  testWidgets('the overview counts folders and keeps shortcuts reachable', (
+  testWidgets('each folder becomes a pill and the actions stay reachable', (
     tester,
   ) async {
     await _pump(tester, MemoryVaultRepository());
     await tester.pumpAndSettle();
-    expect(find.text(_l10n.vaultHeroFolders(0)), findsOneWidget);
     await _create(tester, 'Receipts');
-    expect(find.text(_l10n.vaultHeroFolders(1)), findsOneWidget);
-    for (final shortcut in [
+    await _create(tester, 'Taxes');
+    expect(_pill('Receipts'), findsOneWidget);
+    expect(_pill('Taxes'), findsOneWidget);
+    for (final label in [
       _l10n.vaultUnfiled,
       _l10n.trashOpen,
       _l10n.settingsOpen,
+      _l10n.vaultSearchHint,
+      _l10n.vaultScanDocument,
     ]) {
-      await tester.scrollUntilVisible(find.text(shortcut), 100);
-      expect(find.bySemanticsLabel(shortcut), findsOneWidget);
+      expect(find.bySemanticsLabel(label), findsWidgets);
     }
   });
 
