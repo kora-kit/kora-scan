@@ -8,15 +8,17 @@ part 'engine_providers.g.dart';
 
 const _databaseFileName = 'brick_scan.db';
 
+Duration? _never(int retryCount, Object error) => null;
+
 @Riverpod(keepAlive: true)
 DatabaseKeyStore databaseKeyStore(Ref ref) =>
     const SecureDatabaseKeyStore(FlutterSecureStorage());
 
-@Riverpod(keepAlive: true)
+@Riverpod(keepAlive: true, retry: _never)
 Future<List<int>> databaseKey(Ref ref) =>
     ref.watch(databaseKeyStoreProvider).loadOrCreate();
 
-@Riverpod(keepAlive: true)
+@Riverpod(keepAlive: true, retry: _never)
 Future<ScanEngine> scanEngine(Ref ref) async {
   final loadingKey = ref.watch(databaseKeyProvider.future);
   final directory = await getApplicationSupportDirectory();

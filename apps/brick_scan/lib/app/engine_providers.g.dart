@@ -70,7 +70,7 @@ final class DatabaseKeyProvider
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: _never,
         name: r'databaseKeyProvider',
         isAutoDispose: false,
         dependencies: null,
@@ -91,7 +91,7 @@ final class DatabaseKeyProvider
   }
 }
 
-String _$databaseKeyHash() => r'4028acce10a93beaf74aa173eca24cb105f29a32';
+String _$databaseKeyHash() => r'0ef57b32969febead655f1a575d512b4100d49df';
 
 @ProviderFor(scanEngine)
 final scanEngineProvider = ScanEngineProvider._();
@@ -108,7 +108,7 @@ final class ScanEngineProvider
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: _never,
         name: r'scanEngineProvider',
         isAutoDispose: false,
         dependencies: null,
@@ -129,4 +129,4 @@ final class ScanEngineProvider
   }
 }
 
-String _$scanEngineHash() => r'823d8c9debee5713c5e9df03f35b7dbae75a4587';
+String _$scanEngineHash() => r'023e1ae1a8783257d8db42fdfac84a031f6f8481';
