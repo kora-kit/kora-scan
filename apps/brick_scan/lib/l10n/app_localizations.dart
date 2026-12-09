@@ -3759,6 +3759,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import from photos'**
   String get captureFromPhotos;
+
+  /// No description provided for @reviewEditPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit page'**
+  String get reviewEditPage;
+
+  /// No description provided for @reviewPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} of {count}'**
+  String reviewPageOf(int number, int count);
+
+  /// No description provided for @reviewPixels.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height} px'**
+  String reviewPixels(int width, int height);
+
+  /// No description provided for @reviewMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{page} · {size} · {look}'**
+  String reviewMeta(String page, String size, String look);
 }
 
 class _AppLocalizationsDelegate

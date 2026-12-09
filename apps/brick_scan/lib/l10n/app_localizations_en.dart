@@ -2319,4 +2319,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureFromPhotos => 'Import from photos';
+
+  @override
+  String get reviewEditPage => 'Edit page';
+
+  @override
+  String reviewPageOf(int number, int count) {
+    return 'Page $number of $count';
+  }
+
+  @override
+  String reviewPixels(int width, int height) {
+    return '$width × $height px';
+  }
+
+  @override
+  String reviewMeta(String page, String size, String look) {
+    return '$page · $size · $look';
+  }
 }

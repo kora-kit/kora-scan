@@ -1274,5 +1274,42 @@
   "captureAutoSnapOn": "Auto-snap: on",
   "captureAutoSnapOff": "Auto-snap: off",
   "captureClose": "Close the camera",
-  "captureFromPhotos": "Import from photos"
+  "captureFromPhotos": "Import from photos",
+  "reviewEditPage": "Edit page",
+  "reviewPageOf": "Page {number} of {count}",
+  "reviewPixels": "{width} × {height} px",
+  "@reviewPageOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewPixels": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMeta": "{page} · {size} · {look}",
+  "@reviewMeta": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "look": {
+        "type": "String"
+      }
+    }
+  }
 }

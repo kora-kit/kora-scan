@@ -79,11 +79,26 @@ void main() {
     final scan = await _scan(repository, 1);
     await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
     await _pageAction(tester, 1, l10n.pageLookAction(l10n.lookCleanColour));
-    await tester.tap(find.text(l10n.lookBlackWhite));
+    await tester.tap(find.text(l10n.lookBlackWhite).last);
     await tester.pumpAndSettle();
     expect(
       (await _detail(repository, scan.id))!.pages.single.look,
       PageLook.blackWhite,
+    );
+  });
+
+  testWidgets('a look pill restyles only the page on show', (tester) async {
+    final repository = MemoryDocumentRepository();
+    final scan = await _scan(repository, 2);
+    await pumpAt(tester, repository, AppRoutes.documentPath(scan.id));
+    await tester.tap(find.text(l10n.lookGreyscale));
+    await tester.pumpAndSettle();
+    final pages = (await _detail(repository, scan.id))!.pages;
+    expect(pages.first.look, PageLook.greyscale);
+    expect(pages.last.look, isNot(PageLook.greyscale));
+    expect(
+      find.textContaining(l10n.lookGreyscale.toUpperCase()),
+      findsOneWidget,
     );
   });
 
