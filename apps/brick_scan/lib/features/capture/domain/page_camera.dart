@@ -39,6 +39,8 @@ abstract interface class PageCamera {
 
   Widget preview({Widget? overlay});
 
+  double? get previewAspectRatio;
+
   Stream<PreviewFrame> frames();
 
   Future<CameraShot> takePicture();

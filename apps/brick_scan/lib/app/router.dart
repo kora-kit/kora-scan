@@ -1,3 +1,5 @@
+import 'package:brick_scan/features/capture/presentation/capture_corner_screen.dart';
+import 'package:brick_scan/features/capture/presentation/capture_pages_screen.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/combine/presentation/merge_screen.dart';
 import 'package:brick_scan/features/combine/presentation/split_screen.dart';
@@ -36,6 +38,10 @@ abstract final class AppRoutes {
   static const vault = '/';
   static const folder = '/folder';
   static const capture = '/capture';
+  static const capturePages = '/capture/pages';
+  static const captureCorners = '/capture/corners';
+  static const captureItemParameter = 'item';
+  static const captureFileParameter = 'file';
   static const recentlyDeleted = '/deleted';
   static const settings = '/settings';
   static const privacy = '/privacy';
@@ -88,6 +94,32 @@ abstract final class AppRoutes {
     queryParameters: {
       folderIdParameter: ?folderId,
       captureDocumentParameter: ?documentId,
+    },
+  ).toString();
+
+  static String capturePagesLocation(
+    String? folderId, {
+    required int item,
+    String? documentId,
+  }) => Uri(
+    path: capturePages,
+    queryParameters: {
+      folderIdParameter: ?folderId,
+      captureDocumentParameter: ?documentId,
+      captureItemParameter: '$item',
+    },
+  ).toString();
+
+  static String captureCornersLocation(
+    String? folderId, {
+    required String fileId,
+    String? documentId,
+  }) => Uri(
+    path: captureCorners,
+    queryParameters: {
+      folderIdParameter: ?folderId,
+      captureDocumentParameter: ?documentId,
+      captureFileParameter: fileId,
     },
   ).toString();
 
@@ -189,6 +221,29 @@ abstract final class AppRoutes {
       '${documentPath(documentId)}/page/$pageId/split';
 }
 
+final List<GoRoute> captureDetailRoutes = [
+  GoRoute(
+    path: AppRoutes.capturePages,
+    builder: (context, state) => CapturePagesScreen(
+      folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
+      documentId: state.uri.queryParameters[AppRoutes.captureDocumentParameter],
+      initialItem:
+          int.tryParse(
+            state.uri.queryParameters[AppRoutes.captureItemParameter] ?? '',
+          ) ??
+          0,
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.captureCorners,
+    builder: (context, state) => CaptureCornerScreen(
+      folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
+      documentId: state.uri.queryParameters[AppRoutes.captureDocumentParameter],
+      fileId: state.uri.queryParameters[AppRoutes.captureFileParameter] ?? '',
+    ),
+  ),
+];
+
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) => GoRouter(
   routes: [
@@ -235,6 +290,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
             state.uri.queryParameters[AppRoutes.captureDocumentParameter],
       ),
     ),
+    ...captureDetailRoutes,
     GoRoute(
       path: AppRoutes.document,
       builder: (context, state) => DocumentScreen(

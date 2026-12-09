@@ -106,14 +106,14 @@ void main() {
     await pumpCapture(tester, world);
     await shoot(tester, 2);
     await openTray(tester, l10n.captureTrayPages(2));
-    await trayAction(tester, 1, l10n.captureRemove);
+    await trayAction(tester, 1, l10n.captureDeletePage);
     expect(world.captures.held, {'capture-1'});
     expect(world.captures.stored, {'capture-0', 'capture-1'});
     await tester.tap(find.text(l10n.captureUndoRemove));
     await tester.pumpAndSettle();
     expect(world.captures.held, {'capture-0', 'capture-1'});
-    await trayAction(tester, 2, l10n.captureRemove);
-    await closeSheet(tester);
+    await trayAction(tester, 2, l10n.captureDeletePage);
+    await closePages(tester);
     expect(world.captures.stored, {'capture-0'});
     expect(control(l10n.captureDone(1)), findsOneWidget);
   });
@@ -125,10 +125,10 @@ void main() {
     await pumpCapture(tester, world);
     await shoot(tester, 3);
     await openTray(tester, l10n.captureTrayPages(3));
-    await trayAction(tester, 2, l10n.captureRemove);
+    await trayAction(tester, 2, l10n.captureDeletePage);
     await tester.tap(find.text(l10n.captureUndoRemove));
     await tester.pumpAndSettle();
-    await closeSheet(tester);
+    await closePages(tester);
     await tester.tap(control(l10n.captureDone(3)));
     await tester.pumpAndSettle();
     expect(world.captures.finished.single.fileIds, [
@@ -143,7 +143,7 @@ void main() {
     await pumpCapture(tester, world);
     await shoot(tester, 3);
     await openTray(tester, l10n.captureTrayPages(3));
-    await trayAction(tester, 1, l10n.captureRemove);
+    await trayAction(tester, 1, l10n.captureDeletePage);
     await trayAction(tester, 1, l10n.captureMoveLater);
     expect(world.captures.stored, {'capture-1', 'capture-2'});
     expect(find.text(l10n.captureUndoRemove), findsNothing);
@@ -156,7 +156,7 @@ void main() {
       await pumpCapture(tester, world);
       await shoot(tester, 1);
       await openTray(tester, l10n.captureTrayPages(1));
-      await trayAction(tester, 1, l10n.captureRemove);
+      await trayAction(tester, 1, l10n.captureDeletePage);
       expect(find.text(l10n.captureTrayTitle), findsNothing);
       expect(world.captures.stored, {'capture-0'});
       await tester.tap(control(l10n.captureUndoRemove));
@@ -173,7 +173,7 @@ void main() {
     await pumpCapture(tester, world);
     await shoot(tester, 1);
     await openTray(tester, l10n.captureTrayPages(1));
-    await trayAction(tester, 1, l10n.captureRemove);
+    await trayAction(tester, 1, l10n.captureDeletePage);
     await shoot(tester, 1);
     expect(world.captures.stored, {'capture-1'});
     expect(control(l10n.captureUndoRemove), findsNothing);
@@ -185,7 +185,7 @@ void main() {
     await shoot(tester, 3);
     await openTray(tester, l10n.captureTrayPages(3));
     await trayAction(tester, 3, l10n.captureMoveEarlier);
-    await closeSheet(tester);
+    await closePages(tester);
     await tester.tap(control(l10n.captureDone(3)));
     await tester.pumpAndSettle();
     expect(world.captures.finished.single.fileIds, [

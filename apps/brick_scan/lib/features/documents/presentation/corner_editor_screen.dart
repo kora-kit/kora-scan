@@ -149,9 +149,9 @@ class _CornerEditorScreenState extends ConsumerState<CornerEditorScreen> {
                 Expanded(
                   child: RotatedBox(
                     quarterTurns: value.quarterTurns,
-                    child: CornerCanvas(
-                      documentId: widget.documentId,
+                    child: CornerCanvas.forEditor(
                       editor: value,
+                      controller: controller,
                     ),
                   ),
                 ),

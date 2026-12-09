@@ -17,6 +17,44 @@ final class PreviewFrame {
   final int height;
   final int rowStride;
   final int quarterTurns;
+
+  static const readSide = 480;
+
+  PreviewFrame reduced(int maxSide) {
+    final longest = width > height ? width : height;
+    final step = (longest / maxSide).ceil();
+    final fits =
+        width > 0 &&
+        height > 0 &&
+        rowStride >= width &&
+        luma.length >= rowStride * (height - 1) + width;
+    if (step <= 1 || !fits) return this;
+    final (near, far) = (step ~/ 4, (step * 3) ~/ 4);
+    final (outWidth, outHeight) = (width ~/ step, height ~/ step);
+    final small = Uint8List(outWidth * outHeight);
+    for (var y = 0; y < outHeight; y++) {
+      final upper = (y * step + near) * rowStride;
+      final lower = (y * step + far) * rowStride;
+      for (var x = 0; x < outWidth; x++) {
+        final left = x * step + near;
+        final right = x * step + far;
+        small[y * outWidth + x] =
+            (luma[upper + left] +
+                luma[upper + right] +
+                luma[lower + left] +
+                luma[lower + right] +
+                2) >>
+            2;
+      }
+    }
+    return PreviewFrame(
+      luma: small,
+      width: outWidth,
+      height: outHeight,
+      rowStride: outWidth,
+      quarterTurns: quarterTurns,
+    );
+  }
 }
 
 final class PreviewReading {

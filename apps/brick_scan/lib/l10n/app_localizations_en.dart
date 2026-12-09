@@ -1208,9 +1208,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureRetake => 'Retake';
 
   @override
-  String get captureRemove => 'Remove from scan';
-
-  @override
   String get captureLeaveTitle => 'Keep the pages you took?';
 
   @override
@@ -5236,4 +5233,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentToolUnpin => 'Unpin';
+
+  @override
+  String get capturePagesAll => 'All pages';
+
+  @override
+  String get captureDeletePage => 'Delete';
+
+  @override
+  String get captureCornersWhole => 'Whole photo';
+
+  @override
+  String get captureCornersFindAgain => 'Find edges again';
+
+  @override
+  String get captureCornersSave => 'Save';
+
+  @override
+  String get captureCornersNoEdges => 'No page edges were found in this photo.';
+
+  @override
+  String get captureCornersHint =>
+      'Drag a corner or an edge until the outline fits the page.';
 }

@@ -67,8 +67,8 @@ void main() {
     await pumpCapture(tester, world);
     await _shoot(tester, 2);
     await openTray(tester, l10n.captureTrayDocuments(2));
-    await trayAction(tester, 1, l10n.captureRemove);
-    await closeSheet(tester);
+    await trayAction(tester, 1, l10n.captureDeletePage);
+    await closePages(tester);
     expect(world.captures.movedToRecentlyDeleted, {'document-1'});
     expect(control(l10n.captureDoneDocuments(1)), findsOneWidget);
   });

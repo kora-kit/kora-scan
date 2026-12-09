@@ -28,63 +28,96 @@ class LiveOutlineOverlay extends ConsumerWidget {
           ? const SizedBox.expand()
           : CustomPaint(
               size: Size.infinite,
-              painter: _FractionOutlinePainter(
+              painter: FractionOutlinePainter(
                 corners: corners,
                 color: steady ? tokens.colors.success : tokens.colors.primary,
-                fill: steady ? tokens.colors.successContainer : null,
-                width: steady ? tokens.spacing.xs : tokens.spacing.xxs,
+                fill: steady
+                    ? tokens.colors.successContainer
+                    : tokens.colors.primaryTint,
+                halo: tokens.colors.scrim,
+                width: tokens.spacing.xs,
+                mark: tokens.spacing.lg,
               ),
             ),
     );
   }
 }
 
-class _FractionOutlinePainter extends CustomPainter {
+class FractionOutlinePainter extends CustomPainter {
   const new({
     required this.corners,
     required this.color,
     required this.fill,
+    required this.halo,
     required this.width,
+    required this.mark,
   });
 
   final PageCorners corners;
   final Color color;
-  final Color? fill;
+  final Color fill;
+  final Color halo;
   final double width;
+  final double mark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..addPolygon([
-        for (final corner in Corner.values)
-          Offset(
-            corners[corner].dx * size.width,
-            corners[corner].dy * size.height,
-          ),
-      ], true);
-    final fill = this.fill;
-    if (fill != null) {
-      canvas.drawPath(
-        path,
+    final points = [
+      for (final corner in Corner.values)
+        Offset(
+          corners[corner].dx * size.width,
+          corners[corner].dy * size.height,
+        ),
+    ];
+    final outline = Path()..addPolygon(points, true);
+    final marks = Path();
+    for (final (index, point) in points.indexed) {
+      for (final next in [
+        points[(index + 1) % points.length],
+        points[(index + points.length - 1) % points.length],
+      ]) {
+        final side = next - point;
+        final reach = side.distance;
+        if (reach <= 0) continue;
+        final end =
+            point + side / reach * (reach / 3 < mark ? reach / 3 : mark);
+        marks
+          ..moveTo(point.dx, point.dy)
+          ..lineTo(end.dx, end.dy);
+      }
+    }
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawPath(
+        outline,
         Paint()
           ..color = fill.withValues(alpha: fill.a / 2)
           ..style = PaintingStyle.fill,
-      );
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = width,
-    );
+      )
+      ..drawPath(
+        outline,
+        pen
+          ..color = halo
+          ..strokeWidth = width * 2,
+      )
+      ..drawPath(
+        outline,
+        pen
+          ..color = color
+          ..strokeWidth = width,
+      )
+      ..drawPath(marks, pen..strokeWidth = width * 2);
   }
 
   @override
-  bool shouldRepaint(_FractionOutlinePainter old) =>
+  bool shouldRepaint(FractionOutlinePainter old) =>
       old.corners != corners ||
       old.color != color ||
       old.fill != fill ||
-      old.width != width;
+      old.halo != halo ||
+      old.width != width ||
+      old.mark != mark;
 }

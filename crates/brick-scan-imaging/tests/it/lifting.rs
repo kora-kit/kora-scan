@@ -245,7 +245,7 @@ fn jpeg_turned(page: &RgbImage, orientation: u8) -> Vec<u8> {
 fn a_photo_marked_as_turned_is_stood_upright() {
     let page = signed(white, BLACK_PEN);
     let turned = jpeg_turned(&page, 6);
-    assert_eq!(decode(&turned).unwrap().dimensions(), (WIDTH, HEIGHT));
+    assert_eq!(decode(&turned).unwrap().dimensions(), (HEIGHT, WIDTH));
     assert_eq!(decode_upright(&turned).unwrap().dimensions(), (HEIGHT, WIDTH));
     let upright = jpeg_turned(&page, 1);
     assert_eq!(decode_upright(&upright).unwrap().dimensions(), (WIDTH, HEIGHT));

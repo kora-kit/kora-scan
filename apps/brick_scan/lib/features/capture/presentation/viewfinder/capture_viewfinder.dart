@@ -69,6 +69,8 @@ class CaptureViewfinder extends ConsumerWidget {
                       preview: (overlay) => ref
                           .read(pageCameraProvider)
                           .preview(overlay: overlay),
+                      aspectRatio: () =>
+                          ref.read(pageCameraProvider).previewAspectRatio,
                       capture: capture,
                       settings: settings,
                       onFocus: (point) => unawaited(controller.focusAt(point)),
@@ -111,7 +113,7 @@ class CaptureViewfinder extends ConsumerWidget {
               settings: settings,
               steadiness: live.outline.steadiness,
               onShutter: () => unawaited(flows.shutter()),
-              onTray: () => unawaited(flows.openTray()),
+              onTray: () => unawaited(flows.openPages()),
               onImport: () => unawaited(flows.importIntoScan()),
               onDone: () => unawaited(flows.done()),
               onUndo: () => unawaited(controller.undoRemove()),

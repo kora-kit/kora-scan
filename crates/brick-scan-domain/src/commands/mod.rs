@@ -45,8 +45,9 @@ use brick_engine::{CommandBus, CommandError};
 pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use archive_import::{ArchiveInfo, ImportArchive, ImportReport, InspectArchive, MAX_ARCHIVE_ENTRIES, RefusedItem};
 pub use capture::{
-    AddCapture, AddToDocument, DiscardCaptures, FinaliseRemovedCaptures, FindOutline, PendingCapture, PendingCaptures,
-    PreviewCapture, PreviewReading, ReadCaptureCodes, RemoveCapture, ReorderCaptures, RestoreCapture,
+    AddCapture, AddToDocument, DetectCaptureEdges, DiscardCaptures, FinaliseRemovedCaptures, FindOutline,
+    PendingCapture, PendingCaptures, PreviewCapture, PreviewReading, ReadCaptureCodes, RemoveCapture, ReorderCaptures,
+    RestoreCapture, SetCaptureCorners,
 };
 pub use card::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal, SetBackCorners};
 pub use card_contact::{ProposeContact, SuggestTitles, TitleSuggestions, WriteContact};
@@ -260,6 +261,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |_: FinaliseRemovedCaptures| capture::finalise_removed(&c))?;
     let c = context.clone();
     bus.register(move |command: ReadCaptureCodes| capture::read_capture_codes(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: SetCaptureCorners| capture::set_capture_corners(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: DetectCaptureEdges| capture::detect_capture_edges(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: AddToDocument| capture::add_to_document(&c, command))?;
     let c = context.clone();

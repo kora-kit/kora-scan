@@ -10,6 +10,7 @@ mod flattening;
 mod frames;
 mod lifting;
 mod looks;
+mod outlines;
 mod output;
 mod rectifying;
 mod scene;

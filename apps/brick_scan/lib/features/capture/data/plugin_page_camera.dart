@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,6 +75,31 @@ class PluginPageCamera implements PageCamera {
   }
 
   @override
+  double? get previewAspectRatio {
+    final value = _controller?.value;
+    if (value == null || !value.isInitialized) return null;
+    final shown =
+        value.previewPauseOrientation ??
+        value.lockedCaptureOrientation ??
+        value.deviceOrientation;
+    final landscape =
+        shown == DeviceOrientation.landscapeLeft ||
+        shown == DeviceOrientation.landscapeRight;
+    return landscape ? value.aspectRatio : 1 / value.aspectRatio;
+  }
+
+  static int _uprightTurns(CameraController controller) {
+    if (defaultTargetPlatform != TargetPlatform.android) return 0;
+    final device = switch (controller.value.deviceOrientation) {
+      DeviceOrientation.portraitUp => 0,
+      DeviceOrientation.landscapeLeft => 1,
+      DeviceOrientation.portraitDown => 2,
+      DeviceOrientation.landscapeRight => 3,
+    };
+    return (controller.description.sensorOrientation ~/ 90 - device) % 4;
+  }
+
+  @override
   Stream<PreviewFrame> frames() {
     late final StreamController<PreviewFrame> frames;
     frames = StreamController<PreviewFrame>(
@@ -88,7 +114,6 @@ class PluginPageCamera implements PageCamera {
   Future<void> _startFrames() async {
     final controller = _controller;
     if (controller == null || controller.value.isStreamingImages) return;
-    final turns = controller.description.sensorOrientation ~/ 90;
     try {
       await controller.startImageStream((image) {
         final luma = image.planes.firstOrNull;
@@ -100,7 +125,7 @@ class PluginPageCamera implements PageCamera {
             width: image.width,
             height: image.height,
             rowStride: luma.bytesPerRow,
-            quarterTurns: turns,
+            quarterTurns: _uprightTurns(controller),
           ),
         );
       });

@@ -1,5 +1,5 @@
 use brick_scan_domain::api::engine::ScanEngine;
-use brick_scan_domain::api::types::{ScanNewPage, ScanPendingCapture};
+use brick_scan_domain::api::types::{ScanCorners, ScanNewPage, ScanPendingCapture};
 use brick_scan_imaging::decode;
 
 use crate::documents::{failure_code, import, page_png, stored_files};
@@ -369,5 +369,108 @@ fn reordering_a_session_leaves_out_an_undoable_removal() {
     assert_eq!(
         ids(&engine.pending_captures().unwrap()),
         [taken[2].clone(), taken[1].clone(), fourth]
+    );
+}
+
+fn flat(corners: Option<ScanCorners>) -> Option<[f64; 8]> {
+    corners.map(|c| {
+        [
+            c.top_left_x,
+            c.top_left_y,
+            c.top_right_x,
+            c.top_right_y,
+            c.bottom_right_x,
+            c.bottom_right_y,
+            c.bottom_left_x,
+            c.bottom_left_y,
+        ]
+    })
+}
+
+fn inset(capture: &ScanPendingCapture, by: f64) -> ScanCorners {
+    let (w, h) = (f64::from(capture.width), f64::from(capture.height));
+    ScanCorners {
+        top_left_x: w * by,
+        top_left_y: h * by,
+        top_right_x: w * (1.0 - by),
+        top_right_y: h * by,
+        bottom_right_x: w * (1.0 - by),
+        bottom_right_y: h * (1.0 - by),
+        bottom_left_x: w * by,
+        bottom_left_y: h * (1.0 - by),
+    }
+}
+
+#[test]
+fn corners_set_on_a_capture_survive_a_restart_and_reach_the_document() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let other = shoot(&engine, &dir, "a", None);
+    let capture = shoot(&engine, &dir, "b", None);
+    let chosen = inset(&capture, 0.3);
+    let updated = engine
+        .set_capture_corners(capture.file_id.clone(), Some(chosen))
+        .unwrap();
+    assert_eq!(flat(updated.detected), flat(Some(chosen)));
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    let pending = engine.pending_captures().unwrap();
+    assert_eq!(ids(&pending), [other.file_id.clone(), capture.file_id.clone()]);
+    assert_eq!(flat(pending[0].detected), flat(other.detected));
+    assert_eq!(flat(pending[1].detected), flat(Some(chosen)));
+    let document = engine
+        .create_document(None, "Lease".into(), as_pages(&pending))
+        .unwrap();
+    let pages = engine.get_document(document.id).unwrap().pages;
+    assert_eq!(flat(pages[1].corners), flat(Some(chosen)));
+}
+
+#[test]
+fn clearing_a_captures_corners_means_the_whole_photo() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let capture = shoot(&engine, &dir, "a", None);
+    assert!(capture.detected.is_some());
+    let cleared = engine.set_capture_corners(capture.file_id.clone(), None).unwrap();
+    assert_eq!(flat(cleared.detected), flat(None));
+    assert_eq!(flat(engine.pending_captures().unwrap()[0].detected), flat(None));
+}
+
+#[test]
+fn corners_outside_the_photo_or_for_an_unknown_capture_change_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let capture = shoot(&engine, &dir, "a", None);
+    let mut outside = inset(&capture, 0.2);
+    outside.bottom_right_x = f64::from(capture.width) * 2.0;
+    assert_eq!(
+        failure_code(engine.set_capture_corners(capture.file_id.clone(), Some(outside))),
+        "scan.page.invalid_corners"
+    );
+    assert_eq!(
+        failure_code(engine.set_capture_corners("nope".into(), Some(inset(&capture, 0.2)))),
+        "scan.image.not_found"
+    );
+    assert_eq!(
+        flat(engine.pending_captures().unwrap()[0].detected),
+        flat(capture.detected)
+    );
+}
+
+#[test]
+fn edges_can_be_found_again_after_corners_were_changed_without_storing_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let capture = shoot(&engine, &dir, "a", None);
+    let chosen = inset(&capture, 0.3);
+    engine
+        .set_capture_corners(capture.file_id.clone(), Some(chosen))
+        .unwrap();
+    let found = engine.detect_capture_edges(capture.file_id.clone()).unwrap();
+    assert_eq!(flat(found), flat(capture.detected));
+    assert_eq!(flat(engine.pending_captures().unwrap()[0].detected), flat(Some(chosen)));
+    assert_eq!(
+        failure_code(engine.detect_capture_edges("nope".into())),
+        "scan.image.not_found"
     );
 }

@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/codes/domain/page_code.dart';
+import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 
@@ -18,6 +19,13 @@ abstract interface class CaptureRepository {
   Future<Result<List<CapturedPage>, CaptureFailure>> pending();
 
   Future<Result<Uint8List, CaptureFailure>> preview(String fileId, int maxSide);
+
+  Future<Result<CapturedPage, CaptureFailure>> setCorners(
+    String fileId,
+    PageCorners? corners,
+  );
+
+  Future<Result<PageCorners?, CaptureFailure>> detectEdges(String fileId);
 
   Future<Result<void, CaptureFailure>> discard(List<String> fileIds);
 

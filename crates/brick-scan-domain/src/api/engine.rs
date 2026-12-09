@@ -36,7 +36,8 @@ use crate::commands::{
 };
 use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
 use crate::commands::{
-    AddToDocument, FinaliseRemovedCaptures, ReadCaptureCodes, RemoveCapture, ReorderCaptures, RestoreCapture,
+    AddToDocument, DetectCaptureEdges, FinaliseRemovedCaptures, ReadCaptureCodes, RemoveCapture, ReorderCaptures,
+    RestoreCapture, SetCaptureCorners,
 };
 use crate::commands::{AdjustTarget, PreviewLook, SetAdjustments, SetTrim};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
@@ -497,6 +498,19 @@ impl ScanEngine {
             .into_iter()
             .map(ScanCode::from)
             .collect())
+    }
+
+    pub fn set_capture_corners(
+        &self,
+        file_id: String,
+        corners: Option<ScanCorners>,
+    ) -> Result<ScanPendingCapture, ScanFailure> {
+        let corners = corners.map(brick_scan_imaging::Quad::from);
+        Ok(self.outcome(SetCaptureCorners { file_id, corners })?.into())
+    }
+
+    pub fn detect_capture_edges(&self, file_id: String) -> Result<Option<ScanCorners>, ScanFailure> {
+        Ok(self.outcome(DetectCaptureEdges { file_id })?.map(ScanCorners::from))
     }
 
     pub fn finalise_removed_captures(&self) -> Result<(), ScanFailure> {

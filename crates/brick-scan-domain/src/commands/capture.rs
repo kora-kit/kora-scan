@@ -1,7 +1,9 @@
 use brick_engine::files::FileKey;
-use brick_engine::sql::{Connection, OptionalExtension, params};
+use brick_engine::sql::{Connection, Error as SqlError, OptionalExtension, Row, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{FoundCode, FrameHints, Quad, RgbImage, assess_frame, decode, find_codes, find_outline};
+use brick_scan_imaging::{
+    FoundCode, FrameHints, Quad, RgbImage, assess_frame, decode, detect_page, find_codes, find_outline,
+};
 
 use super::context::ScanContext;
 use super::document::{Document, MAX_PAGES, NewPage, folder_exists, insert_page, read_document};
@@ -162,18 +164,7 @@ pub(super) fn pending_captures(context: &ScanContext) -> Result<Vec<PendingCaptu
              bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, captured_at \
              FROM scan_pending_captures WHERE state = 'live' ORDER BY position;",
         )?;
-        let captures = statement
-            .query_map([], |row| {
-                Ok(PendingCapture {
-                    file_id: row.get(0)?,
-                    folder_id: row.get(1)?,
-                    width: row.get(2)?,
-                    height: row.get(3)?,
-                    detected: corners_at(row, 4)?,
-                    captured_at: row.get(12)?,
-                })
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
+        let captures = statement.query_map([], pending_row)?.collect::<Result<Vec<_>, _>>()?;
         Ok(captures)
     })
 }
@@ -253,6 +244,79 @@ fn load_capture<C: Command>(context: &ScanContext, file_id: &str) -> Result<Outc
         return Ok(Err(Refusal::DamagedImage));
     };
     Ok(Ok(image))
+}
+
+pub struct SetCaptureCorners {
+    pub file_id: String,
+    pub corners: Option<Quad>,
+}
+
+impl Command for SetCaptureCorners {
+    const NAME: &'static str = "scan.capture.set_corners";
+    type Output = Outcome<PendingCapture>;
+}
+
+pub struct DetectCaptureEdges {
+    pub file_id: String,
+}
+
+impl Command for DetectCaptureEdges {
+    const NAME: &'static str = "scan.capture.detect_edges";
+    type Output = Outcome<Option<Quad>>;
+}
+
+pub(super) fn set_capture_corners(
+    context: &ScanContext,
+    command: &SetCaptureCorners,
+) -> Result<Outcome<PendingCapture>, CommandError> {
+    context.store.command::<SetCaptureCorners, _>(|store| {
+        store.transaction(|tx| {
+            let Some((width, height)) = pending_size(tx, &command.file_id)? else {
+                return Ok(Err(Refusal::ImageNotFound));
+            };
+            if command
+                .corners
+                .is_some_and(|corners| corners.validate(width, height).is_err())
+            {
+                return Ok(Err(Refusal::InvalidCorners));
+            }
+            let [a, b, c, d, e, f, g, h] = corner_values(command.corners);
+            tx.execute(
+                "UPDATE scan_pending_captures SET top_left_x = ?2, top_left_y = ?3, top_right_x = ?4, \
+                 top_right_y = ?5, bottom_right_x = ?6, bottom_right_y = ?7, bottom_left_x = ?8, bottom_left_y = ?9 \
+                 WHERE file_id = ?1 AND state = 'live';",
+                params![command.file_id, a, b, c, d, e, f, g, h],
+            )?;
+            let capture = tx
+                .query_row(
+                    "SELECT file_id, folder_id, width, height, top_left_x, top_left_y, top_right_x, top_right_y, \
+                     bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, captured_at \
+                     FROM scan_pending_captures WHERE file_id = ?1 AND state = 'live';",
+                    params![command.file_id],
+                    pending_row,
+                )
+                .optional()?;
+            Ok(capture.ok_or(Refusal::ImageNotFound))
+        })
+    })
+}
+
+pub(super) fn detect_capture_edges(
+    context: &ScanContext,
+    command: &DetectCaptureEdges,
+) -> Result<Outcome<Option<Quad>>, CommandError> {
+    Ok(load_capture::<DetectCaptureEdges>(context, &command.file_id)?.map(|image| detect_page(&image)))
+}
+
+fn pending_row(row: &Row<'_>) -> Result<PendingCapture, SqlError> {
+    Ok(PendingCapture {
+        file_id: row.get(0)?,
+        folder_id: row.get(1)?,
+        width: row.get(2)?,
+        height: row.get(3)?,
+        detected: corners_at(row, 4)?,
+        captured_at: row.get(12)?,
+    })
 }
 
 pub(super) fn discard_captures(context: &ScanContext, command: DiscardCaptures) -> Result<Outcome<()>, CommandError> {
