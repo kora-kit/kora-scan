@@ -137,6 +137,41 @@ void main() {
     expect(find.byType(DocumentScreen), findsOneWidget);
   });
 
+  testWidgets('picked text and Markdown files are imported here by name and '
+      'a refused one says why', (tester) async {
+    final pdfs = MemoryPdfImportRepository(
+      refusals: {'/tmp/party.txt': const TextFileCharacters()},
+    );
+    final source = MemoryPdfFileSource(const [
+      (path: '/tmp/notes.md', name: 'Meeting notes.md'),
+      (path: '/tmp/list.txt', name: 'Shopping.TXT'),
+      (path: '/tmp/party.txt', name: 'party.txt'),
+    ]);
+    await pumpAt(
+      tester,
+      MemoryDocumentRepository(),
+      _taxes,
+      pdfs: pdfs,
+      textSource: source,
+    );
+    await _chooseImport(tester, l10n.documentsImportTextFiles);
+    expect(pdfs.imported.map((file) => file.title), [
+      'Meeting notes',
+      'Shopping',
+    ]);
+    expect(pdfs.imported.map((file) => file.path), [
+      '/tmp/notes.md',
+      '/tmp/list.txt',
+    ]);
+    expect(pdfs.imported.first.folderId, 'folder-1');
+    expect(find.text(l10n.pdfImportSummary(2, 1)), findsOneWidget);
+    expect(find.text(l10n.textImportCharacters), findsOneWidget);
+    await tester.tap(find.text('party.txt'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.textImportAdviceCharacters), findsOneWidget);
+    expect(source.discarded, 1);
+  });
+
   testWidgets('each scan says how far its text has been read', (tester) async {
     final repository = MemoryDocumentRepository();
     final ids = <String>[];

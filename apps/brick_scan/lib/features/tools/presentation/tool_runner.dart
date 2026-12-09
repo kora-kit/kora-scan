@@ -28,6 +28,12 @@ Future<void> runScanTool(
   ScanTool tool,
 ) async {
   ref.read(recentToolsProvider.notifier).opened(tool);
+  if (tool.needsFile) {
+    final chosen = await ToolStartSheet.show(context, tool);
+    if (chosen == null || !context.mounted) return;
+    await importLibraryTextFiles(context, ref, null);
+    return;
+  }
   if (!tool.needsDocument) {
     await _open(context, ref, tool);
     return;
@@ -86,6 +92,8 @@ Future<void> _open(BuildContext context, WidgetRef ref, ScanTool tool) async {
     case ScanTool.textFile ||
         ScanTool.longPicture ||
         ScanTool.pagesToPhotos ||
+        ScanTool.textToPdf ||
+        ScanTool.markdownToPdf ||
         ScanTool.sign ||
         ScanTool.erase ||
         ScanTool.blackOut ||
@@ -139,6 +147,8 @@ Future<void> _openWith(
         ScanTool.businessCard ||
         ScanTool.importPictures ||
         ScanTool.importPdfs ||
+        ScanTool.textToPdf ||
+        ScanTool.markdownToPdf ||
         ScanTool.lockApp:
       return;
   }

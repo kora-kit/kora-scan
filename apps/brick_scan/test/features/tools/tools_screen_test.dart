@@ -9,6 +9,10 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/library/data/library_providers.dart';
 import 'package:brick_scan/features/library/data/memory_library_preferences.dart';
 import 'package:brick_scan/features/library/data/memory_library_repository.dart';
+import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
+import 'package:brick_scan/features/pdf_import/data/pdf_import_providers.dart';
+import 'package:brick_scan/features/pdf_import/domain/pdf_import_failure.dart';
+import 'package:brick_scan/features/pdf_import/domain/pdf_import_repository.dart';
 import 'package:brick_scan/features/tools/domain/scan_tool.dart';
 import 'package:brick_scan/features/tools/presentation/tool_text.dart';
 import 'package:brick_scan/features/tools/presentation/tools_screen.dart';
@@ -28,6 +32,10 @@ final l10n = AppLocalizationsEn();
 
 class ToolsWorld {
   final documents = MemoryDocumentRepository();
+  final pdfs = MemoryPdfImportRepository(
+    refusals: {'/in/party.txt': const TextFileCharacters()},
+  );
+  final textFiles = <PickedPdf>[];
   final settings = MemoryCaptureSettingsStore(
     const CaptureSettings(guide: CaptureGuide.book),
   );
@@ -97,6 +105,10 @@ Future<void> pumpTools(
           MemoryLibraryPreferences(),
         ),
         captureSettingsStoreProvider.overrideWithValue(world.settings),
+        pdfImportRepositoryProvider.overrideWithValue(world.pdfs),
+        textFileSourceProvider.overrideWithValue(
+          MemoryPdfFileSource(world.textFiles),
+        ),
       ],
       child: MaterialApp.router(
         theme: stressed ? BrickTheme.dark() : BrickTheme.light(),
@@ -303,6 +315,46 @@ void main() {
     await openTile(tester, ScanTool.password);
     expect(find.text(l10n.toolPasswordAbout), findsOneWidget);
     expect(find.text(l10n.toolsFromFiles), findsOneWidget);
+  });
+
+  testWidgets('a text tool says what it does, takes a file and shows the '
+      'document it made', (tester) async {
+    for (final tool in [ScanTool.textToPdf, ScanTool.markdownToPdf]) {
+      final world = ToolsWorld()
+        ..textFiles.add((path: '/in/notes.md', name: 'notes.md'));
+      await pumpTools(tester, world);
+      expect(tool.group, ToolGroup.convert);
+      await openTile(tester, tool);
+      expect(find.text(l10n.toolAbout(tool)!), findsOneWidget);
+      expect(find.text(l10n.toolsFromDocuments), findsNothing);
+      expect(find.text(l10n.toolsFromPhotos), findsNothing);
+      expect(world.pdfs.imported, isEmpty);
+      await tester.tap(find.text(l10n.toolsChooseFile));
+      await tester.pumpAndSettle();
+      expect(world.pdfs.imported.single.path, '/in/notes.md');
+      expect(world.pdfs.imported.single.title, 'notes');
+      expect(find.text(l10n.pdfImportSummary(1, 0)), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a text tool left without choosing brings nothing in, and a '
+      'file it cannot set is explained', (tester) async {
+    final world = ToolsWorld()
+      ..textFiles.add((path: '/in/party.txt', name: 'party.txt'));
+    await pumpTools(tester, world, stressed: true);
+    await openTile(tester, ScanTool.textToPdf);
+    expect(tester.takeException(), isNull);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsChooseFile), findsNothing);
+    expect(find.text(l10n.pdfImportSummaryTitle), findsNothing);
+    await openTile(tester, ScanTool.textToPdf);
+    await tester.tap(find.text(l10n.toolsChooseFile));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(world.pdfs.imported, isEmpty);
+    expect(find.text(l10n.textImportCharacters), findsOneWidget);
   });
 
   testWidgets('tools that are not built sit in their own group, each tagged '

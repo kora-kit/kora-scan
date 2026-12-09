@@ -32,6 +32,10 @@ impl MarkFont {
         hex.push('>');
         Shown { hex, run_em }
     }
+
+    pub(crate) fn advance(&self, character: char) -> f64 {
+        self.glyphs.get(&character).map_or(0.0, |(_, width)| *width)
+    }
 }
 
 pub(crate) fn embed(

@@ -225,6 +225,14 @@ abstract class ScanEngine implements RustOpaqueInterface {
     ScanInkRegion? region,
   });
 
+  Future<ScanDocument> importText({
+    required String path,
+    String? folderId,
+    required String title,
+    required String paper,
+    required bool markdown,
+  });
+
   Future<ScanArchiveInfo> inspectArchive({required String path});
 
   Future<List<String>> knownPhotos({required List<String> photoIds});

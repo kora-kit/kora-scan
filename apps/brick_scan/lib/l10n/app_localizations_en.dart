@@ -5656,6 +5656,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolLockAppWords => 'privacy passcode face fingerprint security';
 
   @override
+  String get toolTextToPdf => 'Text file to PDF';
+
+  @override
+  String get toolTextToPdfWords => 'convert txt notes plain words document';
+
+  @override
+  String get toolTextToPdfAbout =>
+      'Sets a plain text file on A4 or Letter pages, as your region uses, and keeps it as a document you can sign, mark and share.';
+
+  @override
+  String get toolMarkdownToPdf => 'Markdown to PDF';
+
+  @override
+  String get toolMarkdownToPdfWords =>
+      'convert md notes headings lists tables readme';
+
+  @override
+  String get toolMarkdownToPdfAbout =>
+      'Sets a Markdown file on pages with its headings, lists, tables and code, and keeps it as a document you can sign, mark and share.';
+
+  @override
+  String get toolsChooseFile => 'Choose a file';
+
+  @override
+  String get documentsImportTextFiles => 'Text or Markdown files';
+
+  @override
+  String get textImportUntitled => 'Imported text';
+
+  @override
+  String get textImportTooLarge => 'This file is larger than 1 MB.';
+
+  @override
+  String get textImportNotText => 'This file is not plain text.';
+
+  @override
+  String get textImportEmpty => 'This file has no words in it.';
+
+  @override
+  String get textImportCharacters =>
+      'This file has characters the built-in font cannot show.';
+
+  @override
+  String get textImportTooLong => 'This file would fill more than 500 pages.';
+
+  @override
+  String get textImportTable => 'A table in this file does not fit on a page.';
+
+  @override
+  String get textImportAdviceTooBig =>
+      'Split it into smaller files first, then bring in each part.';
+
+  @override
+  String get textImportAdviceNotText =>
+      'Save it as plain text in UTF-8 in the app that made it, then try again.';
+
+  @override
+  String get textImportAdviceEmpty => 'Check that you chose the right file.';
+
+  @override
+  String get textImportAdviceCharacters =>
+      'Latin, Greek and Cyrillic letters work. Emoji and other scripts do not yet. Take them out, or bring the file in as a PDF or a picture.';
+
+  @override
+  String get textImportAdviceTable =>
+      'A table can have up to 8 columns and each row has to fit on one page. Make the table smaller and try again.';
+
+  @override
   String get toolsPickDocument => 'Choose a document';
 
   @override

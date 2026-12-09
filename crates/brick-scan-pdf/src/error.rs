@@ -17,4 +17,6 @@ pub enum PdfError {
     BadPassword,
     #[error("page {index} does not exist")]
     PageMissing { index: usize },
+    #[error("a table has too many columns or a row that does not fit on one page")]
+    TableTooLarge,
 }

@@ -28,6 +28,7 @@ use crate::api::types::{ScanFlattenReport, ScanPhotoCheck};
 use crate::api::types::{ScanLongImage, ScanLongImageOptions};
 use crate::api::types::{ScanMarkColour, ScanMarking, marking_kind_from_code, points_from_flat};
 use crate::commands::FindText;
+use crate::commands::ImportText;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -147,6 +148,25 @@ impl ScanEngine {
         title: String,
     ) -> Result<ScanDocument, ScanFailure> {
         Ok(self.outcome(ImportPdf { path, folder_id, title })?.into())
+    }
+
+    pub fn import_text(
+        &self,
+        path: String,
+        folder_id: Option<String>,
+        title: String,
+        paper: String,
+        markdown: bool,
+    ) -> Result<ScanDocument, ScanFailure> {
+        Ok(self
+            .outcome(ImportText {
+                path,
+                folder_id,
+                title,
+                paper,
+                markdown,
+            })?
+            .into())
     }
 
     pub fn create_document(

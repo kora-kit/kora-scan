@@ -33,6 +33,7 @@ mod signatures;
 mod stamps;
 mod text;
 mod text_export;
+mod text_import;
 mod titles;
 mod trash;
 mod upgrade;

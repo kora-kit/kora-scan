@@ -69,6 +69,12 @@ pub enum Refusal {
     FolderTooDeep,
     FolderIntoItself,
     LongImageTooTall,
+    TextFileTooLarge,
+    TextFileNotText,
+    TextFileEmpty,
+    TextFileCharacters,
+    TextFileTooLong,
+    TextFileTable,
 }
 
 impl Refusal {
@@ -142,6 +148,12 @@ impl Refusal {
             Self::FolderTooDeep => "scan.folder.too_deep",
             Self::FolderIntoItself => "scan.folder.into_itself",
             Self::LongImageTooTall => "scan.export.too_tall",
+            Self::TextFileTooLarge => "scan.text_file.too_large",
+            Self::TextFileNotText => "scan.text_file.not_text",
+            Self::TextFileEmpty => "scan.text_file.empty",
+            Self::TextFileCharacters => "scan.text_file.characters",
+            Self::TextFileTooLong => "scan.text_file.too_long",
+            Self::TextFileTable => "scan.text_file.table",
         }
     }
 }

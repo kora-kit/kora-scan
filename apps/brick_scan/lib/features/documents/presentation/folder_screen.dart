@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
+import 'package:brick_scan/features/documents/presentation/import_choice.dart';
 import 'package:brick_scan/features/pdf_import/presentation/pdf_import_controller.dart';
 import 'package:brick_scan/features/pdf_import/presentation/pdf_import_summary_sheet.dart';
 import 'package:brick_scan/features/text/presentation/document_text_chip.dart';
@@ -13,8 +14,6 @@ import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-enum _ImportChoice { images, pdfs, find }
 
 class FolderScreen extends ConsumerStatefulWidget {
   const new({required this.folderId, required this.title, super.key});
@@ -31,47 +30,31 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
   bool _importing = false;
 
   Future<void> _import() async {
-    final l10n = AppLocalizations.of(context);
-    final choice = await BrickActionSheet.show<_ImportChoice>(
-      context: context,
-      title: l10n.documentsImportTitle,
-      actions: [
-        BrickSheetAction(
-          value: _ImportChoice.images,
-          label: l10n.documentsImportImages,
-          icon: Icons.add_photo_alternate_outlined,
-        ),
-        BrickSheetAction(
-          value: _ImportChoice.pdfs,
-          label: l10n.documentsImportPdfs,
-          icon: Icons.picture_as_pdf_outlined,
-        ),
-        BrickSheetAction(
-          value: _ImportChoice.find,
-          label: l10n.finderMenu,
-          icon: Icons.image_search_outlined,
-        ),
-      ],
-    );
+    final choice = await showImportChoices(context);
     if (!mounted) return;
     switch (choice) {
       case null:
         return;
-      case _ImportChoice.images:
+      case ImportChoice.images:
         await _importImages();
-      case _ImportChoice.pdfs:
-        await _importPdfs();
-      case _ImportChoice.find:
+      case ImportChoice.pdfs:
+        await _importFiles(text: false);
+      case ImportChoice.textFiles:
+        await _importFiles(text: true);
+      case ImportChoice.find:
         await context.push(AppRoutes.finderLocation(widget.folderId));
     }
   }
 
-  Future<void> _importPdfs() async {
+  Future<void> _importFiles({required bool text}) async {
     final l10n = AppLocalizations.of(context);
+    final controller = ref.read(
+      pdfImportControllerProvider(widget.folderId).notifier,
+    );
     setState(() => _importing = true);
-    final summary = await ref
-        .read(pdfImportControllerProvider(widget.folderId).notifier)
-        .importPdfs(l10n.pdfImportUntitled);
+    final summary = await (text
+        ? controller.importTextFiles(l10n.textImportUntitled)
+        : controller.importPdfs(l10n.pdfImportUntitled));
     if (!mounted) return;
     setState(() => _importing = false);
     if (summary != null) await PdfImportSummarySheet.show(context, summary);

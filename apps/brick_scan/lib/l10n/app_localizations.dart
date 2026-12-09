@@ -8768,6 +8768,126 @@ abstract class AppLocalizations {
   /// **'privacy passcode face fingerprint security'**
   String get toolLockAppWords;
 
+  /// No description provided for @toolTextToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Text file to PDF'**
+  String get toolTextToPdf;
+
+  /// No description provided for @toolTextToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert txt notes plain words document'**
+  String get toolTextToPdfWords;
+
+  /// No description provided for @toolTextToPdfAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets a plain text file on A4 or Letter pages, as your region uses, and keeps it as a document you can sign, mark and share.'**
+  String get toolTextToPdfAbout;
+
+  /// No description provided for @toolMarkdownToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown to PDF'**
+  String get toolMarkdownToPdf;
+
+  /// No description provided for @toolMarkdownToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert md notes headings lists tables readme'**
+  String get toolMarkdownToPdfWords;
+
+  /// No description provided for @toolMarkdownToPdfAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets a Markdown file on pages with its headings, lists, tables and code, and keeps it as a document you can sign, mark and share.'**
+  String get toolMarkdownToPdfAbout;
+
+  /// No description provided for @toolsChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get toolsChooseFile;
+
+  /// No description provided for @documentsImportTextFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Text or Markdown files'**
+  String get documentsImportTextFiles;
+
+  /// No description provided for @textImportUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported text'**
+  String get textImportUntitled;
+
+  /// No description provided for @textImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 1 MB.'**
+  String get textImportTooLarge;
+
+  /// No description provided for @textImportNotText.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not plain text.'**
+  String get textImportNotText;
+
+  /// No description provided for @textImportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no words in it.'**
+  String get textImportEmpty;
+
+  /// No description provided for @textImportCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has characters the built-in font cannot show.'**
+  String get textImportCharacters;
+
+  /// No description provided for @textImportTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This file would fill more than 500 pages.'**
+  String get textImportTooLong;
+
+  /// No description provided for @textImportTable.
+  ///
+  /// In en, this message translates to:
+  /// **'A table in this file does not fit on a page.'**
+  String get textImportTable;
+
+  /// No description provided for @textImportAdviceTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Split it into smaller files first, then bring in each part.'**
+  String get textImportAdviceTooBig;
+
+  /// No description provided for @textImportAdviceNotText.
+  ///
+  /// In en, this message translates to:
+  /// **'Save it as plain text in UTF-8 in the app that made it, then try again.'**
+  String get textImportAdviceNotText;
+
+  /// No description provided for @textImportAdviceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that you chose the right file.'**
+  String get textImportAdviceEmpty;
+
+  /// No description provided for @textImportAdviceCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin, Greek and Cyrillic letters work. Emoji and other scripts do not yet. Take them out, or bring the file in as a PDF or a picture.'**
+  String get textImportAdviceCharacters;
+
+  /// No description provided for @textImportAdviceTable.
+  ///
+  /// In en, this message translates to:
+  /// **'A table can have up to 8 columns and each row has to fit on one page. Make the table smaller and try again.'**
+  String get textImportAdviceTable;
+
   /// No description provided for @toolsPickDocument.
   ///
   /// In en, this message translates to:

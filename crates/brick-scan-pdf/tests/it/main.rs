@@ -8,4 +8,5 @@ mod marks;
 mod protect;
 mod render;
 mod shrink;
+mod typeset;
 mod watermark;

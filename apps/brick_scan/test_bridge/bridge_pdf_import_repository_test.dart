@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/export/domain/export_paper.dart';
 import 'package:brick_scan/features/pdf_import/data/bridge_pdf_import_repository.dart';
 import 'package:brick_scan/features/pdf_import/domain/pdf_import_failure.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
@@ -52,6 +53,7 @@ List<int> _onePagePdf() {
 void main() {
   late Directory directory;
   late BridgePdfImportRepository pdfs;
+  late Future<ScanEngine> opened;
   late BridgeDocumentRepository documents;
 
   setUpAll(() async {
@@ -65,6 +67,7 @@ void main() {
       databasePath: '${directory.path}/scan.db',
       key: List.filled(32, 7),
     );
+    opened = engine;
     pdfs = BridgePdfImportRepository(() => engine);
     documents = BridgeDocumentRepository(() => engine);
   });
@@ -94,6 +97,84 @@ void main() {
       ),
     );
   });
+
+  test(
+    'text and Markdown files become documents on the chosen paper',
+    () async {
+      final letter = BridgePdfImportRepository(
+        () => opened,
+        paper: () => ExportPaper.letter,
+      );
+      final cases = [
+        (pdfs, 'note.txt', 'Rent is due on Monday', 841.89 / 595.276),
+        (pdfs, 'note.md', '# Rent\n\n- due **Monday**', 841.89 / 595.276),
+        (
+          letter,
+          'us.MD',
+          '# Rent\n\n| a | b |\n|---|---|\n| 1 | 2 |',
+          792 / 612,
+        ),
+      ];
+      for (final (repository, name, text, ratio) in cases) {
+        final path = '${directory.path}/$name';
+        File(path).writeAsStringSync(text);
+        final imported = await repository.importPdf(
+          path: path,
+          folderId: null,
+          title: name,
+        );
+        final document = (imported as Ok<ScanDocument, PdfImportFailure>).value;
+        final detail = await documents.getDocument(document.id);
+        final page =
+            (detail as Ok<DocumentDetail, DocumentFailure>).value.pages.single;
+        expect(page.fromPdf, isTrue, reason: name);
+        expect(page.height / page.width, closeTo(ratio, 0.01), reason: name);
+      }
+    },
+  );
+
+  test(
+    'each text file that cannot be set is refused with its reason',
+    () async {
+      final cases = <(String, List<int>, Matcher)>[
+        ('big.txt', List.filled(1024 * 1024 + 1, 97), isA<TextFileTooLarge>()),
+        ('latin1.txt', [99, 97, 102, 0xE9], isA<TextFileNotText>()),
+        ('blank.md', utf8.encode('  \n\n'), isA<TextFileEmpty>()),
+        ('party.txt', utf8.encode('Done 😀'), isA<TextFileCharacters>()),
+        ('long.txt', utf8.encode('line\n' * 31000), isA<TextFileTooLong>()),
+        (
+          'wide.md',
+          utf8.encode('${'| a ' * 9}\n${'| - ' * 9}\n'),
+          isA<TextFileTable>(),
+        ),
+      ];
+      for (final (name, bytes, failure) in cases) {
+        final path = '${directory.path}/$name';
+        File(path).writeAsBytesSync(bytes);
+        expect(
+          await pdfs.importPdf(path: path, folderId: null, title: 'Title'),
+          isA<Err<ScanDocument, PdfImportFailure>>().having(
+            (e) => e.failure,
+            'failure',
+            failure,
+          ),
+          reason: name,
+        );
+      }
+      expect(
+        await pdfs.importPdf(
+          path: '${directory.path}/gone.txt',
+          folderId: null,
+          title: 'Title',
+        ),
+        isA<Err<ScanDocument, PdfImportFailure>>().having(
+          (e) => e.failure,
+          'failure',
+          isA<PdfDamaged>(),
+        ),
+      );
+    },
+  );
 
   test('a text file named .pdf is refused as not a PDF', () async {
     final path = '${directory.path}/note.pdf';
