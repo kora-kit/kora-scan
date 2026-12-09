@@ -41,7 +41,7 @@ final class SessionLookProvider
   }
 }
 
-String _$sessionLookHash() => r'43cc9b57da9053f514bc2cd2661f4bd5e7cd38d4';
+String _$sessionLookHash() => r'4e9afec3b78fd117c28e77d14916643cc15b2022';
 
 abstract class _$SessionLook extends $Notifier<PageLook?> {
   PageLook? build();
