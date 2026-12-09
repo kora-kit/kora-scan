@@ -322,12 +322,6 @@ abstract class AppLocalizations {
   /// **'Scan'**
   String get libraryScan;
 
-  /// No description provided for @libraryDockDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleted'**
-  String get libraryDockDeleted;
-
   /// No description provided for @libraryScanInto.
   ///
   /// In en, this message translates to:
@@ -8221,6 +8215,762 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Discard 1 document} other{Discard {count} documents}}'**
   String saveScanDiscardAll(int count);
+
+  /// No description provided for @saveScanEachPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save each page as its own document'**
+  String get saveScanEachPage;
+
+  /// No description provided for @toolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get toolsTitle;
+
+  /// No description provided for @toolsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a tool'**
+  String get toolsSearch;
+
+  /// No description provided for @toolsSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get toolsSearchClear;
+
+  /// No description provided for @toolsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No tool has that name'**
+  String get toolsNoMatch;
+
+  /// No description provided for @toolsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened lately'**
+  String get toolsRecent;
+
+  /// No description provided for @toolsFromDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'From my documents'**
+  String get toolsFromDocuments;
+
+  /// No description provided for @toolsFromPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'From photos'**
+  String get toolsFromPhotos;
+
+  /// No description provided for @toolsFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'From files'**
+  String get toolsFromFiles;
+
+  /// No description provided for @toolWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark'**
+  String get toolWatermark;
+
+  /// No description provided for @toolWatermarkWords.
+  ///
+  /// In en, this message translates to:
+  /// **'mark copy purpose text across overlay'**
+  String get toolWatermarkWords;
+
+  /// No description provided for @toolWatermarkAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes a line of your text across every page of the PDF you share.'**
+  String get toolWatermarkAbout;
+
+  /// No description provided for @toolPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for a PDF'**
+  String get toolPassword;
+
+  /// No description provided for @toolPasswordWords.
+  ///
+  /// In en, this message translates to:
+  /// **'protect lock encrypt secure secret'**
+  String get toolPasswordWords;
+
+  /// No description provided for @toolPasswordAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares the document as a PDF that opens only with the password you set.'**
+  String get toolPasswordAbout;
+
+  /// No description provided for @toolMakeSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the file smaller'**
+  String get toolMakeSmaller;
+
+  /// No description provided for @toolMakeSmallerWords.
+  ///
+  /// In en, this message translates to:
+  /// **'compress shrink reduce size megabytes email'**
+  String get toolMakeSmallerWords;
+
+  /// No description provided for @toolMakeSmallerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares the document as a PDF that stays under the size you choose.'**
+  String get toolMakeSmallerAbout;
+
+  /// No description provided for @toolTextFileAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns the words read from the pages into a text or Word file.'**
+  String get toolTextFileAbout;
+
+  /// No description provided for @toolLongPictureAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins the pages into one tall picture for chats that show pictures better than PDFs.'**
+  String get toolLongPictureAbout;
+
+  /// No description provided for @toolPagesToPhotosAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds each page to your photo library as its own picture.'**
+  String get toolPagesToPhotosAbout;
+
+  /// No description provided for @toolSignAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts your signature on a page, drawn here or taken from a photo.'**
+  String get toolSignAbout;
+
+  /// No description provided for @toolEraseAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Paints over stains, fingers and stray marks on a page.'**
+  String get toolEraseAbout;
+
+  /// No description provided for @toolBlackOutAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers private parts with black boxes in a new copy that cannot be uncovered.'**
+  String get toolBlackOutAbout;
+
+  /// No description provided for @toolStampsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Places a word or a date on a page and turns it as you like.'**
+  String get toolStampsAbout;
+
+  /// No description provided for @toolMergeAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins two or more documents into one, in the order you choose.'**
+  String get toolMergeAbout;
+
+  /// No description provided for @toolTakeOutPagesAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes new documents from some pages of a longer one.'**
+  String get toolTakeOutPagesAbout;
+
+  /// No description provided for @toolReorderPagesAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows every page so you can drag them into a new order.'**
+  String get toolReorderPagesAbout;
+
+  /// No description provided for @toolPrintAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the document to a printer this phone can reach.'**
+  String get toolPrintAbout;
+
+  /// No description provided for @toolsGroupLater.
+  ///
+  /// In en, this message translates to:
+  /// **'More PDF tools'**
+  String get toolsGroupLater;
+
+  /// No description provided for @toolsGroupLaterDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in Brick Scan. These will arrive with the Brick PDF app.'**
+  String get toolsGroupLaterDetail;
+
+  /// No description provided for @toolsLaterBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get toolsLaterBadge;
+
+  /// No description provided for @toolsLaterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, coming soon, not available yet'**
+  String toolsLaterLabel(String name);
+
+  /// No description provided for @toolsLaterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This tool is not part of Brick Scan. It will arrive with the Brick PDF app.'**
+  String get toolsLaterMessage;
+
+  /// No description provided for @toolsLaterClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get toolsLaterClose;
+
+  /// No description provided for @laterEditPdfText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text in a PDF'**
+  String get laterEditPdfText;
+
+  /// No description provided for @laterEditPdfTextWords.
+  ///
+  /// In en, this message translates to:
+  /// **'change words typo rewrite'**
+  String get laterEditPdfTextWords;
+
+  /// No description provided for @laterFillForms.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in forms'**
+  String get laterFillForms;
+
+  /// No description provided for @laterFillFormsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'form fields boxes tick application'**
+  String get laterFillFormsWords;
+
+  /// No description provided for @laterPdfToSheets.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to spreadsheet or slides'**
+  String get laterPdfToSheets;
+
+  /// No description provided for @laterPdfToSheetsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert excel table presentation powerpoint'**
+  String get laterPdfToSheetsWords;
+
+  /// No description provided for @laterOfficeToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Office files to PDF'**
+  String get laterOfficeToPdf;
+
+  /// No description provided for @laterOfficeToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert word excel slides docx'**
+  String get laterOfficeToPdfWords;
+
+  /// No description provided for @laterComparePdfs.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare two PDFs'**
+  String get laterComparePdfs;
+
+  /// No description provided for @laterComparePdfsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'differences changes versions'**
+  String get laterComparePdfsWords;
+
+  /// No description provided for @laterRepairPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair a PDF'**
+  String get laterRepairPdf;
+
+  /// No description provided for @laterRepairPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'fix damaged broken open'**
+  String get laterRepairPdfWords;
+
+  /// No description provided for @laterPageNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Page numbers'**
+  String get laterPageNumbers;
+
+  /// No description provided for @laterPageNumbersWords.
+  ///
+  /// In en, this message translates to:
+  /// **'number count footer'**
+  String get laterPageNumbersWords;
+
+  /// No description provided for @laterHeadersFooters.
+  ///
+  /// In en, this message translates to:
+  /// **'Headers and footers'**
+  String get laterHeadersFooters;
+
+  /// No description provided for @laterHeadersFootersWords.
+  ///
+  /// In en, this message translates to:
+  /// **'top bottom running title'**
+  String get laterHeadersFootersWords;
+
+  /// No description provided for @laterBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Organise bookmarks'**
+  String get laterBookmarks;
+
+  /// No description provided for @laterBookmarksWords.
+  ///
+  /// In en, this message translates to:
+  /// **'outline contents chapters'**
+  String get laterBookmarksWords;
+
+  /// No description provided for @laterUnlockPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock a PDF'**
+  String get laterUnlockPdf;
+
+  /// No description provided for @laterUnlockPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'remove password open protected'**
+  String get laterUnlockPdfWords;
+
+  /// No description provided for @toolsGroupScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get toolsGroupScan;
+
+  /// No description provided for @toolsGroupBringIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in'**
+  String get toolsGroupBringIn;
+
+  /// No description provided for @toolsGroupConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert'**
+  String get toolsGroupConvert;
+
+  /// No description provided for @toolsGroupEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get toolsGroupEdit;
+
+  /// No description provided for @toolsGroupUtilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities'**
+  String get toolsGroupUtilities;
+
+  /// No description provided for @toolScanPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pages'**
+  String get toolScanPages;
+
+  /// No description provided for @toolScanPagesWords.
+  ///
+  /// In en, this message translates to:
+  /// **'camera paper document photo capture'**
+  String get toolScanPagesWords;
+
+  /// No description provided for @toolIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card copy'**
+  String get toolIdCard;
+
+  /// No description provided for @toolIdCardWords.
+  ///
+  /// In en, this message translates to:
+  /// **'identity licence passport both sides'**
+  String get toolIdCardWords;
+
+  /// No description provided for @toolBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book pages'**
+  String get toolBook;
+
+  /// No description provided for @toolBookWords.
+  ///
+  /// In en, this message translates to:
+  /// **'facing spread two pages magazine'**
+  String get toolBookWords;
+
+  /// No description provided for @toolBusinessCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Business card'**
+  String get toolBusinessCard;
+
+  /// No description provided for @toolBusinessCardWords.
+  ///
+  /// In en, this message translates to:
+  /// **'contact visiting name card'**
+  String get toolBusinessCardWords;
+
+  /// No description provided for @toolImportPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Import pictures'**
+  String get toolImportPictures;
+
+  /// No description provided for @toolImportPicturesWords.
+  ///
+  /// In en, this message translates to:
+  /// **'photos gallery images files'**
+  String get toolImportPicturesWords;
+
+  /// No description provided for @toolImportPdfs.
+  ///
+  /// In en, this message translates to:
+  /// **'Import PDFs'**
+  String get toolImportPdfs;
+
+  /// No description provided for @toolImportPdfsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'files open add'**
+  String get toolImportPdfsWords;
+
+  /// No description provided for @toolTextFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Text or Word file'**
+  String get toolTextFile;
+
+  /// No description provided for @toolTextFileWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert export docx txt recognised words'**
+  String get toolTextFileWords;
+
+  /// No description provided for @toolSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get toolSign;
+
+  /// No description provided for @toolSignWords.
+  ///
+  /// In en, this message translates to:
+  /// **'signature autograph initials'**
+  String get toolSignWords;
+
+  /// No description provided for @toolErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase marks'**
+  String get toolErase;
+
+  /// No description provided for @toolEraseWords.
+  ///
+  /// In en, this message translates to:
+  /// **'remove finger stain clean retouch'**
+  String get toolEraseWords;
+
+  /// No description provided for @toolBlackOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Black out'**
+  String get toolBlackOut;
+
+  /// No description provided for @toolBlackOutWords.
+  ///
+  /// In en, this message translates to:
+  /// **'redact hide cover private'**
+  String get toolBlackOutWords;
+
+  /// No description provided for @toolStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and date stamps'**
+  String get toolStamps;
+
+  /// No description provided for @toolStampsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'stamp label paid approved'**
+  String get toolStampsWords;
+
+  /// No description provided for @toolMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get toolMerge;
+
+  /// No description provided for @toolMergeWords.
+  ///
+  /// In en, this message translates to:
+  /// **'combine join documents together'**
+  String get toolMergeWords;
+
+  /// No description provided for @toolTakeOutPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out pages'**
+  String get toolTakeOutPages;
+
+  /// No description provided for @toolTakeOutPagesWords.
+  ///
+  /// In en, this message translates to:
+  /// **'split extract separate divide'**
+  String get toolTakeOutPagesWords;
+
+  /// No description provided for @toolReorderPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder pages'**
+  String get toolReorderPages;
+
+  /// No description provided for @toolReorderPagesWords.
+  ///
+  /// In en, this message translates to:
+  /// **'arrange move sort order'**
+  String get toolReorderPagesWords;
+
+  /// No description provided for @toolPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get toolPrint;
+
+  /// No description provided for @toolPrintWords.
+  ///
+  /// In en, this message translates to:
+  /// **'printer paper copy'**
+  String get toolPrintWords;
+
+  /// No description provided for @toolLockApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the app'**
+  String get toolLockApp;
+
+  /// No description provided for @toolLockAppWords.
+  ///
+  /// In en, this message translates to:
+  /// **'privacy passcode face fingerprint security'**
+  String get toolLockAppWords;
+
+  /// No description provided for @toolsPickDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a document'**
+  String get toolsPickDocument;
+
+  /// No description provided for @toolsPickLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading documents'**
+  String get toolsPickLoading;
+
+  /// No description provided for @toolsPickSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search documents'**
+  String get toolsPickSearch;
+
+  /// No description provided for @toolsPickNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No document has that name'**
+  String get toolsPickNoMatch;
+
+  /// No description provided for @toolsPickNeedsPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs two or more pages'**
+  String get toolsPickNeedsPages;
+
+  /// No description provided for @toolsPickRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {title}'**
+  String toolsPickRow(String title);
+
+  /// No description provided for @toolsPickRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, cannot be chosen: {reason}'**
+  String toolsPickRefused(String title, String reason);
+
+  /// No description provided for @toolsPickPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a page'**
+  String get toolsPickPage;
+
+  /// No description provided for @toolsPickPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String toolsPickPageLabel(int number);
+
+  /// No description provided for @toolLongPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'One long picture'**
+  String get toolLongPicture;
+
+  /// No description provided for @toolLongPictureWords.
+  ///
+  /// In en, this message translates to:
+  /// **'stitch tall join pages image chat message screenshot'**
+  String get toolLongPictureWords;
+
+  /// No description provided for @longPictureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One long picture'**
+  String get longPictureTitle;
+
+  /// No description provided for @longPictureMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Putting the pages together'**
+  String get longPictureMaking;
+
+  /// No description provided for @longPicturePages.
+  ///
+  /// In en, this message translates to:
+  /// **'{chosen} of {total} pages'**
+  String longPicturePages(int chosen, int total);
+
+  /// No description provided for @longPictureGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a thin gap between pages'**
+  String get longPictureGap;
+
+  /// No description provided for @longPictureWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture width'**
+  String get longPictureWidth;
+
+  /// No description provided for @longPictureWidthStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharp'**
+  String get longPictureWidthStandard;
+
+  /// No description provided for @longPictureWidthNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller'**
+  String get longPictureWidthNarrow;
+
+  /// No description provided for @longPictureShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share long picture'**
+  String get longPictureShare;
+
+  /// No description provided for @longPictureTooTall.
+  ///
+  /// In en, this message translates to:
+  /// **'These pages make a picture too tall for photo apps to open. Choose fewer pages or the smaller width.'**
+  String get longPictureTooTall;
+
+  /// No description provided for @longPictureBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is already being made into a long picture.'**
+  String get longPictureBusy;
+
+  /// No description provided for @longPictureNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be written. Free some space and try again.'**
+  String get longPictureNotWritten;
+
+  /// No description provided for @toolPagesToPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages to Photos'**
+  String get toolPagesToPhotos;
+
+  /// No description provided for @toolPagesToPhotosWords.
+  ///
+  /// In en, this message translates to:
+  /// **'pictures images gallery camera roll save jpeg'**
+  String get toolPagesToPhotosWords;
+
+  /// No description provided for @pagesToPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages to Photos'**
+  String get pagesToPhotosTitle;
+
+  /// No description provided for @pagesToPhotosMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page is added to Photos as its own picture, in page order. This document has {pages}.'**
+  String pagesToPhotosMessage(String pages);
+
+  /// No description provided for @pagesToPhotosWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding pictures to Photos'**
+  String get pagesToPhotosWorking;
+
+  /// No description provided for @pagesToPhotosSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 picture added to Photos} other{{count} pictures added to Photos}}'**
+  String pagesToPhotosSaved(int count);
+
+  /// No description provided for @photoSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Photos'**
+  String get photoSaveAction;
+
+  /// No description provided for @photoSaveExplainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pictures to Photos'**
+  String get photoSaveExplainTitle;
+
+  /// No description provided for @photoSaveExplainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan will ask for permission to add pictures to your photo library. It only adds the pictures you choose here. Pictures in Photos are no longer encrypted by Brick Scan.'**
+  String get photoSaveExplainMessage;
+
+  /// No description provided for @photoSaveExplainContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get photoSaveExplainContinue;
+
+  /// No description provided for @photoSaveDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan is not allowed to add to Photos. You can share the pictures instead, or allow it in the phone\'s settings.'**
+  String get photoSaveDenied;
+
+  /// No description provided for @photoSaveNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not every picture could be added to Photos.'**
+  String get photoSaveNotSaved;
 
   /// No description provided for @librarySelectTitle.
   ///

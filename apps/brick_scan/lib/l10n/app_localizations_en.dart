@@ -153,9 +153,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryScan => 'Scan';
 
   @override
-  String get libraryDockDeleted => 'Deleted';
-
-  @override
   String libraryScanInto(String name) {
     return 'Scan into $name';
   }
@@ -5361,6 +5358,429 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get saveScanEachPage => 'Save each page as its own document';
+
+  @override
+  String get toolsTitle => 'Tools';
+
+  @override
+  String get toolsSearch => 'Find a tool';
+
+  @override
+  String get toolsSearchClear => 'Clear';
+
+  @override
+  String get toolsNoMatch => 'No tool has that name';
+
+  @override
+  String get toolsRecent => 'Opened lately';
+
+  @override
+  String get toolsFromDocuments => 'From my documents';
+
+  @override
+  String get toolsFromPhotos => 'From photos';
+
+  @override
+  String get toolsFromFiles => 'From files';
+
+  @override
+  String get toolWatermark => 'Watermark';
+
+  @override
+  String get toolWatermarkWords => 'mark copy purpose text across overlay';
+
+  @override
+  String get toolWatermarkAbout =>
+      'Writes a line of your text across every page of the PDF you share.';
+
+  @override
+  String get toolPassword => 'Password for a PDF';
+
+  @override
+  String get toolPasswordWords => 'protect lock encrypt secure secret';
+
+  @override
+  String get toolPasswordAbout =>
+      'Shares the document as a PDF that opens only with the password you set.';
+
+  @override
+  String get toolMakeSmaller => 'Make the file smaller';
+
+  @override
+  String get toolMakeSmallerWords =>
+      'compress shrink reduce size megabytes email';
+
+  @override
+  String get toolMakeSmallerAbout =>
+      'Shares the document as a PDF that stays under the size you choose.';
+
+  @override
+  String get toolTextFileAbout =>
+      'Turns the words read from the pages into a text or Word file.';
+
+  @override
+  String get toolLongPictureAbout =>
+      'Joins the pages into one tall picture for chats that show pictures better than PDFs.';
+
+  @override
+  String get toolPagesToPhotosAbout =>
+      'Adds each page to your photo library as its own picture.';
+
+  @override
+  String get toolSignAbout =>
+      'Puts your signature on a page, drawn here or taken from a photo.';
+
+  @override
+  String get toolEraseAbout =>
+      'Paints over stains, fingers and stray marks on a page.';
+
+  @override
+  String get toolBlackOutAbout =>
+      'Covers private parts with black boxes in a new copy that cannot be uncovered.';
+
+  @override
+  String get toolStampsAbout =>
+      'Places a word or a date on a page and turns it as you like.';
+
+  @override
+  String get toolMergeAbout =>
+      'Joins two or more documents into one, in the order you choose.';
+
+  @override
+  String get toolTakeOutPagesAbout =>
+      'Makes new documents from some pages of a longer one.';
+
+  @override
+  String get toolReorderPagesAbout =>
+      'Shows every page so you can drag them into a new order.';
+
+  @override
+  String get toolPrintAbout =>
+      'Sends the document to a printer this phone can reach.';
+
+  @override
+  String get toolsGroupLater => 'More PDF tools';
+
+  @override
+  String get toolsGroupLaterDetail =>
+      'Not in Brick Scan. These will arrive with the Brick PDF app.';
+
+  @override
+  String get toolsLaterBadge => 'Coming soon';
+
+  @override
+  String toolsLaterLabel(String name) {
+    return '$name, coming soon, not available yet';
+  }
+
+  @override
+  String get toolsLaterMessage =>
+      'This tool is not part of Brick Scan. It will arrive with the Brick PDF app.';
+
+  @override
+  String get toolsLaterClose => 'Close';
+
+  @override
+  String get laterEditPdfText => 'Edit text in a PDF';
+
+  @override
+  String get laterEditPdfTextWords => 'change words typo rewrite';
+
+  @override
+  String get laterFillForms => 'Fill in forms';
+
+  @override
+  String get laterFillFormsWords => 'form fields boxes tick application';
+
+  @override
+  String get laterPdfToSheets => 'PDF to spreadsheet or slides';
+
+  @override
+  String get laterPdfToSheetsWords =>
+      'convert excel table presentation powerpoint';
+
+  @override
+  String get laterOfficeToPdf => 'Office files to PDF';
+
+  @override
+  String get laterOfficeToPdfWords => 'convert word excel slides docx';
+
+  @override
+  String get laterComparePdfs => 'Compare two PDFs';
+
+  @override
+  String get laterComparePdfsWords => 'differences changes versions';
+
+  @override
+  String get laterRepairPdf => 'Repair a PDF';
+
+  @override
+  String get laterRepairPdfWords => 'fix damaged broken open';
+
+  @override
+  String get laterPageNumbers => 'Page numbers';
+
+  @override
+  String get laterPageNumbersWords => 'number count footer';
+
+  @override
+  String get laterHeadersFooters => 'Headers and footers';
+
+  @override
+  String get laterHeadersFootersWords => 'top bottom running title';
+
+  @override
+  String get laterBookmarks => 'Organise bookmarks';
+
+  @override
+  String get laterBookmarksWords => 'outline contents chapters';
+
+  @override
+  String get laterUnlockPdf => 'Unlock a PDF';
+
+  @override
+  String get laterUnlockPdfWords => 'remove password open protected';
+
+  @override
+  String get toolsGroupScan => 'Scan';
+
+  @override
+  String get toolsGroupBringIn => 'Bring in';
+
+  @override
+  String get toolsGroupConvert => 'Convert';
+
+  @override
+  String get toolsGroupEdit => 'Edit';
+
+  @override
+  String get toolsGroupUtilities => 'Utilities';
+
+  @override
+  String get toolScanPages => 'Scan pages';
+
+  @override
+  String get toolScanPagesWords => 'camera paper document photo capture';
+
+  @override
+  String get toolIdCard => 'ID card copy';
+
+  @override
+  String get toolIdCardWords => 'identity licence passport both sides';
+
+  @override
+  String get toolBook => 'Book pages';
+
+  @override
+  String get toolBookWords => 'facing spread two pages magazine';
+
+  @override
+  String get toolBusinessCard => 'Business card';
+
+  @override
+  String get toolBusinessCardWords => 'contact visiting name card';
+
+  @override
+  String get toolImportPictures => 'Import pictures';
+
+  @override
+  String get toolImportPicturesWords => 'photos gallery images files';
+
+  @override
+  String get toolImportPdfs => 'Import PDFs';
+
+  @override
+  String get toolImportPdfsWords => 'files open add';
+
+  @override
+  String get toolTextFile => 'Text or Word file';
+
+  @override
+  String get toolTextFileWords => 'convert export docx txt recognised words';
+
+  @override
+  String get toolSign => 'Sign';
+
+  @override
+  String get toolSignWords => 'signature autograph initials';
+
+  @override
+  String get toolErase => 'Erase marks';
+
+  @override
+  String get toolEraseWords => 'remove finger stain clean retouch';
+
+  @override
+  String get toolBlackOut => 'Black out';
+
+  @override
+  String get toolBlackOutWords => 'redact hide cover private';
+
+  @override
+  String get toolStamps => 'Text and date stamps';
+
+  @override
+  String get toolStampsWords => 'stamp label paid approved';
+
+  @override
+  String get toolMerge => 'Merge';
+
+  @override
+  String get toolMergeWords => 'combine join documents together';
+
+  @override
+  String get toolTakeOutPages => 'Take out pages';
+
+  @override
+  String get toolTakeOutPagesWords => 'split extract separate divide';
+
+  @override
+  String get toolReorderPages => 'Reorder pages';
+
+  @override
+  String get toolReorderPagesWords => 'arrange move sort order';
+
+  @override
+  String get toolPrint => 'Print';
+
+  @override
+  String get toolPrintWords => 'printer paper copy';
+
+  @override
+  String get toolLockApp => 'Lock the app';
+
+  @override
+  String get toolLockAppWords => 'privacy passcode face fingerprint security';
+
+  @override
+  String get toolsPickDocument => 'Choose a document';
+
+  @override
+  String get toolsPickLoading => 'Loading documents';
+
+  @override
+  String get toolsPickSearch => 'Search documents';
+
+  @override
+  String get toolsPickNoMatch => 'No document has that name';
+
+  @override
+  String get toolsPickNeedsPages => 'Needs two or more pages';
+
+  @override
+  String toolsPickRow(String title) {
+    return 'Choose $title';
+  }
+
+  @override
+  String toolsPickRefused(String title, String reason) {
+    return '$title, cannot be chosen: $reason';
+  }
+
+  @override
+  String get toolsPickPage => 'Choose a page';
+
+  @override
+  String toolsPickPageLabel(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String get toolLongPicture => 'One long picture';
+
+  @override
+  String get toolLongPictureWords =>
+      'stitch tall join pages image chat message screenshot';
+
+  @override
+  String get longPictureTitle => 'One long picture';
+
+  @override
+  String get longPictureMaking => 'Putting the pages together';
+
+  @override
+  String longPicturePages(int chosen, int total) {
+    return '$chosen of $total pages';
+  }
+
+  @override
+  String get longPictureGap => 'Leave a thin gap between pages';
+
+  @override
+  String get longPictureWidth => 'Picture width';
+
+  @override
+  String get longPictureWidthStandard => 'Sharp';
+
+  @override
+  String get longPictureWidthNarrow => 'Smaller';
+
+  @override
+  String get longPictureShare => 'Share long picture';
+
+  @override
+  String get longPictureTooTall =>
+      'These pages make a picture too tall for photo apps to open. Choose fewer pages or the smaller width.';
+
+  @override
+  String get longPictureBusy =>
+      'This document is already being made into a long picture.';
+
+  @override
+  String get longPictureNotWritten =>
+      'The picture could not be written. Free some space and try again.';
+
+  @override
+  String get toolPagesToPhotos => 'Pages to Photos';
+
+  @override
+  String get toolPagesToPhotosWords =>
+      'pictures images gallery camera roll save jpeg';
+
+  @override
+  String get pagesToPhotosTitle => 'Pages to Photos';
+
+  @override
+  String pagesToPhotosMessage(String pages) {
+    return 'Each page is added to Photos as its own picture, in page order. This document has $pages.';
+  }
+
+  @override
+  String get pagesToPhotosWorking => 'Adding pictures to Photos';
+
+  @override
+  String pagesToPhotosSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures added to Photos',
+      one: '1 picture added to Photos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoSaveAction => 'Add to Photos';
+
+  @override
+  String get photoSaveExplainTitle => 'Add pictures to Photos';
+
+  @override
+  String get photoSaveExplainMessage =>
+      'Brick Scan will ask for permission to add pictures to your photo library. It only adds the pictures you choose here. Pictures in Photos are no longer encrypted by Brick Scan.';
+
+  @override
+  String get photoSaveExplainContinue => 'Continue';
+
+  @override
+  String get photoSaveDenied =>
+      'Brick Scan is not allowed to add to Photos. You can share the pictures instead, or allow it in the phone\'s settings.';
+
+  @override
+  String get photoSaveNotSaved => 'Not every picture could be added to Photos.';
 
   @override
   String librarySelectTitle(String title) {

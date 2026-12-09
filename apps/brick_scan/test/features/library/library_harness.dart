@@ -98,6 +98,10 @@ Future<void> pumpLibrary(
         builder: (context, state) => _marker('settings-screen'),
       ),
       GoRoute(
+        path: AppRoutes.tools,
+        builder: (context, state) => _marker('tools-screen'),
+      ),
+      GoRoute(
         path: AppRoutes.privacy,
         builder: (context, state) => _marker('privacy-screen'),
       ),

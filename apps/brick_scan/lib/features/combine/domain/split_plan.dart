@@ -17,6 +17,8 @@ String fitTitle(String base, String Function(String base) title) {
 
 enum SplitMode { ranges, pick, each }
 
+const splitEveryPage = 'each';
+
 List<PageRange> eachPageRanges(int pageCount) => [
   for (var page = 1; page <= pageCount; page++) (first: page, last: page),
 ];

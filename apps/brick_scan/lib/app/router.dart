@@ -1,6 +1,7 @@
 import 'package:brick_scan/features/capture/presentation/capture_corner_screen.dart';
 import 'package:brick_scan/features/capture/presentation/capture_pages_screen.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
+import 'package:brick_scan/features/combine/domain/split_plan.dart';
 import 'package:brick_scan/features/combine/presentation/merge_screen.dart';
 import 'package:brick_scan/features/combine/presentation/split_screen.dart';
 import 'package:brick_scan/features/document_view/presentation/page_viewer_screen.dart';
@@ -29,6 +30,7 @@ import 'package:brick_scan/features/sign/presentation/signature_pad_screen.dart'
 import 'package:brick_scan/features/sign/presentation/signature_photo_screen.dart';
 import 'package:brick_scan/features/text/presentation/found_screen.dart';
 import 'package:brick_scan/features/text/presentation/search_screen.dart';
+import 'package:brick_scan/features/tools/presentation/tools_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -45,6 +47,7 @@ abstract final class AppRoutes {
   static const captureFileParameter = 'file';
   static const recentlyDeleted = '/deleted';
   static const settings = '/settings';
+  static const tools = '/tools';
   static const privacy = '/privacy';
   static const search = '/search';
   static const finder = '/find';
@@ -160,6 +163,11 @@ abstract final class AppRoutes {
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
 
+  static String stampsLocation(String documentId) => Uri(
+    path: signPath(documentId),
+    queryParameters: {stampParameter: '1'},
+  ).toString();
+
   static String signaturePhotoLocation(String source) => Uri(
     path: signaturePhoto,
     queryParameters: {sourceParameter: source},
@@ -178,6 +186,11 @@ abstract final class AppRoutes {
     queryParameters: pageNumbers.isEmpty
         ? null
         : {pagesParameter: pageNumbers.join(',')},
+  ).toString();
+
+  static String splitEachLocation(String documentId) => Uri(
+    path: '${documentPath(documentId)}/split-pages',
+    queryParameters: {pagesParameter: splitEveryPage},
   ).toString();
 
   static String redactPath(String documentId) =>
@@ -272,6 +285,10 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.tools,
+      builder: (context, state) => const ToolsScreen(),
     ),
     GoRoute(
       path: AppRoutes.search,

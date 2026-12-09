@@ -29,6 +29,15 @@ void main() {
     expect(find.text('privacy-screen'), findsOneWidget);
   });
 
+  testWidgets('the dock has a tools entry that opens the tools hub', (
+    tester,
+  ) async {
+    await pumpLibrary(tester, LibraryWorld());
+    await tester.tap(find.bySemanticsLabel(l10n.toolsTitle));
+    await tester.pumpAndSettle();
+    expect(find.text('tools-screen'), findsOneWidget);
+  });
+
   testWidgets('an empty library offers to scan and to import', (tester) async {
     await pumpLibrary(tester, LibraryWorld());
     expect(find.text(l10n.libraryEmptyTitle), findsOneWidget);

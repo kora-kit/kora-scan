@@ -43,26 +43,44 @@ Future<void> showLibraryImport(
   if (choice == null || !context.mounted) return;
   switch (choice) {
     case _ImportChoice.images:
-      final failure = await ref
-          .read(folderDocumentsControllerProvider(folderId).notifier)
-          .importImages(l10n.defaultTitle);
-      if (failure != null && context.mounted) {
-        BrickToast.show(
-          context,
-          message: l10n.documentFailure(failure),
-          tone: BrickTone.danger,
-          icon: Icons.error_outline,
-          live: true,
-        );
-      }
+      await importLibraryPictures(context, ref, folderId);
     case _ImportChoice.pdfs:
-      final summary = await ref
-          .read(pdfImportControllerProvider(folderId).notifier)
-          .importPdfs(l10n.pdfImportUntitled);
-      if (summary != null && context.mounted) {
-        await PdfImportSummarySheet.show(context, summary);
-      }
+      await importLibraryPdfs(context, ref, folderId);
     case _ImportChoice.find:
       await context.push(AppRoutes.finderLocation(folderId));
+  }
+}
+
+Future<void> importLibraryPictures(
+  BuildContext context,
+  WidgetRef ref,
+  String? folderId,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final failure = await ref
+      .read(folderDocumentsControllerProvider(folderId).notifier)
+      .importImages(l10n.defaultTitle);
+  if (failure != null && context.mounted) {
+    BrickToast.show(
+      context,
+      message: l10n.documentFailure(failure),
+      tone: BrickTone.danger,
+      icon: Icons.error_outline,
+      live: true,
+    );
+  }
+}
+
+Future<void> importLibraryPdfs(
+  BuildContext context,
+  WidgetRef ref,
+  String? folderId,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final summary = await ref
+      .read(pdfImportControllerProvider(folderId).notifier)
+      .importPdfs(l10n.pdfImportUntitled);
+  if (summary != null && context.mounted) {
+    await PdfImportSummarySheet.show(context, summary);
   }
 }

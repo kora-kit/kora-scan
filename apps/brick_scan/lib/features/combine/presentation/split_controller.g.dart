@@ -58,7 +58,7 @@ final class SplitControllerProvider
   }
 }
 
-String _$splitControllerHash() => r'fcfee997caf131c5523fb569e4ff50b7042ba8eb';
+String _$splitControllerHash() => r'f9a2d987b0bd4979f619207fb8184683845a835a';
 
 final class SplitControllerFamily extends $Family
     with

@@ -80,7 +80,6 @@
   "libraryRenameFolder": "Rename folder",
   "libraryDeleteFolder": "Delete folder",
   "libraryScan": "Scan",
-  "libraryDockDeleted": "Deleted",
   "libraryScanInto": "Scan into {name}",
   "@libraryScanInto": {
     "placeholders": {
@@ -3356,6 +3355,187 @@
       }
     }
   },
+  "saveScanEachPage": "Save each page as its own document",
+  "toolsTitle": "Tools",
+  "toolsSearch": "Find a tool",
+  "toolsSearchClear": "Clear",
+  "toolsNoMatch": "No tool has that name",
+  "toolsRecent": "Opened lately",
+  "toolsFromDocuments": "From my documents",
+  "toolsFromPhotos": "From photos",
+  "toolsFromFiles": "From files",
+  "toolWatermark": "Watermark",
+  "toolWatermarkWords": "mark copy purpose text across overlay",
+  "toolWatermarkAbout": "Writes a line of your text across every page of the PDF you share.",
+  "toolPassword": "Password for a PDF",
+  "toolPasswordWords": "protect lock encrypt secure secret",
+  "toolPasswordAbout": "Shares the document as a PDF that opens only with the password you set.",
+  "toolMakeSmaller": "Make the file smaller",
+  "toolMakeSmallerWords": "compress shrink reduce size megabytes email",
+  "toolMakeSmallerAbout": "Shares the document as a PDF that stays under the size you choose.",
+  "toolTextFileAbout": "Turns the words read from the pages into a text or Word file.",
+  "toolLongPictureAbout": "Joins the pages into one tall picture for chats that show pictures better than PDFs.",
+  "toolPagesToPhotosAbout": "Adds each page to your photo library as its own picture.",
+  "toolSignAbout": "Puts your signature on a page, drawn here or taken from a photo.",
+  "toolEraseAbout": "Paints over stains, fingers and stray marks on a page.",
+  "toolBlackOutAbout": "Covers private parts with black boxes in a new copy that cannot be uncovered.",
+  "toolStampsAbout": "Places a word or a date on a page and turns it as you like.",
+  "toolMergeAbout": "Joins two or more documents into one, in the order you choose.",
+  "toolTakeOutPagesAbout": "Makes new documents from some pages of a longer one.",
+  "toolReorderPagesAbout": "Shows every page so you can drag them into a new order.",
+  "toolPrintAbout": "Sends the document to a printer this phone can reach.",
+  "toolsGroupLater": "More PDF tools",
+  "toolsGroupLaterDetail": "Not in Brick Scan. These will arrive with the Brick PDF app.",
+  "toolsLaterBadge": "Coming soon",
+  "toolsLaterLabel": "{name}, coming soon, not available yet",
+  "@toolsLaterLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsLaterMessage": "This tool is not part of Brick Scan. It will arrive with the Brick PDF app.",
+  "toolsLaterClose": "Close",
+  "laterEditPdfText": "Edit text in a PDF",
+  "laterEditPdfTextWords": "change words typo rewrite",
+  "laterFillForms": "Fill in forms",
+  "laterFillFormsWords": "form fields boxes tick application",
+  "laterPdfToSheets": "PDF to spreadsheet or slides",
+  "laterPdfToSheetsWords": "convert excel table presentation powerpoint",
+  "laterOfficeToPdf": "Office files to PDF",
+  "laterOfficeToPdfWords": "convert word excel slides docx",
+  "laterComparePdfs": "Compare two PDFs",
+  "laterComparePdfsWords": "differences changes versions",
+  "laterRepairPdf": "Repair a PDF",
+  "laterRepairPdfWords": "fix damaged broken open",
+  "laterPageNumbers": "Page numbers",
+  "laterPageNumbersWords": "number count footer",
+  "laterHeadersFooters": "Headers and footers",
+  "laterHeadersFootersWords": "top bottom running title",
+  "laterBookmarks": "Organise bookmarks",
+  "laterBookmarksWords": "outline contents chapters",
+  "laterUnlockPdf": "Unlock a PDF",
+  "laterUnlockPdfWords": "remove password open protected",
+  "toolsGroupScan": "Scan",
+  "toolsGroupBringIn": "Bring in",
+  "toolsGroupConvert": "Convert",
+  "toolsGroupEdit": "Edit",
+  "toolsGroupUtilities": "Utilities",
+  "toolScanPages": "Scan pages",
+  "toolScanPagesWords": "camera paper document photo capture",
+  "toolIdCard": "ID card copy",
+  "toolIdCardWords": "identity licence passport both sides",
+  "toolBook": "Book pages",
+  "toolBookWords": "facing spread two pages magazine",
+  "toolBusinessCard": "Business card",
+  "toolBusinessCardWords": "contact visiting name card",
+  "toolImportPictures": "Import pictures",
+  "toolImportPicturesWords": "photos gallery images files",
+  "toolImportPdfs": "Import PDFs",
+  "toolImportPdfsWords": "files open add",
+  "toolTextFile": "Text or Word file",
+  "toolTextFileWords": "convert export docx txt recognised words",
+  "toolSign": "Sign",
+  "toolSignWords": "signature autograph initials",
+  "toolErase": "Erase marks",
+  "toolEraseWords": "remove finger stain clean retouch",
+  "toolBlackOut": "Black out",
+  "toolBlackOutWords": "redact hide cover private",
+  "toolStamps": "Text and date stamps",
+  "toolStampsWords": "stamp label paid approved",
+  "toolMerge": "Merge",
+  "toolMergeWords": "combine join documents together",
+  "toolTakeOutPages": "Take out pages",
+  "toolTakeOutPagesWords": "split extract separate divide",
+  "toolReorderPages": "Reorder pages",
+  "toolReorderPagesWords": "arrange move sort order",
+  "toolPrint": "Print",
+  "toolPrintWords": "printer paper copy",
+  "toolLockApp": "Lock the app",
+  "toolLockAppWords": "privacy passcode face fingerprint security",
+  "toolsPickDocument": "Choose a document",
+  "toolsPickLoading": "Loading documents",
+  "toolsPickSearch": "Search documents",
+  "toolsPickNoMatch": "No document has that name",
+  "toolsPickNeedsPages": "Needs two or more pages",
+  "toolsPickRow": "Choose {title}",
+  "@toolsPickRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPickRefused": "{title}, cannot be chosen: {reason}",
+  "@toolsPickRefused": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPickPage": "Choose a page",
+  "toolsPickPageLabel": "Page {number}",
+  "@toolsPickPageLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "toolLongPicture": "One long picture",
+  "toolLongPictureWords": "stitch tall join pages image chat message screenshot",
+  "longPictureTitle": "One long picture",
+  "longPictureMaking": "Putting the pages together",
+  "longPicturePages": "{chosen} of {total} pages",
+  "@longPicturePages": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "longPictureGap": "Leave a thin gap between pages",
+  "longPictureWidth": "Picture width",
+  "longPictureWidthStandard": "Sharp",
+  "longPictureWidthNarrow": "Smaller",
+  "longPictureShare": "Share long picture",
+  "longPictureTooTall": "These pages make a picture too tall for photo apps to open. Choose fewer pages or the smaller width.",
+  "longPictureBusy": "This document is already being made into a long picture.",
+  "longPictureNotWritten": "The picture could not be written. Free some space and try again.",
+  "toolPagesToPhotos": "Pages to Photos",
+  "toolPagesToPhotosWords": "pictures images gallery camera roll save jpeg",
+  "pagesToPhotosTitle": "Pages to Photos",
+  "pagesToPhotosMessage": "Each page is added to Photos as its own picture, in page order. This document has {pages}.",
+  "@pagesToPhotosMessage": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesToPhotosWorking": "Adding pictures to Photos",
+  "pagesToPhotosSaved": "{count, plural, =1{1 picture added to Photos} other{{count} pictures added to Photos}}",
+  "@pagesToPhotosSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoSaveAction": "Add to Photos",
+  "photoSaveExplainTitle": "Add pictures to Photos",
+  "photoSaveExplainMessage": "Brick Scan will ask for permission to add pictures to your photo library. It only adds the pictures you choose here. Pictures in Photos are no longer encrypted by Brick Scan.",
+  "photoSaveExplainContinue": "Continue",
+  "photoSaveDenied": "Brick Scan is not allowed to add to Photos. You can share the pictures instead, or allow it in the phone's settings.",
+  "photoSaveNotSaved": "Not every picture could be added to Photos.",
   "librarySelectTitle": "Select {title}",
   "@librarySelectTitle": {
     "placeholders": {

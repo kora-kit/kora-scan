@@ -146,6 +146,14 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String baseName,
   });
 
+  Future<ScanLongImage> exportLongImage({
+    required BigInt ticket,
+    required String documentId,
+    required ScanLongImageOptions options,
+    required String folder,
+    required String baseName,
+  });
+
   Future<ScanExportedFile> exportPdf({
     required BigInt ticket,
     required String documentId,

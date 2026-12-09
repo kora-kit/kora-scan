@@ -31,6 +31,12 @@ class SaveScanPanel extends ConsumerWidget {
     ref.invalidate(documentControllerProvider(document.id));
   }
 
+  Future<void> _eachPage(BuildContext context, WidgetRef ref) async {
+    final document = detail.document;
+    await context.push(AppRoutes.splitEachLocation(document.id));
+    ref.invalidate(documentControllerProvider(document.id));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -38,9 +44,11 @@ class SaveScanPanel extends ConsumerWidget {
     final document = detail.document;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: spacing.md),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: spacing.sm,
+        runSpacing: spacing.xs,
         children: [
           SaveFolderChip(documentIds: document.id, documents: [document]),
           SaveFormatChip(documentIds: document.id, detail: detail),
@@ -50,6 +58,12 @@ class SaveScanPanel extends ConsumerWidget {
             label: l10n.saveScanAddPages,
             onPressed: () => _addPages(context, ref),
           ),
+          if (detail.pages.length > 1)
+            BrickIconButton(
+              icon: Icons.call_split_rounded,
+              label: l10n.saveScanEachPage,
+              onPressed: () => _eachPage(context, ref),
+            ),
         ],
       ),
     );

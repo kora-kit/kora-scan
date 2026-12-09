@@ -17,6 +17,7 @@ mod flatten;
 mod folders;
 mod kept_views;
 mod library;
+mod long_image;
 mod look_previews;
 mod markup;
 mod pages;

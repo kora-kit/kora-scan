@@ -1,13 +1,20 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/combine/domain/split_plan.dart';
+import 'package:brick_scan/features/combine/presentation/split_controller.dart';
 import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/page_card.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
+import 'package:brick_scan/features/editing/presentation/compare_button.dart';
+import 'package:brick_scan/features/editing/presentation/review_pages.dart';
 import 'package:brick_scan/features/editing/presentation/save_scans_screen.dart';
 import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -138,14 +145,41 @@ void main() {
     final world = SaveWorld();
     final id = await scanOf(world.documents, 1);
     await _open(tester, world, id);
-    final chip = find.widgetWithText(BrickChip, l10n.saveScanCompare);
-    expect(tester.widget<BrickChip>(chip).selected, isFalse);
-    await tester.tap(chip);
+    final button = find.byType(CompareButton);
+    expect(find.text(l10n.saveScanCompare), findsNothing);
+    expect(find.bySemanticsLabel(l10n.saveScanCompare), findsOneWidget);
+    expect(tester.widget<ReviewPaper>(find.byType(ReviewPaper)).plain, isFalse);
+    await tester.tap(button);
     await tester.pumpAndSettle();
-    expect(tester.widget<BrickChip>(chip).selected, isTrue);
-    await tester.tap(chip);
+    expect(tester.widget<ReviewPaper>(find.byType(ReviewPaper)).plain, isTrue);
+    expect(world.documents.previews.last.look, PageLook.original);
+    await tester.tap(button);
     await tester.pumpAndSettle();
-    expect(tester.widget<BrickChip>(chip).selected, isFalse);
+    expect(tester.widget<ReviewPaper>(find.byType(ReviewPaper)).plain, isFalse);
+  });
+
+  testWidgets('holding compare shows the picture without its look and '
+      'letting go brings the look back', (tester) async {
+    final world = SaveWorld();
+    final id = await scanOf(world.documents, 1);
+    await _open(tester, world, id);
+    final shown = find.descendant(
+      of: find.byType(ReviewPaper),
+      matching: find.byType(DecoratedBox),
+    );
+    final before = tester.widget<DecoratedBox>(shown.first).key;
+    expect(world.documents.previews, isEmpty);
+    final hold = await tester.startGesture(
+      tester.getCenter(find.byType(CompareButton)),
+    );
+    await tester.pump(kLongPressTimeout * 2);
+    await tester.pumpAndSettle();
+    expect(tester.widget<DecoratedBox>(shown.first).key, isNot(before));
+    expect(world.documents.previews.single.look, PageLook.original);
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(tester.widget<DecoratedBox>(shown.first).key, before);
+    expect(tester.widget<ReviewPaper>(find.byType(ReviewPaper)).plain, isFalse);
   });
 
   testWidgets('choosing a folder moves the scan there', (tester) async {
@@ -252,6 +286,30 @@ void main() {
     await _open(tester, world, id);
     await _tapChip(tester, l10n.saveScanAddPages);
     expect(find.text('capture-$id'), findsOneWidget);
+  });
+
+  testWidgets('a scan of several pages offers to save each page as its own '
+      'document, a single page does not', (tester) async {
+    final world = SaveWorld();
+    final single = await scanOf(world.documents, 1);
+    await _open(tester, world, single);
+    expect(find.bySemanticsLabel(l10n.saveScanEachPage), findsNothing);
+    final several = await scanOf(world.documents, 3);
+    await _open(tester, world, several);
+    await _tapChip(tester, l10n.saveScanEachPage);
+    expect(find.text('split-$splitEveryPage'), findsOneWidget);
+  });
+
+  testWidgets('the split step opened for every page starts on one document '
+      'per page', (tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final every = container.read(splitControllerProvider('d', splitEveryPage));
+    expect(every.mode, SplitMode.each);
+    expect(
+      container.read(splitControllerProvider('d', '')).mode,
+      isNot(SplitMode.each),
+    );
   });
 
   testWidgets('the save step fits at double text size, right to left, dark', (
