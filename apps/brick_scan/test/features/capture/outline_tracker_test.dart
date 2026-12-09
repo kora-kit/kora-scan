@@ -56,6 +56,20 @@ void main() {
     );
   });
 
+  test('a jittering reading moves the shown outline less than it moved', () {
+    final tracker = OutlineTracker();
+    _feedAll(tracker, List.filled(4, _page()));
+    final shown = tracker.feed(_page(0.04)).corners!;
+    expect(shown.topLeft.dx, greaterThan(_page().topLeft.dx));
+    expect(shown.topLeft.dx, lessThan(_page(0.04).topLeft.dx));
+    final settled = _feedAll(tracker, List.filled(12, _page(0.04)));
+    expect(settled, OutlineStatus.steady);
+    expect(
+      (tracker.view.corners!.topLeft - _page(0.04).topLeft).distance,
+      lessThan(0.001),
+    );
+  });
+
   test('a quarter turn moves the top edge of the frame to the right side', () {
     const strip = PageCorners(
       topLeft: Offset(0.1, 0),
