@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:brick_scan/app/accent.dart';
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/lock/presentation/lock_gate.dart';
 import 'package:brick_scan/features/text/presentation/text_queue.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -31,6 +32,8 @@ class _BrickScanAppState extends ConsumerState<BrickScanApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),
+      builder: (context, child) =>
+          LockGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }

@@ -861,5 +861,21 @@
   "textChipWaiting": "Waiting to read",
   "textChipDone": "Text read",
   "textChipStopped": "Reading stopped",
-  "textChipFailed": "Not all read"
+  "textChipFailed": "Not all read",
+  "lockTitle": "Brick Scan is locked",
+  "lockMessage": "Unlock with your fingerprint, your face or the passcode of this device.",
+  "lockRefused": "Not unlocked. Your documents are untouched. Try again when you are ready.",
+  "lockUnlock": "Unlock",
+  "lockReason": "Unlock Brick Scan",
+  "lockSetting": "App lock",
+  "lockSettingHint": "Ask for your fingerprint, face or device passcode before showing your documents.",
+  "lockSettingUnavailable": "Set a passcode, fingerprint or face on this device first. The app lock uses it.",
+  "lockDelayLabel": "Lock after leaving the app",
+  "lockDelayAtOnce": "At once",
+  "lockDelayMinutes": "{count, plural, =1{After 1 min} other{After {count} min}}",
+  "@lockDelayMinutes": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

@@ -2,6 +2,7 @@ import 'package:brick_scan/features/archive/presentation/archive_controller.dart
 import 'package:brick_scan/features/archive/presentation/archive_export_sheet.dart';
 import 'package:brick_scan/features/archive/presentation/archive_panels.dart';
 import 'package:brick_scan/features/archive/presentation/archive_text.dart';
+import 'package:brick_scan/features/lock/presentation/lock_settings.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,6 +58,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         ArchiveIdle() => ListView(
           children: [
+            const LockSettings(),
             BrickListItem(
               icon: Icons.archive_outlined,
               title: l10n.archiveExportTitle,

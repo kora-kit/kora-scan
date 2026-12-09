@@ -66,7 +66,7 @@ final class FoundMatchesProvider
   }
 }
 
-String _$foundMatchesHash() => r'3bd3e2093c3450b7ac77d1b7ac7e0ff0ae46cd47';
+String _$foundMatchesHash() => r'b0fafb321e7d34aa3c9f56404fb384f6a9db7935';
 
 final class FoundMatchesFamily extends $Family
     with

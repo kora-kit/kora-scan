@@ -1629,4 +1629,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textChipFailed => 'Not all read';
+
+  @override
+  String get lockTitle => 'Brick Scan is locked';
+
+  @override
+  String get lockMessage =>
+      'Unlock with your fingerprint, your face or the passcode of this device.';
+
+  @override
+  String get lockRefused =>
+      'Not unlocked. Your documents are untouched. Try again when you are ready.';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockReason => 'Unlock Brick Scan';
+
+  @override
+  String get lockSetting => 'App lock';
+
+  @override
+  String get lockSettingHint =>
+      'Ask for your fingerprint, face or device passcode before showing your documents.';
+
+  @override
+  String get lockSettingUnavailable =>
+      'Set a passcode, fingerprint or face on this device first. The app lock uses it.';
+
+  @override
+  String get lockDelayLabel => 'Lock after leaving the app';
+
+  @override
+  String get lockDelayAtOnce => 'At once';
+
+  @override
+  String lockDelayMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'After $count min',
+      one: 'After 1 min',
+    );
+    return '$_temp0';
+  }
 }

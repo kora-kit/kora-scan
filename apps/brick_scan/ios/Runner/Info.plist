@@ -66,6 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Brick Scan uses Face ID to unlock the app when you turn on the app lock.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Brick Scan uses the camera to photograph your pages. Pictures stay encrypted on this device and are never uploaded.</string>
 </dict>

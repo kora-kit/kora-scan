@@ -2685,6 +2685,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not all read'**
   String get textChipFailed;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan is locked'**
+  String get lockTitle;
+
+  /// No description provided for @lockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your fingerprint, your face or the passcode of this device.'**
+  String get lockMessage;
+
+  /// No description provided for @lockRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not unlocked. Your documents are untouched. Try again when you are ready.'**
+  String get lockRefused;
+
+  /// No description provided for @lockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockUnlock;
+
+  /// No description provided for @lockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Brick Scan'**
+  String get lockReason;
+
+  /// No description provided for @lockSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get lockSetting;
+
+  /// No description provided for @lockSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your fingerprint, face or device passcode before showing your documents.'**
+  String get lockSettingHint;
+
+  /// No description provided for @lockSettingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a passcode, fingerprint or face on this device first. The app lock uses it.'**
+  String get lockSettingUnavailable;
+
+  /// No description provided for @lockDelayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after leaving the app'**
+  String get lockDelayLabel;
+
+  /// No description provided for @lockDelayAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'At once'**
+  String get lockDelayAtOnce;
+
+  /// No description provided for @lockDelayMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{After 1 min} other{After {count} min}}'**
+  String lockDelayMinutes(int count);
 }
 
 class _AppLocalizationsDelegate
