@@ -1,6 +1,7 @@
 use std::io::Cursor;
 
 use brick_scan_imaging::{ImagingError, MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, RgbImage, decode};
+use image::imageops::{flip_horizontal, rotate90, rotate180, rotate270};
 use image::{DynamicImage, ImageFormat, Rgb};
 
 fn sample() -> RgbImage {
@@ -90,4 +91,67 @@ fn a_truncated_image_is_damaged() {
         let bytes = encode(&sample(), format);
         assert_eq!(decode(&bytes[..bytes.len() / 2]), Err(ImagingError::Damaged));
     }
+}
+
+fn marked_scene() -> RgbImage {
+    RgbImage::from_fn(64, 40, |x, y| {
+        if x < 32 && y < 20 {
+            Rgb([240, 240, 240])
+        } else {
+            Rgb([20, 20, 20])
+        }
+    })
+}
+
+fn with_orientation_tag(jpeg: &[u8], orientation: u8) -> Vec<u8> {
+    let mut exif = b"Exif\0\0MM\0*".to_vec();
+    exif.extend(8_u32.to_be_bytes());
+    exif.extend(1_u16.to_be_bytes());
+    exif.extend(0x0112_u16.to_be_bytes());
+    exif.extend(3_u16.to_be_bytes());
+    exif.extend(1_u32.to_be_bytes());
+    exif.extend([0, orientation, 0, 0]);
+    exif.extend(0_u32.to_be_bytes());
+    let mut bytes = jpeg[..2].to_vec();
+    bytes.extend([0xFF, 0xE1]);
+    bytes.extend(u16::try_from(exif.len() + 2).unwrap().to_be_bytes());
+    bytes.extend(exif);
+    bytes.extend(&jpeg[2..]);
+    bytes
+}
+
+fn mean_light(image: &RgbImage, x: std::ops::Range<u32>, y: std::ops::Range<u32>) -> u32 {
+    let count = (x.end - x.start) * (y.end - y.start);
+    let sum: u32 = y
+        .flat_map(|py| x.clone().map(move |px| (px, py)))
+        .map(|(px, py)| u32::from(image.get_pixel(px, py).0[1]))
+        .sum();
+    sum / count
+}
+
+#[test]
+fn a_jpeg_turned_by_its_orientation_tag_decodes_upright() {
+    let scene = marked_scene();
+    let stored: [(u8, RgbImage); 5] = [
+        (1, scene.clone()),
+        (2, flip_horizontal(&scene)),
+        (3, rotate180(&scene)),
+        (6, rotate270(&scene)),
+        (8, rotate90(&scene)),
+    ];
+    for (orientation, pixels) in stored {
+        let jpeg = with_orientation_tag(&encode(&pixels, ImageFormat::Jpeg), orientation);
+        let decoded = decode(&jpeg).unwrap();
+        assert_eq!(decoded.dimensions(), scene.dimensions(), "orientation {orientation}");
+        assert!(mean_light(&decoded, 4..28, 4..16) > 200, "orientation {orientation}");
+        assert!(mean_light(&decoded, 36..60, 4..16) < 60, "orientation {orientation}");
+        assert!(mean_light(&decoded, 4..28, 24..36) < 60, "orientation {orientation}");
+    }
+}
+
+#[test]
+fn a_jpeg_without_an_orientation_tag_keeps_its_stored_layout() {
+    let turned = rotate90(&marked_scene());
+    let decoded = decode(&encode(&turned, ImageFormat::Jpeg)).unwrap();
+    assert_eq!(decoded.dimensions(), turned.dimensions());
 }

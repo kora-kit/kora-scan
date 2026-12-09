@@ -1,6 +1,7 @@
 use std::io::Cursor;
 
-use image::{ImageFormat, ImageReader, Limits, RgbImage};
+use image::metadata::Orientation;
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, RgbImage};
 
 use crate::ImagingError;
 
@@ -30,16 +31,23 @@ pub fn decode(bytes: &[u8]) -> Result<RgbImage, ImagingError> {
     if pixels == 0 {
         return Err(ImagingError::Damaged);
     }
+    let allowed = pixels.saturating_mul(MAX_DECODED_BYTES_PER_PIXEL);
     let mut limits = Limits::default();
     limits.max_image_width = Some(width);
     limits.max_image_height = Some(height);
-    limits.max_alloc = Some(pixels.saturating_mul(MAX_DECODED_BYTES_PER_PIXEL));
+    limits.max_alloc = Some(allowed);
     let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
     reader.limits(limits);
-    let decoded = reader.decode().map_err(|_| ImagingError::Damaged)?;
+    let mut decoder = reader.into_decoder().map_err(|_| ImagingError::Damaged)?;
+    if decoder.total_bytes() > allowed {
+        return Err(ImagingError::Damaged);
+    }
+    let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let mut decoded = DynamicImage::from_decoder(decoder).map_err(|_| ImagingError::Damaged)?;
     if (decoded.width(), decoded.height()) != (width, height) {
         return Err(ImagingError::Damaged);
     }
+    decoded.apply_orientation(orientation);
     Ok(decoded.into_rgb8())
 }
 
