@@ -3,7 +3,7 @@ use crate::edges::Luma;
 use crate::geometry::{Point, Quad};
 
 pub const MAX_FRAME_SIDE: u32 = 8192;
-const FRAME_WORK_SIDE: u32 = 320;
+const FRAME_WORK_SIDE: u32 = 400;
 const HINT_SAMPLE_SIDE: u32 = 96;
 const DARK_MEAN: u64 = 48;
 const GLARE_LEVEL: u8 = 250;

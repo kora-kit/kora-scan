@@ -18,7 +18,7 @@ final class PreviewFrame {
   final int rowStride;
   final int quarterTurns;
 
-  static const readSide = 480;
+  static const readSide = 800;
 
   PreviewFrame reduced(int maxSide) {
     final longest = width > height ? width : height;
