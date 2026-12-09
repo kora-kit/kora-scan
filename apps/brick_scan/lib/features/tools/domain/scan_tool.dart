@@ -11,6 +11,7 @@ enum ScanTool {
   importPdfs(ToolGroup.bringIn, ToolNeed.nothing),
   textFile(ToolGroup.convert, ToolNeed.document),
   longPicture(ToolGroup.convert, ToolNeed.document),
+  pagesToPhotos(ToolGroup.convert, ToolNeed.document),
   sign(ToolGroup.edit, ToolNeed.document),
   erase(ToolGroup.edit, ToolNeed.page),
   blackOut(ToolGroup.edit, ToolNeed.document),

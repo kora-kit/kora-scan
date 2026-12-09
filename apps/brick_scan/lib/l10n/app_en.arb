@@ -3355,44 +3355,6 @@
       }
     }
   },
-  "librarySelectTitle": "Select {title}",
-  "@librarySelectTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "documentCardTitle": "ID card {date}",
-  "@documentCardTitle": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "yMMMd"
-      }
-    }
-  },
-  "saveScanFormatChip": "Format: {format}",
-  "@saveScanFormatChip": {
-    "placeholders": {
-      "format": {
-        "type": "String"
-      }
-    }
-  },
-  "saveScanFormatTitle": "Keep and share as",
-  "saveScanFormatPdf": "PDF with all pages",
-  "saveScanFormatPdfSides": "PDF with each side as a page",
-  "saveScanFormatPictures": "Pictures",
-  "saveScanRemovePage": "Remove page {number}",
-  "@saveScanRemovePage": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "saveScanCompare": "Show without look",
   "toolsTitle": "Tools",
   "toolsSearch": "Find a tool",
   "toolsSearchClear": "Clear",
@@ -3489,5 +3451,69 @@
   "longPictureShare": "Share long picture",
   "longPictureTooTall": "These pages make a picture too tall for photo apps to open. Choose fewer pages or the smaller width.",
   "longPictureBusy": "This document is already being made into a long picture.",
-  "longPictureNotWritten": "The picture could not be written. Free some space and try again."
+  "longPictureNotWritten": "The picture could not be written. Free some space and try again.",
+  "toolPagesToPhotos": "Pages to Photos",
+  "toolPagesToPhotosWords": "pictures images gallery camera roll save jpeg",
+  "pagesToPhotosTitle": "Pages to Photos",
+  "pagesToPhotosMessage": "Each page is added to Photos as its own picture, in page order. This document has {pages}.",
+  "@pagesToPhotosMessage": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesToPhotosWorking": "Adding pictures to Photos",
+  "pagesToPhotosSaved": "{count, plural, =1{1 picture added to Photos} other{{count} pictures added to Photos}}",
+  "@pagesToPhotosSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoSaveAction": "Add to Photos",
+  "photoSaveExplainTitle": "Add pictures to Photos",
+  "photoSaveExplainMessage": "Brick Scan will ask for permission to add pictures to your photo library. It only adds the pictures you choose here. Pictures in Photos are no longer encrypted by Brick Scan.",
+  "photoSaveExplainContinue": "Continue",
+  "photoSaveDenied": "Brick Scan is not allowed to add to Photos. You can share the pictures instead, or allow it in the phone's settings.",
+  "photoSaveNotSaved": "Not every picture could be added to Photos.",
+  "librarySelectTitle": "Select {title}",
+  "@librarySelectTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentCardTitle": "ID card {date}",
+  "@documentCardTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "saveScanFormatChip": "Format: {format}",
+  "@saveScanFormatChip": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "saveScanFormatTitle": "Keep and share as",
+  "saveScanFormatPdf": "PDF with all pages",
+  "saveScanFormatPdfSides": "PDF with each side as a page",
+  "saveScanFormatPictures": "Pictures",
+  "saveScanRemovePage": "Remove page {number}",
+  "@saveScanRemovePage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScanCompare": "Show without look"
 }

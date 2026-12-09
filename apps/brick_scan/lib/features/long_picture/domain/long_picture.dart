@@ -37,6 +37,14 @@ final class LongPictureNotWritten extends LongPictureFailure {
   const new();
 }
 
+final class LongPicturePhotosDenied extends LongPictureFailure {
+  const new();
+}
+
+final class LongPictureNotSaved extends LongPictureFailure {
+  const new();
+}
+
 final class LongPictureUnexpected extends LongPictureFailure {
   const new(this.code);
 

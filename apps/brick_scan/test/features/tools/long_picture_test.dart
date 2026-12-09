@@ -5,11 +5,15 @@ import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/data/export_providers.dart';
+import 'package:brick_scan/features/export/data/memory_export_repository.dart';
 import 'package:brick_scan/features/export/domain/export_target.dart';
 import 'package:brick_scan/features/long_picture/data/long_picture_providers.dart';
 import 'package:brick_scan/features/long_picture/data/memory_long_picture_repository.dart';
 import 'package:brick_scan/features/long_picture/domain/long_picture.dart';
 import 'package:brick_scan/features/long_picture/presentation/long_picture_sheet.dart';
+import 'package:brick_scan/features/photo_save/data/memory_photo_saver.dart';
+import 'package:brick_scan/features/photo_save/data/photo_save_providers.dart';
+import 'package:brick_scan/features/photo_save/presentation/pages_to_photos_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -49,15 +53,18 @@ class _Target implements ExportTarget {
 }
 
 class _Opener extends StatelessWidget {
-  const new(this.document);
+  const new(this.document, {required this.toPhotos});
 
   final ScanDocument document;
+  final bool toPhotos;
 
   @override
   Widget build(BuildContext context) => BrickScaffold(
     body: BrickButton(
       label: 'open',
-      onPressed: () => LongPictureSheet.show(context, document),
+      onPressed: () => toPhotos
+          ? PagesToPhotosSheet.show(context, document)
+          : LongPictureSheet.show(context, document),
     ),
   );
 }
@@ -66,6 +73,8 @@ Future<(MemoryLongPictureRepository, _Target)> _open(
   WidgetTester tester, {
   int pages = 3,
   bool stressed = false,
+  MemoryPhotoSaver? saver,
+  bool toPhotos = false,
 }) async {
   final documents = MemoryDocumentRepository();
   final made = await documents.createFromImages(
@@ -82,6 +91,10 @@ Future<(MemoryLongPictureRepository, _Target)> _open(
         documentRepositoryProvider.overrideWithValue(documents),
         longPictureRepositoryProvider.overrideWithValue(pictures),
         exportTargetProvider.overrideWithValue(target),
+        exportRepositoryProvider.overrideWithValue(
+          MemoryExportRepository(pageCount: pages),
+        ),
+        photoSaverProvider.overrideWithValue(saver ?? MemoryPhotoSaver()),
       ],
       child: MaterialApp(
         theme: stressed ? BrickTheme.dark() : BrickTheme.light(),
@@ -97,7 +110,7 @@ Future<(MemoryLongPictureRepository, _Target)> _open(
                 ),
               )
             : null,
-        home: _Opener(document),
+        home: _Opener(document, toPhotos: toPhotos),
       ),
     ),
   );
@@ -113,6 +126,14 @@ Future<void> _share(WidgetTester tester) async {
   await tester.tap(share);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
+}
+
+Future<void> _tapAction(WidgetTester tester, String label) async {
+  final action = find.bySemanticsLabel(label);
+  await tester.ensureVisible(action);
+  await tester.pumpAndSettle();
+  await tester.tap(action);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -166,6 +187,67 @@ void main() {
   ) async {
     await _open(tester, stressed: true);
     expect(find.bySemanticsLabel(l10n.longPictureShare), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('adding the long picture to Photos explains first, asks for '
+      'permission only after that, then adds one picture', (tester) async {
+    final saver = MemoryPhotoSaver();
+    final (_, target) = await _open(tester, saver: saver);
+    await _tapAction(tester, l10n.photoSaveAction);
+    expect(find.text(l10n.photoSaveExplainMessage), findsOneWidget);
+    expect(saver.requests, 0);
+    await tester.tap(find.text(l10n.photoSaveExplainContinue));
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(saver.saved, ['/tmp/out/Lease.jpg']);
+    expect(target.shared, isEmpty);
+    expect(target.released, ['/tmp/out']);
+  });
+
+  testWidgets('a refused Photos permission says so and sharing still works', (
+    tester,
+  ) async {
+    final saver = MemoryPhotoSaver(grants: false);
+    final (pictures, target) = await _open(tester, saver: saver);
+    await _tapAction(tester, l10n.photoSaveAction);
+    await tester.tap(find.text(l10n.photoSaveExplainContinue));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.photoSaveDenied), findsOneWidget);
+    expect(saver.saved, isEmpty);
+    expect(pictures.asked, isEmpty);
+    await _share(tester);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(target.shared, hasLength(1));
+  });
+
+  testWidgets('pages to Photos adds one picture per page in page order and '
+      'skips the explanation once allowed', (tester) async {
+    final saver = MemoryPhotoSaver(granted: true);
+    final (_, target) = await _open(tester, saver: saver, toPhotos: true);
+    await _tapAction(tester, l10n.photoSaveAction);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(find.text(l10n.photoSaveExplainMessage), findsNothing);
+    expect(saver.saved, [
+      '/tmp/out/Lease 1.jpeg',
+      '/tmp/out/Lease 2.jpeg',
+      '/tmp/out/Lease 3.jpeg',
+    ]);
+    expect(target.released, ['/tmp/out']);
+    expect(find.text(l10n.pagesToPhotosTitle), findsNothing);
+  });
+
+  testWidgets('pages to Photos without permission adds nothing, says why and '
+      'stays usable at text scale 2.0 right to left', (tester) async {
+    final saver = MemoryPhotoSaver(grants: false);
+    await _open(tester, saver: saver, toPhotos: true, stressed: true);
+    await _tapAction(tester, l10n.photoSaveAction);
+    await tester.ensureVisible(find.text(l10n.photoSaveExplainContinue));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.photoSaveExplainContinue));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.photoSaveDenied), findsOneWidget);
+    expect(saver.saved, isEmpty);
+    expect(find.bySemanticsLabel(l10n.photoSaveAction), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

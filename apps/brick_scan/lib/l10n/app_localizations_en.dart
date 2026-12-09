@@ -5360,44 +5360,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String librarySelectTitle(String title) {
-    return 'Select $title';
-  }
-
-  @override
-  String documentCardTitle(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return 'ID card $dateString';
-  }
-
-  @override
-  String saveScanFormatChip(String format) {
-    return 'Format: $format';
-  }
-
-  @override
-  String get saveScanFormatTitle => 'Keep and share as';
-
-  @override
-  String get saveScanFormatPdf => 'PDF with all pages';
-
-  @override
-  String get saveScanFormatPdfSides => 'PDF with each side as a page';
-
-  @override
-  String get saveScanFormatPictures => 'Pictures';
-
-  @override
-  String saveScanRemovePage(int number) {
-    return 'Remove page $number';
-  }
-
-  @override
-  String get saveScanCompare => 'Show without look';
-
-  @override
   String get toolsTitle => 'Tools';
 
   @override
@@ -5597,4 +5559,91 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get longPictureNotWritten =>
       'The picture could not be written. Free some space and try again.';
+
+  @override
+  String get toolPagesToPhotos => 'Pages to Photos';
+
+  @override
+  String get toolPagesToPhotosWords =>
+      'pictures images gallery camera roll save jpeg';
+
+  @override
+  String get pagesToPhotosTitle => 'Pages to Photos';
+
+  @override
+  String pagesToPhotosMessage(String pages) {
+    return 'Each page is added to Photos as its own picture, in page order. This document has $pages.';
+  }
+
+  @override
+  String get pagesToPhotosWorking => 'Adding pictures to Photos';
+
+  @override
+  String pagesToPhotosSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures added to Photos',
+      one: '1 picture added to Photos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoSaveAction => 'Add to Photos';
+
+  @override
+  String get photoSaveExplainTitle => 'Add pictures to Photos';
+
+  @override
+  String get photoSaveExplainMessage =>
+      'Brick Scan will ask for permission to add pictures to your photo library. It only adds the pictures you choose here. Pictures in Photos are no longer encrypted by Brick Scan.';
+
+  @override
+  String get photoSaveExplainContinue => 'Continue';
+
+  @override
+  String get photoSaveDenied =>
+      'Brick Scan is not allowed to add to Photos. You can share the pictures instead, or allow it in the phone\'s settings.';
+
+  @override
+  String get photoSaveNotSaved => 'Not every picture could be added to Photos.';
+
+  @override
+  String librarySelectTitle(String title) {
+    return 'Select $title';
+  }
+
+  @override
+  String documentCardTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'ID card $dateString';
+  }
+
+  @override
+  String saveScanFormatChip(String format) {
+    return 'Format: $format';
+  }
+
+  @override
+  String get saveScanFormatTitle => 'Keep and share as';
+
+  @override
+  String get saveScanFormatPdf => 'PDF with all pages';
+
+  @override
+  String get saveScanFormatPdfSides => 'PDF with each side as a page';
+
+  @override
+  String get saveScanFormatPictures => 'Pictures';
+
+  @override
+  String saveScanRemovePage(int number) {
+    return 'Remove page $number';
+  }
+
+  @override
+  String get saveScanCompare => 'Show without look';
 }

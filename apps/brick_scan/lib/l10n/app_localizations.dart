@@ -8216,60 +8216,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Discard 1 document} other{Discard {count} documents}}'**
   String saveScanDiscardAll(int count);
 
-  /// No description provided for @librarySelectTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Select {title}'**
-  String librarySelectTitle(String title);
-
-  /// No description provided for @documentCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'ID card {date}'**
-  String documentCardTitle(DateTime date);
-
-  /// No description provided for @saveScanFormatChip.
-  ///
-  /// In en, this message translates to:
-  /// **'Format: {format}'**
-  String saveScanFormatChip(String format);
-
-  /// No description provided for @saveScanFormatTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep and share as'**
-  String get saveScanFormatTitle;
-
-  /// No description provided for @saveScanFormatPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'PDF with all pages'**
-  String get saveScanFormatPdf;
-
-  /// No description provided for @saveScanFormatPdfSides.
-  ///
-  /// In en, this message translates to:
-  /// **'PDF with each side as a page'**
-  String get saveScanFormatPdfSides;
-
-  /// No description provided for @saveScanFormatPictures.
-  ///
-  /// In en, this message translates to:
-  /// **'Pictures'**
-  String get saveScanFormatPictures;
-
-  /// No description provided for @saveScanRemovePage.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove page {number}'**
-  String saveScanRemovePage(int number);
-
-  /// No description provided for @saveScanCompare.
-  ///
-  /// In en, this message translates to:
-  /// **'Show without look'**
-  String get saveScanCompare;
-
   /// No description provided for @toolsTitle.
   ///
   /// In en, this message translates to:
@@ -8647,6 +8593,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The picture could not be written. Free some space and try again.'**
   String get longPictureNotWritten;
+
+  /// No description provided for @toolPagesToPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages to Photos'**
+  String get toolPagesToPhotos;
+
+  /// No description provided for @toolPagesToPhotosWords.
+  ///
+  /// In en, this message translates to:
+  /// **'pictures images gallery camera roll save jpeg'**
+  String get toolPagesToPhotosWords;
+
+  /// No description provided for @pagesToPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages to Photos'**
+  String get pagesToPhotosTitle;
+
+  /// No description provided for @pagesToPhotosMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page is added to Photos as its own picture, in page order. This document has {pages}.'**
+  String pagesToPhotosMessage(String pages);
+
+  /// No description provided for @pagesToPhotosWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding pictures to Photos'**
+  String get pagesToPhotosWorking;
+
+  /// No description provided for @pagesToPhotosSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 picture added to Photos} other{{count} pictures added to Photos}}'**
+  String pagesToPhotosSaved(int count);
+
+  /// No description provided for @photoSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Photos'**
+  String get photoSaveAction;
+
+  /// No description provided for @photoSaveExplainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pictures to Photos'**
+  String get photoSaveExplainTitle;
+
+  /// No description provided for @photoSaveExplainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan will ask for permission to add pictures to your photo library. It only adds the pictures you choose here. Pictures in Photos are no longer encrypted by Brick Scan.'**
+  String get photoSaveExplainMessage;
+
+  /// No description provided for @photoSaveExplainContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get photoSaveExplainContinue;
+
+  /// No description provided for @photoSaveDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan is not allowed to add to Photos. You can share the pictures instead, or allow it in the phone\'s settings.'**
+  String get photoSaveDenied;
+
+  /// No description provided for @photoSaveNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not every picture could be added to Photos.'**
+  String get photoSaveNotSaved;
+
+  /// No description provided for @librarySelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {title}'**
+  String librarySelectTitle(String title);
+
+  /// No description provided for @documentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card {date}'**
+  String documentCardTitle(DateTime date);
+
+  /// No description provided for @saveScanFormatChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Format: {format}'**
+  String saveScanFormatChip(String format);
+
+  /// No description provided for @saveScanFormatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep and share as'**
+  String get saveScanFormatTitle;
+
+  /// No description provided for @saveScanFormatPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF with all pages'**
+  String get saveScanFormatPdf;
+
+  /// No description provided for @saveScanFormatPdfSides.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF with each side as a page'**
+  String get saveScanFormatPdfSides;
+
+  /// No description provided for @saveScanFormatPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get saveScanFormatPictures;
+
+  /// No description provided for @saveScanRemovePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove page {number}'**
+  String saveScanRemovePage(int number);
+
+  /// No description provided for @saveScanCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Show without look'**
+  String get saveScanCompare;
 }
 
 class _AppLocalizationsDelegate

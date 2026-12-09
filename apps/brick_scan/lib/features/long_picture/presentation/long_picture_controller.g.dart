@@ -59,7 +59,7 @@ final class LongPictureControllerProvider
 }
 
 String _$longPictureControllerHash() =>
-    r'25daeca7dce36f2ad6e0361ea45348961a890dcb';
+    r'0a144c56b2bc5fb88bf89e50ee2a40801c526de0';
 
 final class LongPictureControllerFamily extends $Family
     with

@@ -4,6 +4,7 @@ import 'package:brick_scan/features/documents/presentation/document_controller.d
 import 'package:brick_scan/features/export/presentation/export_pages_sheet.dart';
 import 'package:brick_scan/features/long_picture/domain/long_picture.dart';
 import 'package:brick_scan/features/long_picture/presentation/long_picture_controller.dart';
+import 'package:brick_scan/features/photo_save/presentation/photo_permission.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,10 +47,15 @@ class LongPictureSheet extends ConsumerWidget {
     ref
       ..watch(documentControllerProvider(document.id))
       ..listen(provider, (previous, next) {
-        if (next.phase != LongPicturePhase.shared) return;
+        final message = switch (next.phase) {
+          LongPicturePhase.shared => l10n.exportShared,
+          LongPicturePhase.saved => l10n.pagesToPhotosSaved(1),
+          _ => null,
+        };
+        if (message == null) return;
         BrickToast.show(
           context,
-          message: l10n.exportShared,
+          message: message,
           tone: BrickTone.success,
           live: true,
         );
@@ -79,6 +85,8 @@ class LongPictureSheet extends ConsumerWidget {
               LongPictureDocumentMissing() => l10n.exportFailureMissing,
               LongPicturePageUnreadable() => l10n.printPageUnreadable,
               LongPictureNotWritten() => l10n.longPictureNotWritten,
+              LongPicturePhotosDenied() => l10n.photoSaveDenied,
+              LongPictureNotSaved() => l10n.photoSaveNotSaved,
               LongPictureUnexpected(:final code) =>
                 l10n.exportFailureUnexpected(code),
             },
@@ -119,14 +127,26 @@ class LongPictureSheet extends ConsumerWidget {
           ),
         ),
         SizedBox(height: spacing.md),
-        Center(
-          child: BrickRoundButton(
-            icon: Icons.ios_share_rounded,
-            label: l10n.longPictureShare,
-            tone: BrickRoundTone.accent,
-            large: true,
-            onPressed: () => controller.share(document.title),
-          ),
+        Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          children: [
+            BrickRoundButton(
+              icon: Icons.ios_share_rounded,
+              label: l10n.longPictureShare,
+              tone: BrickRoundTone.accent,
+              large: true,
+              onPressed: () => controller.share(document.title),
+            ),
+            BrickRoundButton(
+              icon: Icons.add_photo_alternate_outlined,
+              label: l10n.photoSaveAction,
+              large: true,
+              onPressed: () async {
+                if (!await agreeToSaveToPhotos(context, ref)) return;
+                await controller.saveToPhotos(document.title);
+              },
+            ),
+          ],
         ),
       ],
     );

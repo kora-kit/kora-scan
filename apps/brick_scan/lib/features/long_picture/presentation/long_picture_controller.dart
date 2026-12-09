@@ -4,6 +4,7 @@ import 'package:brick_scan/features/export/domain/export_file_name.dart';
 import 'package:brick_scan/features/export/domain/export_target.dart';
 import 'package:brick_scan/features/long_picture/data/long_picture_providers.dart';
 import 'package:brick_scan/features/long_picture/domain/long_picture.dart';
+import 'package:brick_scan/features/photo_save/data/photo_save_providers.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -12,7 +13,7 @@ part 'long_picture_controller.g.dart';
 
 const _mimeType = 'image/jpeg';
 
-enum LongPicturePhase { choosing, making, shared }
+enum LongPicturePhase { choosing, making, shared, saved }
 
 @freezed
 abstract class LongPictureState with _$LongPictureState {
@@ -45,7 +46,38 @@ class LongPictureController extends _$LongPictureController {
     if (_idle) state = state.copyWith(pageIds: pageIds, failure: null);
   }
 
-  Future<void> share(String title) async {
+  Future<void> share(String title) => _make(title, (path) async {
+    final outcome = await ref.read(exportTargetProvider).share([
+      path,
+    ], mimeType: _mimeType);
+    state = state.copyWith(
+      phase: outcome == ShareOutcome.sent
+          ? LongPicturePhase.shared
+          : LongPicturePhase.choosing,
+    );
+  });
+
+  Future<void> saveToPhotos(String title) async {
+    if (!_idle) return;
+    final saver = ref.read(photoSaverProvider);
+    if (!await saver.request()) {
+      state = state.copyWith(failure: const LongPicturePhotosDenied());
+      return;
+    }
+    await _make(title, (path) async {
+      state = await saver.save(path, title: title)
+          ? state.copyWith(phase: LongPicturePhase.saved)
+          : state.copyWith(
+              phase: LongPicturePhase.choosing,
+              failure: const LongPictureNotSaved(),
+            );
+    });
+  }
+
+  Future<void> _make(
+    String title,
+    Future<void> Function(String path) hand,
+  ) async {
     if (!_idle) return;
     final repository = ref.read(longPictureRepositoryProvider);
     final target = ref.read(exportTargetProvider);
@@ -75,12 +107,7 @@ class LongPictureController extends _$LongPictureController {
             failure: failure,
           );
         case Ok(:final value):
-          final outcome = await target.share([value.path], mimeType: _mimeType);
-          state = state.copyWith(
-            phase: outcome == ShareOutcome.sent
-                ? LongPicturePhase.shared
-                : LongPicturePhase.choosing,
-          );
+          await hand(value.path);
       }
     } finally {
       await target.release(folder);
