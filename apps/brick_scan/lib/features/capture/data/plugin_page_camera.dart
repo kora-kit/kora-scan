@@ -30,7 +30,7 @@ class PluginPageCamera implements PageCamera {
 
   @override
   Future<CameraOpening> open() async {
-    await close();
+    await _release();
     final List<CameraDescription> cameras;
     try {
       cameras = await availableCameras();
@@ -63,6 +63,7 @@ class PluginPageCamera implements PageCamera {
     } on CameraException {
       _hasTorch = false;
     }
+    if (_frames?.hasListener ?? false) await _startFrames();
     return CameraOpening.ready;
   }
 
@@ -249,11 +250,11 @@ class PluginPageCamera implements PageCamera {
   }
 
   @override
-  Future<void> close() async {
+  Future<void> close() => _release();
+
+  Future<void> _release() async {
     final controller = _controller;
     _controller = null;
-    unawaited(_frames?.close());
-    _frames = null;
     await controller?.dispose();
   }
 }

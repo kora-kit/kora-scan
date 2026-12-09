@@ -90,7 +90,7 @@ class CaptureController extends _$CaptureController
     state = state.copyWith(
       phase: CapturePhase.paused,
       lit: false,
-      zoom: state.zoomRange.min,
+      zoom: state.zoomRange.home,
       focus: null,
       focusHeld: false,
     );

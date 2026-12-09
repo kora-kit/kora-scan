@@ -30,6 +30,18 @@ final class ZoomRange {
   bool get zooms => max > min;
 
   double clamp(double level) => level.clamp(min, max);
+
+  double get home => clamp(1);
+
+  List<double> get stops => [
+    if (min < 0.95) min,
+    home,
+    for (final stop in const [2.0, 5.0])
+      if (stop <= max && stop > home) stop,
+  ];
+
+  double nearestStop(double level) =>
+      stops.reduce((a, b) => (a - level).abs() <= (b - level).abs() ? a : b);
 }
 
 abstract interface class PageCamera {

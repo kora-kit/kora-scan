@@ -18,7 +18,8 @@ mixin _CameraControls on _$CaptureController {
     );
     if (opening != CameraOpening.ready) return;
     final range = await _camera.zoomRange();
-    state = state.copyWith(zoomRange: range, zoom: range.min);
+    state = state.copyWith(zoomRange: range, zoom: range.home);
+    if (range.zooms) await _camera.setZoom(range.home);
     await _applyLight(on: _light == LightMode.on);
   }
 

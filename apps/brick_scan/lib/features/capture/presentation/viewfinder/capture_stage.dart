@@ -1,4 +1,5 @@
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
+import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/guide_overlay.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/live_outline_overlay.dart';
@@ -168,33 +169,45 @@ class _FocusMark extends StatelessWidget {
 class ZoomReadout extends StatelessWidget {
   const new({
     required this.zoom,
+    required this.range,
     required this.closer,
     required this.farther,
     required this.onCloser,
     required this.onFarther,
+    required this.onChosen,
     super.key,
   });
 
   final double zoom;
+  final ZoomRange range;
   final double closer;
   final double farther;
   final VoidCallback onCloser;
   final VoidCallback onFarther;
+  final ValueChanged<double> onChosen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final shown = l10n.captureZoomValue(zoom.toStringAsFixed(1));
+    String shown(double level) =>
+        l10n.captureZoomValue(level.toStringAsFixed(1));
+    final nearest = range.nearestStop(zoom);
     return Semantics(
       container: true,
       label: l10n.captureZoom,
-      value: shown,
-      increasedValue: l10n.captureZoomValue(closer.toStringAsFixed(1)),
-      decreasedValue: l10n.captureZoomValue(farther.toStringAsFixed(1)),
+      value: shown(zoom),
+      increasedValue: shown(closer),
+      decreasedValue: shown(farther),
       onIncrease: onCloser,
       onDecrease: onFarther,
-      excludeSemantics: true,
-      child: BrickStatusChip(label: shown, icon: Icons.zoom_in_rounded),
+      child: BrickPillBar<double>(
+        pills: [
+          for (final stop in range.stops)
+            BrickPill(value: stop, label: shown(stop == nearest ? zoom : stop)),
+        ],
+        selected: nearest,
+        onChanged: onChosen,
+      ),
     );
   }
 }

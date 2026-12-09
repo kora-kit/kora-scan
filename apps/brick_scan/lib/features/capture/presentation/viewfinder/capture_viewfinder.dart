@@ -160,10 +160,12 @@ class _Overlays extends ConsumerWidget {
           if (capture.zoomRange.zooms)
             ZoomReadout(
               zoom: capture.zoom,
+              range: capture.zoomRange,
               closer: capture.zoomCloser,
               farther: capture.zoomFarther,
               onCloser: () => unawaited(controller.zoomStep(closer: true)),
               onFarther: () => unawaited(controller.zoomStep(closer: false)),
+              onChosen: (level) => unawaited(controller.zoomTo(level)),
             ),
           if (capture.retaking != null) ...[
             SizedBox(height: spacing.xs),
