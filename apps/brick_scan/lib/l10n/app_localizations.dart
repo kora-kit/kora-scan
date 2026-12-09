@@ -3052,6 +3052,24 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left'**
+  String get exportTurnLeft;
+
+  /// No description provided for @exportTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right'**
+  String get exportTurnRight;
+
+  /// No description provided for @exportTurned.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned {degrees} degrees'**
+  String exportTurned(int degrees);
+
   /// No description provided for @exportClose.
   ///
   /// In en, this message translates to:

@@ -5217,6 +5217,7 @@ impl SseDecode for crate::api::types::ScanPlacement {
         let mut var_left = <f64>::sse_decode(deserializer);
         let mut var_top = <f64>::sse_decode(deserializer);
         let mut var_width = <f64>::sse_decode(deserializer);
+        let mut var_turn = <f64>::sse_decode(deserializer);
         return crate::api::types::ScanPlacement {
             page_id: var_pageId,
             signature_id: var_signatureId,
@@ -5224,6 +5225,7 @@ impl SseDecode for crate::api::types::ScanPlacement {
             left: var_left,
             top: var_top,
             width: var_width,
+            turn: var_turn,
         };
     }
 }
@@ -6169,6 +6171,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ScanPlacement {
             self.left.into_into_dart().into_dart(),
             self.top.into_into_dart().into_dart(),
             self.width.into_into_dart().into_dart(),
+            self.turn.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7139,6 +7142,7 @@ impl SseEncode for crate::api::types::ScanPlacement {
         <f64>::sse_encode(self.left, serializer);
         <f64>::sse_encode(self.top, serializer);
         <f64>::sse_encode(self.width, serializer);
+        <f64>::sse_encode(self.turn, serializer);
     }
 }
 

@@ -141,6 +141,7 @@ class BridgeSignRepository implements SignRepository {
             left: placement.left,
             top: placement.top,
             width: placement.width,
+            turn: placement.turn,
           ),
       ],
       drawing: drawing == null ? null : _points(drawing),

@@ -1001,6 +1001,7 @@ class ScanPlacement {
   final double left;
   final double top;
   final double width;
+  final double turn;
 
   const ScanPlacement({
     required this.pageId,
@@ -1009,6 +1010,7 @@ class ScanPlacement {
     required this.left,
     required this.top,
     required this.width,
+    required this.turn,
   });
 
   @override
@@ -1018,7 +1020,8 @@ class ScanPlacement {
       text.hashCode ^
       left.hashCode ^
       top.hashCode ^
-      width.hashCode;
+      width.hashCode ^
+      turn.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1030,7 +1033,8 @@ class ScanPlacement {
           text == other.text &&
           left == other.left &&
           top == other.top &&
-          width == other.width;
+          width == other.width &&
+          turn == other.turn;
 }
 
 class ScanPrintFile {

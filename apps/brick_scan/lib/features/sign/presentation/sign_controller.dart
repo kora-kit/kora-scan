@@ -94,6 +94,9 @@ class SignController extends _$SignController {
   void resize(int index, double dw, double pageAspect) =>
       _replace(index, (p) => p.resizedBy(dw, pageAspect));
 
+  void turn(int index, double degrees) =>
+      _replace(index, (p) => p.turnedBy(degrees));
+
   void remove(int index) => state = state.copyWith(
     placements: [...state.placements]..removeAt(index),
     selected: null,

@@ -20,6 +20,7 @@ fn text_at(page: &str, text: &str, left: f64, top: f64, width: f64) -> ScanPlace
         left,
         top,
         width,
+        turn: 0.0,
     }
 }
 
@@ -76,6 +77,65 @@ fn a_text_stamp_changes_its_page_only_inside_its_box() {
     assert_eq!(still, before);
 }
 
+fn changed_extent(before: &RgbImage, after: &RgbImage) -> (f64, f64) {
+    let (width, height) = after.dimensions();
+    let (mut xs, mut ys) = ((u32::MAX, 0), (u32::MAX, 0));
+    for (x, y, pixel) in after.enumerate_pixels() {
+        if pixel
+            .0
+            .iter()
+            .zip(before.get_pixel(x, y).0)
+            .any(|(new, old)| new.abs_diff(old) > 40)
+        {
+            xs = (xs.0.min(x), xs.1.max(x));
+            ys = (ys.0.min(y), ys.1.max(y));
+        }
+    }
+    (
+        f64::from(xs.1.saturating_sub(xs.0)) / f64::from(width),
+        f64::from(ys.1.saturating_sub(ys.0)) / f64::from(height),
+    )
+}
+
+#[test]
+fn a_stamp_turned_a_quarter_stands_upright_around_the_same_centre() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 9).unwrap();
+    let (document, pages) = lease(&engine, dir.path());
+    let before = shown(&engine, &pages[0]);
+    let flat = text_at(&pages[0], "APPROVED", 0.3, 0.45, 0.4);
+    let turned = ScanPlacement {
+        turn: 90.0,
+        ..flat.clone()
+    };
+    let lying = stamp(&engine, &document, vec![flat]).unwrap();
+    let standing = stamp(&engine, &document, vec![turned]).unwrap();
+    let lying = shown(&engine, &engine.get_document(lying).unwrap().pages[0].id);
+    let standing = shown(&engine, &engine.get_document(standing).unwrap().pages[0].id);
+    let (lying_w, lying_h) = changed_extent(&before, &lying);
+    let (standing_w, standing_h) = changed_extent(&before, &standing);
+    assert!(lying_w > lying_h * 1.5, "{lying_w} {lying_h}");
+    let (width, height) = before.dimensions();
+    let aspect = f64::from(width) / f64::from(height);
+    assert!(standing_h > standing_w * 1.5, "{standing_w} {standing_h}");
+    assert!((standing_h - lying_w * aspect).abs() < 0.05, "{standing_h} {lying_w}");
+}
+
+#[test]
+fn a_turn_that_is_not_a_number_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 9).unwrap();
+    let (document, pages) = lease(&engine, dir.path());
+    let placement = ScanPlacement {
+        turn: f64::NAN,
+        ..text_at(&pages[0], "PAID", 0.2, 0.2, 0.3)
+    };
+    assert_eq!(
+        stamp(&engine, &document, vec![placement]),
+        Err("scan.signature.out_of_bounds".into())
+    );
+}
+
 #[test]
 fn text_and_a_drawn_signature_go_into_one_new_document() {
     let dir = tempfile::tempdir().unwrap();
@@ -88,6 +148,7 @@ fn text_and_a_drawn_signature_go_into_one_new_document() {
         left: 0.3,
         top: 0.6,
         width: 0.3,
+        turn: 0.0,
     };
     let made = engine
         .place_signatures(

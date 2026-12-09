@@ -13,6 +13,7 @@ import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -214,6 +215,38 @@ void main() {
     expect(placed.signatureId, isNull);
     expect(placed.pageId, pages.first);
     expect(placed.left + placed.width, lessThanOrEqualTo(1));
+  });
+
+  testWidgets('a placed stamp can be turned and is sent turned', (
+    tester,
+  ) async {
+    final sign = MemorySignRepository();
+    await _open(tester, sign: sign);
+    await tester.tap(find.text(_l10n.stampAdd));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(BrickInput), 'Paid');
+    await tester.tap(find.text(_l10n.stampPlace));
+    await tester.pumpAndSettle();
+    final box = tester.getSemantics(
+      find.bySemanticsLabel(_l10n.signPlacementLabel),
+    );
+    final owner = tester
+        .renderObject(find.bySemanticsLabel(_l10n.signPlacementLabel))
+        .owner!
+        .semanticsOwner!;
+    final actions = [
+      for (final id in box.getSemanticsData().customSemanticsActionIds!)
+        (id, CustomSemanticsAction.getAction(id)!.label),
+    ];
+    final right = actions.firstWhere((a) => a.$2 == _l10n.exportTurnRight).$1;
+    owner
+      ..performAction(box.id, SemanticsAction.customAction, right)
+      ..performAction(box.id, SemanticsAction.customAction, right);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(_l10n.signPlacementLabel), findsOneWidget);
+    await tester.tap(find.text(_l10n.signSave));
+    await tester.pumpAndSettle();
+    expect(sign.placed.single.placements.single.turn, 30);
   });
 
   testWidgets("today's date is offered in the reader's own format", (

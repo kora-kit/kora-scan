@@ -469,6 +469,7 @@ pub struct ScanPlacement {
     pub left: f64,
     pub top: f64,
     pub width: f64,
+    pub turn: f64,
 }
 
 impl From<ScanPlacement> for Placement {
@@ -480,6 +481,7 @@ impl From<ScanPlacement> for Placement {
             left: placement.left,
             top: placement.top,
             width: placement.width,
+            turn: placement.turn,
         }
     }
 }

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 const minSignatureWidth = 0.05;
 const nudgeStep = 0.02;
+const turnStep = 15.0;
+const _fullTurn = 360.0;
 
 @immutable
 class SignPlacement {
@@ -15,6 +17,7 @@ class SignPlacement {
     required this.top,
     required this.width,
     this.text,
+    this.turn = 0,
   });
 
   factory centred({
@@ -44,6 +47,7 @@ class SignPlacement {
   final double left;
   final double top;
   final double width;
+  final double turn;
 
   bool get needsDrawing => signatureId == null && text == null;
 
@@ -63,6 +67,7 @@ class SignPlacement {
       left: left.clamp(0, 1 - fitted).toDouble(),
       top: top.clamp(0, math.max(0, 1 - height)).toDouble(),
       width: fitted,
+      turn: turn,
     );
   }
 
@@ -72,14 +77,24 @@ class SignPlacement {
   SignPlacement resizedBy(double dw, double pageAspect) =>
       _with(width: width + dw).fittedTo(pageAspect);
 
-  SignPlacement _with({double? left, double? top, double? width}) =>
-      SignPlacement(
-        pageId: pageId,
-        signatureId: signatureId,
-        text: text,
-        inkAspect: inkAspect,
-        left: left ?? this.left,
-        top: top ?? this.top,
-        width: width ?? this.width,
-      );
+  SignPlacement turnedBy(double degrees) {
+    final turned = (turn + degrees) % _fullTurn;
+    return _with(turn: turned > _fullTurn / 2 ? turned - _fullTurn : turned);
+  }
+
+  SignPlacement _with({
+    double? left,
+    double? top,
+    double? width,
+    double? turn,
+  }) => SignPlacement(
+    pageId: pageId,
+    signatureId: signatureId,
+    text: text,
+    inkAspect: inkAspect,
+    left: left ?? this.left,
+    top: top ?? this.top,
+    width: width ?? this.width,
+    turn: turn ?? this.turn,
+  );
 }

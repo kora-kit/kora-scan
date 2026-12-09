@@ -5091,8 +5091,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ScanPlacement dco_decode_scan_placement(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return ScanPlacement(
       pageId: dco_decode_String(arr[0]),
       signatureId: dco_decode_opt_String(arr[1]),
@@ -5100,6 +5100,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       left: dco_decode_f_64(arr[3]),
       top: dco_decode_f_64(arr[4]),
       width: dco_decode_f_64(arr[5]),
+      turn: dco_decode_f_64(arr[6]),
     );
   }
 
@@ -6396,6 +6397,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_left = sse_decode_f_64(deserializer);
     var var_top = sse_decode_f_64(deserializer);
     var var_width = sse_decode_f_64(deserializer);
+    var var_turn = sse_decode_f_64(deserializer);
     return ScanPlacement(
       pageId: var_pageId,
       signatureId: var_signatureId,
@@ -6403,6 +6405,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       left: var_left,
       top: var_top,
       width: var_width,
+      turn: var_turn,
     );
   }
 
@@ -7566,6 +7569,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_f_64(self.left, serializer);
     sse_encode_f_64(self.top, serializer);
     sse_encode_f_64(self.width, serializer);
+    sse_encode_f_64(self.turn, serializer);
   }
 
   @protected

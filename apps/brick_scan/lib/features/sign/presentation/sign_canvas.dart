@@ -78,6 +78,7 @@ class SignCanvas extends ConsumerWidget {
                               controller.move(index, dx, dy, page.aspect),
                           onResize: (dw) =>
                               controller.resize(index, dw, page.aspect),
+                          onTurn: (degrees) => controller.turn(index, degrees),
                         ),
                       ),
                     ),

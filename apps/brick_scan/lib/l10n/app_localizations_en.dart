@@ -1833,6 +1833,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportTurnLeft => 'Turn left';
+
+  @override
+  String get exportTurnRight => 'Turn right';
+
+  @override
+  String exportTurned(int degrees) {
+    return 'Turned $degrees degrees';
+  }
+
+  @override
   String get exportClose => 'Close';
 
   @override

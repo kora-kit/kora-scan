@@ -5,7 +5,7 @@ use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
 use brick_scan_imaging::{
     ImagingError, InkPoint, RgbImage, RgbaImage, TEXT_INK_HEIGHT, decode_ink, encode_ink, rasterize_ink, render_text,
-    stamp,
+    stamp, stamp_turned,
 };
 use uuid::Uuid;
 
@@ -38,6 +38,7 @@ pub struct Placement {
     pub left: f64,
     pub top: f64,
     pub width: f64,
+    pub turn: f64,
 }
 
 pub struct SaveSignature {
@@ -318,7 +319,11 @@ pub(super) fn place_signatures(
                 let Some((left, top, width, height)) = box_on(placement, ink, sheet.width(), sheet.height()) else {
                     return Err(Refusal::SignatureOutOfBounds);
                 };
-                stamp(sheet, ink, left, top, width, height);
+                if placement.turn == 0.0 {
+                    stamp(sheet, ink, left, top, width, height);
+                } else {
+                    stamp_turned(sheet, ink, left, top, width, height, placement.turn);
+                }
             }
             Ok(())
         },
@@ -349,8 +354,11 @@ pub(super) fn preview_stamp(command: &StampText) -> Result<Outcome<DrawnInk>, Co
 }
 
 fn box_on(placement: &Placement, ink: &RgbaImage, page_width: u32, page_height: u32) -> Option<(u32, u32, u32, u32)> {
-    let Placement { left, top, width, .. } = *placement;
-    if ![left, top, width].iter().all(|v| v.is_finite()) || width < MIN_SIGNATURE_WIDTH || left < 0.0 || top < 0.0 {
+    let Placement {
+        left, top, width, turn, ..
+    } = *placement;
+    if ![left, top, width, turn].iter().all(|v| v.is_finite()) || width < MIN_SIGNATURE_WIDTH || left < 0.0 || top < 0.0
+    {
         return None;
     }
     let (page_w, page_h) = (f64::from(page_width), f64::from(page_height));

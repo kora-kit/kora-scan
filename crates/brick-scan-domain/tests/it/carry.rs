@@ -236,6 +236,7 @@ fn a_signed_page_keeps_its_markings_even_when_it_was_rotated() {
                 left: 0.3,
                 top: 0.3,
                 width: 0.3,
+                turn: 0.0,
             }],
             None,
             0.0,

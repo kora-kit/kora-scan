@@ -268,6 +268,7 @@ fn signing_an_imported_pdf_bakes_only_the_signed_page() {
                 left: 0.6,
                 top: 0.2,
                 width: 0.3,
+                turn: 0.0,
             }],
             Some(crate::signatures::scribble()),
             6.0,
