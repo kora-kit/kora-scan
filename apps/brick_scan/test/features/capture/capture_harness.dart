@@ -24,6 +24,8 @@ import '../documents/harness.dart';
 
 final firstShot = DateTime.utc(2026, 12, 9, 14, 30);
 
+const saveStepMarker = 'save-step';
+
 class FakeCamera implements PageCamera {
   new({this.opening = CameraOpening.ready, this.hasCamera = true});
 
@@ -175,7 +177,16 @@ Future<void> pumpCapture(
         path: AppRoutes.review,
         builder: (context, state) => BrickScaffold(
           title: state.pathParameters[AppRoutes.documentIdParameter],
-          body: const SizedBox(),
+          body: state.uri.queryParameters.containsKey(AppRoutes.freshParameter)
+              ? const Text(saveStepMarker)
+              : const SizedBox(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.saveScans,
+        builder: (context, state) => BrickScaffold(
+          title: state.uri.queryParameters[AppRoutes.idsParameter],
+          body: const Text(saveStepMarker),
         ),
       ),
     ],

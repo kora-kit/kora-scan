@@ -1,6 +1,8 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/combine/presentation/merge_sheet.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/presentation/document_controller.dart';
+import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/presentation/delete_documents.dart';
@@ -35,6 +37,21 @@ class SelectionBar extends ConsumerWidget {
     live: true,
   );
 
+  Future<void> _rename(
+    BuildContext context,
+    WidgetRef ref,
+    ScanDocument document,
+  ) async {
+    final selection = ref.read(librarySelectionProvider.notifier);
+    final kept = ref.listenManual(
+      documentControllerProvider(document.id),
+      (_, _) {},
+    );
+    await DocumentTitleSheet.show(context, document);
+    kept.close();
+    selection.end();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -57,16 +74,24 @@ class SelectionBar extends ConsumerWidget {
               ? null
               : () => showMoveDocuments(context, chosen()),
         ),
-        _Action(
-          icon: Icons.merge_type_rounded,
-          label: l10n.libraryActionMerge,
-          semantic: l10n.libraryMergeCount(count),
-          onPressed: count < 2
-              ? () => _explain(context, l10n.libraryMergeNeedsTwo)
-              : () => MergeSheet.showMany(context, [
-                  for (final document in chosen()) document.id,
-                ]),
-        ),
+        if (count == 1)
+          _Action(
+            icon: Icons.edit_outlined,
+            label: l10n.documentToolRename,
+            semantic: l10n.documentToolRename,
+            onPressed: () => _rename(context, ref, chosen().single),
+          )
+        else
+          _Action(
+            icon: Icons.merge_type_rounded,
+            label: l10n.libraryActionMerge,
+            semantic: l10n.libraryMergeCount(count),
+            onPressed: count < 2
+                ? () => _explain(context, l10n.libraryMergeNeedsTwo)
+                : () => MergeSheet.showMany(context, [
+                    for (final document in chosen()) document.id,
+                  ]),
+          ),
         _Action(
           icon: Icons.ios_share_rounded,
           label: l10n.libraryActionShare,

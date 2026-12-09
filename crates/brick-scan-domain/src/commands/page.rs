@@ -345,7 +345,7 @@ pub(super) fn rotate_pages(context: &ScanContext, command: RotatePages) -> Resul
     })
 }
 
-fn place_pages(connection: &Connection, document_id: &str, order: &[String]) -> Result<(), StorageError> {
+pub(super) fn place_pages(connection: &Connection, document_id: &str, order: &[String]) -> Result<(), StorageError> {
     connection.execute(
         "UPDATE scan_pages SET position = -1 - position WHERE document_id = ?1;",
         params![document_id],
@@ -542,7 +542,7 @@ pub(super) fn detect_edges(context: &ScanContext, command: DetectEdges) -> Resul
     Ok(load_original::<DetectEdges>(context, &command.page_id)?.map(|(_, original)| detect_page(&original)))
 }
 
-fn orphan_unused(connection: &Connection, files: Vec<String>) -> Result<Vec<String>, StorageError> {
+pub(super) fn orphan_unused(connection: &Connection, files: Vec<String>) -> Result<Vec<String>, StorageError> {
     let mut orphaned = Vec::with_capacity(files.len());
     for id in files {
         let changed = connection.execute(

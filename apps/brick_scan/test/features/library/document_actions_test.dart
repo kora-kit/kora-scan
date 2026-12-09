@@ -120,13 +120,16 @@ void main() {
     },
   );
 
-  testWidgets('merge with one document selected explains that two are needed', (
+  testWidgets('merge with nothing selected explains that two are needed', (
     tester,
   ) async {
     final world = LibraryWorld();
     await world.add('Lease');
     await pumpLibrary(tester, world);
     await _select(tester, ['Lease']);
+    expect(find.text(l10n.libraryActionMerge), findsNothing);
+    await tester.tap(find.text('Lease'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.libraryActionMerge));
     await tester.pump();
     expect(find.text(l10n.libraryMergeNeedsTwo), findsOneWidget);

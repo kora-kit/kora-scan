@@ -3,6 +3,7 @@ mod archive_import;
 mod capture;
 mod card;
 mod card_contact;
+mod card_layout;
 mod carry;
 mod combine;
 mod compress;
@@ -51,6 +52,7 @@ pub use capture::{
 };
 pub use card::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal, SetBackCorners};
 pub use card_contact::{ProposeContact, SuggestTitles, TitleSuggestions, WriteContact};
+pub use card_layout::{CardLayout, SetCardLayout};
 pub use combine::{MergeDocuments, SplitDocument, SplitPart};
 pub use context::ScanContext;
 pub use document::{
@@ -150,6 +152,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderBackOriginal| card::render_back_original(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DetectBackEdges| card::detect_back_edges(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetCardLayout| card_layout::set_card_layout(&c, command))?;
     let c = context.clone();
     bus.register(move |command: SetPageSize| page::set_page_size(&c, command))?;
     let c = context.clone();

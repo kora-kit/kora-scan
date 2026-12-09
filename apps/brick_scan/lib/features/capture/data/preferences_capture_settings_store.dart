@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,7 @@ class PreferencesCaptureSettingsStore implements CaptureSettingsStore {
   static const _importEdges = 'scan.capture_import_edges';
   static const _rightFirst = 'scan.capture_right_first';
   static const _introduced = 'scan.capture_introduced';
+  static const _cardLayout = 'scan.capture_card_layout';
 
   @override
   Future<CaptureSettings> read() async {
@@ -41,6 +43,9 @@ class PreferencesCaptureSettingsStore implements CaptureSettingsStore {
       findImportEdges: prefs.getBool(_importEdges) ?? defaults.findImportEdges,
       rightPageFirst: prefs.getBool(_rightFirst),
       introduced: prefs.getBool(_introduced) ?? defaults.introduced,
+      cardLayout:
+          CardLayout.values.asNameMap()[prefs.getString(_cardLayout)] ??
+          defaults.cardLayout,
     );
   }
 
@@ -55,6 +60,7 @@ class PreferencesCaptureSettingsStore implements CaptureSettingsStore {
     await prefs.setString(_look, settings.look.name);
     await prefs.setBool(_importEdges, settings.findImportEdges);
     await prefs.setBool(_introduced, settings.introduced);
+    await prefs.setString(_cardLayout, settings.cardLayout.name);
     final rightFirst = settings.rightPageFirst;
     if (rightFirst == null) {
       await prefs.remove(_rightFirst);

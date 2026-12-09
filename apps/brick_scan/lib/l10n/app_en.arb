@@ -2413,18 +2413,57 @@
   "adjustContrast": "Contrast",
   "adjustUnchanged": "Unchanged",
   "adjustLighter": "Lighter by {amount}",
-  "@adjustLighter": {"placeholders": {"amount": {"type": "int"}}},
+  "@adjustLighter": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
   "adjustDarker": "Darker by {amount}",
-  "@adjustDarker": {"placeholders": {"amount": {"type": "int"}}},
+  "@adjustDarker": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
   "adjustMoreContrast": "More contrast by {amount}",
-  "@adjustMoreContrast": {"placeholders": {"amount": {"type": "int"}}},
+  "@adjustMoreContrast": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
   "adjustLessContrast": "Less contrast by {amount}",
-  "@adjustLessContrast": {"placeholders": {"amount": {"type": "int"}}},
+  "@adjustLessContrast": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
   "adjustResetBrightness": "Reset brightness",
   "adjustResetContrast": "Reset contrast",
   "adjustLookEveryPage": "Use this look, brightness and contrast for every page",
   "lookEditorPage": "Page {number}, look {look}, brightness {brightness}, contrast {contrast}",
-  "@lookEditorPage": {"placeholders": {"number": {"type": "int"}, "look": {"type": "String"}, "brightness": {"type": "int"}, "contrast": {"type": "int"}}},
+  "@lookEditorPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "look": {
+        "type": "String"
+      },
+      "brightness": {
+        "type": "int"
+      },
+      "contrast": {
+        "type": "int"
+      }
+    }
+  },
   "lookEditorLooks": "Looks",
   "lookEditorRendering": "Making this look",
   "trimApply": "Apply trim",
@@ -2432,7 +2471,13 @@
   "trimShape": "Trim shape",
   "trimShapeFree": "Free",
   "trimShapePreset": "Like {size}",
-  "@trimShapePreset": {"placeholders": {"size": {"type": "String"}}},
+  "@trimShapePreset": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "trimShapeSquare": "Square",
   "trimHint": "Trim keeps the straightened page and cuts away its edges. Drag the frame, its corners or its edges.",
   "trimTooSmall": "The frame is too small to read. Make it larger to apply the trim.",
@@ -3229,5 +3274,111 @@
   "captureCornersFindAgain": "Find edges again",
   "captureCornersSave": "Save",
   "captureCornersNoEdges": "No page edges were found in this photo.",
-  "captureCornersHint": "Drag a corner or an edge until the outline fits the page."
+  "captureCornersHint": "Drag a corner or an edge until the outline fits the page.",
+  "saveScanTitle": "Save scan",
+  "saveScanNameOf": "File name of document {number}",
+  "@saveScanNameOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScanFolderChip": "Folder: {name}",
+  "@saveScanFolderChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveScanFolderTitle": "Save in",
+  "saveScanLayoutChip": "ID card: {layout}",
+  "@saveScanLayoutChip": {
+    "placeholders": {
+      "layout": {
+        "type": "String"
+      }
+    }
+  },
+  "saveScanLayoutTitle": "ID card layout",
+  "saveScanLayoutSheet": "Both sides on one sheet",
+  "saveScanLayoutSides": "One side per page",
+  "saveScanLayoutFailed": "The card layout could not be changed.",
+  "saveScanAddPages": "Add pages",
+  "saveScanReviewPages": "Review pages",
+  "saveScanDocumentOf": "Document {number} of {count}",
+  "@saveScanDocumentOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScanSaveAll": "{count, plural, =1{Save} other{Save {count} documents}}",
+  "@saveScanSaveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScanDiscardTitle": "Discard these scans?",
+  "saveScanDiscardMessage": "{count, plural, =1{Discarding removes the document you just scanned from this device. This can’t be undone.} other{Discarding removes the {count} documents you just scanned from this device. This can’t be undone.}}",
+  "@saveScanDiscardMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScanDiscardAll": "{count, plural, =1{Discard 1 document} other{Discard {count} documents}}",
+  "@saveScanDiscardAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelectTitle": "Select {title}",
+  "@librarySelectTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentCardTitle": "ID card {date}",
+  "@documentCardTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "saveScanFormatChip": "Format: {format}",
+  "@saveScanFormatChip": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "saveScanFormatTitle": "Keep and share as",
+  "saveScanFormatPdf": "PDF with all pages",
+  "saveScanFormatPdfSides": "PDF with each side as a page",
+  "saveScanFormatPictures": "Pictures",
+  "saveScanRemovePage": "Remove page {number}",
+  "@saveScanRemovePage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScanCompare": "Show without look"
 }

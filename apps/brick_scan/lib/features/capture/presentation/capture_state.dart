@@ -42,6 +42,7 @@ abstract class CaptureState with _$CaptureState {
     String? folderId,
     String? documentId,
     String? opened,
+    List<String>? openedAll,
     int? leftWithDocuments,
     @Default(TorchStatus.unknown) TorchStatus torch,
     @Default(false) bool lit,

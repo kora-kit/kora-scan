@@ -227,3 +227,106 @@ fn the_data_archive_carries_the_back_and_its_corners() {
     assert!(rows_of(&expected, BLUE).is_some());
     assert_eq!(rows_of(&rendered, BLUE), rows_of(&expected, BLUE));
 }
+
+fn page_image(engine: &ScanEngine, page: &str) -> RgbImage {
+    image::load_from_memory(&engine.render_page(page.into(), 1200).unwrap())
+        .unwrap()
+        .to_rgb8()
+}
+
+#[test]
+fn one_side_per_page_gives_the_front_then_the_back_at_card_size() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let (document, _) = card(&engine, dir.path(), true);
+    let pages = engine.set_card_layout(document.clone(), true, "a4".into()).unwrap();
+    assert_eq!(pages.len(), 2);
+    assert_eq!(engine.get_document(document).unwrap().document.page_count, 2);
+    for (page, (own, other)) in pages.iter().zip([(RED, BLUE), (BLUE, RED)]) {
+        assert!(page.card.is_none());
+        assert_eq!(page.page_size.as_deref(), Some("id_1"));
+        let image = page_image(&engine, &page.id);
+        let ratio = f64::from(image.width()) / f64::from(image.height());
+        assert!((ratio - 85.6 / 53.98).abs() < 0.02);
+        assert!(rows_of(&image, own).is_some());
+        assert!(rows_of(&image, other).is_none());
+    }
+}
+
+#[test]
+fn switching_back_to_one_sheet_restores_the_sheet_and_keeps_every_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let (document, page) = card(&engine, dir.path(), true);
+    let expected = sheet(&engine, &page);
+    let files = crate::documents::stored_files(&dir);
+    engine.set_card_layout(document.clone(), true, "a4".into()).unwrap();
+    let pages = engine.set_card_layout(document.clone(), false, "a4".into()).unwrap();
+    assert_eq!(pages.len(), 1);
+    let back = pages[0].card.as_ref().unwrap().back.as_ref().unwrap();
+    assert_eq!(back.corners.as_ref().unwrap().bottom_right_x, 414.0);
+    let restored = sheet(&engine, &pages[0].id);
+    assert_eq!(rows_of(&restored, RED), rows_of(&expected, RED));
+    assert_eq!(rows_of(&restored, BLUE), rows_of(&expected, BLUE));
+    assert_eq!(crate::documents::stored_files(&dir), files);
+}
+
+#[test]
+fn asking_for_the_layout_a_card_already_has_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let (document, page) = card(&engine, dir.path(), true);
+    let same = engine.set_card_layout(document.clone(), false, "a4".into()).unwrap();
+    assert_eq!(same[0].id, page);
+    let sides = engine.set_card_layout(document.clone(), true, "a4".into()).unwrap();
+    let again = engine.set_card_layout(document, true, "a4".into()).unwrap();
+    let ids =
+        |pages: &[brick_scan_domain::api::types::ScanPage]| pages.iter().map(|p| p.id.clone()).collect::<Vec<_>>();
+    assert_eq!(ids(&again), ids(&sides));
+}
+
+#[test]
+fn a_layout_is_refused_without_two_sides_and_leaves_the_document_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let (front_only, page) = card(&engine, dir.path(), false);
+    assert_eq!(
+        failure_code(engine.set_card_layout(front_only.clone(), true, "a4".into())),
+        "scan.page.no_card_back"
+    );
+    assert_eq!(engine.get_document(front_only).unwrap().pages[0].id, page);
+    let other = crate::documents::import(&engine, dir.path(), "plain");
+    let plain = engine.create_document(None, "Plain".into(), vec![other]).unwrap().id;
+    assert_eq!(
+        failure_code(engine.set_card_layout(plain.clone(), false, "a4".into())),
+        "scan.document.no_card_sides"
+    );
+    assert_eq!(
+        failure_code(engine.set_card_layout(plain.clone(), true, "id_1".into())),
+        "scan.pdf.unknown_paper"
+    );
+    assert_eq!(engine.get_document(plain).unwrap().pages.len(), 1);
+    assert_eq!(
+        failure_code(engine.set_card_layout("missing".into(), true, "a4".into())),
+        "scan.document.not_found"
+    );
+}
+
+#[test]
+fn a_default_title_follows_the_page_count_through_a_layout_switch() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    engine.set_page_words(vec!["1 page".into(), "2 pages".into()]).unwrap();
+    let front = side(&engine, dir.path(), "front", RED);
+    let back = side(&engine, dir.path(), "back", BLUE);
+    let document = engine
+        .create_card_document_with_default_title(None, "Scan, 1 page".into(), "a4".into(), front, Some(back))
+        .unwrap();
+    engine.set_card_layout(document.id.clone(), true, "a4".into()).unwrap();
+    assert_eq!(
+        engine.get_document(document.id.clone()).unwrap().document.title,
+        "Scan, 2 pages"
+    );
+    engine.set_card_layout(document.id.clone(), false, "a4".into()).unwrap();
+    assert_eq!(engine.get_document(document.id).unwrap().document.title, "Scan, 1 page");
+}

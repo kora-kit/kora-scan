@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/codes/domain/page_code.dart';
+import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
@@ -134,6 +135,22 @@ class BridgeDocumentRepository implements DocumentRepository {
         pageId: pageId,
         splitAt: splitAt,
         rightFirst: rightFirst,
+      );
+      return pages.map(_page).toList();
+    });
+  }
+
+  @override
+  Future<Result<List<ScanPage>, DocumentFailure>> setCardLayout(
+    String documentId,
+    CardLayout layout, {
+    required PageSize paper,
+  }) {
+    return _guard(() async {
+      final pages = await (await _engine()).setCardLayout(
+        documentId: documentId,
+        sidePerPage: layout == CardLayout.sidePerPage,
+        paper: _sizeCode(paper),
       );
       return pages.map(_page).toList();
     });

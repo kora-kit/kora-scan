@@ -49,14 +49,17 @@ final class CaptureFlows {
       _settings.current.rightPageFirst ??
       Directionality.of(context) == TextDirection.rtl;
 
-  Future<void> shutter() =>
-      _controller.capture(_l10n.defaultTitle, paper: paper);
+  TitleFor get title => _settings.current.guide == CaptureGuide.idCard
+      ? _l10n.cardTitle
+      : _l10n.defaultTitle;
+
+  Future<void> shutter() => _controller.capture(title, paper: paper);
 
   Future<void> done() =>
       _controller.done(_l10n.defaultTitle, rightFirst: rightFirst);
 
   Future<void> skipBack() =>
-      _controller.finishCard(_l10n.defaultTitle, paper: paper);
+      _controller.finishCard(_l10n.cardTitle, paper: paper);
 
   Future<void> setRightFirst({required bool on}) =>
       _settings.setRightPageFirst(on: on);
@@ -111,10 +114,18 @@ final class CaptureFlows {
   Future<void> close() async {
     if (_state.pending.isEmpty && _state.cardFront == null) {
       await _controller.commitRemoval();
-      if (context.mounted) context.pop();
+      await _leaveSaved();
       return;
     }
     await _leave();
+  }
+
+  Future<void> _leaveSaved() async {
+    if (_state.documentCount > 0) {
+      await done();
+    } else if (context.mounted) {
+      context.pop();
+    }
   }
 
   Future<void> _leave() async {
@@ -145,7 +156,7 @@ final class CaptureFlows {
         await done();
       case _Leave.discard:
         await _controller.discardAll();
-        if (context.mounted) context.pop();
+        await _leaveSaved();
       case null:
         break;
     }

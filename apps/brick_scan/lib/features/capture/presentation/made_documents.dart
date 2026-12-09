@@ -142,6 +142,7 @@ mixin _MadeDocuments on _Store {
       case Err(:final failure):
         state = state.copyWith(storing: false, failure: failure);
       case Ok(value: final documentId):
+        await _applyCardLayout(documentId, paper, twoSided: back != null);
         state = state.copyWith(storing: false, cardFront: null);
         _refreshLibrary();
         if (perCapture) {
@@ -150,6 +151,21 @@ mixin _MadeDocuments on _Store {
           state = state.copyWith(opened: documentId);
         }
     }
+  }
+
+  Future<void> _applyCardLayout(
+    String documentId,
+    PageSize paper, {
+    required bool twoSided,
+  }) async {
+    final layout = ref
+        .read(captureSettingsControllerProvider.notifier)
+        .current
+        .cardLayout;
+    if (!twoSided || layout == CardLayout.oneSheet) return;
+    await ref
+        .read(documentRepositoryProvider)
+        .setCardLayout(documentId, layout, paper: paper);
   }
 
   Future<void> retakeFront() async {

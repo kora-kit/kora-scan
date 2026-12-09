@@ -8107,6 +8107,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag a corner or an edge until the outline fits the page.'**
   String get captureCornersHint;
+
+  /// No description provided for @saveScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save scan'**
+  String get saveScanTitle;
+
+  /// No description provided for @saveScanNameOf.
+  ///
+  /// In en, this message translates to:
+  /// **'File name of document {number}'**
+  String saveScanNameOf(int number);
+
+  /// No description provided for @saveScanFolderChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder: {name}'**
+  String saveScanFolderChip(String name);
+
+  /// No description provided for @saveScanFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save in'**
+  String get saveScanFolderTitle;
+
+  /// No description provided for @saveScanLayoutChip.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card: {layout}'**
+  String saveScanLayoutChip(String layout);
+
+  /// No description provided for @saveScanLayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card layout'**
+  String get saveScanLayoutTitle;
+
+  /// No description provided for @saveScanLayoutSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Both sides on one sheet'**
+  String get saveScanLayoutSheet;
+
+  /// No description provided for @saveScanLayoutSides.
+  ///
+  /// In en, this message translates to:
+  /// **'One side per page'**
+  String get saveScanLayoutSides;
+
+  /// No description provided for @saveScanLayoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The card layout could not be changed.'**
+  String get saveScanLayoutFailed;
+
+  /// No description provided for @saveScanAddPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pages'**
+  String get saveScanAddPages;
+
+  /// No description provided for @saveScanReviewPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Review pages'**
+  String get saveScanReviewPages;
+
+  /// No description provided for @saveScanDocumentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Document {number} of {count}'**
+  String saveScanDocumentOf(int number, int count);
+
+  /// No description provided for @saveScanSaveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save} other{Save {count} documents}}'**
+  String saveScanSaveAll(int count);
+
+  /// No description provided for @saveScanDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard these scans?'**
+  String get saveScanDiscardTitle;
+
+  /// No description provided for @saveScanDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discarding removes the document you just scanned from this device. This can’t be undone.} other{Discarding removes the {count} documents you just scanned from this device. This can’t be undone.}}'**
+  String saveScanDiscardMessage(int count);
+
+  /// No description provided for @saveScanDiscardAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discard 1 document} other{Discard {count} documents}}'**
+  String saveScanDiscardAll(int count);
+
+  /// No description provided for @librarySelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {title}'**
+  String librarySelectTitle(String title);
+
+  /// No description provided for @documentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card {date}'**
+  String documentCardTitle(DateTime date);
+
+  /// No description provided for @saveScanFormatChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Format: {format}'**
+  String saveScanFormatChip(String format);
+
+  /// No description provided for @saveScanFormatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep and share as'**
+  String get saveScanFormatTitle;
+
+  /// No description provided for @saveScanFormatPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF with all pages'**
+  String get saveScanFormatPdf;
+
+  /// No description provided for @saveScanFormatPdfSides.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF with each side as a page'**
+  String get saveScanFormatPdfSides;
+
+  /// No description provided for @saveScanFormatPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get saveScanFormatPictures;
+
+  /// No description provided for @saveScanRemovePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove page {number}'**
+  String saveScanRemovePage(int number);
+
+  /// No description provided for @saveScanCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Show without look'**
+  String get saveScanCompare;
 }
 
 class _AppLocalizationsDelegate

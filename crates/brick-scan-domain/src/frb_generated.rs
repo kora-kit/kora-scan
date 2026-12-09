@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1946094362;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1043242658;
 
 // Section: executor
 
@@ -4924,6 +4924,56 @@ fn wire__crate__api__engine__ScanEngine_set_capture_corners_impl(
         },
     )
 }
+fn wire__crate__api__engine__ScanEngine_set_card_layout_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScanEngine_set_card_layout",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that =
+                <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_document_id = <String>::sse_decode(&mut deserializer);
+            let api_side_per_page = <bool>::sse_decode(&mut deserializer);
+            let api_paper = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::ScanFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false),
+                    ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::engine::ScanEngine::set_card_layout(
+                        &*api_that_guard,
+                        api_document_id,
+                        api_side_per_page,
+                        api_paper,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__engine__ScanEngine_set_corners_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -7377,22 +7427,23 @@ fn pde_ffi_dispatcher_primary_impl(
         105 => wire__crate__api__engine__ScanEngine_search_text_impl(port, ptr, rust_vec_len, data_len),
         106 => wire__crate__api__engine__ScanEngine_set_back_corners_impl(port, ptr, rust_vec_len, data_len),
         107 => wire__crate__api__engine__ScanEngine_set_capture_corners_impl(port, ptr, rust_vec_len, data_len),
-        108 => wire__crate__api__engine__ScanEngine_set_corners_impl(port, ptr, rust_vec_len, data_len),
-        109 => wire__crate__api__engine__ScanEngine_set_document_adjustments_impl(port, ptr, rust_vec_len, data_len),
-        110 => wire__crate__api__engine__ScanEngine_set_erase_impl(port, ptr, rust_vec_len, data_len),
-        111 => wire__crate__api__engine__ScanEngine_set_look_impl(port, ptr, rust_vec_len, data_len),
-        112 => wire__crate__api__engine__ScanEngine_set_page_adjustments_impl(port, ptr, rust_vec_len, data_len),
-        113 => wire__crate__api__engine__ScanEngine_set_page_size_impl(port, ptr, rust_vec_len, data_len),
-        114 => wire__crate__api__engine__ScanEngine_set_page_words_impl(port, ptr, rust_vec_len, data_len),
-        115 => wire__crate__api__engine__ScanEngine_set_trim_impl(port, ptr, rust_vec_len, data_len),
-        116 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
-        117 => wire__crate__api__engine__ScanEngine_split_facing_pages_impl(port, ptr, rust_vec_len, data_len),
-        118 => wire__crate__api__engine__ScanEngine_stop_text_impl(port, ptr, rust_vec_len, data_len),
-        119 => wire__crate__api__engine__ScanEngine_suggest_titles_impl(port, ptr, rust_vec_len, data_len),
-        120 => wire__crate__api__engine__ScanEngine_take_print_impl(port, ptr, rust_vec_len, data_len),
-        121 => wire__crate__api__engine__ScanEngine_text_status_impl(port, ptr, rust_vec_len, data_len),
-        124 => wire__crate__api__engine__ScanEngine_update_marking_impl(port, ptr, rust_vec_len, data_len),
-        125 => wire__crate__api__engine__ScanEngine_write_contact_impl(port, ptr, rust_vec_len, data_len),
+        108 => wire__crate__api__engine__ScanEngine_set_card_layout_impl(port, ptr, rust_vec_len, data_len),
+        109 => wire__crate__api__engine__ScanEngine_set_corners_impl(port, ptr, rust_vec_len, data_len),
+        110 => wire__crate__api__engine__ScanEngine_set_document_adjustments_impl(port, ptr, rust_vec_len, data_len),
+        111 => wire__crate__api__engine__ScanEngine_set_erase_impl(port, ptr, rust_vec_len, data_len),
+        112 => wire__crate__api__engine__ScanEngine_set_look_impl(port, ptr, rust_vec_len, data_len),
+        113 => wire__crate__api__engine__ScanEngine_set_page_adjustments_impl(port, ptr, rust_vec_len, data_len),
+        114 => wire__crate__api__engine__ScanEngine_set_page_size_impl(port, ptr, rust_vec_len, data_len),
+        115 => wire__crate__api__engine__ScanEngine_set_page_words_impl(port, ptr, rust_vec_len, data_len),
+        116 => wire__crate__api__engine__ScanEngine_set_trim_impl(port, ptr, rust_vec_len, data_len),
+        117 => wire__crate__api__engine__ScanEngine_split_document_impl(port, ptr, rust_vec_len, data_len),
+        118 => wire__crate__api__engine__ScanEngine_split_facing_pages_impl(port, ptr, rust_vec_len, data_len),
+        119 => wire__crate__api__engine__ScanEngine_stop_text_impl(port, ptr, rust_vec_len, data_len),
+        120 => wire__crate__api__engine__ScanEngine_suggest_titles_impl(port, ptr, rust_vec_len, data_len),
+        121 => wire__crate__api__engine__ScanEngine_take_print_impl(port, ptr, rust_vec_len, data_len),
+        122 => wire__crate__api__engine__ScanEngine_text_status_impl(port, ptr, rust_vec_len, data_len),
+        125 => wire__crate__api__engine__ScanEngine_update_marking_impl(port, ptr, rust_vec_len, data_len),
+        126 => wire__crate__api__engine__ScanEngine_write_contact_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -7412,8 +7463,8 @@ fn pde_ffi_dispatcher_sync_impl(
         54 => wire__crate__api__engine__ScanEngine_marking_colours_impl(ptr, rust_vec_len, data_len),
         59 => wire__crate__api__engine__ScanEngine_new_ticket_impl(ptr, rust_vec_len, data_len),
         62 => wire__crate__api__engine__ScanEngine_parse_page_ranges_impl(ptr, rust_vec_len, data_len),
-        122 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
-        123 => wire__crate__api__engine__ScanEngine_trim_problem_impl(ptr, rust_vec_len, data_len),
+        123 => wire__crate__api__engine__ScanEngine_ticket_progress_impl(ptr, rust_vec_len, data_len),
+        124 => wire__crate__api__engine__ScanEngine_trim_problem_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

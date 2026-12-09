@@ -5255,4 +5255,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get captureCornersHint =>
       'Drag a corner or an edge until the outline fits the page.';
+
+  @override
+  String get saveScanTitle => 'Save scan';
+
+  @override
+  String saveScanNameOf(int number) {
+    return 'File name of document $number';
+  }
+
+  @override
+  String saveScanFolderChip(String name) {
+    return 'Folder: $name';
+  }
+
+  @override
+  String get saveScanFolderTitle => 'Save in';
+
+  @override
+  String saveScanLayoutChip(String layout) {
+    return 'ID card: $layout';
+  }
+
+  @override
+  String get saveScanLayoutTitle => 'ID card layout';
+
+  @override
+  String get saveScanLayoutSheet => 'Both sides on one sheet';
+
+  @override
+  String get saveScanLayoutSides => 'One side per page';
+
+  @override
+  String get saveScanLayoutFailed => 'The card layout could not be changed.';
+
+  @override
+  String get saveScanAddPages => 'Add pages';
+
+  @override
+  String get saveScanReviewPages => 'Review pages';
+
+  @override
+  String saveScanDocumentOf(int number, int count) {
+    return 'Document $number of $count';
+  }
+
+  @override
+  String saveScanSaveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count documents',
+      one: 'Save',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveScanDiscardTitle => 'Discard these scans?';
+
+  @override
+  String saveScanDiscardMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Discarding removes the $count documents you just scanned from this device. This can’t be undone.',
+      one: 'Discarding removes the document you just scanned from this device. This can’t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveScanDiscardAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard $count documents',
+      one: 'Discard 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String librarySelectTitle(String title) {
+    return 'Select $title';
+  }
+
+  @override
+  String documentCardTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'ID card $dateString';
+  }
+
+  @override
+  String saveScanFormatChip(String format) {
+    return 'Format: $format';
+  }
+
+  @override
+  String get saveScanFormatTitle => 'Keep and share as';
+
+  @override
+  String get saveScanFormatPdf => 'PDF with all pages';
+
+  @override
+  String get saveScanFormatPdfSides => 'PDF with each side as a page';
+
+  @override
+  String get saveScanFormatPictures => 'Pictures';
+
+  @override
+  String saveScanRemovePage(int number) {
+    return 'Remove page $number';
+  }
+
+  @override
+  String get saveScanCompare => 'Show without look';
 }

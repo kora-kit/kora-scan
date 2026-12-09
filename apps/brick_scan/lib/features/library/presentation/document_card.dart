@@ -33,6 +33,8 @@ class DocumentCard extends ConsumerWidget {
     final selected = selection?.contains(document.id) ?? false;
     void toggle() =>
         ref.read(librarySelectionProvider.notifier).toggle(document.id);
+    void start() =>
+        ref.read(librarySelectionProvider.notifier).start(document.id);
     final label = selecting
         ? (selected
               ? l10n.librarySelected(document.title)
@@ -50,20 +52,23 @@ class DocumentCard extends ConsumerWidget {
             document: document,
             folderName: folderName,
             selected: selected,
-            selecting: selecting,
+            onSelect: selecting ? null : start,
           )
         : _Row(
             document: document,
             folderName: folderName,
             folder: showFolder ? folderName : null,
             selected: selected,
-            selecting: selecting,
+            onSelect: selecting ? null : start,
           );
     return Semantics(
       selected: selecting ? selected : null,
       customSemanticsActions: selecting
           ? null
           : {
+              CustomSemanticsAction(
+                label: l10n.librarySelectTitle(document.title),
+              ): start,
               CustomSemanticsAction(
                 label: l10n.libraryMoreFor(document.title),
               ): () => showDocumentMenu(
@@ -101,24 +106,22 @@ class _Row extends StatelessWidget {
     required this.folderName,
     required this.folder,
     required this.selected,
-    required this.selecting,
+    required this.onSelect,
   });
 
   final ScanDocument document;
   final String folderName;
   final String? folder;
   final bool selected;
-  final bool selecting;
+  final VoidCallback? onSelect;
+
+  bool get selecting => onSelect == null;
 
   @override
   Widget build(BuildContext context) {
     final spacing = context.brick.spacing;
     return Row(
       children: [
-        if (selecting) ...[
-          _Check(selected: selected),
-          SizedBox(width: spacing.sm),
-        ],
         DocumentThumbnail(document: document),
         SizedBox(width: spacing.md),
         Expanded(
@@ -131,6 +134,8 @@ class _Row extends StatelessWidget {
             ],
           ),
         ),
+        SizedBox(width: spacing.xs),
+        _Check(title: document.title, selected: selected, onSelect: onSelect),
       ],
     );
   }
@@ -141,13 +146,15 @@ class _Tile extends StatelessWidget {
     required this.document,
     required this.folderName,
     required this.selected,
-    required this.selecting,
+    required this.onSelect,
   });
 
   final ScanDocument document;
   final String folderName;
   final bool selected;
-  final bool selecting;
+  final VoidCallback? onSelect;
+
+  bool get selecting => onSelect == null;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +167,11 @@ class _Tile extends StatelessWidget {
             document: document,
             large: true,
             badges: [
-              if (selecting) _Check(selected: selected),
+              _Check(
+                title: document.title,
+                selected: selected,
+                onSelect: onSelect,
+              ),
               if (document.pinnedAt != null) const _PinMark(),
             ],
           ),
@@ -192,18 +203,29 @@ class _Tile extends StatelessWidget {
 }
 
 class _Check extends StatelessWidget {
-  const new({required this.selected});
+  const new({
+    required this.title,
+    required this.selected,
+    required this.onSelect,
+  });
 
+  final String title;
   final bool selected;
+  final VoidCallback? onSelect;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: BrickCheckbox(
-      value: selected,
-      onChanged: null,
-      shape: BrickCheckboxShape.circle,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final onSelect = this.onSelect;
+    return ExcludeSemantics(
+      excluding: onSelect == null,
+      child: BrickCheckbox(
+        value: selected,
+        semanticLabel: AppLocalizations.of(context).librarySelectTitle(title),
+        onChanged: onSelect == null ? null : (_) => onSelect(),
+        shape: BrickCheckboxShape.circle,
+      ),
+    );
+  }
 }
 
 class _Texts extends StatelessWidget {

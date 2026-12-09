@@ -8,6 +8,7 @@ import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
@@ -161,6 +162,52 @@ void main() {
         'failure',
         isA<CaptureNotFound>(),
       ),
+    );
+  });
+
+  test('a card switches to one side per page and back to one sheet', () async {
+    final engine = ScanEngine.open(
+      databasePath: '${directory.path}/scan.db',
+      key: List.filled(32, 7),
+    );
+    final captures = BridgeCaptureRepository(() => Future.value(engine));
+    final documents = BridgeDocumentRepository(() => Future.value(engine));
+    final front = _ok<CapturedPage>(
+      await captures.store(image('front'), folderId: null),
+    );
+    final back = _ok<CapturedPage>(
+      await captures.store(image('back'), folderId: null),
+    );
+    final id = _ok<String>(
+      await captures.finishCard(
+        folderId: null,
+        title: 'Licence',
+        paper: PageSize.a4,
+        front: front,
+        back: back,
+      ),
+    );
+    final sides = await documents.setCardLayout(
+      id,
+      CardLayout.sidePerPage,
+      paper: PageSize.a4,
+    );
+    final pages = (sides as Ok<List<ScanPage>, DocumentFailure>).value;
+    expect(pages, hasLength(2));
+    expect(pages.map((page) => page.pageSize), everyElement(PageSize.idCard));
+    expect(cardLayoutOf(pages), CardLayout.sidePerPage);
+    final sheet = await documents.setCardLayout(
+      id,
+      CardLayout.oneSheet,
+      paper: PageSize.a4,
+    );
+    final joined = (sheet as Ok<List<ScanPage>, DocumentFailure>).value;
+    expect(joined.single.card?.back, isNotNull);
+    expect(cardLayoutOf(joined), CardLayout.oneSheet);
+    final detail = await documents.getDocument(id);
+    expect(
+      (detail as Ok<DocumentDetail, DocumentFailure>).value.document.pageCount,
+      1,
     );
   });
 

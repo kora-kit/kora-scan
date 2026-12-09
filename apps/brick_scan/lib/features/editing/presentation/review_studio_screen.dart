@@ -6,10 +6,12 @@ import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
+import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/features/editing/presentation/discard_sheet.dart';
-import 'package:brick_scan/features/editing/presentation/fresh_scan.dart';
 import 'package:brick_scan/features/editing/presentation/history_buttons.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_body.dart';
+import 'package:brick_scan/features/editing/presentation/save_scan.dart';
+import 'package:brick_scan/features/editing/presentation/save_scan_panel.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,12 +35,13 @@ class ReviewStudioScreen extends ConsumerStatefulWidget {
 }
 
 class _ReviewStudioState extends ConsumerState<ReviewStudioScreen> {
-  void _save() {
-    if (widget.fresh) {
-      context.pushReplacement(AppRoutes.documentPath(widget.documentId));
-    } else {
+  Future<void> _save() async {
+    if (!widget.fresh) {
       context.pop();
+      return;
     }
+    if (!await saveScans(context, ref, widget.documentId) || !mounted) return;
+    context.pushReplacement(AppRoutes.documentPath(widget.documentId));
   }
 
   Future<void> _close(int pageCount) async {
@@ -55,9 +58,9 @@ class _ReviewStudioState extends ConsumerState<ReviewStudioScreen> {
       case DiscardChoice.keepEditing:
         return;
       case DiscardChoice.save:
-        _save();
+        await _save();
       case DiscardChoice.discard:
-        final provider = freshScanProvider(widget.documentId);
+        final provider = saveScanProvider(widget.documentId);
         await ref.read(provider.notifier).discard();
         if (mounted) context.go(AppRoutes.vault);
     }
@@ -72,7 +75,7 @@ class _ReviewStudioState extends ConsumerState<ReviewStudioScreen> {
       _ => null,
     };
     final count = loaded?.pages.length ?? 0;
-    final discarding = ref.watch(freshScanProvider(widget.documentId));
+    final save = ref.watch(saveScanProvider(widget.documentId));
     return PopScope(
       canPop: !widget.fresh,
       onPopInvokedWithResult: (popped, _) {
@@ -84,17 +87,25 @@ class _ReviewStudioState extends ConsumerState<ReviewStudioScreen> {
         title: loaded?.document.title ?? l10n.documentTitleFallback,
         actions: [
           HistoryButtons(documentId: widget.documentId),
-          if (widget.fresh)
+          if (widget.fresh) ...[
+            BrickIconButton(
+              icon: Icons.edit_outlined,
+              label: l10n.documentToolRename,
+              onPressed: loaded == null
+                  ? null
+                  : () => DocumentTitleSheet.show(context, loaded.document),
+            ),
             BrickIconButton(
               icon: Icons.close_rounded,
               label: l10n.editingClose,
-              onPressed: discarding ? null : () => _close(count),
+              onPressed: save.busy ? null : () => _close(count),
             ),
-          BrickButton(
-            label: widget.fresh ? l10n.editingSave : l10n.editingDone,
-            size: BrickButtonSize.small,
-            onPressed: loaded == null ? null : _save,
-          ),
+          ] else
+            BrickButton(
+              label: l10n.editingDone,
+              size: BrickButtonSize.small,
+              onPressed: loaded == null ? null : _save,
+            ),
         ],
         body: BrickAsyncView<DocumentDetail>(
           state: switch (detail) {
@@ -104,8 +115,27 @@ class _ReviewStudioState extends ConsumerState<ReviewStudioScreen> {
             AsyncLoading() => const BrickLoading(),
           },
           isEmpty: (value) => value.pages.isEmpty,
-          data: (_, value) =>
-              ReviewStudioBody(detail: value, initialPageId: widget.pageId),
+          data: (_, value) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.fresh) SaveScanPanel(detail: value),
+              Expanded(
+                child: ReviewStudioBody(
+                  detail: value,
+                  initialPageId: widget.pageId,
+                  fresh: widget.fresh,
+                  trailing: widget.fresh
+                      ? BrickButton(
+                          label: l10n.editingSave,
+                          size: BrickButtonSize.small,
+                          loading: save.busy,
+                          onPressed: _save,
+                        )
+                      : null,
+                ),
+              ),
+            ],
+          ),
           empty: (_) => BrickEmptyState(
             icon: Icons.description_outlined,
             title: l10n.documentsEmptyTitle,

@@ -7,55 +7,82 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReviewPaper extends ConsumerWidget {
-  const new({required this.page, required this.onTap, super.key});
+  const new({
+    required this.page,
+    required this.onTap,
+    this.plain = false,
+    this.onRemove,
+    super.key,
+  });
 
   final ScanPage page;
   final VoidCallback onTap;
+  final bool plain;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.brick;
     final colors = tokens.colors;
-    final preview = ref.watch(pagePreviewProvider(page));
+    final onRemove = this.onRemove;
+    final preview = plain
+        ? ref.watch(pageWithoutLookProvider(page))
+        : ref.watch(pagePreviewProvider(page));
     final ratio = page.height == 0 ? 3 / 4 : page.width / page.height;
     return Padding(
       padding: EdgeInsets.all(tokens.spacing.lg),
       child: Center(
         child: AspectRatio(
           aspectRatio: ratio,
-          child: Semantics(
-            image: true,
-            button: true,
-            label: AppLocalizations.of(context).reviewEditPage,
-            excludeSemantics: true,
-            child: GestureDetector(
-              onTap: onTap,
-              child: AnimatedSwitcher(
-                duration: tokens.motion.standard,
-                child: DecoratedBox(
-                  key: ValueKey((page.id, page.look)),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceRaised,
-                    borderRadius: tokens.radius.small,
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.scrim.withValues(alpha: 0.16),
-                        blurRadius: tokens.spacing.lg,
-                        offset: Offset(0, tokens.spacing.sm),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Semantics(
+                image: true,
+                button: true,
+                label: AppLocalizations.of(context).reviewEditPage,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: onTap,
+                  child: AnimatedSwitcher(
+                    duration: tokens.motion.standard,
+                    child: DecoratedBox(
+                      key: ValueKey((page.id, page.look, plain)),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceRaised,
+                        borderRadius: tokens.radius.small,
+                        boxShadow: [
+                          BoxShadow(
+                            color: colors.scrim.withValues(alpha: 0.16),
+                            blurRadius: tokens.spacing.lg,
+                            offset: Offset(0, tokens.spacing.sm),
+                          ),
+                        ],
+                        image: switch (preview) {
+                          AsyncData(value: Ok(:final value)) => DecorationImage(
+                            image: MemoryImage(value),
+                            fit: BoxFit.contain,
+                          ),
+                          _ => null,
+                        },
                       ),
-                    ],
-                    image: switch (preview) {
-                      AsyncData(value: Ok(:final value)) => DecorationImage(
-                        image: MemoryImage(value),
-                        fit: BoxFit.contain,
-                      ),
-                      _ => null,
-                    },
+                      child: const SizedBox.expand(),
+                    ),
                   ),
-                  child: const SizedBox.expand(),
                 ),
               ),
-            ),
+              if (onRemove != null)
+                PositionedDirectional(
+                  top: 0,
+                  start: 0,
+                  child: BrickIconButton(
+                    icon: Icons.delete_outline_rounded,
+                    label: AppLocalizations.of(context)
+                        .saveScanRemovePage(page.position + 1),
+                    onPressed: onRemove,
+                  ),
+                ),
+            ],
           ),
         ),
       ),
