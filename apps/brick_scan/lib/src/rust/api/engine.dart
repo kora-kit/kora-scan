@@ -20,6 +20,22 @@ abstract class ScanEngine implements RustOpaqueInterface {
     String? replacing,
   });
 
+  Future<ScanMarking> addNote({
+    required String pageId,
+    required String colour,
+    required double x,
+    required double y,
+    required String text,
+  });
+
+  Future<ScanMarking> addStroke({
+    required String pageId,
+    required String kind,
+    required String colour,
+    required double width,
+    required List<double> points,
+  });
+
   bool cancelTicket({required BigInt ticket});
 
   List<String> commandNames();
@@ -64,6 +80,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String id,
     required bool deleteDocuments,
   });
+
+  Future<void> deleteMarking({required String id});
 
   Future<List<ScanPage>> deletePage({
     required String documentId,
@@ -149,6 +167,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<List<ScanDocument>> listDocuments({String? folderId});
 
   Future<List<ScanFolder>> listFolders();
+
+  Future<List<ScanMarking>> listMarkings({required String pageId});
 
   Future<List<ScanSignature>> listSignatures();
 
@@ -311,6 +331,15 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<List<ScanPageTextState>> textStatus({required String documentId});
 
   ScanJobProgress? ticketProgress({required BigInt ticket});
+
+  Future<ScanMarking> updateMarking({
+    required String id,
+    double? moveX,
+    double? moveY,
+    String? colour,
+    double? width,
+    String? note,
+  });
 
   Future<BigInt> writeContact({
     required ScanContact contact,

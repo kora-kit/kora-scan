@@ -11,6 +11,7 @@ mod export;
 mod files;
 mod folder;
 mod import;
+mod markup;
 mod page;
 mod pdf_import;
 mod print;
@@ -45,6 +46,10 @@ pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
 };
 pub use import::{ImportImage, ImportedImage};
+pub use markup::{
+    AddMarking, DeleteMarking, HIGHLIGHT_COLOURS, ListMarkings, MAX_MARK_WIDTH, MAX_MARKINGS, MAX_NOTE_CHARS,
+    MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking,
+};
 pub use page::{
     DeletePage, DetectEdges, MAX_PREVIEW_SIDE, ReadCodes, RenderOriginal, RenderPage, ReorderPages, RotatePage,
     SetCorners, SetLook, SetPageSize, SplitFacingPages,
@@ -197,6 +202,14 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: PreviewCapture| capture::preview_capture(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DiscardCaptures| capture::discard_captures(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: AddMarking| markup::add(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: UpdateMarking| markup::update(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: DeleteMarking| markup::delete(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: ListMarkings| markup::list(&c, &command))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
     Ok(())

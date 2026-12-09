@@ -51,6 +51,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
   ScanCard dco_decode_box_autoadd_scan_card(dynamic raw);
 
   @protected
@@ -96,6 +99,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<List<ScanInkPoint>> dco_decode_list_list_scan_ink_point(dynamic raw);
 
   @protected
+  List<double> dco_decode_list_prim_f_64_loose(dynamic raw);
+
+  @protected
+  Float64List dco_decode_list_prim_f_64_strict(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
@@ -121,6 +130,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanMarkedRange> dco_decode_list_scan_marked_range(dynamic raw);
+
+  @protected
+  List<ScanMarking> dco_decode_list_scan_marking(dynamic raw);
 
   @protected
   List<ScanNewPage> dco_decode_list_scan_new_page(dynamic raw);
@@ -160,6 +172,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
   ScanCard? dco_decode_opt_box_autoadd_scan_card(dynamic raw);
@@ -257,6 +272,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanMarkedRange dco_decode_scan_marked_range(dynamic raw);
 
   @protected
+  ScanMarking dco_decode_scan_marking(dynamic raw);
+
+  @protected
   ScanNewPage dco_decode_scan_new_page(dynamic raw);
 
   @protected
@@ -347,6 +365,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
   ScanCard sse_decode_box_autoadd_scan_card(SseDeserializer deserializer);
 
   @protected
@@ -404,6 +425,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<double> sse_decode_list_prim_f_64_loose(SseDeserializer deserializer);
+
+  @protected
+  Float64List sse_decode_list_prim_f_64_strict(SseDeserializer deserializer);
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
@@ -439,6 +466,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanMarkedRange> sse_decode_list_scan_marked_range(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<ScanMarking> sse_decode_list_scan_marking(SseDeserializer deserializer);
 
   @protected
   List<ScanNewPage> sse_decode_list_scan_new_page(SseDeserializer deserializer);
@@ -498,6 +528,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
   ScanCard? sse_decode_opt_box_autoadd_scan_card(SseDeserializer deserializer);
@@ -613,6 +646,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanMarkedRange sse_decode_scan_marked_range(SseDeserializer deserializer);
 
   @protected
+  ScanMarking sse_decode_scan_marking(SseDeserializer deserializer);
+
+  @protected
   ScanNewPage sse_decode_scan_new_page(SseDeserializer deserializer);
 
   @protected
@@ -712,6 +748,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_scan_card(
     ScanCard self,
     SseSerializer serializer,
@@ -784,6 +823,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_prim_f_64_loose(
+    List<double> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_f_64_strict(
+    Float64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
@@ -828,6 +879,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_scan_marked_range(
     List<ScanMarkedRange> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_marking(
+    List<ScanMarking> self,
     SseSerializer serializer,
   );
 
@@ -902,6 +959,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_scan_card(
@@ -1043,6 +1103,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanMarkedRange self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_marking(ScanMarking self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_new_page(ScanNewPage self, SseSerializer serializer);

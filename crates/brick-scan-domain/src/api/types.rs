@@ -8,6 +8,7 @@ use crate::commands::{
     RedactionBox, Refusal, Restored, Signature, SplitPart,
 };
 use crate::commands::{MarkedRange, PageTextState, RecognisedLine, SearchHit, TextState};
+use crate::commands::{Marking, MarkingKind};
 use crate::commands::{TextFile, TitleSuggestions};
 use crate::contact::Contact;
 use crate::ranges::PageRange;
@@ -825,4 +826,48 @@ impl From<FoundLine> for ScanFoundLine {
             height: line.height,
         }
     }
+}
+
+#[derive(Clone)]
+pub struct ScanMarking {
+    pub id: String,
+    pub page_id: String,
+    pub kind: String,
+    pub colour: String,
+    pub width: Option<f64>,
+    pub points: Vec<f64>,
+    pub x: Option<f64>,
+    pub y: Option<f64>,
+    pub note: Option<String>,
+}
+
+impl From<Marking> for ScanMarking {
+    fn from(marking: Marking) -> Self {
+        Self {
+            id: marking.id,
+            page_id: marking.page_id,
+            kind: marking.kind.name().to_owned(),
+            colour: marking.colour,
+            width: marking.width,
+            points: marking.points.iter().flat_map(|p| [p.x, p.y]).collect(),
+            x: marking.at.map(|p| p.x),
+            y: marking.at.map(|p| p.y),
+            note: marking.note,
+        }
+    }
+}
+
+pub(crate) fn marking_kind_from_code(code: &str) -> Result<MarkingKind, ScanFailure> {
+    MarkingKind::from_name(code).ok_or_else(|| ScanFailure {
+        code: "scan.markup.invalid".to_owned(),
+        message: "this kind of marking does not exist".to_owned(),
+    })
+}
+
+pub(crate) fn points_from_flat(flat: &[f64]) -> Vec<Point> {
+    flat.as_chunks::<2>()
+        .0
+        .iter()
+        .map(|[x, y]| Point { x: *x, y: *y })
+        .collect()
 }

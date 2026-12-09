@@ -16,6 +16,7 @@ use crate::api::types::{
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
 use crate::api::types::{ScanContact, ScanTextFile, ScanTitleSuggestions};
+use crate::api::types::{ScanMarking, marking_kind_from_code, points_from_flat};
 use crate::api::types::{ScanPageTextState, ScanSearchHit, ScanTextLine};
 use crate::commands::FindText;
 use crate::commands::{
@@ -25,6 +26,7 @@ use crate::commands::{
     RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetBackCorners, SetCorners, SetLook,
     SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
+use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -632,6 +634,88 @@ impl ScanEngine {
     pub fn find_text(&self, document_id: String, query: String) -> Result<Vec<ScanFoundLine>, ScanFailure> {
         Ok(self
             .outcome(FindText { document_id, query })?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    pub fn add_stroke(
+        &self,
+        page_id: String,
+        kind: String,
+        colour: String,
+        width: f64,
+        points: Vec<f64>,
+    ) -> Result<ScanMarking, ScanFailure> {
+        let kind = marking_kind_from_code(&kind)?;
+        Ok(self
+            .outcome(AddMarking {
+                page_id,
+                kind,
+                colour,
+                width: Some(width),
+                points: points_from_flat(&points),
+                at: None,
+                note: None,
+            })?
+            .into())
+    }
+
+    pub fn add_note(
+        &self,
+        page_id: String,
+        colour: String,
+        x: f64,
+        y: f64,
+        text: String,
+    ) -> Result<ScanMarking, ScanFailure> {
+        Ok(self
+            .outcome(AddMarking {
+                page_id,
+                kind: MarkingKind::Note,
+                colour,
+                width: None,
+                points: Vec::new(),
+                at: Some(brick_scan_imaging::Point { x, y }),
+                note: Some(text),
+            })?
+            .into())
+    }
+
+    pub fn update_marking(
+        &self,
+        id: String,
+        move_x: Option<f64>,
+        move_y: Option<f64>,
+        colour: Option<String>,
+        width: Option<f64>,
+        note: Option<String>,
+    ) -> Result<ScanMarking, ScanFailure> {
+        let move_by = match (move_x, move_y) {
+            (None, None) => None,
+            (x, y) => Some(brick_scan_imaging::Point {
+                x: x.unwrap_or(0.0),
+                y: y.unwrap_or(0.0),
+            }),
+        };
+        Ok(self
+            .outcome(UpdateMarking {
+                id,
+                move_by,
+                colour,
+                width,
+                note,
+            })?
+            .into())
+    }
+
+    pub fn delete_marking(&self, id: String) -> Result<(), ScanFailure> {
+        self.outcome(DeleteMarking { id })
+    }
+
+    pub fn list_markings(&self, page_id: String) -> Result<Vec<ScanMarking>, ScanFailure> {
+        Ok(self
+            .outcome(ListMarkings { page_id })?
             .into_iter()
             .map(Into::into)
             .collect())

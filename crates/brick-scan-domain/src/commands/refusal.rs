@@ -52,6 +52,10 @@ pub enum Refusal {
     ImportedPdfPage,
     CardSheet,
     NoCardBack,
+    MarkingNotFound,
+    TooManyMarkings,
+    NoteTooLong,
+    InvalidMarking,
 }
 
 impl Refusal {
@@ -108,6 +112,10 @@ impl Refusal {
             Self::ImportedPdfPage => "scan.page.imported_pdf",
             Self::CardSheet => "scan.page.card_sheet",
             Self::NoCardBack => "scan.page.no_card_back",
+            Self::MarkingNotFound => "scan.markup.not_found",
+            Self::TooManyMarkings => "scan.markup.too_many",
+            Self::NoteTooLong => "scan.markup.note_too_long",
+            Self::InvalidMarking => "scan.markup.invalid",
         }
     }
 }

@@ -9,6 +9,7 @@ mod compress;
 mod contacts;
 mod documents;
 mod export;
+mod markup;
 mod pages;
 mod pdf_import;
 mod print;

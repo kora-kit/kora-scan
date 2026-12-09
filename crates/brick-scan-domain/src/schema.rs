@@ -58,6 +58,11 @@ pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
             name: "card_sheets",
             sql: include_str!("../migrations/scan/0011_card_sheets.sql"),
         },
+        Migration {
+            version: 12,
+            name: "retouch_and_markings",
+            sql: include_str!("../migrations/scan/0012_retouch_and_markings.sql"),
+        },
     ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };
