@@ -73,15 +73,11 @@ class SelectionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final count = selection.length;
-    final spacing = context.brick.spacing;
     ref.watch(libraryDocumentsProvider(const LibraryScope.every()));
     List<ScanDocument> chosen() => selectedDocuments(ref, selection);
     final unpin =
         count > 0 && chosen().every((document) => document.pinnedAt != null);
-    return Wrap(
-      alignment: WrapAlignment.spaceEvenly,
-      spacing: spacing.xs,
-      runSpacing: spacing.xs,
+    return _OneRow(
       children: [
         _Action(
           icon: Icons.drive_file_move_outline,
@@ -177,6 +173,27 @@ class _Action extends StatelessWidget {
       label: label,
       tone: danger ? BrickRoundTone.danger : BrickRoundTone.neutral,
       onPressed: onPressed,
+    ),
+  );
+}
+
+class _OneRow extends StatelessWidget {
+  const new({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: constraints.maxWidth),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        ),
+      ),
     ),
   );
 }

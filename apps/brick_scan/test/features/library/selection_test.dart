@@ -42,6 +42,28 @@ List<String> _order(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('the actions for one document share one row on a narrow phone', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _three(tester);
+    await _tick(tester, 'Lease');
+    final tops = {
+      for (final label in [
+        l10n.libraryActionMove,
+        l10n.documentToolRename,
+        l10n.libraryActionShare,
+        l10n.libraryPin,
+        l10n.libraryActionDelete,
+        l10n.libraryActionMore,
+      ])
+        tester.getTopLeft(find.text(label)).dy.round(),
+    };
+    expect(tops, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('holding a row starts selection with that row ticked', (
     tester,
   ) async {
