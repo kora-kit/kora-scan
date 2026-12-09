@@ -118,7 +118,7 @@ Layout: top bar with close at the start edge, the page position in the middle, u
 | E2.10 | Looks | Toolbar | tap | Scanned page | Opens E3 as a sheet over the lower part, page stays visible | absent on imported PDF pages | Button "look", with the current look's name as its value |
 | E2.11 | Rotate | Toolbar | tap | — | Page turns a quarter turn clockwise at once (PB3); one undoable edit | enabled | Button "turn right" |
 | E2.12 | Rotate | Toolbar | long press | — | Offers turn left and turn right (new in book) | — | Both offered as screen reader custom actions on E2.11 |
-| E2.13 | Retake | Toolbar | tap | Session mode, scanned page | Opens C3 in retake mode for this page; the new capture replaces the page in place (CW2.5), keeping its position, look choice and rotation; corners are detected again on the new capture | absent in document mode (proposal, see open question 4) | Button "retake page" |
+| E2.13 | Retake | Toolbar | tap | Session mode, scanned page | Opens C3 in retake mode for this page; the new capture replaces the page in place (CW2.5), keeping its position, look choice and rotation; corners are detected again on the new capture | absent in document mode (proposal, decision 4) | Button "retake page" |
 | E2.14 | Delete | Toolbar | tap | More than one page | Session mode: page removed at once, carousel moves to the next page, an undo bar appears (EBB4). Document mode: confirmation as EW3.4 for one page, then removed; undo bar appears | One page left: in session mode, shows E10 session variant; in document mode disabled with reason "a document needs at least one page; delete the document instead" | Button "delete page" |
 | E2.15 | Undo bar | Bottom, above toolbar | tap undo | After a delete | Page returns at its position with corners, look, rotation and markings (EW4.2); bar disappears after a while or on the next edit, but undo in the top bar still works | — | Live region "page deleted"; undo button reachable by screen reader focus; stays until focus leaves when a screen reader is on |
 | E2.16 | Undo | Top bar | tap | History not empty | Reverses the last edit of any kind (EW4.1); the carousel moves to the page affected and a short line says what was undone | disabled when empty | Button "undo"; result announced |
@@ -317,7 +317,7 @@ Layout: top bar with cancel and confirm; main surface with the straightened page
 | E8.9 | Rotation, backgrounding | — | — | — | Line position kept as a fraction of the page | — | — |
 | E8.10 | Low storage | — | confirm | — | Message; no split | error | — |
 
-States: first use hint to place the line on the book's gutter; loading placeholder; failed split shows a message and keeps the page; offline identical; largest text wraps labels; dark theme keeps the line visible on dark pages with a two-tone line; right-to-left: default order becomes right half first when the app language is right-to-left (new in book, open question 6), the user can still change it; imported PDF pages never reach E8.
+States: first use hint to place the line on the book's gutter; loading placeholder; failed split shows a message and keeps the page; offline identical; largest text wraps labels; dark theme keeps the line visible on dark pages with a two-tone line; right-to-left: default order becomes right half first when the app language is right-to-left (new in book, decision 6), the user can still change it; imported PDF pages never reach E8.
 
 ### E9. Page size preset (M2)
 
@@ -445,15 +445,15 @@ Branches: closing at any point (E2.20) shows E10 session variant. Storage full o
 6. Corner changes inside the editor have their own undo and redo that end when the editor closes; confirm adds one edit to the session or document history.
 7. A tap on a handle selects it for a visible nudge pad, so touch users without fine motor control can place corners by buttons (new in book).
 8. A light haptic SHOULD mark lifting and dropping a handle; no haptic plays on every move.
-9. The editor MUST NOT open by itself after each capture; it opens when the user asks or taps the "edges not found" badge. (Proposal; see open question 1.)
+9. The editor opens by itself after each capture only when the user turned on that capture setting (off by default, decision 1); otherwise it opens when the user asks or taps the "edges not found" badge.
 
 ### EBB2. Review studio
 
 1. In session mode, every page shown is a stored pending capture (capture spec section 7); edits made here apply to the pending pages and carry into the document on save.
 2. Save creates exactly one document with the pages in strip order (CW2.6) and MUST NOT wait for renderings to finish; unfinished renderings finish after save.
 3. Retake replaces the page's original and runs detection on the new capture; the page keeps its position, its chosen look, its rotation and its size preset; its corners, eraser strokes, flattening state and markings are cleared, because they refer to the old capture, and the studio says so when any were present.
-4. Add page appends new pages at the end of the session (CW2.3). (Insert after the current page is open question 3.)
-5. In document mode, retake is not offered (open question 4).
+4. Add page appends new pages at the end of the session (CW2.3). (Insert after the current page is decision 3.)
+5. In document mode, retake is not offered (decision 4).
 6. Badges on a page MUST be conveyed in words to a screen reader, not only by icon.
 7. Each page carries its look and rotation into the thumbnail strip as soon as rendered.
 8. A page whose rendering failed MUST still be saveable; it exports from its straightened original in the original look until a rendering succeeds (proposal).
@@ -464,11 +464,11 @@ Branches: closing at any point (E2.20) shows E10 session variant. Storage full o
 2. The selected look is marked by a frame and a check mark, and announced as selected (EW2.1).
 3. Apply to every page renders with progress and cancel (PB2.5) and is one undoable edit; undo restores each page's previous look.
 4. In session mode, a look chosen with "use for every page" also applies to pages added later in the same session (new in book).
-5. The default look for new pages is a capture setting (C10, area C); this area only reads it. (Default value: open question 2.)
+5. The default look for new pages is a capture setting (C10, area C); this area only reads it. (Default value: decision 2.)
 
 ### EBB4. Delete and undo
 
-1. Deleting pages in document mode asks for confirmation that states the number of pages (EW3.4). Deleting in session mode does not ask, because the session itself is not yet saved and undo is offered at once (new in book; open question 7).
+1. Deleting pages in document mode asks for confirmation that states the number of pages (EW3.4). Deleting in session mode does not ask, because the session itself is not yet saved and undo is offered at once (new in book; decision 7).
 2. After every delete an undo bar appears; undo restores the pages at their positions with all their edits (EW4.2). With a screen reader on, the bar stays until focus leaves it.
 3. Deleting the last page of a document is refused (`scan.page.delete` "last page"); deleting the last page of a session opens E10 session variant.
 4. The history holds at least the last 20 edits (EW4.3) across corners, looks, rotation, moves, deletes, splits, size presets, erase, flatten and markings, and is shared by E1 to E9 for one document or session.
@@ -540,12 +540,12 @@ Branches: closing at any point (E2.20) shows E10 session variant. Storage full o
 
 | Setting | Default | Where the user changes it | Why |
 | --- | --- | --- | --- |
-| Look for new pages | Proposal: cleaned colour (open question 2) | C10 capture settings (area C); E3 for each page | Most scans are text on paper; the original look is one tap away |
+| Look for new pages | Cleaned colour (decision 2) | C10 capture settings (area C); E3 for each page | Most scans are text on paper; the original look is one tap away |
 | Use look for every page | Off | E3 switch | A per-page choice is less surprising |
-| Corner editor after each capture | Off: opens on request or from the "edges not found" badge | Proposal: a C10 switch (open question 1) | Keeps capture fast; detection is usually right |
+| Corner editor after each capture | Off: opens on request or from the "edges not found" badge | A C10 switch (decision 1) | Keeps capture fast; detection is usually right |
 | Magnifier while dragging | Always on | Not changeable | Precise placement under the finger |
 | Size preset | Automatic | E9 | PB7.1 |
-| Split order | Left half first; right half first when the app language is right-to-left (open question 6) | E8 | PB6.3 |
+| Split order | Left half first; right half first when the app language is right-to-left (decision 6) | E8 | PB6.3 |
 | Rotation step | Quarter turn clockwise on tap | E2 long press for left | PB3 |
 | Pen colour and width | First swatch, medium | E6 | Retouch XW3.2 |
 | Highlighter colour | First highlight swatch, medium | E6 | Same |
@@ -613,18 +613,20 @@ Nothing new beyond the page-editing and retouch proposals, except:
 - No filter variety beyond the five looks, plus brightness and contrast on any of them.
 - No automatic upload or file naming prompt on save; the title is the default (B14) and can be changed later in D3.
 
-## 12. Open questions for the owner
+## 12. Decisions
 
-1. Should a capture setting open the corner editor after each capture (some scanners offer this)? Proposed: a C10 switch, off by default.
-2. Which look is the default for new pages? Proposed: cleaned colour. Also listed in page-editing open question 1.
-3. Should add page insert after the current page instead of at the end? Proposed: end, with move available at once.
-4. Should retake be offered in document mode for scanned pages? Proposed: not in 1.0, since document pages may carry text, signatures and markings tied to the capture.
-5. Decided 2026-12-09: the page grid rotates several selected pages in one step, which one undo reverses (EBB12).
-6. Should split order default to right half first when the app language is right-to-left? BrickScan supports Latin scripts only, so this matters only for the interface language. Proposed: yes.
-7. Session-mode delete without confirmation but with undo, while document-mode delete confirms (EW3.4). Proposed: keep this split; or use undo without confirmation everywhere.
-8. Decided 2026-12-09: brightness and contrast sliders in 1.0 (EBB10).
-9. Decided 2026-12-09: a free rectangle trim beside the corners (E11, EBB11).
-10. Note pins and the 2,000-character limit come from the retouch spec; should a note's text be searchable with the page's recognised text? Proposed: yes, in a later version.
+Decided 2026-12-09 (owner: recommended answers accepted, nothing deferred without a release).
+
+1. A capture setting opens the corner editor after each capture; off by default (1.0).
+2. Default look for new pages: cleaned colour (capture book decision 8). Page-editing decision 1 is answered by this.
+3. Add page offers two places: at the end (default) or after the current page (1.0).
+4. Retake for pages of a saved document: 1.1. It replaces the capture and clears text, markings and signatures tied to the old one, after saying so.
+5. The page grid rotates several selected pages in one step, which one undo reverses (EBB12, 1.0).
+6. Split order is right half first when the app language is right-to-left (1.0).
+7. Delete during capture uses undo without confirmation; delete in a saved document confirms and offers undo (1.0).
+8. Brightness and contrast sliders (EBB10, 1.0).
+9. Free rectangle trim beside the corners (E11, EBB11, 1.0).
+10. Note text is searchable with the page's recognised text, together with notes themselves (1.1).
 
 ## 13. Sources
 

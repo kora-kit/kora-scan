@@ -86,7 +86,7 @@ Out of scope: editing text or objects inside a PDF, form filling, highlighting, 
 
 1. From a document, the user chooses sign, then a page.
 2. The user picks a saved signature or draws a new one on a drawing pad. A new drawing can be saved for reuse or used once.
-3. The signature appears on the page in a box the user can move and resize, keeping its proportions. The box can be moved by drag, and by screen reader and keyboard nudges like page corners.
+3. The signature appears on the page in a box the user can move, resize, keeping its proportions, and rotate (changed 2026-12-09 by spec book decision export 11). The box can be moved by drag, and by screen reader and keyboard nudges like page corners.
 4. The user confirms. A new document is created with the signature drawn on that page. The source document is unchanged.
 5. The user can sign more than one place before confirming; all placements go into one new document.
 

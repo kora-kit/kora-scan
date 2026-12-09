@@ -74,7 +74,41 @@ Owner feedback on 2026-12-09: tools must sit where the user already is, merge mu
 4. Every picker that chooses documents for a tool (merge X4, and any later one) MUST show each document's pages as thumbnails and let the user open a full-size preview of any page before committing.
 5. The menus that hold these tools list items unavailable for a document with the reason, never hide them.
 
-## 7. Sources
+## 7. Release plan for features beyond the first cut
+
+Owner instruction on 2026-12-09: no good feature is dropped. Each one goes into 1.0 when it is small and into 1.1 when it is large. This table is the list to check before each release; a feature leaves it only by owner decision.
+
+| Feature | Chapter and id | Release |
+| --- | --- | --- |
+| Nested folders, pinned documents, month headers | Library LBB13, LBB14 | 1.0 |
+| Share several documents, one file each | Library decision 4, export decision 10 | 1.0 |
+| Look inside a deleted document before restoring (view only) | Library open question 10, recommended yes | 1.0 if confirmed |
+| Start a new empty library when storage cannot open | Library open question 11, recommended yes | 1.0 if confirmed |
+| Three-state light, remembered guide | Capture decisions 4 and 7 | 1.0 |
+| Business card capture guide | Capture decision 10 | 1.0 (M5) |
+| Pictures and PDFs shared from other apps | Capture decision 12 | 1.0 (M4) |
+| Corner editor after each capture (setting) | Editing decision 1 | 1.0 |
+| Add page after the current page | Editing decision 3 | 1.0 |
+| Rotate several pages, brightness and contrast, trim | Editing EBB10 to EBB12 | 1.0 |
+| Recognition languages remembered per document | Document decision 3 | 1.0 |
+| Off switch for automatic recognition | Document decision 4, library L11.20 | 1.0 |
+| Card image in contact file, business card hint | Document decisions 5 and 6 | 1.0 |
+| Add pages to an imported PDF | Document decision 9 | 1.0 |
+| Ready size targets, remembered initials | Export decisions 2 and 8 | 1.0 |
+| Rotating placed signatures and stamps | Export decision 11 | 1.0 |
+| Tags | Library decision 2 | 1.1 |
+| Drag and drop import on tablets | Capture decision 12 | 1.1 |
+| Retake for pages of a saved document | Editing decision 4 | 1.1 |
+| Searchable note text | Editing decision 10 | 1.1 (with notes) |
+| Several business cards in one scan | Document decision 10 | 1.1 |
+| Text-only reading mode | Document decision 11 | 1.1 |
+| Watermark on image export | Export decision 3 | 1.1 |
+| Typed signature and signature from a photo | Export decision 7 | 1.1 |
+| Unfinished placements kept as an encrypted draft | Export decision 9 | 1.1 |
+| Eraser, flattening, highlighter, pen and notes, photo finder | Retouch and photo finder specs | 1.1, as already planned |
+| Title templates, ID expiry reminders, receipt mode | MVP open question 2 | After 1.0, to be placed by the owner |
+
+## 8. Sources
 
 | Source | Used for | Date |
 | --- | --- | --- |

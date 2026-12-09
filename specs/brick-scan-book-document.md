@@ -74,7 +74,7 @@ Layout, top to bottom: a top bar with back, the title (one line, tappable) and t
 | D1.12 | Page thumbnail | page area | long press | scanned or imported pages | A page menu opens over a larger preview of the page, with a haptic tick: rotate left, rotate right, change look and brightness (E3 for this page), adjust corners (E1), trim (E11), erase (E5, 1.1), mark up (E6, 1.1), share page (X1 with this page), copy page image, select pages (E4 with this page selected, page-editing EW3.3), delete page (with undo, PB4). Each tool returns to D1 (DBB13) | items not possible for the page (for example corners on an imported PDF page) are shown disabled with the reason | the same items are the thumbnail's screen-reader actions |
 | D1.13 | Page area | page area | swipe up or down | more pages than fit | Scrolls the grid | none | scroll container, "pages" |
 | D1.14 | Page area | page area | pinch | none | Pinch out makes thumbnails larger (fewer per row), pinch in smaller, in steps; the choice is kept for the app (new in book) | at least one and at most a few columns, relative to screen width | also offered as "larger pages" and "smaller pages" in D9 |
-| D1.15 | Add pages | bottom bar | tap | under the page limit (MVP B10.2) | Opens C3 in "add to this document" mode; after done, new pages are appended and D1 returns scrolled to them | disabled with the limit named at 200 pages; disabled with reason for imported PDF documents if the owner decides so (Open question 9) | button, "add pages" |
+| D1.15 | Add pages | bottom bar | tap | under the page limit (MVP B10.2) | Opens C3 in "add to this document" mode; after done, new pages are appended and D1 returns scrolled to them | disabled with the limit named at 200 pages; on an imported PDF document the new pages are appended as scanned pages (decision 9) | button, "add pages" |
 | D1.16 | Add pages | bottom bar | long press | as D1.15 | Offers camera or import (C8) | as D1.15 | the same two choices are reachable by tapping and choosing in C3 |
 | D1.17 | Edit pages | bottom bar | tap | none | Opens E2 at page 1 (or at the last page viewed in D2) | enabled; disabled with reason while busy (MVP B12.4) | button, "edit pages" |
 | D1.18 | Text | bottom bar | tap | none | Opens D5 at page 1 | enabled; shows "waiting" mark until any page has text | button, "recognised text" plus state |
@@ -83,6 +83,7 @@ Layout, top to bottom: a top bar with back, the title (one line, tappable) and t
 | D1.27 | Split | action bar | tap | more than one page | X5 | disabled with reason on one page | button, "split" |
 | D1.28 | Redact, stamps, watermark, print | action bar | tap | none | X8, X10, X9 (inside X1) and X11 respectively; each returns to D1 | disabled with reason while busy | one button each |
 | D1.29 | Action bar | bottom | swipe left or right | more tools than fit | The row scrolls; the first tool stays reachable by scrolling back | none | each tool is its own focus stop in reading order |
+| D1.30 | Business card hint | status strip | tap | one-page scan that looks like a business card | Opens D8; the hint never acts by itself and does not come back once dismissed for this document | shown once per document | button, "make a contact from this card", with a dismiss button |
 | D1.19 | Keyboard | anywhere | keyboard enter on a focused thumbnail | hardware keyboard | Same as D1.11 | enabled | focus order: back, title, find, share, more, status strip, pages in order, bottom bar |
 | D1.20 | Keyboard | anywhere | Ctrl or Cmd plus F | hardware keyboard | Same as D1.5 | enabled | none |
 | D1.21 | Rotation | screen | none | none | Grid reflows to more columns; scroll position keeps the same first visible page; open sheets stay open | none | none |
@@ -352,6 +353,7 @@ Layout: a page with the card image at the top (tap to open D2), then a form of p
 | D8.7 | Add another | under list fields | tap | none | Adds an empty phone, email or address | none | button, "add phone" and so on |
 | D8.8 | Unused line | text not used | tap | none | Offers the fields to add this line to | none | button, the line text, "add to field" |
 | D8.9 | Unused line | text not used | long press | none | Copies the line | none | screen-reader action "copy" |
+| D8.18 | Include card image | above save | tap | none | Switch: the contact file carries the card picture as its photo; off by default | off | switch, "include card picture" |
 | D8.10 | Save or share | bottom | tap | at least one field has a value | Writes the contact file (`scan.text.write_contact`) and opens the system save or share sheet; on return D8 closes to D1 with a short confirmation | disabled with reason "add at least one detail" when all fields are empty (text failure "empty contact") | button, "save or share contact file" |
 | D8.11 | Cancel | bottom or top | tap | none | Asks to discard edits if any were made; then closes. Nothing is stored (text RB9.5) | enabled | button, "cancel" |
 | D8.12 | Back | system | hardware back or edge swipe | none | As D8.11 | enabled | system |
@@ -474,13 +476,13 @@ Branches: more than one page (D9.8 disabled); recognition not finished (D8 loadi
 ### DBB3. Page viewer
 
 1. D2 MUST open at the chosen page at fit, which shows the whole page inside the screen with no cropping.
-2. Zoom ranges from fit to a maximum at which one image pixel is shown larger than one screen pixel by a fixed factor; the factor is an owner decision (Open question 2). Zoom never goes below fit after release.
+2. Zoom ranges from fit to a maximum at which one image pixel is shown larger than one screen pixel by a fixed factor; the factor is an owner decision (decision 2). Zoom never goes below fit after release.
 3. Double tap at fit MUST zoom to a step between fit and maximum centred on the tapped point; double tap when zoomed MUST return to fit.
 4. The viewer MUST show the screen-size rendering first and SHOULD add sharper detail for the visible area when zoomed, from `scan.page.render` at a larger size; sharper detail is kept only in memory or encrypted storage.
 5. Swipe between pages MUST happen only at fit, or when zoomed and the page is already at the edge in the swipe direction; otherwise a drag pans.
 6. In right-to-left layouts, the next page MUST come from the left side and previous from the right, matching the reading direction of the interface; page images are never mirrored. Buttons and keyboard follow the same order.
 7. Every gesture in D2 MUST have a button or screen-reader action alternative (D2.11 to D2.13, zoom actions in D2.2 to D2.5).
-8. Copy page image (D2.18) copies the page as currently shown (look and rotation, without markings unless the owner decides otherwise) to the clipboard, marked sensitive where the platform allows (DBB5.5).
+8. Copy page image (D2.18) copies the page as currently shown (look, rotation and markings, as the user sees it; decision 8) to the clipboard, marked sensitive where the platform allows (DBB5.5).
 9. Markings (retouch XB3, from 1.1) and redaction previews are shown on the page in D2 when present; highlights from D6 are drawn above them.
 
 ### DBB4. Rename and suggestions
@@ -516,7 +518,7 @@ Branches: more than one page (D9.8 disabled); recognition not finished (D8 loadi
 
 1. D7 shows progress as pages done out of total (MVP B12.2, text RB1.3).
 2. Stop, resume and retry follow text RW3 and RB1.4.
-3. Language choice for a document defaults to the app's language set (text RB3.2). Choosing other languages in D7 applies to recognise again for this document only, and is remembered on its page text (MVP section 7 already stores language per page), so later retries use the same languages (new in book; Open question 3).
+3. Language choice for a document defaults to the app's language set (text RB3.2). Choosing other languages in D7 applies to recognise again for this document only, and is remembered on its page text (MVP section 7 already stores language per page), so later retries use the same languages (new in book; decision 3).
 4. Recognise again keeps the existing text of each page in use for search, D5 and export until that page's new text is stored; then it replaces it. Stopping recognise again keeps the old text for unfinished pages.
 5. Recognise again MUST be refused with "busy" while recognition of the document is running (MVP B12.4).
 6. When the recogniser cannot start (model missing or damaged), every page waits with the typed reason "recogniser unavailable"; the app keeps working without text features and does not delete any stored text.
@@ -528,7 +530,7 @@ Branches: more than one page (D9.8 disabled); recognition not finished (D8 loadi
 3. A value moved between fields keeps its text exactly.
 4. The file name is the contact's name when present, otherwise the document title, with unsafe characters replaced (as pdf-tools TW2.5).
 5. Low-confidence lines MAY be proposed; a field filled from one shows the unsure mark of DBB5.3 until the user edits or confirms it.
-6. Including the card image in the contact file is off by default (Open question 5).
+6. Including the card image in the contact file is off by default (decision 5).
 
 ### DBB9. Document info
 
@@ -571,18 +573,17 @@ Proposed by this chapter:
 | Command | Status | Input | Output | Failures |
 | --- | --- | --- | --- | --- |
 | `scan.document.info` | new | document | title, folder, kind, page count, created and changed times, stored size, page size summary, looks in use, recognition summary (done out of total, languages, recogniser version), markings count, for imported PDFs source file name and own-text flag | not found |
-| `scan.text.find` | new | document, words | matches in document order: page, line, word boxes or line box; and pages not yet searched | not found |
+| `scan.text.search` (extended) | extended | words, optional document scope | with a document scope: matches in document order with page, line and word boxes or line box, and pages not yet searched | not found |
 | `scan.text.rerecognise` | new | document or page, languages | pages queued; progress through `scan.text.status` | not found, unsupported language, busy |
-| `scan.text.dismiss_suggestions` | new, only if the owner chooses database storage for the dismissed flag (text section 7) | document | — | not found |
 
-`scan.text.find` could instead be `scan.text.search` with a document scope; the owner decides (Open question 7). Copy and share of selected text need no command: the UI reads `scan.text.page` and hands text to the platform.
+Find in document uses `scan.text.search` with a document scope (decision 7). Copy and share of selected text need no command: the UI reads `scan.text.page` and hands text to the platform.
 
 ## 8. Data (proposal, human-locked)
 
 No new entities. Uses Document, Page, Page text (0005) and Job (0007) as approved.
 
 - Per-document language choice (DBB7.3): stored as the language already recorded on each page's text; no new field if the owner agrees.
-- Dismissed title suggestions: as text section 7, a flag per document or a UI preference; owner decides.
+- Dismissed title suggestions: a UI preference keyed by document, so no schema change is needed.
 - Thumbnail size (D1.14), first-use hints seen: UI preferences, not database data.
 - Viewer page and zoom, find words, D8 form values: kept in memory only, never stored.
 - Stored size for D4: computed from stored file sizes (0002), not stored.
@@ -597,7 +598,7 @@ No new entities. Uses Document, Page, Page text (0005) and Job (0007) as approve
 | Thumbnail size in D1 | Medium, set by screen width | Pinch in D1 or D9.4 | Readable page numbers on phones; more columns on tablets |
 | Low-confidence lines in D5 | Shown, marked, not selectable | Not a setting (text RB4.3) | The user sees everything the app found and knows what to check |
 | Title suggestions | Shown when the title is the default | Dismiss per document (D1.10) | Suggestions help without renaming by themselves |
-| Card image in contact file | Off | D8 option if the owner adds one (Open question 5) | Smaller file, nothing beyond what the user typed or checked |
+| Card image in contact file | Off | D8.18 switch (decision 5) | Smaller file, nothing beyond what the user typed or checked |
 | Copied text clipboard marking | Marked sensitive where the platform allows | Not a setting | Scanned text is personal data |
 
 ## 10. Acceptance checks
@@ -634,19 +635,21 @@ No new entities. Uses Document, Page, Page text (0005) and Job (0007) as approve
 - Suggestions never rename a document by themselves.
 - Every gesture has a button or screen-reader alternative, and paging follows right-to-left layouts.
 
-## 12. Open questions for the owner
+## 12. Decisions
 
-1. Low confidence in copies versus exports: D5 copy leaves unsure lines out (MVP B5.6, text RB4.2), but plain-text and Word export include them unmarked (text RB8.4), and D5.8 "share as text" sits between the two. Proposed: share as text behaves like copy (unsure lines left out, with a count), and only file export includes them. Alternative: add an "include unsure lines" switch to D5.
-2. Maximum zoom in D2: what multiple of the image's own pixel size is the limit? Proposed: a relation the owner fixes, the same on every device.
-3. Per-document languages: should recognise again in D7 remember its languages for that document (DBB7.3), or always use the app-wide setting?
-4. Automatic recognition switch: rival apps often keep recognition opt-in. Should settings L11 offer an off switch for automatic recognition (for battery), with documents then recognised only when opened in D7? Proposed: yes, default on.
-5. Card image in the contact file: offer an option to include the card image (RFC 6350 allows a photo)? Proposed: off by default, offered as a switch in D8.
-6. Business card detection: should the app notice that a one-page scan looks like a card and show a hint on D1? Proposed: no in 1.0; make contact is always in D9 for one-page documents.
-7. `scan.text.find` as a new command, or `scan.text.search` extended with a document scope?
-8. Should copy page image (D2.18) include markings (1.1) and redaction previews? Proposed: include markings, as the user sees them.
-9. Adding captured pages to an imported PDF document (D1.15): allowed (pages appended as scanned pages at export) or refused with a reason? Not decided in the pdf-tools spec.
-10. Several cards in one scan: refused (one card per document) as RB9.1 implies, or split into several contacts later?
-11. A text-only reading mode in D2 (recognised lines reflowed over the page at large text) for low-vision users: in 1.0 or later? Proposed: later; D5 covers the need.
+Decided 2026-12-09 (owner: recommended answers accepted, nothing deferred without a release).
+
+1. Unsure lines are left out of copy and share-as-text, with a count of what was left out; file exports (plain text and Word) include them (1.0).
+2. Maximum zoom in D2 is four times the page image's own pixel size on every device, Brick's own choice (1.0).
+3. Recognise again remembers its languages for that document (DBB7.3); other documents use the app-wide setting (1.0).
+4. Settings offers an off switch for automatic recognition, on by default; with it off, a document is recognised when the user asks in D7 (1.0).
+5. The contact file can include the card image, by a switch in D8 that is off by default (1.0).
+6. A one-page scan that looks like a business card shows a hint on D1 offering to make a contact; it never acts by itself (1.0).
+7. Find in document uses `scan.text.search` with a document scope; `scan.text.find` is not added (1.0).
+8. Copy page image includes markings as the user sees them (1.0, markings arrive in 1.1).
+9. Captured pages can be added to an imported PDF document; they are appended as scanned pages (1.0).
+10. Several cards in one scan become several contacts, each checked by the user (1.1). In 1.0 one card per document.
+11. A text-only reading mode in D2, recognised text reflowed at the user's text size (1.1).
 
 ## 13. Sources
 

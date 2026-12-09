@@ -345,6 +345,7 @@ Layout: a scrolling list in groups. Appearance: theme. Security: app lock, lock 
 | L11.13 | Free space now | library | tap | Recently deleted not empty | L15 "empty Recently deleted" variant | hidden when empty | button, "Empty Recently deleted to free <size>" |
 | L11.14 | Export data | your data | tap | — | L14 export flow (data-export DW1) | disabled with reason when the library is empty | button |
 | L11.15 | Import data | your data | tap | — | L14 import flow (data-export DW2) | — | button |
+| L11.20 | Read text automatically | scanning | tap | — | Switch: on, new and imported documents are recognised by themselves; off, recognition runs only when asked in D7 (document book decision 4) | on by default | switch, "Read text automatically" |
 | L11.16 | Stop all recognition | scanning | tap | recognition queued or running | Stops recognition for all documents (text RW3.1) | hidden when nothing runs | button |
 | L11.17 | Privacy | about | tap | — | L13 privacy section | — | button |
 | L11.18 | About and licences | about | tap | — | L13 | — | button |

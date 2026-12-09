@@ -73,6 +73,7 @@ Options per format:
 | X1.11 | Page size row | Options, PDF | tap | — | Opens a small chooser: Fit to each page, A4, US Letter (pdf-tools TW2.2). Choosing closes it and the row shows the choice | default by region (Defaults) | Button showing current value, "Page size, A4" |
 | X1.12 | File size row | Options, PDF | tap | — | Opens a choice: Full quality, or Fit under a size with a number field in megabytes (pdf-tools TB6). The row shows "Full quality" or "Under n MB" | Full quality by default | Button with current value |
 | X1.13 | Target size field | Inside X1.12 | tap, type, keyboard enter | Fit under a size chosen | Accepts a positive decimal number in the user's locale; enter confirms and closes the choice | error under the field when empty, zero, negative or not a number; Done disabled until valid | Text field, "Largest file size in megabytes", numeric keyboard |
+| X1.35 | Ready size targets | Inside X1.12 | tap | Fit under a size chosen | Chips for 2 MB, 5 MB and 10 MB fill the field; typing another value still works (decision 2) | the chip matching the field shows selected | Buttons, "Fit under 5 megabytes" |
 | X1.14 | Text layer switch | Options, PDF | tap | Recognition finished for the document (pdf-tools TW2.2) | Turns the invisible searchable text on or off for this export | on by default; disabled with "Text is still being read, n of m pages" while recognition runs; hidden for an imported PDF that has no recognition requested (its own text is copied as it is, TB2.4) | Switch, "Make text searchable in the PDF" |
 | X1.15 | Include markings switch | Options, PDF and Images | tap | Document has markings (retouch, 1.1) | Includes or leaves out highlights, pen and notes (retouch XB4.1). For Images a note says notes are left out (XB4.4) | on by default; hidden when the document has no markings | Switch, "Include highlights, pen and notes" |
 | X1.16 | Pages row | Options, Images | tap | — | Opens a page grid with check marks; all are checked at first. Done returns with "n of m pages" | all pages by default; Done disabled when no page is checked | Button, "Pages, all 6" |
@@ -350,7 +351,7 @@ Layout: as X7 (page, thumbnail strip, toolbar), with toolbar: Draw box, Tap word
 | X8.11 | Page thumbnail | Strip | tap | — | Goes to the page; marker shows the box count | — | Button, "Page 2, 3 black boxes" |
 | X8.12 | Undo | Toolbar | tap | Something changed | Undoes the last change | — | Button |
 | X8.13 | Finish | Toolbar | tap | At least one box (TB9.6) | Shows a confirmation: a new document will be made with the boxed parts removed for good; the original stays and still shows them. Make copy runs X2 progress | disabled with "Add at least one box" | Button |
-| X8.14 | Source offer | After success | tap "Move original to Recently deleted" or "Keep original" | — | First moves the source to L10 (mvp B13); second leaves it (TW6.4, pdf-tools open question 2) | — | Dialog with two buttons |
+| X8.14 | Source offer | After success | tap "Move original to Recently deleted" or "Keep original" | — | First moves the source to L10 (mvp B13); second leaves it (TW6.4, pdf-tools decision 2) | — | Dialog with two buttons |
 | X8.15 | Close | Top | tap | — | With boxes, asks to discard | — | Button |
 | X8.16 | Platform back | System | hardware back, edge swipe | — | As close | — | — |
 | X8.17 | Rotation | Device | rotate | — | Boxes keep their place on the page | — | — |
@@ -392,7 +393,7 @@ Layout: a sheet with a chooser (Text, Date, Initials), the input for the choice,
 |---|---|---|---|---|---|---|---|
 | X10.1 | Kind: Text | Chooser | tap | — | Shows a one-line text field | selected by default from X7.16 | Segmented item |
 | X10.2 | Kind: Date | Chooser | tap | — | Shows today's date in the user's locale and a "Change date" button | selected by default from X7.17 | Segmented item |
-| X10.3 | Kind: Initials | Chooser | tap | — | Shows a short field for initials; not remembered (Open questions 8) | — | Segmented item |
+| X10.3 | Kind: Initials | Chooser | tap | — | Shows a short field for initials; remembered for next time, stored encrypted with the signatures (decision 8) | — | Segmented item |
 | X10.4 | Text field | Body | tap, type | Text or Initials | Preview updates; counter shows characters left of 100 (TB11.1) | error over the limit | Text field |
 | X10.5 | Text field | Body | keyboard enter | Not empty | Same as Place | — | — |
 | X10.6 | Change date | Body | tap | Date | Opens the platform date picker; the chosen date shows in the preview | — | Button, "Change date, 9 December 2026" |
@@ -639,7 +640,7 @@ Existing commands used as they are: `scan.pdf.export` (extended in pdf-tools sec
 
 ## 8. Data (proposal, human-locked)
 
-No new entity. Saved signatures use Signature (0006); the chosen ink is part of the stored drawing. Placement angles, redaction boxes, watermark texts, passwords and size targets are not stored; they live in memory until the tool finishes. A remembered last export format and page size, if the owner agrees (Open questions 1), are UI preferences. Hand-off files are Stored files (0002) removed after hand-off.
+Saved initials for stamps: one short text stored encrypted with the signatures (decision 8); proposal, human-locked. Otherwise no new entity. Saved signatures use Signature (0006); the chosen ink is part of the stored drawing. Placement angles, redaction boxes, watermark texts, passwords and size targets are not stored; they live in memory until the tool finishes. A remembered last export format and page size, if the owner agrees (Open questions 1), are UI preferences. Hand-off files are Stored files (0002) removed after hand-off.
 
 ## 9. Defaults
 
@@ -697,21 +698,23 @@ No new entity. Saved signatures use Signature (0006); the chosen ink is part of 
 7. Size reduction asks for a target size the user understands, instead of quality levels to guess between.
 8. The app never calls a drawn signature a digital or certified one.
 
-## 12. Open questions for the owner
+## 12. Decisions
 
-1. Should X1 remember the last format and page size between exports (UI preference)? Proposed: yes for format and page size, never for password, target or watermark.
-2. Should X1 offer a few ready size targets (for example for common mail limits) in addition to typing one? Proposed: no ready values until the owner picks them; typing is enough for 1.0.
-3. Watermark length limit: proposed the same 100 characters as stamps (XBB9.2). And should watermarks apply to image export too? Proposed: PDF only, as TB8.
-4. Split result limit: proposed no more new documents than source pages (XBB5.5).
-5. Should "keep for next time" be on by default on the pad? Proposed: on, with one-time use still one tap away.
-6. Limits on saved signatures and on placements per document: values needed (XBB6.4, XBB7.5).
-7. A screen reader user cannot draw easily. Should the pad offer a typed signature (the user's name set in a bundled handwriting-style font, OFL licensed), or importing a signature picture from photos? Proposed: typed signature in 1.1; picture import not in 1.0.
-8. Should initials be remembered for stamps? They are personal data and would need encrypted storage (a schema change). Proposed: not remembered in 1.0.
-9. Placements and redaction boxes are lost if the system ends the app while X7 or X8 is open. Should they be kept as a draft in encrypted storage? Proposed: not in 1.0.
-10. Selection mode share of several documents (XBB1.9, `scan.export.batch`): agree to one file per document, and no archive or zip?
-11. Rotation of placements (XBB7.2) extends pdf-tools TW5.3, which says move and resize only. Agree?
-12. Should PDF export also allow choosing pages (all or some), as images do? Proposed: no; split covers it and keeps X1 short.
-13. When a password-protected export is shared, should X2 remind the user to send the password by another route? Proposed: yes, one line in X3 (as X3.1), not again after.
+Decided 2026-12-09 (owner: recommended answers accepted, nothing deferred without a release).
+
+1. X1 remembers the last format and page size; never the password, target size or watermark (1.0).
+2. X1 offers three ready size targets, 2 MB, 5 MB and 10 MB, beside typing one; the values are Brick's own choice (1.0).
+3. Watermark text is up to 100 characters. PDF only in 1.0; image export watermarks in 1.1.
+4. A split never makes more documents than the source has pages (XBB5.5, 1.0).
+5. "Keep for next time" is on by default on the signature pad (1.0).
+6. Up to 10 saved signatures, and up to 100 placements per document (XBB6.4, XBB7.5), Brick's own choices (1.0).
+7. A typed signature, the user's name in a bundled open-licence handwriting-style font, for people who cannot draw (1.1). Importing a signature picture from photos (1.1).
+8. Initials for stamps are remembered, stored encrypted with the signatures (1.0).
+9. Unfinished placements and redaction boxes are kept as an encrypted draft if the system ends the app, and offered back next time (1.1).
+10. Sharing several documents sends one file per document; no archive (1.0).
+11. Placed signatures and stamps can be rotated (XBB7.2); pdf-tools TW5.3 changed to match (1.0).
+12. PDF export does not choose pages; split covers it and keeps X1 short (1.0).
+13. A password-protected export reminds the user once to send the password by another route (X3.1, 1.0).
 
 ## 13. Sources
 
