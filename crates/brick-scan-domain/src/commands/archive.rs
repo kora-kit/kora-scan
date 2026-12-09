@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use zip::ZipWriter;
 use zip::write::SimpleFileOptions;
 
+use super::carry::shown_on;
 use super::combine::original_of;
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, Page, read_document, read_pages};
@@ -102,6 +103,22 @@ pub(super) struct PageEntry {
     pub(super) page_size: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) card: Option<CardEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) markings: Vec<MarkingEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct MarkingEntry {
+    pub(super) kind: String,
+    pub(super) colour: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) width: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) points: Vec<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) at: Option<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) note: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -281,7 +298,9 @@ fn write_archive(
         for page in pages {
             job.advance::<ExportArchive>(done, Some(total))?;
             if source && page.source_page.is_some() {
-                entries.push(page_entry(page, SOURCE_PDF.to_owned()));
+                let mut entry = page_entry(page, SOURCE_PDF.to_owned());
+                entry.markings = marking_entries(context, page)?;
+                entries.push(entry);
                 done += 1;
                 continue;
             }
@@ -293,6 +312,7 @@ fn write_archive(
                 return Ok(Err(Refusal::ExportFailed));
             }
             let mut entry = page_entry(page, file);
+            entry.markings = marking_entries(context, page)?;
             if let Some(card) = &page.card {
                 let back = match &card.back {
                     None => None,
@@ -374,7 +394,25 @@ fn page_entry(page: &Page, file: String) -> PageEntry {
         source_page: page.source_page,
         page_size: page.page_size.map(|size| size_name(size).to_owned()),
         card: None,
+        markings: Vec::new(),
     }
+}
+
+fn marking_entries(context: &ScanContext, page: &Page) -> Result<Vec<MarkingEntry>, CommandError> {
+    let shown = context
+        .store
+        .command::<ExportArchive, _>(|store| shown_on(store.connection(), page))?;
+    Ok(shown
+        .into_iter()
+        .map(|marking| MarkingEntry {
+            kind: marking.kind.name().to_owned(),
+            colour: marking.colour,
+            width: marking.width,
+            points: marking.points.iter().map(|p| [p.x, p.y]).collect(),
+            at: marking.at.map(|p| [p.x, p.y]),
+            note: marking.note,
+        })
+        .collect())
 }
 
 fn corner_array(quad: &Quad) -> [[f64; 2]; 4] {

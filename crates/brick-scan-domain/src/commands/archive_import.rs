@@ -9,14 +9,17 @@ use brick_scan_pdf::{PickedPage, assemble, inspect};
 use uuid::Uuid;
 use zip::ZipArchive;
 
-use super::archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, CardEntry, DocumentEntry, Manifest, PageEntry, SOURCE_PDF};
+use super::archive::{
+    ARCHIVE_FORMAT, ARCHIVE_VERSION, CardEntry, DocumentEntry, Manifest, MarkingEntry, PageEntry, SOURCE_PDF,
+};
 use super::card::{Card, CardBack};
-use super::carry::keep_all;
+use super::carry::{keep_all, place_on_document};
 use super::combine::{Built, store_all};
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, MAX_PAGES, NewPage, document_title};
 use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
 use super::folder::MAX_FOLDER_NAME_CHARS;
+use super::markup::{AddMarking, MAX_MARKINGS, Marking, MarkingKind, checked};
 use super::now;
 use super::pdf_import::{MAX_PDF_BYTES, MAX_PDF_PAGES, refusal_for, store_pdfs};
 use super::refusal::{Outcome, Refusal};
@@ -291,6 +294,9 @@ fn import_document(
     if entry.pages.is_empty() || entry.pages.len() > MAX_PAGES {
         return Ok(Err(Refusal::TooManyPages));
     }
+    let Some(markings) = page_markings(&entry.pages) else {
+        return Ok(Err(Refusal::ArchiveDamaged));
+    };
     let mut copied = Vec::new();
     let result = import_pages(context, zip, &base, &entry.pages, progress, &mut copied);
     let pages = match result {
@@ -323,6 +329,9 @@ fn import_document(
     let stored = store_all::<ImportArchive>(context, std::slice::from_ref(&built), &keep_all);
     if !matches!(stored, Ok(Ok(()))) {
         remove_files(context, &copied)?;
+    }
+    if matches!(stored, Ok(Ok(()))) {
+        place_on_document::<ImportArchive>(context, &built.document.id, &markings)?;
     }
     Ok(stored?.map(|()| count))
 }
@@ -477,6 +486,9 @@ fn import_pdf_document(
     if entry.pages.is_empty() || entry.pages.len() > MAX_PDF_PAGES {
         return Ok(Err(Refusal::PdfTooManyPages));
     }
+    let Some(markings) = page_markings(&entry.pages) else {
+        return Ok(Err(Refusal::ArchiveDamaged));
+    };
     let mut picks = Vec::with_capacity(entry.pages.len());
     for page in &entry.pages {
         let Some(index) = page.source_page.filter(|_| page.file == SOURCE_PDF) else {
@@ -502,5 +514,46 @@ fn import_pdf_document(
     let count = u32::try_from(picks.len()).unwrap_or(u32::MAX);
     let stored = store_pdfs::<ImportArchive>(context, vec![(folder_id, title, bytes)])?;
     progress.done += u64::from(count);
+    if let Ok(documents) = &stored {
+        for document in documents {
+            place_on_document::<ImportArchive>(context, &document.id, &markings)?;
+        }
+    }
     Ok(stored.map(|_| count))
+}
+
+fn page_markings(pages: &[PageEntry]) -> Option<Vec<Vec<Marking>>> {
+    pages
+        .iter()
+        .map(|page| {
+            if page.markings.len() > MAX_MARKINGS {
+                return None;
+            }
+            page.markings.iter().map(marking_from).collect()
+        })
+        .collect()
+}
+
+fn marking_from(entry: &MarkingEntry) -> Option<Marking> {
+    let point = |[x, y]: &[f64; 2]| Point { x: *x, y: *y };
+    let proposed = AddMarking {
+        page_id: String::new(),
+        kind: MarkingKind::from_name(&entry.kind)?,
+        colour: entry.colour.clone(),
+        width: entry.width,
+        points: entry.points.iter().map(point).collect(),
+        at: entry.at.as_ref().map(point),
+        note: entry.note.clone(),
+    };
+    let note = checked(&proposed).ok()?;
+    Some(Marking {
+        id: String::new(),
+        page_id: String::new(),
+        kind: proposed.kind,
+        colour: proposed.colour,
+        width: proposed.width,
+        points: proposed.points,
+        at: proposed.at,
+        note,
+    })
 }

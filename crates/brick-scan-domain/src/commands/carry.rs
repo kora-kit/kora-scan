@@ -14,25 +14,20 @@ pub(super) fn keep_all(_: &Page, _: &Marking) -> bool {
     true
 }
 
-pub(super) fn carry(
-    connection: &Connection,
-    from: &Page,
-    to_page: &str,
-    to_turns: u8,
-    keeps: Keeps<'_>,
-) -> Result<(), StorageError> {
-    let time = now();
-    let mut order = 0_i64;
-    for mut marking in stored_markings(connection, &from.id)? {
-        marking.points = marking
-            .points
-            .into_iter()
-            .map(|p| shown_point(p, from.quarter_turns))
-            .collect();
-        marking.at = marking.at.map(|p| shown_point(p, from.quarter_turns));
-        if !keeps(from, &marking) {
-            continue;
+pub(super) fn shown_on(connection: &Connection, page: &Page) -> Result<Vec<Marking>, StorageError> {
+    let mut markings = stored_markings(connection, &page.id)?;
+    for marking in &mut markings {
+        for point in &mut marking.points {
+            *point = shown_point(*point, page.quarter_turns);
         }
+        marking.at = marking.at.map(|p| shown_point(p, page.quarter_turns));
+    }
+    Ok(markings)
+}
+
+fn place(connection: &Connection, to_page: &str, to_turns: u8, shown: &[&Marking]) -> Result<(), StorageError> {
+    let time = now();
+    for (order, marking) in (0_i64..).zip(shown) {
         let points: Vec<Point> = marking.points.iter().map(|p| stored_point(*p, to_turns)).collect();
         let at = marking.at.map(|p| stored_point(p, to_turns));
         connection.execute(
@@ -53,9 +48,48 @@ pub(super) fn carry(
                 time
             ],
         )?;
-        order += 1;
     }
     Ok(())
+}
+
+pub(super) fn carry(
+    connection: &Connection,
+    from: &Page,
+    to_page: &str,
+    to_turns: u8,
+    keeps: Keeps<'_>,
+) -> Result<(), StorageError> {
+    let shown = shown_on(connection, from)?;
+    let kept: Vec<&Marking> = shown.iter().filter(|marking| keeps(from, marking)).collect();
+    place(connection, to_page, to_turns, &kept)
+}
+
+fn live_pages(connection: &Connection, document_id: &str) -> Result<Vec<(String, u8)>, StorageError> {
+    let mut statement = connection.prepare(
+        "SELECT id, quarter_turns FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
+    )?;
+    let pages = statement
+        .query_map(params![document_id], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    Ok(pages)
+}
+
+pub(super) fn place_on_document<C: Command>(
+    context: &ScanContext,
+    document_id: &str,
+    shown: &[Vec<Marking>],
+) -> Result<(), CommandError> {
+    if shown.iter().all(Vec::is_empty) {
+        return Ok(());
+    }
+    context.store.command::<C, _>(|store| {
+        store.transaction(|tx| {
+            for (markings, (page_id, turns)) in shown.iter().zip(live_pages(tx, document_id)?) {
+                place(tx, &page_id, turns, &markings.iter().collect::<Vec<_>>())?;
+            }
+            Ok(())
+        })
+    })
 }
 
 pub(super) fn carry_to_documents<C: Command>(
@@ -66,15 +100,7 @@ pub(super) fn carry_to_documents<C: Command>(
     context.store.command::<C, _>(|store| {
         store.transaction(|tx| {
             for (document, sources) in made {
-                let targets: Vec<(String, u8)> = {
-                    let mut statement = tx.prepare(
-                        "SELECT id, quarter_turns FROM scan_pages WHERE document_id = ?1 AND state = 'live' \
-                         ORDER BY position;",
-                    )?;
-                    statement
-                        .query_map(params![document.id], |row| Ok((row.get(0)?, row.get(1)?)))?
-                        .collect::<Result<_, _>>()?
-                };
+                let targets = live_pages(tx, &document.id)?;
                 for (source, (page_id, turns)) in sources.iter().zip(&targets) {
                     carry(tx, source, page_id, *turns, keeps)?;
                 }

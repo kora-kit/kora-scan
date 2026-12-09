@@ -247,3 +247,76 @@ fn a_signed_page_keeps_its_markings_even_when_it_was_rotated() {
         seen(&engine, &pages[0])
     );
 }
+
+fn archived(engine: &ScanEngine, dir: &Path) -> String {
+    let out = dir.join("all.brickscan.zip").to_string_lossy().into_owned();
+    engine
+        .export_archive(engine.new_ticket(), None, true, out.clone())
+        .unwrap();
+    out
+}
+
+fn by_title(engine: &ScanEngine, title: &str) -> Vec<String> {
+    let found = engine.list_documents(None).unwrap();
+    let document = found.into_iter().find(|d| d.title == title).unwrap();
+    page_ids(engine, &document.id)
+}
+
+#[test]
+fn an_archive_brings_markings_back_on_scanned_and_pdf_pages() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let (_, scan_pages) = scanned(&engine, dir.path(), "Scan", 2);
+    let (_, pdf_pages) = two_page_pdf(&engine, dir.path());
+    engine.rotate_page(scan_pages[1].clone(), 1).unwrap();
+    engine.rotate_page(pdf_pages[0].clone(), 1).unwrap();
+    mark(&engine, &scan_pages[1]);
+    mark(&engine, &pdf_pages[0]);
+    let archive = archived(&engine, dir.path());
+    let target_dir = tempfile::tempdir().unwrap();
+    let target = open(&target_dir, 2).unwrap();
+    let report = target.import_archive(target.new_ticket(), archive).unwrap();
+    assert!(report.refused.is_empty());
+    let scan = by_title(&target, "Scan");
+    assert!(seen(&target, &scan[0]).is_empty());
+    assert_eq!(seen(&target, &scan[1]), seen(&engine, &scan_pages[1]));
+    let pdf = by_title(&target, "Lease");
+    assert_eq!(seen(&target, &pdf[0]), seen(&engine, &pdf_pages[0]));
+    assert!(seen(&target, &pdf[1]).is_empty());
+}
+
+#[test]
+fn an_archive_with_a_marking_outside_the_rules_does_not_bring_that_document_in() {
+    use std::io::{Read, Write};
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let (_, pages) = scanned(&engine, dir.path(), "Scan", 1);
+    mark(&engine, &pages[0]);
+    let archive = archived(&engine, dir.path());
+    let mut source = zip::ZipArchive::new(std::fs::File::open(&archive).unwrap()).unwrap();
+    let forged = dir.path().join("forged.brickscan.zip");
+    let mut writer = zip::ZipWriter::new(std::fs::File::create(&forged).unwrap());
+    for index in 0..source.len() {
+        let mut file = source.by_index(index).unwrap();
+        let name = file.name().unwrap().into_owned();
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes).unwrap();
+        if name.ends_with("document.json") {
+            let text = String::from_utf8(bytes).unwrap();
+            assert!(text.contains("\"pink\""));
+            bytes = text.replace("\"pink\"", "\"mauve\"").into_bytes();
+        }
+        writer
+            .start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        writer.write_all(&bytes).unwrap();
+    }
+    writer.finish().unwrap();
+    let target_dir = tempfile::tempdir().unwrap();
+    let target = open(&target_dir, 2).unwrap();
+    let report = target
+        .import_archive(target.new_ticket(), forged.to_string_lossy().into_owned())
+        .unwrap();
+    assert_eq!(report.refused.len(), 1);
+    assert!(target.list_documents(None).unwrap().is_empty());
+}

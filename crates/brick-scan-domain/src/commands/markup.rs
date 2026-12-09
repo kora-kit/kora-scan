@@ -222,7 +222,7 @@ fn touch_document(connection: &Connection, page_id: &str) -> Result<(), StorageE
     Ok(())
 }
 
-fn checked(command: &AddMarking) -> Outcome<Option<String>> {
+pub(super) fn checked(command: &AddMarking) -> Outcome<Option<String>> {
     if !command.kind.colours().contains(&command.colour.as_str()) {
         return Err(Refusal::InvalidMarking);
     }
