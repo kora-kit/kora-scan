@@ -50,7 +50,7 @@ Also out, by owner decision on 2026-12-08: scripts other than Latin, and passwor
 3. The live preview outlines the detected page. With no confident detection, no outline is shown and the user can still capture.
 4. The user captures. The app MAY capture automatically when the outline has been steady, if the user has turned automatic capture on.
 5. The captured page appears with its corners marked. The user MAY drag any corner, then confirm.
-6. The page is straightened and cleaned. The user MAY switch between the look options (original, cleaned colour, greyscale, black and white), rotate in quarter turns, or retake.
+6. The page is straightened and cleaned. The user MAY switch between the look options (original, shadow-free, cleaned colour, greyscale, black and white), rotate in quarter turns, or retake.
 7. The user adds more pages or finishes. Finishing saves one document with all pages into the chosen folder.
 8. Text recognition runs afterwards in the background. The document is usable before it finishes.
 
@@ -119,6 +119,7 @@ Failures: camera unavailable, storage full, or an image that cannot be decoded e
 3. Black and white: every pixel is either black or white; thin strokes MUST stay connected and filled areas MUST NOT turn hollow.
 4. Each look is computed from the original, never from another look, so switching looks loses nothing.
 5. A page that is already clean MUST NOT become visibly worse: its text contrast after cleanup is not lower than before.
+6. Shadow-free (M2): shadows are removed while paper and ink keep their natural colours (page-editing PB2.6).
 
 ### B5. Text recognition
 

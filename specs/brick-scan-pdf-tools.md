@@ -6,9 +6,9 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 ## 1. Scope
 
-In scope: importing images and PDFs with per-file refusal reasons, PDF and image export with page size, merge, split, and drawn signatures.
+In scope: importing images and PDFs with per-file refusal reasons, PDF and image export with page size, merge, split, and drawn signatures; and, added on 2026-12-09 for M4, compression to a target size, password-protected export, watermark, redaction, text and date stamps, and printing.
 
-Out of scope: editing text or objects inside a PDF, form filling, annotations other than signatures, certificate-based signatures, password-protected or encrypted input (refused), PDF/A conformance (not in the MVP, owner decision 2026-12-09).
+Out of scope: editing text or objects inside a PDF, form filling, highlighting and drawing (version 1.1), annotations other than signatures and stamps, certificate-based signatures, password-protected or encrypted input (refused), PDF/A conformance (not in the MVP, owner decision 2026-12-09).
 
 ## 2. Principles
 
@@ -16,7 +16,8 @@ Out of scope: editing text or objects inside a PDF, form filling, annotations ot
 2. Inputs are never modified. Merge, split and signing produce new documents.
 3. An imported PDF is stored as received. What the user sees and edits is applied at export.
 4. A tool either produces a complete result or none (MVP B12.3).
-5. Merge, split and signatures need the lifetime unlock (MVP B11); import and export never do.
+5. Every tool in this spec is free (MVP B11, revised by owner decision 2026-12-09). Merge, split and signatures no longer need the lifetime unlock. Only the text layer, which comes from recognition, depends on the unlock.
+6. The app never adds a watermark, a footer or any mark of its own to a page. A watermark appears only when the user writes one (TB8).
 
 ## 3. Jobs
 
@@ -25,6 +26,9 @@ Out of scope: editing text or objects inside a PDF, form filling, annotations ot
 - T3. When I need only some pages, I want them as their own PDF.
 - T4. When someone sends me a PDF to sign, I want to put my signature on it and send it back.
 - T5. When I send a scan, I want a PDF that looks like the paper size the receiver expects.
+- T6. When a form or mailbox has a size limit, I want my PDF under that size.
+- T7. When I send something sensitive, I want only the receiver to open it, and parts of it blacked out for good.
+- T8. When I need to print, date or initial a page, I want to do it from the app.
 
 ## 4. Workflows
 
@@ -44,6 +48,26 @@ Out of scope: editing text or objects inside a PDF, form filling, annotations ot
 3. For images: the user chooses all pages or selected pages, and JPEG or PNG.
 4. The export runs with progress, then hands the file to the system save or share sheet.
 5. The exported file name is the document title with unsafe characters replaced; the user can change it in the system sheet.
+6. For PDF, the user MAY also set, in the same step: a target size (TB6), a password (TB7) and a watermark text (TB8). All three are off by default and are not remembered between exports.
+
+### TW6. Redact (M4)
+
+1. From a document, the user chooses redact and a page.
+2. The user draws boxes over the areas to hide. Boxes can be moved, resized and removed, by drag and by screen reader and keyboard nudges like signature boxes. With recognised text, the user MAY also tap a line or word to box it.
+3. The user can redact several pages before confirming.
+4. Confirming creates a new document in which every boxed area is solid black and its content is gone (TB9). The source document is unchanged, and the app reminds the user that the unredacted source is still there and offers to delete it (to Recently deleted).
+
+### TW7. Stamps (M4)
+
+1. From a document, the user chooses add text and a page.
+2. The user types a short text, or picks the date (today by default, formatted in the user's locale, or another date) or their initials.
+3. The stamp appears in a box the user moves and resizes as a signature (TW5.3); text size follows the box.
+4. The user can add several stamps and signatures before confirming. Confirming creates one new document with them drawn on the pages; the source is unchanged.
+
+### TW8. Print (M4)
+
+1. From a document, the user chooses print.
+2. The app prepares the document as for PDF export with the region's default paper size, then hands it to the system print dialog, where the user chooses the printer, copies and pages.
 
 ### TW3. Merge
 
@@ -109,6 +133,52 @@ Out of scope: editing text or objects inside a PDF, form filling, annotations ot
 4. The placement box stays inside the page. Its size has a minimum so the signature stays legible, and a maximum of the page size.
 5. On the signed page, the signature is drawn over the existing content. On other pages, content is equal to the source (MVP B8.2).
 6. The app calls this a drawn signature and never a certified or digital signature (MVP B8.3).
+7. The user can use a newly drawn signature once without saving it; it is then placed and not kept as a saved signature.
+
+### TB6. Compression to a target size (M4)
+
+1. The user sets a target size in megabytes for a PDF export.
+2. The export reduces image resolution and quality in steps until the file is at or under the target, keeping every page, its proportions, rotation and the text layer.
+3. Resolution is never lowered so far that the page would be unreadable: there is a floor, and if the target cannot be reached above it, the app says so and offers the smallest file it could make, which the user can accept or cancel.
+4. Compression applies to the exported file only. Stored originals are never changed.
+5. Imported PDFs are compressed by re-encoding their images; their text and vector content is copied as it is.
+6. Progress is reported per page and the export can be cancelled (MVP B12).
+
+### TB7. Password-protected export (M4)
+
+1. The user types a password twice. Export is not allowed until both match and the password is not empty.
+2. The PDF is encrypted with the standard security handler and AES-256 as ISO 32000-2 describes, so ordinary readers open it after asking for the password.
+3. The password is never stored, logged, remembered between exports or placed in the file name or metadata.
+4. The app states that a forgotten password cannot be recovered, before export.
+5. If the M0 check (MVP section 12) shows the engine cannot write such files, the option is not shown and this section moves to version 1.1. The app MUST NOT produce an unencrypted file when the user asked for a password.
+6. Importing a password-protected PDF is still refused (TB1.3); the app does not open its own protected exports.
+
+### TB8. Watermark (M4)
+
+1. The user types a short watermark text, for example who the copy is for. It is drawn on every exported page, across the page, partly transparent, so the content stays readable.
+2. The watermark is applied to the exported file only; the stored document is unchanged.
+3. A watermark is never added unless the user typed one (principle 6).
+
+### TB9. Redaction (M4)
+
+1. Each redacted area in the new document is solid black, and nothing that was under it can be recovered from the new document by any reader or extractor.
+2. On a scanned page, the boxes are burned into a new original image for the redacted page; the source page's original is not referenced by the new document, so no later edit can bring the hidden content back.
+3. On an imported PDF page, the redacted page is rendered to an image and burned in the same way, so no text, image or vector content under a box survives. Pages without boxes are copied as for merge.
+4. Recognised text on redacted pages is copied only for lines wholly outside every box; lines that touch a box are dropped.
+5. The new document's exported files carry no metadata beyond TB2.7, and its title does not contain text from inside the boxes.
+6. A box must lie within the page and have a minimum size; empty redaction (no boxes) cannot be confirmed.
+
+### TB10. Printing (M4)
+
+1. Printing uses the system print service and works with printers reachable without the internet; the app itself makes no network request.
+2. The file handed to the print service is prepared in encrypted storage and the app's own copy is removed after hand-off. What the system print service keeps is outside the app's control, and the app does not claim otherwise.
+3. A print cancelled in the system dialog is not an error.
+
+### TB11. Stamps (M4)
+
+1. A stamp is short text (at most 100 characters), drawn in a font bundled with the app under a licence allowed by suite rule 13.
+2. Placement follows TB5.4 and TB5.5: the box stays inside the page, and other pages are equal in content to the source.
+3. A date stamp is formatted in the user's locale at the time of placing; it does not change later.
 
 ## 6. Commands
 
@@ -121,9 +191,20 @@ From `brick-scan-mvp.md` section 6: `scan.page.import`, `scan.pdf.import`, `scan
 
 `scan.signature.place` takes a list of placements (page, position, size) so several signatures go into one new document.
 
+Added on 2026-12-09:
+
+| Command | Input | Output | Failures |
+| --- | --- | --- | --- |
+| `scan.pdf.export` (extended) | document, page size, text layer, target size or none, password or none, watermark text or none | file at a user-chosen place, progress stream | storage full, target not reachable (with smallest size), encryption unavailable, cancelled |
+| `scan.document.redact` | document, boxes per page | new document | not found, empty redaction, box out of page |
+| `scan.document.stamp` | document, list of placements of signatures and text stamps | new document | not found, out of page bounds, text too long |
+| `scan.pdf.prepare_print` | document, paper size | encrypted print file reference for the platform | not found, storage full |
+
+`scan.signature.place` MAY be folded into `scan.document.stamp`; the implementer decides, as long as one confirm gives one new document. None of these commands fails with "needs unlock".
+
 ## 7. Data (proposal, human-locked)
 
-Uses Document (0003), Page (0004), Signature (0006) and Stored file (0002). An imported PDF keeps its source file on the Document, and its pages are Page rows with a page number in the source and no original image. Nothing else is needed.
+Uses Document (0003), Page (0004), Signature (0006) and Stored file (0002). An imported PDF keeps its source file on the Document, and its pages are Page rows with a page number in the source and no original image. Nothing else is needed. The 2026-12-09 additions store nothing new: redaction and stamps make ordinary new documents, and passwords, targets and watermark texts are never stored.
 
 ## 8. Acceptance checks
 
@@ -136,10 +217,18 @@ Uses Document (0003), Page (0004), Signature (0006) and Stored file (0002). An i
 7. Exporting an imported PDF with no edits gives pages whose content streams render the same as the source pages.
 8. Split ranges "1-2, 2-3" on a 3-page document give a 2-page and a 2-page document, both containing page 2.
 9. A signature placed near a page edge is kept wholly inside the page.
+10. Merge, split and signature placement succeed without the unlock.
+11. An export with a target size gives a file at or under the target, or the "not reachable" failure with a smallest size that is above the target; in both cases the page count equals the document's.
+12. A password-protected export cannot be opened by an independent reader without the password, opens with it, and has the document's page count. The password appears nowhere in storage or logs (checked with a marker password).
+13. After redacting a box over a marker word, an independent text extractor and an image comparison find no trace of the word in the new document, on scanned and on imported pages; the source document is unchanged.
+14. A watermark export has the watermark text extractable on every page, and the stored document's pages are unchanged.
+15. A stamped page differs from the source only inside the stamp's box; other pages are equal.
+16. An export with no watermark set has no extractable text on its pages beyond the text layer and the user's own stamps.
 
 ## 9. Open questions for the owner
 
 1. Should imported HEIC photos be refused, or converted on the device by the platform picker when it can? Proposed: convert when the picker can, otherwise refuse with a reason.
+2. Should redaction offer to delete the unredacted source automatically? Proposed: no; the app offers it after redaction and the user chooses (TW6.4).
 
 ## 10. Sources
 
@@ -149,5 +238,7 @@ Uses Document (0003), Page (0004), Signature (0006) and Stored file (0002). An i
 | ISO 32000-2 (PDF 2.0), public summary of document structure, encryption and text rendering modes | What pages, encryption and invisible text mean | 2026-12-08 |
 | ISO 216 and ANSI/ASME Y14.1 paper sizes, public summaries | A4 and Letter sizes | 2026-12-08 |
 | Public vendor and library documentation on invisible text over scanned images (rendering mode 3) | That an invisible text layer is a general PDF feature read by ordinary extractors | 2026-12-08 |
+| Owner-approved feature review of public store listings, help pages and published reviews | Compression, password export, watermark, redaction, stamps, printing; merge, split and signatures made free | 2026-12-09 |
+| ISO 32000-2, section on the standard security handler (public summary) | Password-protected export with AES-256 | 2026-12-09 |
 
 No competitor application, binary, bundle, source code or screenshot was used.

@@ -6,7 +6,7 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 ## 1. Scope
 
-In scope: the recognition queue, progress, cancel and resume, language choice, how search matches words, highlighting matches, and how low-confidence text is treated.
+In scope: the recognition queue, progress, cancel and resume, language choice, how search matches words, highlighting matches, and how low-confidence text is treated; and, added on 2026-12-09 for M5, title suggestions, plain-text and Word export, and business card to contact file.
 
 Out of scope: handwriting, scripts other than Latin, translation, editing recognised text by hand and recognition while the app is in the background (both not in the MVP, owner decision 2026-12-09), the choice of model and runtime (an engine decision made by a spike in M0).
 
@@ -15,7 +15,7 @@ Out of scope: handwriting, scripts other than Latin, translation, editing recogn
 1. Recognition runs only on the device, with no network request (MVP B5.1).
 2. Recognised text is personal data: it is stored encrypted, never logged, never written to a readable cache (MVP B9.2, suite rule 59).
 3. Recognition never blocks using a document.
-4. Recognition needs the lifetime unlock (MVP B11). Search by title does not.
+4. Recognition needs the lifetime unlock (MVP B11), and so do the features built on it: title suggestions, plain-text and Word export, and business card to contact file. Search by title does not.
 5. Recognition is resumable: work done is never redone unless the page changes.
 
 ## 3. Jobs
@@ -24,6 +24,8 @@ Out of scope: handwriting, scripts other than Latin, translation, editing recogn
 - R2. When I search, I want documents that contain all my words, even if I type them without accents or in another case.
 - R3. When I open a result, I want to see where the word is on the page.
 - R4. When recognition takes a long time, I want to stop it and come back to it.
+- R5. When I need to edit or reuse the words of a scan, I want them in a text or Word file.
+- R6. When I get a business card, I want it as a contact without typing.
 
 ## 4. Workflows
 
@@ -100,6 +102,30 @@ Out of scope: handwriting, scripts other than Latin, translation, editing recogn
 2. For imported PDFs with their own text, highlights use the positions from the PDF.
 3. The highlighted page announces to the screen reader how many matches it has and which one is focused.
 
+### RB7. Title suggestions (M5)
+
+1. When recognition of a document finishes and its title is still the default (MVP B14), the document offers title suggestions; it never renames itself.
+2. Suggestions are built from the recognised text: the most prominent line on the first page (largest text, near the top) and a date found in the text, in the user's locale.
+3. At most three suggestions are offered. Accepting one renames the document as `scan.document.rename` does; dismissing them hides them for that document.
+
+### RB8. Plain-text and Word export (M5)
+
+1. Plain-text export writes one UTF-8 text file with each page's recognised lines in reading order, pages separated by a blank line and a page marker worded through the app's translations.
+2. Word export writes one Office Open XML word-processing file (ISO/IEC 29500): each page's lines as paragraphs in reading order, with a page break between pages. The page image MAY be included above its text as an option, off by default.
+3. Neither export claims to reproduce the page layout; the app says the result is the text, not a copy of the page.
+4. Low-confidence lines are included and are not marked; the exported text is what search uses.
+5. A document whose recognition has not finished offers to finish it first. Pages with no text give empty sections, not errors.
+6. Both exports go through the system save or share sheet like PDF export, report progress and can be cancelled (MVP B12).
+7. The Word file opens without error in at least two independent readers, checked in tests by separate processes.
+
+### RB9. Business card to contact file (M5)
+
+1. From a one-page scanned document, the user chooses make contact.
+2. From the recognised text, the app proposes fields: name, organisation, job title, phone numbers, email addresses, web address and postal address. Each proposal can be edited, cleared or moved to another field before saving.
+3. The result is a vCard 4.0 file (RFC 6350) handed to the system save or share sheet; the system or another app adds it to contacts.
+4. The app never asks for the contacts permission and never reads or writes the device's contacts.
+5. Nothing is stored apart from the document itself; proposals are recomputed each time.
+
 ## 6. Commands
 
 From `brick-scan-mvp.md` section 6: `scan.text.recognise`, `scan.text.search`, `scan.text.cancel`, `scan.text.resume`. Added by this spec:
@@ -113,9 +139,19 @@ From `brick-scan-mvp.md` section 6: `scan.text.recognise`, `scan.text.search`, `
 
 `scan.text.search` takes words and an optional folder scope, and returns documents with the matching pages and an excerpt.
 
+Added on 2026-12-09, all failing with "needs unlock" without the unlock:
+
+| Command | Input | Output | Failures |
+| --- | --- | --- | --- |
+| `scan.text.suggest_titles` | document | up to three title suggestions | not found, not recognised |
+| `scan.text.export_plain` | document | text file at a user-chosen place | not found, storage full, cancelled |
+| `scan.text.export_word` | document, with or without page images | Word file at a user-chosen place, progress stream | not found, storage full, cancelled |
+| `scan.text.propose_contact` | document | proposed contact fields | not found, not recognised, more than one page |
+| `scan.text.write_contact` | contact fields | vCard file at a user-chosen place | empty contact |
+
 ## 7. Data (proposal, human-locked)
 
-Page text (migration 0005) holds per page: language, state, recogniser version, lines with box, text and confidence. The search index holds normalised title and line text, and for imported PDFs their own text with positions. Job (0007) holds the queue across launches. Chosen languages are a UI preference.
+Page text (migration 0005) holds per page: language, state, recogniser version, lines with box, text and confidence. The search index holds normalised title and line text, and for imported PDFs their own text with positions. Job (0007) holds the queue across launches. Chosen languages are a UI preference. Dismissed title suggestions need a flag per document, or can be kept as a UI preference; the owner decides. Exports and contact proposals store nothing.
 
 ## 8. Acceptance checks
 
@@ -128,6 +164,11 @@ Page text (migration 0005) holds per page: language, state, recogniser version, 
 7. Ending the app during recognition and relaunching completes only the pages left, and finished pages keep their stored text unchanged.
 8. Without the unlock, search finds by title and not by recognised text, and no recognition runs.
 9. No file outside the encrypted database contains a marker word that was recognised (MVP acceptance 9).
+10. The plain-text export of a generated document contains its known words in page order.
+11. The Word export of the same document opens in an independent reader, and its extracted text contains the same words in the same order.
+12. A generated card with a known name, phone number and email address gives a vCard file that an independent parser reads with those values.
+13. Without the unlock, title suggestions, plain-text and Word export and make contact all fail with "needs unlock" and write nothing.
+14. A document whose title the user changed is never renamed by a suggestion.
 
 ## 9. Open questions for the owner
 
@@ -141,5 +182,8 @@ Page text (migration 0005) holds per page: language, state, recogniser version, 
 | Unicode Standard Annex 15 (normalisation forms) and the Unicode case folding data | Accent and case insensitive matching | 2026-12-08 |
 | PaddleOCR documentation, PP-OCRv5 multilingual page (paddleocr.ai) | That a permissively licensed Latin-script model exists; its language list is not yet verified | 2026-12-08 |
 | WCAG 2.2 | Announcing match counts, not relying on colour | 2026-12-08 |
+| Owner-approved feature review of public store listings, help pages and published reviews | Title suggestions, plain-text and Word export, business card to contact file | 2026-12-09 |
+| ISO/IEC 29500 (Office Open XML), public specification | Word export | 2026-12-09 |
+| RFC 6350 (vCard 4.0) | Contact file | 2026-12-09 |
 
 No competitor application, binary, bundle, source code or screenshot was used.

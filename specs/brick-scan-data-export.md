@@ -27,7 +27,7 @@ Out of scope: cloud backup, automatic or scheduled export, syncing between devic
 
 ### DW1. Export
 
-1. From settings, the user chooses export data, then everything or chosen folders (documents in no folder are a choice of their own).
+1. From settings, the user chooses export data, then everything or chosen folders (documents in no folder are a choice of their own). Documents in Recently deleted (MVP B13) are not exported.
 2. The app explains that the archive is not encrypted and anyone with the file can read it.
 3. The user confirms. The archive is built with progress (MVP B12) and can be cancelled; a cancelled export leaves no file.
 4. The app hands the finished file to the system save or share sheet. A copy is not kept by the app after hand-off, except in encrypted storage for the duration of the hand-off.

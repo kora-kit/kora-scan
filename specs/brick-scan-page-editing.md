@@ -6,9 +6,9 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 
 ## 1. Scope
 
-In scope: adjusting a page's corners by touch, screen reader and keyboard; choosing a look; rotating; reordering and deleting pages in a document; undoing these edits.
+In scope: adjusting a page's corners by touch, screen reader and keyboard; choosing a look; rotating; reordering and deleting pages in a document; undoing these edits; and, added on 2026-12-09 for M2, the shadow-free look, splitting a page that shows two facing pages, and page-size presets.
 
-Out of scope: capture (`brick-scan-capture.md`), drawing on pages other than signatures (`brick-scan-pdf-tools.md`), editing imported PDF pages (an imported PDF's pages can be reordered, rotated and deleted only as whole pages; corners and looks apply to scanned pages).
+Out of scope: capture (`brick-scan-capture.md`), signatures, stamps and redaction (`brick-scan-pdf-tools.md`), the finger and object eraser, curved page flattening and highlighting or drawing on pages (version 1.1, behind the unlock, specified later), editing imported PDF pages (an imported PDF's pages can be reordered, rotated and deleted only as whole pages; corners and looks apply to scanned pages).
 
 ## 2. Principles
 
@@ -36,7 +36,7 @@ Out of scope: capture (`brick-scan-capture.md`), drawing on pages other than sig
 
 ### EW2. Choose a look and rotate
 
-1. The page view offers the four looks of B4 as a single choice: original, cleaned colour, greyscale, black and white. The current look is marked by more than colour alone.
+1. The page view offers the looks of B4 and PB2.6 as a single choice: original, shadow-free, cleaned colour, greyscale, black and white. The current look is marked by more than colour alone.
 2. Choosing a look renders it and shows it when ready; until then the previous rendering stays visible with a progress indication.
 3. The user rotates by quarter turns left or right. Rotation is shown at once and applies to every look.
 4. The user can apply the chosen look to every page of the document in one step. Rotation always applies to one page.
@@ -75,6 +75,7 @@ Out of scope: capture (`brick-scan-capture.md`), drawing on pages other than sig
 3. Switching back to a look that was already rendered and is still valid shows it at once.
 4. A rendered look becomes invalid when corners or the original change; rotation does not invalidate it.
 5. Applying a look to every page renders pages in order with progress (B12), and can be cancelled; cancelled pages keep their previous look.
+6. Shadow-free (M2): shadows and uneven lighting are removed while the paper and ink keep their natural colours; unlike cleaned colour, the paper is not pushed to white. It follows B4.4 and B4.5 like every look, and is free.
 
 ### PB3. Rotation
 
@@ -95,6 +96,22 @@ Out of scope: capture (`brick-scan-capture.md`), drawing on pages other than sig
 2. Undo never needs a stored copy of a rendered image, because looks are recomputed from the original.
 3. Pages deleted but still undoable are hidden from search, export and page counts.
 
+### PB6. Facing pages (M2)
+
+1. On a scanned page that shows two facing pages of a book or booklet, the user can choose split facing pages.
+2. A split line is shown at the middle of the straightened page; the user can move it by drag and by screen reader and keyboard nudges, as for corners (PB1.4, PB1.5).
+3. Confirming replaces the page with two pages at its position, left half first. The user can choose right half first for right-to-left books.
+4. Each new page refers to the same original capture with its own corners covering its half, so no quality is lost and each half's corners can be adjusted again.
+5. The split can be undone like any edit (EW4). It applies to scanned pages only; on an imported PDF page it is not offered.
+
+### PB7. Page-size presets (M2)
+
+1. A scanned page can take a page-size preset: automatic (the default), A4, US Letter, ID card (ID-1) or passport page (ID-3).
+2. With a preset, the straightened page takes the preset's proportions, and a "fit to image" PDF export gives that page the preset's physical size.
+3. Without a preset, the page keeps the proportions computed from its corners (B3.2).
+4. A preset can be applied to every page of the document in one step, like a look (EW2.4).
+5. Changing the preset recomputes the page from its original and can be undone.
+
 ## 6. Commands
 
 From `brick-scan-mvp.md` section 6: `scan.page.rectify`, `scan.page.set_look`, `scan.page.rotate`, `scan.page.reorder`, `scan.page.delete`, `scan.page.render`. Added by this spec:
@@ -103,10 +120,16 @@ From `brick-scan-mvp.md` section 6: `scan.page.rectify`, `scan.page.set_look`, `
 | --- | --- | --- | --- |
 | `scan.page.set_look_all` | document, look | progress stream, then document | not found, cancelled |
 | `scan.page.restore` | document, page deleted in this session, position | document | not found, position out of range |
+| `scan.page.split_facing` | page, split position, order | document with two pages in place of one | not found, imported PDF page, invalid split position |
+| `scan.page.set_size_preset` | page or whole document, preset or automatic | page or document | not found, imported PDF page |
+
+`scan.page.set_look` and `scan.page.set_look_all` accept the shadow-free look.
 
 ## 7. Data (proposal, human-locked)
 
 Page (migration 0004) already holds corners, look and rotation. Undo of a delete needs a page to exist in a "deleted, undoable" state until the document is closed or the app ends; the owner decides between a state field on Page and removal with a pending-delete entity. Undo history itself is not stored.
+
+For M2, Page needs a page-size preset or none, and two pages made by splitting facing pages refer to the same original file with their own corners; the stored original lives while either page references it (MVP section 7).
 
 ## 8. Acceptance checks
 
@@ -119,6 +142,9 @@ Page (migration 0004) already holds corners, look and rotation. Undo of a delete
 7. Delete then undo gives a document equal to the one before the delete.
 8. Applying a look to all pages and cancelling halfway leaves the rest with their previous look.
 9. Each corner is reachable by keyboard focus in the order top left, top right, bottom right, bottom left.
+10. On a synthetic page with a strong shadow gradient, the shadow-free look reduces the variation of background brightness, and the background's hue stays within a small distance of the unshadowed paper's hue.
+11. Splitting a synthetic two-page spread at the middle gives two pages whose content matches the left and right halves, and undoing the split gives the original page back.
+12. A page with the A4 preset has the A4 aspect ratio within rounding, and an ID-1 page has the ID-1 aspect ratio.
 
 ## 9. Open questions for the owner
 
@@ -132,5 +158,7 @@ Page (migration 0004) already holds corners, look and rotation. Undo of a delete
 | WCAG 2.2, success criteria 2.1.1 (keyboard), 2.5.7 (dragging movements), 2.5.8 (target size) | Alternatives to dragging, focus order, target size | 2026-12-08 |
 | Apple and Android accessibility documentation on adjustable controls | Nudging by screen reader actions | 2026-12-08 |
 | General knowledge of projective geometry from textbooks | Convexity and area conditions | 2026-12-08 |
+| Owner-approved feature review of public store listings, help pages and published reviews | Shadow-free look, facing pages, page-size presets, the 1.1 list | 2026-12-09 |
+| ISO 216, ANSI/ASME Y14.1 and ISO/IEC 7810, public summaries | Page-size presets | 2026-12-09 |
 
 No competitor application, binary, bundle, source code or screenshot was used.
