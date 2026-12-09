@@ -693,6 +693,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signaturePadSave => 'Save and use';
 
   @override
+  String get signaturePadUseOnce => 'Use once without saving';
+
+  @override
   String get signCancelled => 'Stopped. Nothing was created.';
 
   @override

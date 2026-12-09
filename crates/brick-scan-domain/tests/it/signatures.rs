@@ -70,11 +70,13 @@ fn place(
             document.into(),
             vec![ScanPlacement {
                 page_id: page.into(),
-                signature_id: signature.into(),
+                signature_id: Some(signature.into()),
                 left: at.0,
                 top: at.1,
                 width: at.2,
             }],
+            None,
+            0.0,
             "Lease (signed)".into(),
         )
         .map(|d| d.id)
@@ -178,4 +180,69 @@ fn a_signature_past_the_page_edge_or_too_small_creates_nothing() {
         );
     }
     assert_eq!(engine.list_documents(None).unwrap().len(), 1);
+}
+
+#[test]
+fn a_signature_drawn_for_one_use_signs_the_page_and_is_not_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let source = document(&engine, dir.path(), &[10]);
+    let page = page_ids(&engine, &source).remove(0);
+    let before = renders(&engine, &source);
+    let signed = engine
+        .place_signatures(
+            engine.new_ticket(),
+            source.clone(),
+            vec![ScanPlacement {
+                page_id: page,
+                signature_id: None,
+                left: 0.2,
+                top: 0.2,
+                width: 0.5,
+            }],
+            Some(scribble()),
+            6.0,
+            "Lease (signed)".into(),
+        )
+        .unwrap();
+    assert_ne!(renders(&engine, &signed.id), before);
+    assert_eq!(renders(&engine, &source), before);
+    assert!(engine.list_signatures().unwrap().is_empty());
+}
+
+#[test]
+fn a_one_use_placement_without_a_drawing_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let source = document(&engine, dir.path(), &[10]);
+    let page = page_ids(&engine, &source).remove(0);
+    let refused = engine.place_signatures(
+        engine.new_ticket(),
+        source,
+        vec![ScanPlacement {
+            page_id: page,
+            signature_id: None,
+            left: 0.2,
+            top: 0.2,
+            width: 0.5,
+        }],
+        None,
+        0.0,
+        "Lease (signed)".into(),
+    );
+    assert_eq!(refused.unwrap_err().code, "scan.signature.not_found");
+}
+
+#[test]
+fn previewing_a_drawing_gives_its_ink_and_keeps_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let preview = engine.preview_drawing(scribble(), 6.0).unwrap();
+    let ink = image::load_from_memory(&preview.png).unwrap();
+    assert_eq!((ink.width(), ink.height()), (preview.width, preview.height));
+    assert!(engine.list_signatures().unwrap().is_empty());
+    assert_eq!(
+        engine.preview_drawing(vec![], 6.0).unwrap_err().code,
+        "scan.signature.empty"
+    );
 }

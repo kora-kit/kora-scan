@@ -26,6 +26,7 @@ abstract class SignState with _$SignState {
     @Default(false) bool cancelling,
     int? ticket,
     SignFailure? failure,
+    DrawnSignature? drawn,
   }) = _SignState;
 }
 
@@ -47,6 +48,25 @@ class SignController extends _$SignController {
     state = state.copyWith(
       placements: [...state.placements, placement],
       selected: state.placements.length,
+      failure: null,
+    );
+  }
+
+  void addDrawn(DrawnSignature drawn, String pageId, double pageAspect) {
+    final placement = SignPlacement.centred(
+      pageId: pageId,
+      signatureId: null,
+      inkAspect: drawn.aspect,
+      pageAspect: pageAspect,
+    );
+    final kept = [
+      for (final p in state.placements)
+        if (p.signatureId != null) p,
+    ];
+    state = state.copyWith(
+      drawn: drawn,
+      placements: [...kept, placement],
+      selected: kept.length,
       failure: null,
     );
   }
@@ -82,6 +102,9 @@ class SignController extends _$SignController {
       ticket: ticket,
       documentId: documentId,
       placements: state.placements,
+      drawing: state.placements.any((p) => p.signatureId == null)
+          ? state.drawn?.strokes
+          : null,
       title: title,
     );
     unawaited(watching.cancel());

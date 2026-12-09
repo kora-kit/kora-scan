@@ -140,12 +140,19 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required BigInt ticket,
     required String documentId,
     required List<ScanPlacement> placements,
+    List<List<ScanInkPoint>>? drawing,
+    required double strokeWidth,
     required String title,
   });
 
   Future<Uint8List> previewCapture({
     required String fileId,
     required int maxSide,
+  });
+
+  Future<ScanDrawnInk> previewDrawing({
+    required List<List<ScanInkPoint>> strokes,
+    required double strokeWidth,
   });
 
   Future<int> purgeDeleted({String? id});

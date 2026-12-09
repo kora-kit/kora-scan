@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SignState {
 
- SignPhase get phase; int get pageIndex; List<SignPlacement> get placements; int? get selected; int get done; int get total; bool get cancelling; int? get ticket; SignFailure? get failure;
+ SignPhase get phase; int get pageIndex; List<SignPlacement> get placements; int? get selected; int get done; int get total; bool get cancelling; int? get ticket; SignFailure? get failure; DrawnSignature? get drawn;
 /// Create a copy of SignState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SignStateCopyWith<SignState> get copyWith => _$SignStateCopyWithImpl<SignState>
 @override
 bool operator ==(Object other) {
   final _this = this as SignState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex)&&const DeepCollectionEquality().equals(other.placements, _this.placements)&&(identical(other.selected, _this.selected) || other.selected == _this.selected)&&(identical(other.done, _this.done) || other.done == _this.done)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.cancelling, _this.cancelling) || other.cancelling == _this.cancelling)&&(identical(other.ticket, _this.ticket) || other.ticket == _this.ticket)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex)&&const DeepCollectionEquality().equals(other.placements, _this.placements)&&(identical(other.selected, _this.selected) || other.selected == _this.selected)&&(identical(other.done, _this.done) || other.done == _this.done)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.cancelling, _this.cancelling) || other.cancelling == _this.cancelling)&&(identical(other.ticket, _this.ticket) || other.ticket == _this.ticket)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.drawn, _this.drawn) || other.drawn == _this.drawn));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SignState;
-  return Object.hash(runtimeType,_this.phase,_this.pageIndex,const DeepCollectionEquality().hash(_this.placements),_this.selected,_this.done,_this.total,_this.cancelling,_this.ticket,_this.failure);
+  return Object.hash(runtimeType,_this.phase,_this.pageIndex,const DeepCollectionEquality().hash(_this.placements),_this.selected,_this.done,_this.total,_this.cancelling,_this.ticket,_this.failure,_this.drawn);
 }
 
 @override
 String toString() {
   final _this = this as SignState;
-  return 'SignState(phase: ${_this.phase}, pageIndex: ${_this.pageIndex}, placements: ${_this.placements}, selected: ${_this.selected}, done: ${_this.done}, total: ${_this.total}, cancelling: ${_this.cancelling}, ticket: ${_this.ticket}, failure: ${_this.failure})';
+  return 'SignState(phase: ${_this.phase}, pageIndex: ${_this.pageIndex}, placements: ${_this.placements}, selected: ${_this.selected}, done: ${_this.done}, total: ${_this.total}, cancelling: ${_this.cancelling}, ticket: ${_this.ticket}, failure: ${_this.failure}, drawn: ${_this.drawn})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SignStateCopyWith<$Res>  {
   factory $SignStateCopyWith(SignState value, $Res Function(SignState) _then) = _$SignStateCopyWithImpl;
 @useResult
 $Res call({
- SignPhase phase, int pageIndex, List<SignPlacement> placements, int? selected, int done, int total, bool cancelling, int? ticket, SignFailure? failure
+ SignPhase phase, int pageIndex, List<SignPlacement> placements, int? selected, int done, int total, bool cancelling, int? ticket, SignFailure? failure, DrawnSignature? drawn
 });
 
 
@@ -68,7 +68,7 @@ class _$SignStateCopyWithImpl<$Res>
 
 /// Create a copy of SignState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? pageIndex = null,Object? placements = null,Object? selected = freezed,Object? done = null,Object? total = null,Object? cancelling = null,Object? ticket = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? pageIndex = null,Object? placements = null,Object? selected = freezed,Object? done = null,Object? total = null,Object? cancelling = null,Object? ticket = freezed,Object? failure = freezed,Object? drawn = freezed,}) {
   return _then(SignState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as SignPhase,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,8 @@ as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_no
 as int,cancelling: null == cancelling ? _self.cancelling : cancelling // ignore: cast_nullable_to_non_nullable
 as bool,ticket: freezed == ticket ? _self.ticket : ticket // ignore: cast_nullable_to_non_nullable
 as int?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as SignFailure?,
+as SignFailure?,drawn: freezed == drawn ? _self.drawn : drawn // ignore: cast_nullable_to_non_nullable
+as DrawnSignature?,
   ));
 }
 
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SignPhase phase,  int pageIndex,  List<SignPlacement> placements,  int? selected,  int done,  int total,  bool cancelling,  int? ticket,  SignFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SignPhase phase,  int pageIndex,  List<SignPlacement> placements,  int? selected,  int done,  int total,  bool cancelling,  int? ticket,  SignFailure? failure,  DrawnSignature? drawn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SignState() when $default != null:
-return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure);case _:
+return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure,_that.drawn);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SignPhase phase,  int pageIndex,  List<SignPlacement> placements,  int? selected,  int done,  int total,  bool cancelling,  int? ticket,  SignFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SignPhase phase,  int pageIndex,  List<SignPlacement> placements,  int? selected,  int done,  int total,  bool cancelling,  int? ticket,  SignFailure? failure,  DrawnSignature? drawn)  $default,) {final _that = this;
 switch (_that) {
 case _SignState():
-return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure);case _:
+return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure,_that.drawn);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SignPhase phase,  int pageIndex,  List<SignPlacement> placements,  int? selected,  int done,  int total,  bool cancelling,  int? ticket,  SignFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SignPhase phase,  int pageIndex,  List<SignPlacement> placements,  int? selected,  int done,  int total,  bool cancelling,  int? ticket,  SignFailure? failure,  DrawnSignature? drawn)?  $default,) {final _that = this;
 switch (_that) {
 case _SignState() when $default != null:
-return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure);case _:
+return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_that.done,_that.total,_that.cancelling,_that.ticket,_that.failure,_that.drawn);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.phase,_that.pageIndex,_that.placements,_that.selected,_tha
 
 
 class _SignState implements SignState {
-  const _SignState({this.phase = SignPhase.editing, this.pageIndex = 0,  List<SignPlacement> placements = const <SignPlacement>[], this.selected, this.done = 0, this.total = 0, this.cancelling = false, this.ticket, this.failure}): _placements = placements;
+  const _SignState({this.phase = SignPhase.editing, this.pageIndex = 0,  List<SignPlacement> placements = const <SignPlacement>[], this.selected, this.done = 0, this.total = 0, this.cancelling = false, this.ticket, this.failure, this.drawn}): _placements = placements;
   
 
 @override@JsonKey() final  SignPhase phase;
@@ -238,6 +239,7 @@ class _SignState implements SignState {
 @override@JsonKey() final  bool cancelling;
 @override final  int? ticket;
 @override final  SignFailure? failure;
+@override final  DrawnSignature? drawn;
 
 /// Create a copy of SignState
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +251,18 @@ _$SignStateCopyWith<_SignState> get copyWith => __$SignStateCopyWithImpl<_SignSt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex)&&const DeepCollectionEquality().equals(other.placements, _placements)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.done, done) || other.done == done)&&(identical(other.total, total) || other.total == total)&&(identical(other.cancelling, cancelling) || other.cancelling == cancelling)&&(identical(other.ticket, ticket) || other.ticket == ticket)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex)&&const DeepCollectionEquality().equals(other.placements, _placements)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.done, done) || other.done == done)&&(identical(other.total, total) || other.total == total)&&(identical(other.cancelling, cancelling) || other.cancelling == cancelling)&&(identical(other.ticket, ticket) || other.ticket == ticket)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.drawn, drawn) || other.drawn == drawn));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phase,pageIndex,const DeepCollectionEquality().hash(_placements),selected,done,total,cancelling,ticket,failure);
+    return Object.hash(runtimeType,phase,pageIndex,const DeepCollectionEquality().hash(_placements),selected,done,total,cancelling,ticket,failure,drawn);
 }
 
 @override
 String toString() {
-    return 'SignState(phase: $phase, pageIndex: $pageIndex, placements: $placements, selected: $selected, done: $done, total: $total, cancelling: $cancelling, ticket: $ticket, failure: $failure)';
+    return 'SignState(phase: $phase, pageIndex: $pageIndex, placements: $placements, selected: $selected, done: $done, total: $total, cancelling: $cancelling, ticket: $ticket, failure: $failure, drawn: $drawn)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$SignStateCopyWith<$Res> implements $SignStateCopyWith<$Re
   factory _$SignStateCopyWith(_SignState value, $Res Function(_SignState) _then) = __$SignStateCopyWithImpl;
 @override @useResult
 $Res call({
- SignPhase phase, int pageIndex, List<SignPlacement> placements, int? selected, int done, int total, bool cancelling, int? ticket, SignFailure? failure
+ SignPhase phase, int pageIndex, List<SignPlacement> placements, int? selected, int done, int total, bool cancelling, int? ticket, SignFailure? failure, DrawnSignature? drawn
 });
 
 
@@ -288,7 +290,7 @@ class __$SignStateCopyWithImpl<$Res>
 
 /// Create a copy of SignState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? pageIndex = null,Object? placements = null,Object? selected = freezed,Object? done = null,Object? total = null,Object? cancelling = null,Object? ticket = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? pageIndex = null,Object? placements = null,Object? selected = freezed,Object? done = null,Object? total = null,Object? cancelling = null,Object? ticket = freezed,Object? failure = freezed,Object? drawn = freezed,}) {
   return _then(_SignState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as SignPhase,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
@@ -299,7 +301,8 @@ as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_no
 as int,cancelling: null == cancelling ? _self.cancelling : cancelling // ignore: cast_nullable_to_non_nullable
 as bool,ticket: freezed == ticket ? _self.ticket : ticket // ignore: cast_nullable_to_non_nullable
 as int?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as SignFailure?,
+as SignFailure?,drawn: freezed == drawn ? _self.drawn : drawn // ignore: cast_nullable_to_non_nullable
+as DrawnSignature?,
   ));
 }
 

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/sign/domain/saved_signature.dart';
@@ -62,6 +63,7 @@ class SignCanvas extends ConsumerWidget {
                       height: placement.heightOn(page.aspect) * size.height,
                       child: _Placed(
                         signatureId: placement.signatureId,
+                        drawn: sign.drawn?.ink,
                         builder: (ink) => PlacementBox(
                           placement: placement,
                           ink: ink,
@@ -85,14 +87,24 @@ class SignCanvas extends ConsumerWidget {
 }
 
 class _Placed extends ConsumerWidget {
-  const new({required this.signatureId, required this.builder});
+  const new({
+    required this.signatureId,
+    required this.drawn,
+    required this.builder,
+  });
 
-  final String signatureId;
+  final String? signatureId;
+  final Uint8List? drawn;
   final Widget Function(ImageProvider? ink) builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ink = ref.watch(signatureInkProvider(signatureId)).value;
+    final id = signatureId;
+    if (id == null) {
+      final drawn = this.drawn;
+      return builder(drawn == null ? null : MemoryImage(drawn));
+    }
+    final ink = ref.watch(signatureInkProvider(id)).value;
     return builder(switch (ink) {
       Ok(:final value) => MemoryImage(value),
       _ => null,

@@ -27,11 +27,16 @@ class SignToolbar extends ConsumerWidget {
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final page = this.page;
     if (page == null) return;
-    final signature = await SignaturePickerSheet.show(context);
-    if (signature == null) return;
-    ref
-        .read(signControllerProvider(documentId).notifier)
-        .add(signature, pageId, page.aspect);
+    final picked = await SignaturePickerSheet.show(context);
+    final controller = ref.read(signControllerProvider(documentId).notifier);
+    switch (picked) {
+      case null:
+        return;
+      case PickedSaved(:final signature):
+        controller.add(signature, pageId, page.aspect);
+      case PickedDrawn(:final drawn):
+        controller.addDrawn(drawn, pageId, page.aspect);
+    }
   }
 
   @override

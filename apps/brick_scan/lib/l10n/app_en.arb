@@ -377,6 +377,7 @@
   "signaturePadLabel": "Signature drawing area",
   "signaturePadClear": "Clear",
   "signaturePadSave": "Save and use",
+  "signaturePadUseOnce": "Use once without saving",
   "signCancelled": "Stopped. Nothing was created.",
   "signEmptyDrawing": "Draw your signature first.",
   "signSignatureMissing": "That signature was deleted. Choose another.",

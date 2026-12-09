@@ -16,7 +16,14 @@ class MemorySignRepository implements SignRepository {
   Completer<void>? gate;
   final signatures = <SavedSignature>[];
   final saved = <List<InkStroke>>[];
-  final placed = <({String documentId, List<SignPlacement> placements})>[];
+  final placed =
+      <
+        ({
+          String documentId,
+          List<SignPlacement> placements,
+          List<InkStroke>? drawing,
+        })
+      >[];
   final cancelled = <int>{};
   int _ids = 0;
 
@@ -40,6 +47,23 @@ class MemorySignRepository implements SignRepository {
     );
     signatures.add(signature);
     return Ok(signature);
+  }
+
+  @override
+  Future<Result<DrawnSignature, SignFailure>> preview(
+    List<InkStroke> strokes,
+  ) async {
+    if (strokes.every((stroke) => stroke.isEmpty)) {
+      return const Err(SignEmptyDrawing());
+    }
+    return Ok(
+      DrawnSignature(
+        strokes: strokes,
+        ink: MemoryDocumentRepository.blankPage,
+        width: 300,
+        height: 100,
+      ),
+    );
   }
 
   @override
@@ -78,13 +102,18 @@ class MemorySignRepository implements SignRepository {
     required int ticket,
     required String documentId,
     required List<SignPlacement> placements,
+    required List<InkStroke>? drawing,
     required String title,
   }) async {
     await gate?.future;
     if (cancelled.contains(ticket)) return const Err(SignCancelled());
     final refused = failure;
     if (refused != null) return Err(refused);
-    placed.add((documentId: documentId, placements: placements));
+    placed.add((
+      documentId: documentId,
+      placements: placements,
+      drawing: drawing,
+    ));
     return Ok(
       ScanDocument(
         id: 'signed',

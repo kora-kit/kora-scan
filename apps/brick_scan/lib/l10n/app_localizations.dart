@@ -1252,6 +1252,12 @@ abstract class AppLocalizations {
   /// **'Save and use'**
   String get signaturePadSave;
 
+  /// No description provided for @signaturePadUseOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Use once without saving'**
+  String get signaturePadUseOnce;
+
   /// No description provided for @signCancelled.
   ///
   /// In en, this message translates to:

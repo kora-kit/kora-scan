@@ -5,7 +5,9 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
-use crate::api::types::{ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanImportReport, ScanRestored};
+use crate::api::types::{
+    ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanRestored,
+};
 use crate::api::types::{
     ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
     ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanPlacement,
@@ -19,7 +21,7 @@ use crate::commands::{
     register,
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, InspectArchive};
-use crate::commands::{DeleteSignature, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
+use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
@@ -316,6 +318,18 @@ impl ScanEngine {
         Ok(self.outcome(SaveSignature { strokes, stroke_width })?.into())
     }
 
+    pub fn preview_drawing(
+        &self,
+        strokes: Vec<Vec<ScanInkPoint>>,
+        stroke_width: f32,
+    ) -> Result<ScanDrawnInk, ScanFailure> {
+        let strokes = strokes
+            .into_iter()
+            .map(|stroke| stroke.into_iter().map(Into::into).collect())
+            .collect();
+        self.outcome(Drawing { strokes, stroke_width }).map(ScanDrawnInk::from)
+    }
+
     pub fn list_signatures(&self) -> Result<Vec<ScanSignature>, ScanFailure> {
         Ok(self
             .outcome(ListSignatures)?
@@ -337,12 +351,22 @@ impl ScanEngine {
         ticket: u64,
         document_id: String,
         placements: Vec<ScanPlacement>,
+        drawing: Option<Vec<Vec<ScanInkPoint>>>,
+        stroke_width: f32,
         title: String,
     ) -> Result<ScanDocument, ScanFailure> {
+        let drawing = drawing.map(|strokes| Drawing {
+            strokes: strokes
+                .into_iter()
+                .map(|stroke| stroke.into_iter().map(Into::into).collect())
+                .collect(),
+            stroke_width,
+        });
         self.with_ticket(ticket, |job| {
             self.outcome(PlaceSignatures {
                 document_id,
                 placements: placements.into_iter().map(Into::into).collect(),
+                drawing,
                 title,
                 job,
             })

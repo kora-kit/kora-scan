@@ -35,7 +35,7 @@ pub struct Signature {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Placement {
     pub page_id: String,
-    pub signature_id: String,
+    pub signature_id: Option<String>,
     pub left: f64,
     pub top: f64,
     pub width: f64,
@@ -76,9 +76,27 @@ impl Command for RenderSignature {
     type Output = Outcome<Vec<u8>>;
 }
 
+pub struct Drawing {
+    pub strokes: Vec<Vec<InkPoint>>,
+    pub stroke_width: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DrawnInk {
+    pub png: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl Command for Drawing {
+    const NAME: &'static str = "scan.signature.preview";
+    type Output = Outcome<DrawnInk>;
+}
+
 pub struct PlaceSignatures {
     pub document_id: String,
     pub placements: Vec<Placement>,
+    pub drawing: Option<Drawing>,
     pub title: String,
     pub job: JobContext,
 }
@@ -92,13 +110,37 @@ pub(super) fn save_signature(
     context: &ScanContext,
     command: SaveSignature,
 ) -> Result<Outcome<Signature>, CommandError> {
-    let ink = match rasterize_ink(&command.strokes, command.stroke_width, INK_SCALE) {
+    let ink = match rasterize(&command.strokes, command.stroke_width) {
         Ok(ink) => ink,
-        Err(brick_scan_imaging::ImagingError::EmptyDrawing) => return Ok(Err(Refusal::EmptyDrawing)),
-        Err(_) => return Ok(Err(Refusal::InvalidDrawing)),
+        Err(refusal) => return Ok(Err(refusal)),
     };
     let bytes = encode_ink(&ink).map_err(|e| CommandError::failed::<SaveSignature>(e.to_string()))?;
     store_signature::<SaveSignature>(context, &bytes, ink.width(), ink.height()).map(Ok)
+}
+
+fn rasterize(strokes: &[Vec<InkPoint>], stroke_width: f32) -> Outcome<RgbaImage> {
+    match rasterize_ink(strokes, stroke_width, INK_SCALE) {
+        Ok(ink) => Ok(ink),
+        Err(brick_scan_imaging::ImagingError::EmptyDrawing) => Err(Refusal::EmptyDrawing),
+        Err(_) => Err(Refusal::InvalidDrawing),
+    }
+}
+
+pub(super) fn preview_drawing(drawing: &Drawing) -> Result<Outcome<DrawnInk>, CommandError> {
+    let ink = match drawn_ink(drawing) {
+        Ok(ink) => ink,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let png = encode_ink(&ink).map_err(|e| CommandError::failed::<Drawing>(e.to_string()))?;
+    Ok(Ok(DrawnInk {
+        png,
+        width: ink.width(),
+        height: ink.height(),
+    }))
+}
+
+fn drawn_ink(drawing: &Drawing) -> Outcome<RgbaImage> {
+    rasterize(&drawing.strokes, drawing.stroke_width)
 }
 
 pub(super) fn store_signature<C: Command>(
@@ -217,10 +259,19 @@ pub(super) fn place_signatures(
         }
         by_page.entry(placement.page_id.as_str()).or_default().push(placement);
     }
-    let mut inks = HashMap::new();
+    let mut inks: HashMap<Option<String>, RgbaImage> = HashMap::new();
+    if let Some(drawing) = &command.drawing {
+        match drawn_ink(drawing) {
+            Ok(ink) => inks.insert(None, ink),
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+    }
     for placement in &command.placements {
+        let Some(id) = &placement.signature_id else {
+            continue;
+        };
         if !inks.contains_key(&placement.signature_id) {
-            match load_ink::<PlaceSignatures>(context, &placement.signature_id)? {
+            match load_ink::<PlaceSignatures>(context, id)? {
                 Ok(ink) => inks.insert(placement.signature_id.clone(), ink),
                 Err(refusal) => return Ok(Err(refusal)),
             };
@@ -265,7 +316,7 @@ struct Signing<'a> {
     context: &'a ScanContext,
     job: &'a JobContext,
     by_page: &'a HashMap<&'a str, Vec<&'a Placement>>,
-    inks: &'a HashMap<String, RgbaImage>,
+    inks: &'a HashMap<Option<String>, RgbaImage>,
 }
 
 impl Signing<'_> {

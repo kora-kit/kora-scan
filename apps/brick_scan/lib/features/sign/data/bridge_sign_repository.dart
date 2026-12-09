@@ -31,21 +31,39 @@ class BridgeSignRepository implements SignRepository {
   Future<Result<SavedSignature, SignFailure>> save(List<InkStroke> strokes) =>
       _guard(() async {
         final saved = await (await _engine()).saveSignature(
-          strokes: [
-            for (final stroke in strokes)
-              [
-                for (final sample in stroke)
-                  rust.ScanInkPoint(
-                    x: sample.x,
-                    y: sample.y,
-                    pressure: sample.pressure,
-                  ),
-              ],
-          ],
+          strokes: _points(strokes),
           strokeWidth: signatureStrokeWidth,
         );
         return _signature(saved);
       });
+
+  @override
+  Future<Result<DrawnSignature, SignFailure>> preview(
+    List<InkStroke> strokes,
+  ) => _guard(() async {
+    final drawn = await (await _engine()).previewDrawing(
+      strokes: _points(strokes),
+      strokeWidth: signatureStrokeWidth,
+    );
+    return DrawnSignature(
+      strokes: strokes,
+      ink: drawn.png,
+      width: drawn.width,
+      height: drawn.height,
+    );
+  });
+
+  static List<List<rust.ScanInkPoint>> _points(List<InkStroke> strokes) => [
+    for (final stroke in strokes)
+      [
+        for (final sample in stroke)
+          rust.ScanInkPoint(
+            x: sample.x,
+            y: sample.y,
+            pressure: sample.pressure,
+          ),
+      ],
+  ];
 
   @override
   Future<Result<void, SignFailure>> delete(String id) =>
@@ -97,6 +115,7 @@ class BridgeSignRepository implements SignRepository {
     required int ticket,
     required String documentId,
     required List<SignPlacement> placements,
+    required List<InkStroke>? drawing,
     required String title,
   }) => _guard(() async {
     final signed = await (await _engine()).placeSignatures(
@@ -112,6 +131,8 @@ class BridgeSignRepository implements SignRepository {
             width: placement.width,
           ),
       ],
+      drawing: drawing == null ? null : _points(drawing),
+      strokeWidth: signatureStrokeWidth,
       title: title,
     );
     return BridgeDocumentRepository.documentFromRust(signed);

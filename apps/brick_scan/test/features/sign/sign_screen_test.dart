@@ -170,4 +170,23 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(_l10n.signRemove), findsOneWidget);
   });
+
+  testWidgets('a drawing used once is placed and not kept', (tester) async {
+    final sign = MemorySignRepository();
+    await _open(tester, sign: sign);
+    await tester.tap(find.text(_l10n.signAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signatureDraw));
+    await tester.pumpAndSettle();
+    await _draw(tester);
+    await tester.tap(find.text(_l10n.signaturePadUseOnce));
+    await tester.pumpAndSettle();
+    expect(sign.signatures, isEmpty);
+    expect(find.bySemanticsLabel(_l10n.signPlacementLabel), findsOneWidget);
+    await tester.tap(find.text(_l10n.signSave));
+    await tester.pumpAndSettle();
+    final placed = sign.placed.single;
+    expect(placed.placements.single.signatureId, isNull);
+    expect(placed.drawing?.single.length, greaterThan(1));
+  });
 }

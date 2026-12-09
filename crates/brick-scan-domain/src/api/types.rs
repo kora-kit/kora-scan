@@ -2,8 +2,9 @@ use brick_engine::EngineError;
 use brick_scan_imaging::{InkPoint, Look, Point, Quad};
 
 use crate::commands::{
-    ArchiveInfo, ArchiveSummary, DeletedDocument, Document, DocumentDetail, DocumentKind, ExportedFile, Folder,
-    ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, Refusal, Restored, Signature, SplitPart,
+    ArchiveInfo, ArchiveSummary, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk, ExportedFile,
+    Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, Refusal, Restored, Signature,
+    SplitPart,
 };
 use crate::ranges::PageRange;
 
@@ -333,7 +334,7 @@ impl From<Signature> for ScanSignature {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScanPlacement {
     pub page_id: String,
-    pub signature_id: String,
+    pub signature_id: Option<String>,
     pub left: f64,
     pub top: f64,
     pub width: f64,
@@ -463,6 +464,23 @@ impl From<Restored> for ScanRestored {
         Self {
             document: restored.document.into(),
             folder_missing: restored.folder_missing,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanDrawnInk {
+    pub png: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl From<DrawnInk> for ScanDrawnInk {
+    fn from(ink: DrawnInk) -> Self {
+        Self {
+            png: ink.png,
+            width: ink.width,
+            height: ink.height,
         }
     }
 }

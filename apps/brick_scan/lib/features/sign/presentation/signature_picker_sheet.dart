@@ -12,8 +12,8 @@ const double _tileAspect = 3;
 class SignaturePickerSheet extends ConsumerWidget {
   const new({super.key});
 
-  static Future<SavedSignature?> show(BuildContext context) =>
-      BrickBottomSheet.show<SavedSignature>(
+  static Future<PickedSignature?> show(BuildContext context) =>
+      BrickBottomSheet.show<PickedSignature>(
         context: context,
         title: AppLocalizations.of(context).signaturePickTitle,
         builder: (_) => const SignaturePickerSheet(),
@@ -65,7 +65,8 @@ class SignaturePickerSheet extends ConsumerWidget {
             aspectRatio: _tileAspect,
             shrinkWrap: true,
             tileBuilder: (_, signature) => _InkTile(signature: signature),
-            onOpen: (signature) => Navigator.of(context).pop(signature),
+            onOpen: (signature) =>
+                Navigator.of(context).pop(PickedSaved(signature)),
             onToggle: (signature) => _delete(context, ref, signature),
           ),
           SizedBox(height: context.brick.spacing.md),

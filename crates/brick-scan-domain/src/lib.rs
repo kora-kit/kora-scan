@@ -29,8 +29,8 @@ pub use commands::{
 };
 pub use commands::{DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook};
 pub use commands::{
-    DeleteSignature, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures, Placement, RenderSignature,
-    SaveSignature, Signature,
+    DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
+    Placement, RenderSignature, SaveSignature, Signature,
 };
 pub use commands::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,

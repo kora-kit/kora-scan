@@ -13,6 +13,8 @@ abstract interface class SignRepository {
 
   Future<Result<SavedSignature, SignFailure>> save(List<InkStroke> strokes);
 
+  Future<Result<DrawnSignature, SignFailure>> preview(List<InkStroke> strokes);
+
   Future<Result<void, SignFailure>> delete(String id);
 
   Future<Result<Uint8List, SignFailure>> ink(String id);
@@ -29,6 +31,7 @@ abstract interface class SignRepository {
     required int ticket,
     required String documentId,
     required List<SignPlacement> placements,
+    required List<InkStroke>? drawing,
     required String title,
   });
 }

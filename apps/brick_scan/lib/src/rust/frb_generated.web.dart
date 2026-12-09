@@ -128,6 +128,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String>? dco_decode_opt_list_String(dynamic raw);
 
   @protected
+  List<List<ScanInkPoint>>? dco_decode_opt_list_list_scan_ink_point(
+    dynamic raw,
+  );
+
+  @protected
   ScanArchiveInfo dco_decode_scan_archive_info(dynamic raw);
 
   @protected
@@ -144,6 +149,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanDocumentDetail dco_decode_scan_document_detail(dynamic raw);
+
+  @protected
+  ScanDrawnInk dco_decode_scan_drawn_ink(dynamic raw);
 
   @protected
   ScanExportedFile dco_decode_scan_exported_file(dynamic raw);
@@ -334,6 +342,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
 
   @protected
+  List<List<ScanInkPoint>>? sse_decode_opt_list_list_scan_ink_point(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanArchiveInfo sse_decode_scan_archive_info(SseDeserializer deserializer);
 
   @protected
@@ -356,6 +369,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanDocumentDetail sse_decode_scan_document_detail(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanDrawnInk sse_decode_scan_drawn_ink(SseDeserializer deserializer);
 
   @protected
   ScanExportedFile sse_decode_scan_exported_file(SseDeserializer deserializer);
@@ -581,6 +597,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_list_list_scan_ink_point(
+    List<List<ScanInkPoint>>? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_scan_archive_info(
     ScanArchiveInfo self,
     SseSerializer serializer,
@@ -609,6 +631,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanDocumentDetail self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_drawn_ink(ScanDrawnInk self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_exported_file(

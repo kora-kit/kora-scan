@@ -1,5 +1,7 @@
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/sign/data/sign_providers.dart';
 import 'package:brick_scan/features/sign/domain/saved_signature.dart';
+import 'package:brick_scan/features/sign/domain/sign_failure.dart';
 import 'package:brick_scan/features/sign/presentation/sign_failure_text.dart';
 import 'package:brick_scan/features/sign/presentation/signature_library.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -12,8 +14,8 @@ const double _padAspect = 2.5;
 class SignaturePadSheet extends ConsumerStatefulWidget {
   const new({super.key});
 
-  static Future<SavedSignature?> show(BuildContext context) =>
-      BrickBottomSheet.show<SavedSignature>(
+  static Future<PickedSignature?> show(BuildContext context) =>
+      BrickBottomSheet.show<PickedSignature>(
         context: context,
         title: AppLocalizations.of(context).signaturePadTitle,
         builder: (_) => const SignaturePadSheet(),
@@ -41,8 +43,26 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
     final saved = await ref
         .read(signatureLibraryProvider.notifier)
         .save(_strokes);
+    _settle(switch (saved) {
+      Ok(:final value) => Ok(PickedSaved(value)),
+      Err(:final failure) => Err(failure),
+    });
+  }
+
+  Future<void> _useOnce() async {
+    setState(() => _saving = true);
+    final drawn = await ref.read(signRepositoryProvider).preview([
+      for (final stroke in _strokes) List.of(stroke),
+    ]);
+    _settle(switch (drawn) {
+      Ok(:final value) => Ok(PickedDrawn(value)),
+      Err(:final failure) => Err(failure),
+    });
+  }
+
+  void _settle(Result<PickedSignature, SignFailure> result) {
     if (!mounted) return;
-    switch (saved) {
+    switch (result) {
       case Ok(:final value):
         Navigator.of(context).pop(value);
       case Err(:final failure):
@@ -102,6 +122,7 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
           saving: _saving,
           onClear: () => setState(_strokes.clear),
           onSave: _save,
+          onUseOnce: _useOnce,
         ),
       ],
     );
@@ -126,34 +147,42 @@ class _PadActions extends StatelessWidget {
     required this.saving,
     required this.onClear,
     required this.onSave,
+    required this.onUseOnce,
   });
 
   final bool canSave;
   final bool saving;
   final VoidCallback onClear;
   final VoidCallback onSave;
+  final VoidCallback onUseOnce;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
+    final gap = context.brick.spacing.sm;
+    final ready = canSave && !saving;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: BrickButton(
-            label: l10n.signaturePadClear,
-            variant: BrickButtonVariant.secondary,
-            expand: true,
-            onPressed: canSave && !saving ? onClear : null,
-          ),
+        BrickButton(
+          label: l10n.signaturePadSave,
+          expand: true,
+          loading: saving,
+          onPressed: ready ? onSave : null,
         ),
-        SizedBox(width: context.brick.spacing.sm),
-        Expanded(
-          child: BrickButton(
-            label: l10n.signaturePadSave,
-            expand: true,
-            loading: saving,
-            onPressed: canSave ? onSave : null,
-          ),
+        SizedBox(height: gap),
+        BrickButton(
+          label: l10n.signaturePadUseOnce,
+          variant: BrickButtonVariant.secondary,
+          expand: true,
+          onPressed: ready ? onUseOnce : null,
+        ),
+        SizedBox(height: gap),
+        BrickButton(
+          label: l10n.signaturePadClear,
+          variant: BrickButtonVariant.quiet,
+          expand: true,
+          onPressed: ready ? onClear : null,
         ),
       ],
     );

@@ -24,6 +24,39 @@ class SavedSignature {
 }
 
 @immutable
+class DrawnSignature {
+  const new({
+    required this.strokes,
+    required this.ink,
+    required this.width,
+    required this.height,
+  });
+
+  final List<InkStroke> strokes;
+  final Uint8List ink;
+  final int width;
+  final int height;
+
+  double get aspect => height / width;
+}
+
+sealed class PickedSignature {
+  const new();
+}
+
+final class PickedSaved extends PickedSignature {
+  const new(this.signature);
+
+  final SavedSignature signature;
+}
+
+final class PickedDrawn extends PickedSignature {
+  const new(this.drawn);
+
+  final DrawnSignature drawn;
+}
+
+@immutable
 class SignPage {
   const new({required this.bytes, required this.width, required this.height});
 

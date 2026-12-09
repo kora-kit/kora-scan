@@ -73,6 +73,7 @@ void main() {
           pageAspect: 160 / 120,
         ),
       ],
+      drawing: null,
       title: 'Lease (signed)',
     );
     expect(
@@ -87,5 +88,40 @@ void main() {
         isA<SignEmptyDrawing>(),
       ),
     );
+  });
+
+  test('a drawing used once signs a copy and is not saved', () async {
+    final image = File('${directory.path}/a.png')
+      ..writeAsBytesSync(MemoryDocumentRepository.blankPage);
+    final created = await documents.createFromImages(
+      folderId: null,
+      title: 'Lease',
+      imagePaths: [image.path],
+    );
+    final lease = (created as Ok<ScanDocument, Object>).value;
+    final detail = await documents.getDocument(lease.id);
+    final pageId = (detail as Ok<DocumentDetail, Object>).value.pages.single.id;
+    final strokes = [
+      [(x: 0.0, y: 0.0, pressure: 0.5), (x: 90.0, y: 20.0, pressure: 0.5)],
+    ];
+    final previewed = await sign.preview(strokes);
+    final drawn = (previewed as Ok<DrawnSignature, SignFailure>).value;
+    expect(drawn.width, greaterThan(drawn.height));
+    final placed = await sign.place(
+      ticket: await sign.newTicket(),
+      documentId: lease.id,
+      placements: [
+        SignPlacement.centred(
+          pageId: pageId,
+          signatureId: null,
+          inkAspect: drawn.aspect,
+          pageAspect: 160 / 120,
+        ),
+      ],
+      drawing: drawn.strokes,
+      title: 'Lease (signed)',
+    );
+    expect(placed, isA<Ok<ScanDocument, SignFailure>>());
+    expect((await sign.list() as Ok).value, isEmpty);
   });
 }

@@ -39,8 +39,8 @@ pub use page::{
 };
 pub use refusal::{Outcome, Refusal};
 pub use signature::{
-    DeleteSignature, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures, Placement, RenderSignature,
-    SaveSignature, Signature,
+    DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
+    Placement, RenderSignature, SaveSignature, Signature,
 };
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
@@ -107,6 +107,7 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: PurgeDeleted| trash::purge_deleted(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PurgeExpired| trash::purge_expired(&c, &command))?;
+    bus.register(move |command: Drawing| signature::preview_drawing(&command))?;
     bus.register(move |command: InspectArchive| Ok(archive_import::inspect_archive(&command)))?;
     let c = context.clone();
     bus.register(move |command: ImportArchive| archive_import::import_archive(&c, command))?;

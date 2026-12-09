@@ -18,7 +18,7 @@ class SignPlacement {
 
   factory centred({
     required String pageId,
-    required String signatureId,
+    required String? signatureId,
     required double inkAspect,
     required double pageAspect,
   }) {
@@ -35,7 +35,7 @@ class SignPlacement {
   }
 
   final String pageId;
-  final String signatureId;
+  final String? signatureId;
   final double inkAspect;
   final double left;
   final double top;
