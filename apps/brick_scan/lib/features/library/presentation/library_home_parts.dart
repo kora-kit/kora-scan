@@ -79,6 +79,11 @@ class LibraryTopActions extends ConsumerWidget {
           onPressed: () => showSortSheet(context),
         ),
         BrickIconButton(
+          icon: Icons.checklist_rounded,
+          label: l10n.librarySelectDocuments,
+          onPressed: ref.read(librarySelectionProvider.notifier).start,
+        ),
+        BrickIconButton(
           icon: Icons.more_horiz_rounded,
           label: l10n.libraryMoreOptions,
           onPressed: () => _more(context, ref),

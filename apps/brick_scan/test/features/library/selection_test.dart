@@ -1,0 +1,185 @@
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/export/presentation/export_sheet.dart';
+import 'package:brick_scan/features/library/domain/library_view.dart';
+import 'package:brick_scan/features/trash/domain/deleted_scan.dart';
+import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'library_harness.dart';
+
+Future<LibraryWorld> _three(WidgetTester tester, {LibraryView? view}) async {
+  final world = LibraryWorld(folders: [folder(homeId, 'Home')]);
+  if (view != null) world.preferences.view = view;
+  await world.add('Lease');
+  await world.add('Receipt');
+  await world.add('Letter');
+  await pumpLibrary(tester, world);
+  return world;
+}
+
+Future<void> _tick(WidgetTester tester, String title) async {
+  final box = find.descendant(
+    of: card(title),
+    matching: find.byType(BrickCheckbox),
+  );
+  await tester.ensureVisible(box);
+  await tester.pumpAndSettle();
+  await tester.tap(box);
+  await tester.pumpAndSettle();
+}
+
+List<String> _order(WidgetTester tester) {
+  final tops = {
+    for (final title in ['Lease', 'Receipt', 'Letter'])
+      title: tester.getTopLeft(find.text(title)).dy,
+  };
+  return tops.keys.toList()..sort((a, b) => tops[a]!.compareTo(tops[b]!));
+}
+
+void main() {
+  testWidgets('a row check box starts selection with that row ticked', (
+    tester,
+  ) async {
+    await _three(tester);
+    expect(
+      find.bySemanticsLabel(l10n.librarySelectTitle('Lease')),
+      findsOneWidget,
+    );
+    await _tick(tester, 'Lease');
+    expect(find.text(l10n.librarySelectedCount(1)), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.libraryScan), findsNothing);
+  });
+
+  testWidgets('a card check box in the grid starts selection too', (
+    tester,
+  ) async {
+    await _three(tester, view: const LibraryView(layout: LibraryLayout.grid));
+    await _tick(tester, 'Receipt');
+    expect(find.text(l10n.librarySelectedCount(1)), findsOneWidget);
+  });
+
+  testWidgets('Select in the top bar and in the more menu start selection', (
+    tester,
+  ) async {
+    await _three(tester);
+    await tester.tap(find.byIcon(Icons.checklist_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.librarySelectedCount(0)), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(l10n.libraryCancelSelection));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(l10n.libraryMoreOptions));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.librarySelectDocuments));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.librarySelectedCount(0)), findsOneWidget);
+  });
+
+  testWidgets('back leaves selection before it leaves the library', (
+    tester,
+  ) async {
+    await _three(tester);
+    await _tick(tester, 'Lease');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(l10n.libraryScan), findsOneWidget);
+    expect(find.text('Lease'), findsOneWidget);
+  });
+
+  testWidgets('select all flips to select none and back', (tester) async {
+    await _three(tester);
+    await _tick(tester, 'Lease');
+    await tester.tap(find.text(l10n.librarySelectAll));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.librarySelectedCount(3)), findsOneWidget);
+    await tester.tap(find.text(l10n.librarySelectNone));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.librarySelectedCount(0)), findsOneWidget);
+    expect(find.text(l10n.librarySelectAll), findsOneWidget);
+  });
+
+  testWidgets('one selected document is renamed from the bar', (tester) async {
+    await _three(tester);
+    await _tick(tester, 'Lease');
+    expect(find.text(l10n.libraryActionMerge), findsNothing);
+    await tester.tap(find.text(l10n.documentToolRename));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Rent contract');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.documentRenameSave));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent contract'), findsOneWidget);
+    expect(find.text('Lease'), findsNothing);
+    expect(find.bySemanticsLabel(l10n.libraryScan), findsOneWidget);
+  });
+
+  testWidgets('two selected documents offer merge where rename was', (
+    tester,
+  ) async {
+    await _three(tester);
+    await _tick(tester, 'Lease');
+    await tester.tap(find.text('Receipt'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.documentToolRename), findsNothing);
+    expect(find.text(l10n.librarySelectedCount(2)), findsOneWidget);
+    await tester.tap(find.text(l10n.libraryActionMerge));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('merge-'), findsOneWidget);
+  });
+
+  testWidgets('selected documents are shared together', (tester) async {
+    await _three(tester);
+    await _tick(tester, 'Lease');
+    await tester.tap(find.text('Letter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.libraryActionShare));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExportSheet), findsOneWidget);
+  });
+
+  testWidgets('selected documents are deleted together and Undo restores', (
+    tester,
+  ) async {
+    final world = await _three(tester);
+    Future<int> binned() async =>
+        ((await world.trash.list()) as Ok<List<DeletedScan>, Object>)
+            .value
+            .length;
+    await _tick(tester, 'Lease');
+    await tester.tap(find.text('Letter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.libraryActionDelete));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.libraryDeleteCount(2)));
+    await tester.pumpAndSettle();
+    expect(find.text('Lease'), findsNothing);
+    expect(find.text('Letter'), findsNothing);
+    expect(find.text('Receipt'), findsOneWidget);
+    expect(await binned(), 2);
+    await tester.tap(find.text(l10n.libraryUndo));
+    await tester.pumpAndSettle();
+    expect(await binned(), 0);
+    expect(find.text('Lease'), findsOneWidget);
+  });
+
+  testWidgets('opening a document and coming back keeps the order by name', (
+    tester,
+  ) async {
+    await _three(tester, view: const LibraryView(order: LibraryOrder.title));
+    final before = _order(tester);
+    await tester.tap(find.text('Receipt'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_order(tester), before);
+  });
+
+  testWidgets('rows with check boxes fit at double text, right to left', (
+    tester,
+  ) async {
+    final world = LibraryWorld();
+    await world.add('A long title for a scanned tenancy agreement');
+    await pumpLibrary(tester, world, stressed: true);
+    expect(tester.takeException(), isNull);
+  });
+}

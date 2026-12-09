@@ -2,9 +2,14 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
+import 'package:brick_scan/features/document_view/data/document_view_providers.dart';
+import 'package:brick_scan/features/document_view/data/preferences_view_preferences.dart';
+import 'package:brick_scan/features/document_view/domain/page_columns.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/export/data/export_providers.dart';
+import 'package:brick_scan/features/export/data/preferences_export_store.dart';
 import 'package:brick_scan/features/library/data/library_providers.dart';
 import 'package:brick_scan/features/library/data/memory_library_preferences.dart';
 import 'package:brick_scan/features/library/data/memory_library_repository.dart';
@@ -115,6 +120,12 @@ Future<void> pumpLibrary(
         ),
       ),
       GoRoute(
+        path: AppRoutes.merge,
+        builder: (context, state) => _marker(
+          'merge-${state.uri.queryParameters[AppRoutes.idsParameter]}',
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.sign,
         builder: (context, state) => _marker(
           'sign-${state.pathParameters[AppRoutes.documentIdParameter]}',
@@ -132,6 +143,10 @@ Future<void> pumpLibrary(
         libraryPreferencesProvider.overrideWithValue(world.preferences),
         captureRepositoryProvider.overrideWithValue(world.captures),
         textRepositoryProvider.overrideWithValue(MemoryTextRepository()),
+        exportPreferencesProvider.overrideWithValue(MemoryExportStore()),
+        viewPreferencesProvider.overrideWithValue(
+          MemoryViewPreferences(columns: maxPageColumns),
+        ),
       ],
       child: MaterialApp.router(
         theme: stressed ? BrickTheme.dark() : BrickTheme.light(),
