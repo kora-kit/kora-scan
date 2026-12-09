@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'document_info.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -97,6 +98,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanCorners?> detectEdges({required String pageId});
 
   Future<void> discardCaptures({required List<String> fileIds});
+
+  Future<ScanDocumentInfo> documentInfo({required String documentId});
 
   Future<List<ScanEraseStroke>> eraseStrokes({required String pageId});
 
@@ -316,6 +319,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<List<ScanPage>> reorderPages({
     required String documentId,
     required List<String> pageIds,
+  });
+
+  Future<List<ScanPageTextState>> rerecogniseText({
+    required BigInt ticket,
+    required String documentId,
+    required List<String> languages,
   });
 
   Future<ScanRestored> restoreDeleted({required String id});

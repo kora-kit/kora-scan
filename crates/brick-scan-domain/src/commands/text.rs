@@ -133,7 +133,7 @@ pub(super) fn resume_text(
     run::<ResumeText>(context, &command.document_id, &command.languages, &command.job, true)
 }
 
-fn run<C: Command>(
+pub(super) fn run<C: Command>(
     context: &ScanContext,
     document_id: &str,
     languages: &[String],
@@ -392,7 +392,8 @@ pub(super) fn page_lines(
     quarter_turns: u8,
 ) -> Result<Option<Vec<RecognisedLine>>, StorageError> {
     let done: i64 = connection.query_row(
-        "SELECT count(*) FROM scan_page_text WHERE page_id = ?1 AND state = 'done';",
+        "SELECT count(*) FROM scan_page_text WHERE page_id = ?1 AND (state = 'done' \
+         OR EXISTS (SELECT 1 FROM scan_text_lines l WHERE l.page_id = ?1));",
         params![page_id],
         |row| row.get(0),
     )?;
