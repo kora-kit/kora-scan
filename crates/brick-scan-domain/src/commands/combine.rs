@@ -5,6 +5,7 @@ use brick_scan_pdf::{PickedPage, assemble};
 use uuid::Uuid;
 
 use super::card::{Card, CardBack};
+use super::carry::{Keeps, carry, carry_to_documents, keep_all};
 use super::context::ScanContext;
 use super::document::{
     Document, DocumentKind, MAX_PAGES, NewPage, Page, document_title, folder_exists, insert_document, insert_page,
@@ -55,6 +56,7 @@ struct Planned {
 
 pub(super) struct Built {
     pub(super) document: Document,
+    pub(super) from: Vec<Page>,
     pub(super) pages: Vec<(NewPage, (u32, u32))>,
 }
 
@@ -152,7 +154,7 @@ fn build<C: Command>(
     let mut copied = Vec::new();
     let result = copy_all::<C>(context, job, plan, &mut copied);
     let stored = match result {
-        Ok(Ok(built)) => store_all::<C>(context, &built).map(|outcome| outcome.map(|()| built)),
+        Ok(Ok(built)) => store_all::<C>(context, &built, &keep_all).map(|outcome| outcome.map(|()| built)),
         Ok(Err(refusal)) => Ok(Err(refusal)),
         Err(error) => Err(error),
     };
@@ -194,6 +196,7 @@ fn copy_all<C: Command>(
                 changed_at: time,
             },
             pages,
+            from: planned.pages,
         });
     }
     job.advance::<C>(total, Some(total))?;
@@ -300,7 +303,11 @@ pub(super) fn original_of(connection: &Connection, page_id: &str) -> Result<Opti
     Ok(rows.next().transpose()?)
 }
 
-pub(super) fn store_all<C: Command>(context: &ScanContext, built: &[Built]) -> Result<Outcome<()>, CommandError> {
+pub(super) fn store_all<C: Command>(
+    context: &ScanContext,
+    built: &[Built],
+    keeps: Keeps<'_>,
+) -> Result<Outcome<()>, CommandError> {
     context.store.command::<C, _>(|store| {
         store.transaction(|tx| {
             for item in built {
@@ -311,7 +318,10 @@ pub(super) fn store_all<C: Command>(context: &ScanContext, built: &[Built]) -> R
                 }
                 insert_document(tx, &item.document)?;
                 for (position, (page, size)) in item.pages.iter().enumerate() {
-                    insert_page(tx, &item.document.id, position, page, *size)?;
+                    let id = insert_page(tx, &item.document.id, position, page, *size)?;
+                    if let Some(from) = item.from.get(position) {
+                        carry(tx, from, &id, page.quarter_turns, keeps)?;
+                    }
                 }
             }
             Ok(Ok(()))
@@ -364,7 +374,13 @@ fn merge_as_pdf(
         Err(error) => return Ok(Err(refusal_for(error))),
     };
     job.advance::<MergeDocuments>(total, Some(total))?;
-    Ok(store_pdfs::<MergeDocuments>(context, vec![(folder_id, title, merged)])?.map(|mut stored| stored.remove(0)))
+    let stored = match store_pdfs::<MergeDocuments>(context, vec![(folder_id, title, merged)])? {
+        Ok(mut stored) => stored.remove(0),
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let from: Vec<&Page> = documents.iter().flat_map(|(_, pages)| pages).collect();
+    carry_to_documents::<MergeDocuments>(context, &[(&stored, from)], &keep_all)?;
+    Ok(Ok(stored))
 }
 
 fn split_as_pdf(
@@ -393,7 +409,9 @@ fn split_as_pdf(
         Err(refusal) => return Ok(Err(refusal)),
     };
     let mut items = Vec::with_capacity(wanted.len());
+    let mut ranges = Vec::with_capacity(wanted.len());
     for (done, (title, first, last)) in (0_u64..).zip(wanted) {
+        ranges.push(usize::try_from(first - 1).unwrap_or(usize::MAX)..usize::try_from(last).unwrap_or(usize::MAX));
         job.advance::<SplitDocument>(done, Some(total))?;
         let picks: Vec<PickedPage> = (first..=last)
             .map(|number| PickedPage {
@@ -408,5 +426,15 @@ fn split_as_pdf(
         }
     }
     job.advance::<SplitDocument>(total, Some(total))?;
-    store_pdfs::<SplitDocument>(context, items)
+    let stored = match store_pdfs::<SplitDocument>(context, items)? {
+        Ok(stored) => stored,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let made: Vec<(&Document, Vec<&Page>)> = stored
+        .iter()
+        .zip(ranges)
+        .map(|(document, range)| (document, pages.get(range).unwrap_or_default().iter().collect()))
+        .collect();
+    carry_to_documents::<SplitDocument>(context, &made, &keep_all)?;
+    Ok(Ok(stored))
 }

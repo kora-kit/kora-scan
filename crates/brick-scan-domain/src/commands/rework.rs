@@ -4,11 +4,13 @@ use brick_scan_pdf::{PickedPage, assemble};
 use uuid::Uuid;
 
 use super::card::render_whole;
+use super::carry::carry_to_documents;
 use super::combine::{Built, copy_page, store_all};
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, NewPage, Page};
 use super::export::{PRODUCER, pdf_bytes};
 use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
+use super::markup::Marking;
 use super::now;
 use super::page::load_original;
 use super::pdf_import::{refusal_for, store_pdfs};
@@ -19,15 +21,17 @@ const REWORKED_QUALITY: u8 = 92;
 
 type SizedPage = (NewPage, (u32, u32));
 
-pub(super) struct Rework<'a, T, D> {
+pub(super) struct Rework<'a, T, D, K> {
     pub(super) context: &'a ScanContext,
     pub(super) job: &'a JobContext,
     pub(super) touched: T,
     pub(super) draw: D,
+    pub(super) keeps: K,
 }
 
-impl<T, D> Rework<'_, T, D>
+impl<T, D, K> Rework<'_, T, D, K>
 where
+    K: Fn(&Page, &Marking) -> bool,
     T: Fn(&Page) -> bool,
     D: Fn(&Page, &mut RgbImage) -> Outcome<()>,
 {
@@ -56,8 +60,9 @@ where
                         changed_at: time,
                     },
                     pages: new_pages,
+                    from: pages.to_vec(),
                 };
-                store_all::<C>(self.context, std::slice::from_ref(&built))
+                store_all::<C>(self.context, std::slice::from_ref(&built), &self.keeps)
                     .map(|outcome| outcome.map(|()| built.document))
             }
             Ok(Err(refusal)) => Ok(Err(refusal)),
@@ -179,9 +184,11 @@ where
             Err(error) => return Ok(Err(refusal_for(error))),
         };
         self.job.advance::<C>(total, Some(total))?;
-        Ok(
-            store_pdfs::<C>(self.context, vec![(document.folder_id.clone(), title, bytes)])?
-                .map(|mut stored| stored.remove(0)),
-        )
+        let stored = match store_pdfs::<C>(self.context, vec![(document.folder_id.clone(), title, bytes)])? {
+            Ok(mut stored) => stored.remove(0),
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        carry_to_documents::<C>(self.context, &[(&stored, pages.iter().collect())], &self.keeps)?;
+        Ok(Ok(stored))
     }
 }

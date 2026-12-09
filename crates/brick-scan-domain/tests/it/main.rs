@@ -3,6 +3,7 @@
 mod archive;
 mod capture;
 mod cards;
+mod carry;
 mod codes;
 mod combine;
 mod compress;

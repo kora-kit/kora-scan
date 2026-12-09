@@ -11,6 +11,7 @@ use zip::ZipArchive;
 
 use super::archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, CardEntry, DocumentEntry, Manifest, PageEntry, SOURCE_PDF};
 use super::card::{Card, CardBack};
+use super::carry::keep_all;
 use super::combine::{Built, store_all};
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, MAX_PAGES, NewPage, document_title};
@@ -317,8 +318,9 @@ fn import_document(
             changed_at: time,
         },
         pages,
+        from: Vec::new(),
     };
-    let stored = store_all::<ImportArchive>(context, std::slice::from_ref(&built));
+    let stored = store_all::<ImportArchive>(context, std::slice::from_ref(&built), &keep_all);
     if !matches!(stored, Ok(Ok(()))) {
         remove_files(context, &copied)?;
     }

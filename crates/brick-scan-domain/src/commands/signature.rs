@@ -9,6 +9,7 @@ use brick_scan_imaging::{
 };
 use uuid::Uuid;
 
+use super::carry::keep_all;
 use super::context::ScanContext;
 use super::document::{Document, Page, document_title, read_document, read_pages};
 use super::files::{insert_file, remove_files};
@@ -321,6 +322,7 @@ pub(super) fn place_signatures(
             }
             Ok(())
         },
+        keeps: keep_all,
     }
     .document::<PlaceSignatures>(&document, &pages, title)
 }

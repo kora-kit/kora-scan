@@ -3,8 +3,10 @@ use std::collections::HashMap;
 use brick_engine::{Command, CommandError, JobContext};
 use brick_scan_imaging::RgbImage;
 
+use super::carry::touches;
 use super::context::ScanContext;
 use super::document::{Document, Page, document_title, read_document, read_pages};
+use super::markup::Marking;
 use super::refusal::{Outcome, Refusal};
 use super::rework::Rework;
 
@@ -71,6 +73,14 @@ pub(super) fn redact_document(
                 black_out(sheet, area);
             }
             Ok(())
+        },
+        keeps: |page: &Page, marking: &Marking| {
+            !by_page
+                .get(page.id.as_str())
+                .map(Vec::as_slice)
+                .unwrap_or_default()
+                .iter()
+                .any(|area| touches(marking, area.x, area.y, area.x + area.width, area.y + area.height))
         },
     }
     .document::<RedactDocument>(&document, &pages, title)
