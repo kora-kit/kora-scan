@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:brick_scan/features/capture/domain/page_glimpse.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 
 enum OutlineStatus { none, found, steady }
@@ -27,6 +28,7 @@ final class OutlineTracker {
   static const steadyAfter = Duration(milliseconds: 800);
   static const keepFor = Duration(milliseconds: 500);
   static const freshAfter = Duration(seconds: 1);
+  static const settleAfter = Duration(milliseconds: 700);
   static const samePage = 0.08;
   static const still = 0.035;
   static const otherPage = 0.12;
@@ -41,20 +43,28 @@ final class OutlineTracker {
   DateTime? _since;
   DateTime? _stillSince;
   DateTime? _seenAt;
+  DateTime? _takenAt;
+  PageGlimpse? _lastLook;
+  PageGlimpse? _takenLook;
   bool _visible = false;
   bool _fresh = true;
   OutlineView _view = const OutlineView();
 
   OutlineView get view => _view;
 
-  OutlineView feed(PageCorners? found) {
+  OutlineView feed(
+    PageCorners? found, {
+    PageGlimpse? Function(PageCorners corners)? look,
+  }) {
     final now = _clock();
     final seenAt = _seenAt;
+    final watched = _watch(now, look);
     if (seenAt != null) {
       final gap = now.difference(seenAt);
-      if (gap >= freshAfter) _renew();
+      if (gap >= freshAfter && !watched) _renew();
       if (gap > keepFor) _lose();
     }
+    if (found != null) _lastLook = look?.call(found);
     if (found == null) return _view = _repeated();
     final last = _last;
     final shown = _shown;
@@ -77,8 +87,24 @@ final class OutlineTracker {
     return _view = _measured(now, found);
   }
 
+  bool _watch(DateTime now, PageGlimpse? Function(PageCorners corners)? look) {
+    final taken = _taken;
+    final seen = taken == null ? null : look?.call(taken);
+    if (seen == null) return false;
+    final before = _takenLook;
+    final takenAt = _takenAt ?? now;
+    if (before == null || now.difference(takenAt) < settleAfter) {
+      _takenLook = seen;
+    } else if (seen.differsFrom(before)) {
+      _renew();
+    }
+    return true;
+  }
+
   OutlineView taken() {
     _taken = _last;
+    _takenAt = _clock();
+    _takenLook = _lastLook;
     _fresh = _last == null;
     return _view = _repeated();
   }
@@ -111,10 +137,12 @@ final class OutlineTracker {
   void _renew() {
     _fresh = true;
     _taken = null;
+    _takenLook = null;
   }
 
   void _lose() {
     _last = null;
+    _lastLook = null;
     _shown = null;
     _anchor = null;
     _since = null;

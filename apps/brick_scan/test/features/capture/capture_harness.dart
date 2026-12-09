@@ -236,18 +236,29 @@ final _previewFrame = PreviewFrame(
   rowStride: 4,
 );
 
+final emptyTableFrame = PreviewFrame(
+  luma: Uint8List.fromList([
+    for (var cell = 0; cell < 256; cell++)
+      if ((cell ~/ 64 + cell % 16 ~/ 4).isEven) 40 else 220,
+  ]),
+  width: 16,
+  height: 16,
+  rowStride: 16,
+);
+
 const framePeriod = Duration(milliseconds: 100);
 
 Future<void> watch(
   WidgetTester tester,
   CaptureWorld world,
   PageCorners? outline,
-  Duration time,
-) async {
+  Duration time, {
+  PreviewFrame? frame,
+}) async {
   world.captures.outline = outline;
   for (var passed = framePeriod; passed <= time; passed += framePeriod) {
     world.now = world.now.add(framePeriod);
-    world.camera.frameSink.add(_previewFrame);
+    world.camera.frameSink.add(frame ?? _previewFrame);
     await tester.pump();
     await tester.pump();
   }

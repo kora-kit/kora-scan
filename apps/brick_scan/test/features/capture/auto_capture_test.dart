@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/capture/data/preferences_capture_settings_store.dart';
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
+import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,9 +24,10 @@ Future<void> _show(
   WidgetTester tester,
   CaptureWorld world,
   PageCorners? outline,
-  int milliseconds,
-) async {
-  await watch(tester, world, outline, _ms * milliseconds);
+  int milliseconds, {
+  PreviewFrame? frame,
+}) async {
+  await watch(tester, world, outline, _ms * milliseconds, frame: frame);
   await tester.pumpAndSettle();
 }
 
@@ -101,13 +103,13 @@ void main() {
     expect(world.camera.paths, hasLength(1));
   });
 
-  testWidgets('after the page is gone for over a second the next is taken', (
+  testWidgets('after the page is taken away the next one is taken', (
     tester,
   ) async {
     final world = _autoWorld();
     await pumpCapture(tester, world);
     await _show(tester, world, _page, 1200);
-    await _show(tester, world, null, 1200);
+    await _show(tester, world, null, 1200, frame: emptyTableFrame);
     await _show(tester, world, _page, 1200);
     expect(world.camera.paths, hasLength(2));
   });
@@ -136,7 +138,7 @@ void main() {
     expect(world.camera.paths, hasLength(1));
   });
 
-  testWidgets('the back of a card waits for the card to leave or change', (
+  testWidgets('the back of a card waits for the card to be lifted or changed', (
     tester,
   ) async {
     final world = _autoWorld();
@@ -148,7 +150,7 @@ void main() {
     expect(world.camera.paths, hasLength(1));
     await _show(tester, world, _page, 3000);
     expect(world.camera.paths, hasLength(1));
-    await _show(tester, world, null, 1200);
+    await _show(tester, world, null, 1200, frame: emptyTableFrame);
     await _show(tester, world, _page, 1200);
     expect(world.camera.paths, hasLength(2));
     expect(world.captures.cards, hasLength(1));

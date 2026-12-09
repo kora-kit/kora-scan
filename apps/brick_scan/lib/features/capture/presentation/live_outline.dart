@@ -4,6 +4,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/hint_tracker.dart';
 import 'package:brick_scan/features/capture/domain/outline_tracker.dart';
+import 'package:brick_scan/features/capture/domain/page_glimpse.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -48,7 +49,10 @@ class LiveOutline extends _$LiveOutline {
       Ok(:final value) => value,
       Err() => const PreviewReading(),
     };
-    final view = _tracker.feed(reading.outline);
+    final view = _tracker.feed(
+      reading.outline,
+      look: (corners) => PageGlimpse.of(frame, corners),
+    );
     final hint = _hints.feed(reading, view.status);
     final last = state.outline;
     if (view.status != last.status ||
