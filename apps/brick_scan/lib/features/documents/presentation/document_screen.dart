@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/presentation/document_controller.d
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
 import 'package:brick_scan/features/documents/presentation/page_actions.dart';
 import 'package:brick_scan/features/documents/presentation/page_preview.dart';
+import 'package:brick_scan/features/text/presentation/text_status_strip.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,7 +47,13 @@ class DocumentScreen extends ConsumerWidget {
       body: BrickAsyncView<DocumentDetail>(
         state: _loadState(detail),
         isEmpty: (value) => value.pages.isEmpty,
-        data: (_, value) => _PageGrid(detail: value),
+        data: (_, value) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextStatusStrip(documentId: documentId),
+            Expanded(child: _PageGrid(detail: value)),
+          ],
+        ),
         empty: (_) => BrickEmptyState(
           icon: Icons.description_outlined,
           title: l10n.documentsEmptyTitle,

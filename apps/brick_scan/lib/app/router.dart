@@ -6,6 +6,7 @@ import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
+import 'package:brick_scan/features/text/presentation/search_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
 import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +20,7 @@ abstract final class AppRoutes {
   static const capture = '/capture';
   static const recentlyDeleted = '/deleted';
   static const settings = '/settings';
+  static const search = '/search';
   static const document = '/document/:$documentIdParameter';
   static const corners = '$document/page/:$pageIdParameter/corners';
   static const backCorners = '$document/page/:$pageIdParameter/back-corners';
@@ -38,6 +40,11 @@ abstract final class AppRoutes {
 
   static String captureLocation(String? folderId) => Uri(
     path: capture,
+    queryParameters: {folderIdParameter: ?folderId},
+  ).toString();
+
+  static String searchLocation(String? folderId) => Uri(
+    path: search,
     queryParameters: {folderIdParameter: ?folderId},
   ).toString();
 
@@ -76,6 +83,12 @@ GoRouter appRouter(Ref ref) => GoRouter(
     GoRoute(
       path: AppRoutes.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.search,
+      builder: (context, state) => SearchScreen(
+        folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
+      ),
     ),
     GoRoute(
       path: AppRoutes.recentlyDeleted,

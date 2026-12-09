@@ -1391,4 +1391,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentsSection => 'Documents';
+
+  @override
+  String get textReading => 'Reading the text';
+
+  @override
+  String textPagesRead(int done, int total) {
+    return '$done of $total pages read';
+  }
+
+  @override
+  String get textStop => 'Stop';
+
+  @override
+  String get textResume => 'Resume';
+
+  @override
+  String get textRetry => 'Try again';
+
+  @override
+  String get textRead => 'Read text';
+
+  @override
+  String get textDone =>
+      'Text read. You can search this document by its words.';
+
+  @override
+  String get textWaiting => 'Waiting to read the text.';
+
+  @override
+  String textStopped(String pages) {
+    return 'Reading stopped. $pages.';
+  }
+
+  @override
+  String textFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages could not be read.',
+      one: '1 page could not be read.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get textNotRead => 'The text of this document has not been read yet.';
+
+  @override
+  String get textFailureCancelled => 'Reading was stopped.';
+
+  @override
+  String get textFailureBusy =>
+      'Another task is running. Try again when it has finished.';
+
+  @override
+  String get textFailureMissing => 'This document is no longer here.';
+
+  @override
+  String get textFailureLanguage => 'This language cannot be read yet.';
+
+  @override
+  String textFailureUnexpected(String code) {
+    return 'Something went wrong ($code).';
+  }
+
+  @override
+  String get searchOpen => 'Search';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchField => 'Words to find';
+
+  @override
+  String get searchHint => 'For example invoice march';
+
+  @override
+  String get searchEverywhere => 'All folders';
+
+  @override
+  String get searchResults => 'Documents';
+
+  @override
+  String get searchTitleMatch => 'Found in the title';
+
+  @override
+  String get searchStartTitle => 'Find a document';
+
+  @override
+  String get searchStartMessage =>
+      'Type words from a title or from the pages. Capital letters and accents do not matter.';
+
+  @override
+  String get searchNothingTitle => 'Nothing found';
+
+  @override
+  String get searchNothingStillReading =>
+      'Some documents are still being read. Until then they are found by title only.';
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
@@ -10,6 +12,7 @@ import 'package:brick_scan/features/capture/presentation/capture_state.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
+import 'package:brick_scan/features/text/presentation/text_queue.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:brick_scan/features/capture/presentation/capture_state.dart';
@@ -200,6 +203,7 @@ class CaptureController extends _$CaptureController with _MadeDocuments {
         ref
           ..invalidate(folderDocumentsControllerProvider)
           ..invalidate(pendingCaptureCountProvider);
+        unawaited(ref.read(textQueueProvider.notifier).resumePending());
       case Err(:final failure):
         state = state.copyWith(failure: failure);
     }

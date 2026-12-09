@@ -2313,6 +2313,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Documents'**
   String get documentsSection;
+
+  /// No description provided for @textReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text'**
+  String get textReading;
+
+  /// No description provided for @textPagesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} pages read'**
+  String textPagesRead(int done, int total);
+
+  /// No description provided for @textStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get textStop;
+
+  /// No description provided for @textResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get textResume;
+
+  /// No description provided for @textRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get textRetry;
+
+  /// No description provided for @textRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read text'**
+  String get textRead;
+
+  /// No description provided for @textDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Text read. You can search this document by its words.'**
+  String get textDone;
+
+  /// No description provided for @textWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to read the text.'**
+  String get textWaiting;
+
+  /// No description provided for @textStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading stopped. {pages}.'**
+  String textStopped(String pages);
+
+  /// No description provided for @textFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page could not be read.} other{{count} pages could not be read.}}'**
+  String textFailed(int count);
+
+  /// No description provided for @textNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of this document has not been read yet.'**
+  String get textNotRead;
+
+  /// No description provided for @textFailureCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading was stopped.'**
+  String get textFailureCancelled;
+
+  /// No description provided for @textFailureBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another task is running. Try again when it has finished.'**
+  String get textFailureBusy;
+
+  /// No description provided for @textFailureMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is no longer here.'**
+  String get textFailureMissing;
+
+  /// No description provided for @textFailureLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'This language cannot be read yet.'**
+  String get textFailureLanguage;
+
+  /// No description provided for @textFailureUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String textFailureUnexpected(String code);
+
+  /// No description provided for @searchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchOpen;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @searchField.
+  ///
+  /// In en, this message translates to:
+  /// **'Words to find'**
+  String get searchField;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example invoice march'**
+  String get searchHint;
+
+  /// No description provided for @searchEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'All folders'**
+  String get searchEverywhere;
+
+  /// No description provided for @searchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get searchResults;
+
+  /// No description provided for @searchTitleMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the title'**
+  String get searchTitleMatch;
+
+  /// No description provided for @searchStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a document'**
+  String get searchStartTitle;
+
+  /// No description provided for @searchStartMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Type words from a title or from the pages. Capital letters and accents do not matter.'**
+  String get searchStartMessage;
+
+  /// No description provided for @searchNothingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get searchNothingTitle;
+
+  /// No description provided for @searchNothingStillReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Some documents are still being read. Until then they are found by title only.'**
+  String get searchNothingStillReading;
 }
 
 class _AppLocalizationsDelegate

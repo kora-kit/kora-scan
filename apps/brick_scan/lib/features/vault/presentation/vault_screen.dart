@@ -24,6 +24,14 @@ class VaultScreen extends ConsumerWidget {
     return BrickScaffold(
       title: l10n.vaultTitle,
       largeTitle: true,
+      actions: [
+        BrickButton(
+          label: l10n.searchOpen,
+          icon: Icons.search,
+          variant: BrickButtonVariant.quiet,
+          onPressed: () => context.push(AppRoutes.searchLocation(null)),
+        ),
+      ],
       banner: const _UnfinishedScan(),
       floatingAction: BrickFab(
         icon: Icons.create_new_folder_outlined,

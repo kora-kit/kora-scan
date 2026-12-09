@@ -737,5 +737,53 @@
       }
     }
   },
-  "documentsSection": "Documents"
+  "documentsSection": "Documents",
+  "textReading": "Reading the text",
+  "textPagesRead": "{done} of {total} pages read",
+  "@textPagesRead": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "textStop": "Stop",
+  "textResume": "Resume",
+  "textRetry": "Try again",
+  "textRead": "Read text",
+  "textDone": "Text read. You can search this document by its words.",
+  "textWaiting": "Waiting to read the text.",
+  "textStopped": "Reading stopped. {pages}.",
+  "@textStopped": {
+    "placeholders": {
+      "pages": {"type": "String"}
+    }
+  },
+  "textFailed": "{count, plural, =1{1 page could not be read.} other{{count} pages could not be read.}}",
+  "@textFailed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "textNotRead": "The text of this document has not been read yet.",
+  "textFailureCancelled": "Reading was stopped.",
+  "textFailureBusy": "Another task is running. Try again when it has finished.",
+  "textFailureMissing": "This document is no longer here.",
+  "textFailureLanguage": "This language cannot be read yet.",
+  "textFailureUnexpected": "Something went wrong ({code}).",
+  "@textFailureUnexpected": {
+    "placeholders": {
+      "code": {"type": "String"}
+    }
+  },
+  "searchOpen": "Search",
+  "searchTitle": "Search",
+  "searchField": "Words to find",
+  "searchHint": "For example invoice march",
+  "searchEverywhere": "All folders",
+  "searchResults": "Documents",
+  "searchTitleMatch": "Found in the title",
+  "searchStartTitle": "Find a document",
+  "searchStartMessage": "Type words from a title or from the pages. Capital letters and accents do not matter.",
+  "searchNothingTitle": "Nothing found",
+  "searchNothingStillReading": "Some documents are still being read. Until then they are found by title only."
 }

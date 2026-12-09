@@ -91,6 +91,15 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
     final failure = _failure;
     return BrickScaffold(
       title: widget.title,
+      actions: [
+        BrickButton(
+          label: l10n.searchOpen,
+          icon: Icons.search,
+          variant: BrickButtonVariant.quiet,
+          onPressed: () =>
+              context.push(AppRoutes.searchLocation(widget.folderId)),
+        ),
+      ],
       banner: failure == null
           ? null
           : BrickStatusBanner(

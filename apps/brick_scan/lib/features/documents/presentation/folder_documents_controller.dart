@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
@@ -5,6 +7,7 @@ import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
+import 'package:brick_scan/features/text/presentation/text_queue.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'folder_documents_controller.g.dart';
@@ -30,6 +33,7 @@ class FolderDocumentsController extends _$FolderDocumentsController {
           );
       ref.invalidateSelf();
       await future;
+      unawaited(ref.read(textQueueProvider.notifier).resumePending());
       return switch (result) {
         Ok() => null,
         Err(:final failure) => failure,
