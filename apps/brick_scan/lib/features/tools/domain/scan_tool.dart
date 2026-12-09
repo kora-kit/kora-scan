@@ -2,6 +2,15 @@ enum ToolGroup { scan, bringIn, convert, edit, utilities }
 
 enum ToolNeed { nothing, document, severalPages, page }
 
+enum ToolSource { documents, photos, files }
+
+const maxRecentTools = 4;
+
+List<ScanTool> rememberTool(List<ScanTool> recent, ScanTool tool) => [
+  tool,
+  ...recent.where((other) => other != tool),
+].take(maxRecentTools).toList();
+
 enum ScanTool {
   scanPages(ToolGroup.scan, ToolNeed.nothing),
   idCard(ToolGroup.scan, ToolNeed.nothing),
@@ -16,9 +25,12 @@ enum ScanTool {
   erase(ToolGroup.edit, ToolNeed.page),
   blackOut(ToolGroup.edit, ToolNeed.document),
   stamps(ToolGroup.edit, ToolNeed.document),
+  watermark(ToolGroup.edit, ToolNeed.document),
   merge(ToolGroup.edit, ToolNeed.document),
   takeOutPages(ToolGroup.edit, ToolNeed.severalPages),
   reorderPages(ToolGroup.edit, ToolNeed.severalPages),
+  password(ToolGroup.edit, ToolNeed.document),
+  makeSmaller(ToolGroup.edit, ToolNeed.document),
   print(ToolGroup.utilities, ToolNeed.document),
   lockApp(ToolGroup.utilities, ToolNeed.nothing);
 
@@ -28,6 +40,19 @@ enum ScanTool {
   final ToolNeed need;
 
   bool get needsDocument => need != ToolNeed.nothing;
+
+  bool get takesFiles => switch (this) {
+    textFile ||
+    longPicture ||
+    pagesToPhotos ||
+    watermark ||
+    password ||
+    makeSmaller ||
+    merge ||
+    takeOutPages ||
+    print => true,
+    _ => false,
+  };
 
   bool accepts({required int pageCount}) =>
       need != ToolNeed.severalPages || pageCount > 1;

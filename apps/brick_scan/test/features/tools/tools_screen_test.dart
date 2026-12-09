@@ -119,12 +119,24 @@ Future<void> pumpTools(
   await tester.pumpAndSettle();
 }
 
-Finder tile(ScanTool tool) => find.byKey(ValueKey(tool));
+Finder tile(ScanTool tool, {bool recent = false}) =>
+    find.byKey(ValueKey((tool, recent: recent)));
+
+Future<void> fromDocuments(WidgetTester tester, ScanTool tool) async {
+  await openTile(tester, tool);
+  await tester.tap(find.text(l10n.toolsFromDocuments));
+  await tester.pumpAndSettle();
+}
 
 Future<void> openTile(WidgetTester tester, ScanTool tool) async {
   await tester.ensureVisible(tile(tool));
   await tester.pumpAndSettle();
   await tester.tap(tile(tool));
+  await tester.pumpAndSettle();
+}
+
+Future<void> goBack(WidgetTester tester) async {
+  GoRouter.of(tester.element(find.byType(BrickScaffold).last)).pop();
   await tester.pumpAndSettle();
 }
 
@@ -175,6 +187,12 @@ void main() {
     final lease = await world.add('Lease');
     await pumpTools(tester, world);
     await openTile(tester, ScanTool.blackOut);
+    expect(find.text(l10n.toolBlackOutAbout), findsOneWidget);
+    expect(find.text(l10n.toolsFromPhotos), findsOneWidget);
+    expect(find.text(l10n.toolsFromFiles), findsNothing);
+    expect(find.text(l10n.toolsPickDocument), findsNothing);
+    await tester.tap(find.text(l10n.toolsFromDocuments));
+    await tester.pumpAndSettle();
     expect(find.text(l10n.toolsPickDocument), findsOneWidget);
     expect(find.text('redact-${lease.id}'), findsNothing);
     await tester.tap(find.text('Lease'));
@@ -188,7 +206,7 @@ void main() {
     await world.add('Receipt');
     final report = await world.add('Report', pages: 3);
     await pumpTools(tester, world);
-    await openTile(tester, ScanTool.takeOutPages);
+    await fromDocuments(tester, ScanTool.takeOutPages);
     expect(find.text(l10n.toolsPickNeedsPages), findsOneWidget);
     await tester.tap(find.text('Receipt'));
     await tester.pumpAndSettle();
@@ -204,7 +222,7 @@ void main() {
     final world = ToolsWorld();
     await world.add('Report', pages: 2);
     await pumpTools(tester, world);
-    await openTile(tester, ScanTool.erase);
+    await fromDocuments(tester, ScanTool.erase);
     await tester.tap(find.text('Report'));
     await tester.pumpAndSettle();
     expect(find.text(l10n.toolsPickPage), findsOneWidget);
@@ -217,7 +235,7 @@ void main() {
     tester,
   ) async {
     await pumpTools(tester, ToolsWorld());
-    await openTile(tester, ScanTool.sign);
+    await fromDocuments(tester, ScanTool.sign);
     expect(find.text(l10n.libraryEmptyTitle), findsOneWidget);
     await tester.tap(find.widgetWithText(BrickButton, l10n.libraryScan));
     await tester.pumpAndSettle();
@@ -252,9 +270,38 @@ void main() {
     );
     final first = tester.getTopRight(tile(ScanTool.scanPages));
     final second = tester.getTopRight(tile(ScanTool.idCard));
-    await openTile(tester, ScanTool.reorderPages);
+    await fromDocuments(tester, ScanTool.reorderPages);
     expect(find.text(l10n.toolsPickDocument), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(first.dy != second.dy || second.dx < first.dx, isTrue);
+  });
+
+  testWidgets('search lists the tools opened lately before anything is typed, '
+      'newest first', (tester) async {
+    await pumpTools(tester, ToolsWorld());
+    await tester.tap(find.bySemanticsLabel(l10n.toolsSearch));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsRecent), findsNothing);
+    await openTile(tester, ScanTool.lockApp);
+    await goBack(tester);
+    await openTile(tester, ScanTool.idCard);
+    await goBack(tester);
+    expect(find.text(l10n.toolsRecent), findsOneWidget);
+    final newest = tester.getTopLeft(tile(ScanTool.idCard, recent: true));
+    final older = tester.getTopLeft(tile(ScanTool.lockApp, recent: true));
+    expect(newest.dy < older.dy || newest.dx < older.dx, isTrue);
+    await tester.enterText(find.byType(EditableText), 'smaller');
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsRecent), findsNothing);
+    expect(tile(ScanTool.makeSmaller), findsOneWidget);
+  });
+
+  testWidgets('a tool that works on files offers files as a source', (
+    tester,
+  ) async {
+    await pumpTools(tester, ToolsWorld());
+    await openTile(tester, ScanTool.password);
+    expect(find.text(l10n.toolPasswordAbout), findsOneWidget);
+    expect(find.text(l10n.toolsFromFiles), findsOneWidget);
   });
 }

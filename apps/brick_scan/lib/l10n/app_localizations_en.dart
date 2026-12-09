@@ -5375,6 +5375,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolsNoMatch => 'No tool has that name';
 
   @override
+  String get toolsRecent => 'Opened lately';
+
+  @override
+  String get toolsFromDocuments => 'From my documents';
+
+  @override
+  String get toolsFromPhotos => 'From photos';
+
+  @override
+  String get toolsFromFiles => 'From files';
+
+  @override
+  String get toolWatermark => 'Watermark';
+
+  @override
+  String get toolWatermarkWords => 'mark copy purpose text across overlay';
+
+  @override
+  String get toolWatermarkAbout =>
+      'Writes a line of your text across every page of the PDF you share.';
+
+  @override
+  String get toolPassword => 'Password for a PDF';
+
+  @override
+  String get toolPasswordWords => 'protect lock encrypt secure secret';
+
+  @override
+  String get toolPasswordAbout =>
+      'Shares the document as a PDF that opens only with the password you set.';
+
+  @override
+  String get toolMakeSmaller => 'Make the file smaller';
+
+  @override
+  String get toolMakeSmallerWords =>
+      'compress shrink reduce size megabytes email';
+
+  @override
+  String get toolMakeSmallerAbout =>
+      'Shares the document as a PDF that stays under the size you choose.';
+
+  @override
+  String get toolTextFileAbout =>
+      'Turns the words read from the pages into a text or Word file.';
+
+  @override
+  String get toolLongPictureAbout =>
+      'Joins the pages into one tall picture for chats that show pictures better than PDFs.';
+
+  @override
+  String get toolPagesToPhotosAbout =>
+      'Adds each page to your photo library as its own picture.';
+
+  @override
+  String get toolSignAbout =>
+      'Puts your signature on a page, drawn here or taken from a photo.';
+
+  @override
+  String get toolEraseAbout =>
+      'Paints over stains, fingers and stray marks on a page.';
+
+  @override
+  String get toolBlackOutAbout =>
+      'Covers private parts with black boxes in a new copy that cannot be uncovered.';
+
+  @override
+  String get toolStampsAbout =>
+      'Places a word or a date on a page and turns it as you like.';
+
+  @override
+  String get toolMergeAbout =>
+      'Joins two or more documents into one, in the order you choose.';
+
+  @override
+  String get toolTakeOutPagesAbout =>
+      'Makes new documents from some pages of a longer one.';
+
+  @override
+  String get toolReorderPagesAbout =>
+      'Shows every page so you can drag them into a new order.';
+
+  @override
+  String get toolPrintAbout =>
+      'Sends the document to a printer this phone can reach.';
+
+  @override
   String get toolsGroupScan => 'Scan';
 
   @override

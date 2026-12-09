@@ -8246,6 +8246,150 @@ abstract class AppLocalizations {
   /// **'No tool has that name'**
   String get toolsNoMatch;
 
+  /// No description provided for @toolsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened lately'**
+  String get toolsRecent;
+
+  /// No description provided for @toolsFromDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'From my documents'**
+  String get toolsFromDocuments;
+
+  /// No description provided for @toolsFromPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'From photos'**
+  String get toolsFromPhotos;
+
+  /// No description provided for @toolsFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'From files'**
+  String get toolsFromFiles;
+
+  /// No description provided for @toolWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark'**
+  String get toolWatermark;
+
+  /// No description provided for @toolWatermarkWords.
+  ///
+  /// In en, this message translates to:
+  /// **'mark copy purpose text across overlay'**
+  String get toolWatermarkWords;
+
+  /// No description provided for @toolWatermarkAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes a line of your text across every page of the PDF you share.'**
+  String get toolWatermarkAbout;
+
+  /// No description provided for @toolPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for a PDF'**
+  String get toolPassword;
+
+  /// No description provided for @toolPasswordWords.
+  ///
+  /// In en, this message translates to:
+  /// **'protect lock encrypt secure secret'**
+  String get toolPasswordWords;
+
+  /// No description provided for @toolPasswordAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares the document as a PDF that opens only with the password you set.'**
+  String get toolPasswordAbout;
+
+  /// No description provided for @toolMakeSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the file smaller'**
+  String get toolMakeSmaller;
+
+  /// No description provided for @toolMakeSmallerWords.
+  ///
+  /// In en, this message translates to:
+  /// **'compress shrink reduce size megabytes email'**
+  String get toolMakeSmallerWords;
+
+  /// No description provided for @toolMakeSmallerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares the document as a PDF that stays under the size you choose.'**
+  String get toolMakeSmallerAbout;
+
+  /// No description provided for @toolTextFileAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns the words read from the pages into a text or Word file.'**
+  String get toolTextFileAbout;
+
+  /// No description provided for @toolLongPictureAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins the pages into one tall picture for chats that show pictures better than PDFs.'**
+  String get toolLongPictureAbout;
+
+  /// No description provided for @toolPagesToPhotosAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds each page to your photo library as its own picture.'**
+  String get toolPagesToPhotosAbout;
+
+  /// No description provided for @toolSignAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts your signature on a page, drawn here or taken from a photo.'**
+  String get toolSignAbout;
+
+  /// No description provided for @toolEraseAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Paints over stains, fingers and stray marks on a page.'**
+  String get toolEraseAbout;
+
+  /// No description provided for @toolBlackOutAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers private parts with black boxes in a new copy that cannot be uncovered.'**
+  String get toolBlackOutAbout;
+
+  /// No description provided for @toolStampsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Places a word or a date on a page and turns it as you like.'**
+  String get toolStampsAbout;
+
+  /// No description provided for @toolMergeAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins two or more documents into one, in the order you choose.'**
+  String get toolMergeAbout;
+
+  /// No description provided for @toolTakeOutPagesAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes new documents from some pages of a longer one.'**
+  String get toolTakeOutPagesAbout;
+
+  /// No description provided for @toolReorderPagesAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows every page so you can drag them into a new order.'**
+  String get toolReorderPagesAbout;
+
+  /// No description provided for @toolPrintAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the document to a printer this phone can reach.'**
+  String get toolPrintAbout;
+
   /// No description provided for @toolsGroupScan.
   ///
   /// In en, this message translates to:

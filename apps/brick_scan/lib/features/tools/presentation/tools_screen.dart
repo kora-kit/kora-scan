@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:brick_scan/features/tools/domain/scan_tool.dart';
+import 'package:brick_scan/features/tools/presentation/recent_tools.dart';
 import 'package:brick_scan/features/tools/presentation/tool_runner.dart';
 import 'package:brick_scan/features/tools/presentation/tool_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -24,6 +25,9 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
     final l10n = AppLocalizations.of(context);
     final spacing = context.brick.spacing;
     final sections = arrangeTools((tool) => l10n.toolMatches(tool, _query));
+    final recent = _searching && _query.trim().isEmpty
+        ? ref.watch(recentToolsProvider)
+        : const <ScanTool>[];
     return BrickScaffold(
       title: l10n.toolsTitle,
       padded: false,
@@ -70,6 +74,10 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (recent.isNotEmpty) ...[
+                          BrickSectionHeader(title: l10n.toolsRecent),
+                          _ToolTiles(tools: recent, recent: true),
+                        ],
                         for (final section in sections) ...[
                           BrickSectionHeader(
                             title: l10n.toolGroupName(section.group),
@@ -87,9 +95,10 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
 }
 
 class _ToolTiles extends ConsumerWidget {
-  const new({required this.tools});
+  const new({required this.tools, this.recent = false});
 
   final List<ScanTool> tools;
+  final bool recent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,7 +118,7 @@ class _ToolTiles extends ConsumerWidget {
                 SizedBox(
                   width: width,
                   child: BrickRoundButton(
-                    key: ValueKey(tool),
+                    key: ValueKey((tool, recent: recent)),
                     icon: tool.icon,
                     label: l10n.toolName(tool),
                     onPressed: () => runScanTool(context, ref, tool),

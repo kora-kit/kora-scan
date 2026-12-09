@@ -26,6 +26,9 @@ extension ToolText on AppLocalizations {
     ScanTool.erase => toolErase,
     ScanTool.blackOut => toolBlackOut,
     ScanTool.stamps => toolStamps,
+    ScanTool.watermark => toolWatermark,
+    ScanTool.password => toolPassword,
+    ScanTool.makeSmaller => toolMakeSmaller,
     ScanTool.merge => toolMerge,
     ScanTool.takeOutPages => toolTakeOutPages,
     ScanTool.reorderPages => toolReorderPages,
@@ -47,11 +50,38 @@ extension ToolText on AppLocalizations {
     ScanTool.erase => toolEraseWords,
     ScanTool.blackOut => toolBlackOutWords,
     ScanTool.stamps => toolStampsWords,
+    ScanTool.watermark => toolWatermarkWords,
+    ScanTool.password => toolPasswordWords,
+    ScanTool.makeSmaller => toolMakeSmallerWords,
     ScanTool.merge => toolMergeWords,
     ScanTool.takeOutPages => toolTakeOutPagesWords,
     ScanTool.reorderPages => toolReorderPagesWords,
     ScanTool.print => toolPrintWords,
     ScanTool.lockApp => toolLockAppWords,
+  };
+
+  String? toolAbout(ScanTool tool) => switch (tool) {
+    ScanTool.textFile => toolTextFileAbout,
+    ScanTool.longPicture => toolLongPictureAbout,
+    ScanTool.pagesToPhotos => toolPagesToPhotosAbout,
+    ScanTool.sign => toolSignAbout,
+    ScanTool.erase => toolEraseAbout,
+    ScanTool.blackOut => toolBlackOutAbout,
+    ScanTool.stamps => toolStampsAbout,
+    ScanTool.watermark => toolWatermarkAbout,
+    ScanTool.merge => toolMergeAbout,
+    ScanTool.takeOutPages => toolTakeOutPagesAbout,
+    ScanTool.reorderPages => toolReorderPagesAbout,
+    ScanTool.password => toolPasswordAbout,
+    ScanTool.makeSmaller => toolMakeSmallerAbout,
+    ScanTool.print => toolPrintAbout,
+    ScanTool.scanPages ||
+    ScanTool.idCard ||
+    ScanTool.book ||
+    ScanTool.businessCard ||
+    ScanTool.importPictures ||
+    ScanTool.importPdfs ||
+    ScanTool.lockApp => null,
   };
 
   bool toolMatches(ScanTool tool, String query) {
@@ -76,6 +106,9 @@ extension ToolIcon on ScanTool {
     ScanTool.erase => Icons.auto_fix_high_outlined,
     ScanTool.blackOut => Icons.rectangle_rounded,
     ScanTool.stamps => Icons.approval_outlined,
+    ScanTool.watermark => Icons.branding_watermark_outlined,
+    ScanTool.password => Icons.password_rounded,
+    ScanTool.makeSmaller => Icons.compress_rounded,
     ScanTool.merge => Icons.call_merge_rounded,
     ScanTool.takeOutPages => Icons.call_split_rounded,
     ScanTool.reorderPages => Icons.swap_vert_rounded,

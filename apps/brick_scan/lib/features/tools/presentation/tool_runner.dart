@@ -14,6 +14,8 @@ import 'package:brick_scan/features/print/presentation/print_sheet.dart';
 import 'package:brick_scan/features/tools/domain/scan_tool.dart';
 import 'package:brick_scan/features/tools/presentation/document_picker_sheet.dart';
 import 'package:brick_scan/features/tools/presentation/page_picker_sheet.dart';
+import 'package:brick_scan/features/tools/presentation/recent_tools.dart';
+import 'package:brick_scan/features/tools/presentation/tool_start_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,10 +27,22 @@ Future<void> runScanTool(
   WidgetRef ref,
   ScanTool tool,
 ) async {
+  ref.read(recentToolsProvider.notifier).opened(tool);
   if (!tool.needsDocument) {
     await _open(context, ref, tool);
     return;
   }
+  final source = await ToolStartSheet.show(context, tool);
+  if (source == null || !context.mounted) return;
+  switch (source) {
+    case ToolSource.documents:
+      break;
+    case ToolSource.photos:
+      await importLibraryPictures(context, ref, null);
+    case ToolSource.files:
+      await importLibraryPdfs(context, ref, null);
+  }
+  if (!context.mounted) return;
   final pick = await DocumentPickerSheet.show(context, tool);
   if (!context.mounted) return;
   switch (pick) {
@@ -76,6 +90,9 @@ Future<void> _open(BuildContext context, WidgetRef ref, ScanTool tool) async {
         ScanTool.erase ||
         ScanTool.blackOut ||
         ScanTool.stamps ||
+        ScanTool.watermark ||
+        ScanTool.password ||
+        ScanTool.makeSmaller ||
         ScanTool.merge ||
         ScanTool.takeOutPages ||
         ScanTool.reorderPages ||
@@ -98,6 +115,8 @@ Future<void> _openWith(
       await LongPictureSheet.show(context, document);
     case ScanTool.pagesToPhotos:
       await PagesToPhotosSheet.show(context, document);
+    case ScanTool.watermark || ScanTool.password || ScanTool.makeSmaller:
+      await ExportSheet.show(context, document, format: ExportFormat.pdf);
     case ScanTool.sign:
       await context.push(AppRoutes.signPath(id));
     case ScanTool.stamps:
