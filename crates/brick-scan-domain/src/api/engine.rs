@@ -6,13 +6,13 @@ use flutter_rust_bridge::frb;
 
 use crate::api::types::{
     ScanCorners, ScanDocument, ScanDocumentDetail, ScanFailure, ScanFolder, ScanImportedImage, ScanNewPage, ScanPage,
-    look_from_code,
+    ScanPendingCapture, look_from_code,
 };
 use crate::commands::{
-    CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
+    AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MoveDocument, NewPage, Outcome,
-    PreviewCapture, RenameDocument, RenameFolder, RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext,
-    SetCorners, SetLook, SweepFiles, register,
+    PendingCaptures, PreviewCapture, RenameDocument, RenameFolder, RenderOriginal, RenderPage, ReorderPages,
+    RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
 };
 use crate::schema::SCAN_SCHEMA;
 
@@ -148,6 +148,30 @@ impl ScanEngine {
 
     pub fn detect_edges(&self, page_id: String) -> Result<Option<ScanCorners>, ScanFailure> {
         Ok(self.outcome(DetectEdges { page_id })?.map(ScanCorners::from))
+    }
+
+    pub fn add_capture(
+        &self,
+        path: String,
+        folder_id: Option<String>,
+        replacing: Option<String>,
+    ) -> Result<ScanPendingCapture, ScanFailure> {
+        Ok(self
+            .outcome(AddCapture {
+                path,
+                folder_id,
+                replacing,
+            })?
+            .into())
+    }
+
+    pub fn pending_captures(&self) -> Result<Vec<ScanPendingCapture>, ScanFailure> {
+        Ok(self
+            .engine
+            .dispatch(PendingCaptures)?
+            .into_iter()
+            .map(ScanPendingCapture::from)
+            .collect())
     }
 
     pub fn preview_capture(&self, file_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {

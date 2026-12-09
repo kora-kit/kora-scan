@@ -1,4 +1,3 @@
-import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
@@ -23,12 +22,14 @@ abstract class CaptureState with _$CaptureState {
     int? retaking,
     @Default(false) bool storing,
     CaptureFailure? failure,
-    DateTime? startedAt,
+    String? folderId,
   }) = _CaptureState;
 
   const new _();
 
   bool get full => retaking == null && pages.length >= maxCapturedPages;
+
+  DateTime? get startedAt => pages.firstOrNull?.capturedAt;
 }
 
 @riverpod
@@ -36,12 +37,16 @@ class CaptureController extends _$CaptureController {
   @override
   CaptureState build(String? folderId) {
     ref.watch(pageCameraProvider);
-    return const CaptureState();
+    return CaptureState(folderId: folderId);
   }
 
   PageCamera get _camera => ref.read(pageCameraProvider);
 
   Future<void> start() async {
+    final pending = await ref.read(captureRepositoryProvider).pending();
+    if (pending case Ok(value: final pages) when pages.isNotEmpty) {
+      state = state.copyWith(pages: pages, folderId: pages.first.folderId);
+    }
     if (!await _camera.available()) {
       state = state.copyWith(phase: CapturePhase.unavailable);
       return;
@@ -102,26 +107,24 @@ class CaptureController extends _$CaptureController {
   }
 
   Future<void> _store(String path) async {
-    final stored = await ref.read(captureRepositoryProvider).store(path);
+    final retaking = state.retaking;
+    final replacing = retaking == null || retaking >= state.pages.length
+        ? null
+        : state.pages[retaking].fileId;
+    final stored = await ref
+        .read(captureRepositoryProvider)
+        .store(path, folderId: state.folderId, replacing: replacing);
     switch (stored) {
       case Err(:final failure):
         state = state.copyWith(storing: false, failure: failure);
       case Ok(value: final page):
-        final retaking = state.retaking;
         final pages = [...state.pages];
-        if (retaking != null && retaking < pages.length) {
-          final replaced = pages[retaking];
+        if (retaking != null && replacing != null) {
           pages[retaking] = page;
-          await ref.read(captureRepositoryProvider).discard([replaced.fileId]);
         } else {
           pages.add(page);
         }
-        state = state.copyWith(
-          pages: pages,
-          storing: false,
-          retaking: null,
-          startedAt: state.startedAt ?? ref.read(clockProvider)(),
-        );
+        state = state.copyWith(pages: pages, storing: false, retaking: null);
     }
   }
 
@@ -147,11 +150,13 @@ class CaptureController extends _$CaptureController {
   Future<Result<String, CaptureFailure>> finish(String title) async {
     final result = await ref
         .read(captureRepositoryProvider)
-        .finish(folderId: folderId, title: title, pages: state.pages);
+        .finish(folderId: state.folderId, title: title, pages: state.pages);
     switch (result) {
       case Ok():
         state = state.copyWith(pages: const [], retaking: null);
-        ref.invalidate(folderDocumentsControllerProvider);
+        ref
+          ..invalidate(folderDocumentsControllerProvider)
+          ..invalidate(pendingCaptureCountProvider);
       case Err(:final failure):
         state = state.copyWith(failure: failure);
     }
@@ -164,5 +169,13 @@ class CaptureController extends _$CaptureController {
       await ref.read(captureRepositoryProvider).discard(ids);
     }
     state = state.copyWith(pages: const [], retaking: null);
+    ref.invalidate(pendingCaptureCountProvider);
   }
 }
+
+@riverpod
+Future<int> pendingCaptureCount(Ref ref) async =>
+    switch (await ref.read(captureRepositoryProvider).pending()) {
+      Ok(:final value) => value.length,
+      Err() => 0,
+    };

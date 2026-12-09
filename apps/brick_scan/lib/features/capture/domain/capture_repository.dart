@@ -5,7 +5,13 @@ import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 
 abstract interface class CaptureRepository {
-  Future<Result<CapturedPage, CaptureFailure>> store(String imagePath);
+  Future<Result<CapturedPage, CaptureFailure>> store(
+    String imagePath, {
+    required String? folderId,
+    String? replacing,
+  });
+
+  Future<Result<List<CapturedPage>, CaptureFailure>> pending();
 
   Future<Result<Uint8List, CaptureFailure>> preview(String fileId, int maxSide);
 

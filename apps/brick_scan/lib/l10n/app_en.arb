@@ -210,5 +210,14 @@
       }
     }
   },
-  "captureOpening": "Opening the camera"
+  "captureOpening": "Opening the camera",
+  "captureUnfinished": "You have an unfinished scan with {count, plural, =1{1 page} other{{count} pages}}.",
+  "@captureUnfinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureReview": "Review"
 }

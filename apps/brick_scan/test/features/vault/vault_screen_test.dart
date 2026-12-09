@@ -1,3 +1,5 @@
+import 'package:brick_scan/features/capture/data/capture_providers.dart';
+import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
 import 'package:brick_scan/features/vault/data/memory_vault_repository.dart';
 import 'package:brick_scan/features/vault/data/vault_providers.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
@@ -11,10 +13,18 @@ import 'package:material_ui/material_ui.dart';
 
 final _l10n = AppLocalizationsEn();
 
-Future<void> _pump(WidgetTester tester, MemoryVaultRepository repository) {
+Future<void> _pump(
+  WidgetTester tester,
+  MemoryVaultRepository repository, {
+  MemoryCaptureRepository? capturing,
+}) {
+  final captures = capturing ?? MemoryCaptureRepository();
   return tester.pumpWidget(
     ProviderScope(
-      overrides: [vaultRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        vaultRepositoryProvider.overrideWithValue(repository),
+        captureRepositoryProvider.overrideWithValue(captures),
+      ],
       child: MaterialApp(
         theme: BrickTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -34,6 +44,25 @@ Future<void> _create(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets('an unfinished scan left by a closed app is offered for review', (
+    tester,
+  ) async {
+    final captures = MemoryCaptureRepository();
+    for (final path in ['/a.jpg', '/b.jpg']) {
+      await captures.store(path, folderId: null);
+    }
+    await _pump(tester, MemoryVaultRepository(), capturing: captures);
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.captureUnfinished(2)), findsOneWidget);
+    expect(find.text(_l10n.captureReview), findsOneWidget);
+  });
+
+  testWidgets('with no unfinished scan no review is offered', (tester) async {
+    await _pump(tester, MemoryVaultRepository());
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.captureReview), findsNothing);
+  });
+
   testWidgets('with no folders the empty state is shown', (tester) async {
     await _pump(tester, MemoryVaultRepository());
     await tester.pumpAndSettle();

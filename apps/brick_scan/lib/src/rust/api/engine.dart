@@ -13,6 +13,12 @@ import 'types.dart';
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
 abstract class ScanEngine implements RustOpaqueInterface {
+  Future<ScanPendingCapture> addCapture({
+    required String path,
+    String? folderId,
+    String? replacing,
+  });
+
   List<String> commandNames();
 
   static String? cornerProblem({
@@ -74,6 +80,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     databasePath: databasePath,
     key: key,
   );
+
+  Future<List<ScanPendingCapture>> pendingCaptures();
 
   Future<Uint8List> previewCapture({
     required String fileId,

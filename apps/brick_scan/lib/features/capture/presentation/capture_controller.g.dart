@@ -58,7 +58,7 @@ final class CaptureControllerProvider
   }
 }
 
-String _$captureControllerHash() => r'9031446a203209c9dd9c78e4b15b5a5748b977a9';
+String _$captureControllerHash() => r'b942e11c2244a0b36bba4c69a84ef3a680fa3047';
 
 final class CaptureControllerFamily extends $Family
     with
@@ -105,3 +105,37 @@ abstract class _$CaptureController extends $Notifier<CaptureState> {
     return element.handleCreate(ref, () => build(_$args));
   }
 }
+
+@ProviderFor(pendingCaptureCount)
+final pendingCaptureCountProvider = PendingCaptureCountProvider._();
+
+final class PendingCaptureCountProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  PendingCaptureCountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pendingCaptureCountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pendingCaptureCountHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    return pendingCaptureCount(ref);
+  }
+}
+
+String _$pendingCaptureCountHash() =>
+    r'd091ea1c800cbb63141b383cfeaba1fcb5dd4a82';

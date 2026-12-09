@@ -7,22 +7,52 @@ import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 
 class MemoryCaptureRepository implements CaptureRepository {
-  new({this.unreadablePaths = const {}});
+  new({
+    this.unreadablePaths = const {},
+    DateTime Function()? clock,
+    List<CapturedPage> pending = const [],
+  }) : _clock = clock ?? (() => DateTime.utc(2026)),
+       _pending = [...pending];
 
   final Set<String> unreadablePaths;
-  final Set<String> held = {};
-  final List<({String title, List<String> fileIds})> finished = [];
+  final DateTime Function() _clock;
+  final List<CapturedPage> _pending;
+  final List<({String? folderId, String title, List<String> fileIds})>
+  finished = [];
   int _next = 0;
 
+  Set<String> get held => {for (final page in _pending) page.fileId};
+
   @override
-  Future<Result<CapturedPage, CaptureFailure>> store(String imagePath) async {
+  Future<Result<CapturedPage, CaptureFailure>> store(
+    String imagePath, {
+    required String? folderId,
+    String? replacing,
+  }) async {
     if (unreadablePaths.contains(imagePath)) {
       return const Err(CaptureUnreadable());
     }
-    final id = 'capture-${_next++}';
-    held.add(id);
-    return Ok(CapturedPage(fileId: id, detected: null));
+    final index = replacing == null
+        ? _pending.length
+        : _pending.indexWhere((page) => page.fileId == replacing);
+    if (index < 0) return const Err(CaptureNotFound());
+    final page = CapturedPage(
+      fileId: 'capture-${_next++}',
+      folderId: folderId,
+      detected: null,
+      capturedAt: _clock(),
+    );
+    if (replacing == null) {
+      _pending.add(page);
+    } else {
+      _pending[index] = page;
+    }
+    return Ok(page);
   }
+
+  @override
+  Future<Result<List<CapturedPage>, CaptureFailure>> pending() async =>
+      Ok(List.unmodifiable(_pending));
 
   @override
   Future<Result<Uint8List, CaptureFailure>> preview(
@@ -35,7 +65,7 @@ class MemoryCaptureRepository implements CaptureRepository {
   @override
   Future<Result<void, CaptureFailure>> discard(List<String> fileIds) async {
     if (!fileIds.every(held.contains)) return const Err(CaptureNotFound());
-    held.removeAll(fileIds);
+    _pending.removeWhere((page) => fileIds.contains(page.fileId));
     return const Ok(null);
   }
 
@@ -49,8 +79,8 @@ class MemoryCaptureRepository implements CaptureRepository {
     if (ids.isEmpty || !ids.every(held.contains)) {
       return const Err(CaptureNotFound());
     }
-    held.removeAll(ids);
-    finished.add((title: title, fileIds: ids));
+    _pending.removeWhere((page) => ids.contains(page.fileId));
+    finished.add((folderId: folderId, title: title, fileIds: ids));
     return Ok('document-${finished.length}');
   }
 }

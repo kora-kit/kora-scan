@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CaptureState {
 
- CapturePhase get phase; List<CapturedPage> get pages; int? get retaking; bool get storing; CaptureFailure? get failure; DateTime? get startedAt;
+ CapturePhase get phase; List<CapturedPage> get pages; int? get retaking; bool get storing; CaptureFailure? get failure; String? get folderId;
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $CaptureStateCopyWith<CaptureState> get copyWith => _$CaptureStateCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as CaptureState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.retaking, _this.retaking) || other.retaking == _this.retaking)&&(identical(other.storing, _this.storing) || other.storing == _this.storing)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.retaking, _this.retaking) || other.retaking == _this.retaking)&&(identical(other.storing, _this.storing) || other.storing == _this.storing)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CaptureState;
-  return Object.hash(runtimeType,_this.phase,const DeepCollectionEquality().hash(_this.pages),_this.retaking,_this.storing,_this.failure,_this.startedAt);
+  return Object.hash(runtimeType,_this.phase,const DeepCollectionEquality().hash(_this.pages),_this.retaking,_this.storing,_this.failure,_this.folderId);
 }
 
 @override
 String toString() {
   final _this = this as CaptureState;
-  return 'CaptureState(phase: ${_this.phase}, pages: ${_this.pages}, retaking: ${_this.retaking}, storing: ${_this.storing}, failure: ${_this.failure}, startedAt: ${_this.startedAt})';
+  return 'CaptureState(phase: ${_this.phase}, pages: ${_this.pages}, retaking: ${_this.retaking}, storing: ${_this.storing}, failure: ${_this.failure}, folderId: ${_this.folderId})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CaptureStateCopyWith<$Res>  {
   factory $CaptureStateCopyWith(CaptureState value, $Res Function(CaptureState) _then) = _$CaptureStateCopyWithImpl;
 @useResult
 $Res call({
- CapturePhase phase, List<CapturedPage> pages, int? retaking, bool storing, CaptureFailure? failure, DateTime? startedAt
+ CapturePhase phase, List<CapturedPage> pages, int? retaking, bool storing, CaptureFailure? failure, String? folderId
 });
 
 
@@ -68,15 +68,15 @@ class _$CaptureStateCopyWithImpl<$Res>
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? pages = null,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? startedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? pages = null,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? folderId = freezed,}) {
   return _then(CaptureState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CapturePhase,pages: null == pages ? _self.pages : pages // ignore: cast_nullable_to_non_nullable
 as List<CapturedPage>,retaking: freezed == retaking ? _self.retaking : retaking // ignore: cast_nullable_to_non_nullable
 as int?,storing: null == storing ? _self.storing : storing // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as CaptureFailure?,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as CaptureFailure?,folderId: freezed == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -161,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CapturePhase phase,  List<CapturedPage> pages,  int? retaking,  bool storing,  CaptureFailure? failure,  DateTime? startedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CapturePhase phase,  List<CapturedPage> pages,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
-return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failure,_that.startedAt);case _:
+return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failure,_that.folderId);case _:
   return orElse();
 
 }
@@ -182,10 +182,10 @@ return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failu
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CapturePhase phase,  List<CapturedPage> pages,  int? retaking,  bool storing,  CaptureFailure? failure,  DateTime? startedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CapturePhase phase,  List<CapturedPage> pages,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId)  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState():
-return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failure,_that.startedAt);case _:
+return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failure,_that.folderId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +202,10 @@ return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failu
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CapturePhase phase,  List<CapturedPage> pages,  int? retaking,  bool storing,  CaptureFailure? failure,  DateTime? startedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CapturePhase phase,  List<CapturedPage> pages,  int? retaking,  bool storing,  CaptureFailure? failure,  String? folderId)?  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
-return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failure,_that.startedAt);case _:
+return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failure,_that.folderId);case _:
   return null;
 
 }
@@ -217,7 +217,7 @@ return $default(_that.phase,_that.pages,_that.retaking,_that.storing,_that.failu
 
 
 class _CaptureState extends CaptureState {
-  const _CaptureState({this.phase = CapturePhase.starting,  List<CapturedPage> pages = const [], this.retaking, this.storing = false, this.failure, this.startedAt}): _pages = pages,super._();
+  const _CaptureState({this.phase = CapturePhase.starting,  List<CapturedPage> pages = const [], this.retaking, this.storing = false, this.failure, this.folderId}): _pages = pages,super._();
   
 
 @override@JsonKey() final  CapturePhase phase;
@@ -231,7 +231,7 @@ class _CaptureState extends CaptureState {
 @override final  int? retaking;
 @override@JsonKey() final  bool storing;
 @override final  CaptureFailure? failure;
-@override final  DateTime? startedAt;
+@override final  String? folderId;
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +243,18 @@ _$CaptureStateCopyWith<_CaptureState> get copyWith => __$CaptureStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureState&&(identical(other.phase, phase) || other.phase == phase)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.retaking, retaking) || other.retaking == retaking)&&(identical(other.storing, storing) || other.storing == storing)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureState&&(identical(other.phase, phase) || other.phase == phase)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.retaking, retaking) || other.retaking == retaking)&&(identical(other.storing, storing) || other.storing == storing)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.folderId, folderId) || other.folderId == folderId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phase,const DeepCollectionEquality().hash(_pages),retaking,storing,failure,startedAt);
+    return Object.hash(runtimeType,phase,const DeepCollectionEquality().hash(_pages),retaking,storing,failure,folderId);
 }
 
 @override
 String toString() {
-    return 'CaptureState(phase: $phase, pages: $pages, retaking: $retaking, storing: $storing, failure: $failure, startedAt: $startedAt)';
+    return 'CaptureState(phase: $phase, pages: $pages, retaking: $retaking, storing: $storing, failure: $failure, folderId: $folderId)';
 }
 
 
@@ -265,7 +265,7 @@ abstract mixin class _$CaptureStateCopyWith<$Res> implements $CaptureStateCopyWi
   factory _$CaptureStateCopyWith(_CaptureState value, $Res Function(_CaptureState) _then) = __$CaptureStateCopyWithImpl;
 @override @useResult
 $Res call({
- CapturePhase phase, List<CapturedPage> pages, int? retaking, bool storing, CaptureFailure? failure, DateTime? startedAt
+ CapturePhase phase, List<CapturedPage> pages, int? retaking, bool storing, CaptureFailure? failure, String? folderId
 });
 
 
@@ -282,15 +282,15 @@ class __$CaptureStateCopyWithImpl<$Res>
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? pages = null,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? startedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? pages = null,Object? retaking = freezed,Object? storing = null,Object? failure = freezed,Object? folderId = freezed,}) {
   return _then(_CaptureState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CapturePhase,pages: null == pages ? _self._pages : pages // ignore: cast_nullable_to_non_nullable
 as List<CapturedPage>,retaking: freezed == retaking ? _self.retaking : retaking // ignore: cast_nullable_to_non_nullable
 as int?,storing: null == storing ? _self.storing : storing // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as CaptureFailure?,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as CaptureFailure?,folderId: freezed == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

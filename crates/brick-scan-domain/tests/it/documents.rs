@@ -7,7 +7,7 @@ use image::{Rgb, RgbImage};
 
 use crate::open;
 
-fn page_png(dir: &Path, name: &str, shade: u8) -> PathBuf {
+pub fn page_png(dir: &Path, name: &str, shade: u8) -> PathBuf {
     let image = RgbImage::from_fn(120, 160, |x, y| {
         let on_page = (20..100).contains(&x) && (20..140).contains(&y);
         Rgb(if on_page { [235, 233, 228] } else { [60, 60, shade] })

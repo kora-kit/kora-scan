@@ -1,7 +1,71 @@
+use brick_scan_domain::api::engine::ScanEngine;
+use brick_scan_domain::api::types::{ScanNewPage, ScanPendingCapture};
 use brick_scan_imaging::decode;
 
-use crate::documents::{failure_code, import, stored_files};
+use crate::documents::{failure_code, import, page_png, stored_files};
 use crate::open;
+
+fn shoot(engine: &ScanEngine, dir: &tempfile::TempDir, name: &str, replacing: Option<String>) -> ScanPendingCapture {
+    let path = page_png(dir.path(), name, 90).to_string_lossy().into_owned();
+    engine.add_capture(path, None, replacing).unwrap()
+}
+
+fn ids(captures: &[ScanPendingCapture]) -> Vec<String> {
+    captures.iter().map(|c| c.file_id.clone()).collect()
+}
+
+fn as_pages(captures: &[ScanPendingCapture]) -> Vec<ScanNewPage> {
+    captures
+        .iter()
+        .map(|c| ScanNewPage {
+            file_id: c.file_id.clone(),
+            corners: c.detected,
+            look: "clean_colour".into(),
+            quarter_turns: 0,
+        })
+        .collect()
+}
+
+#[test]
+fn captures_survive_closing_the_app_in_order_and_can_be_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken: Vec<String> = ["a", "b", "c"]
+        .iter()
+        .map(|n| shoot(&engine, &dir, n, None).file_id)
+        .collect();
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    let pending = engine.pending_captures().unwrap();
+    assert_eq!(ids(&pending), taken);
+    assert!(pending[0].detected.is_some());
+    let document = engine
+        .create_document(None, "Lease".into(), as_pages(&pending))
+        .unwrap();
+    assert_eq!(document.page_count, 3);
+    assert!(engine.pending_captures().unwrap().is_empty());
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    assert_eq!(engine.get_document(document.id).unwrap().pages.len(), 3);
+}
+
+#[test]
+fn a_retake_keeps_its_place_and_drops_the_old_picture() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let first = ids(&["a", "b", "c"].map(|n| shoot(&engine, &dir, n, None)));
+    let before = stored_files(&dir).len();
+    let retaken = shoot(&engine, &dir, "b2", Some(first[1].clone())).file_id;
+    assert_eq!(
+        ids(&engine.pending_captures().unwrap()),
+        [first[0].clone(), retaken, first[2].clone()]
+    );
+    assert_eq!(stored_files(&dir).len(), before);
+    assert_eq!(
+        failure_code(engine.preview_capture(first[1].clone(), 64)),
+        "scan.image.not_found"
+    );
+}
 
 #[test]
 fn discarding_a_session_leaves_storage_as_it_was() {
@@ -10,26 +74,24 @@ fn discarding_a_session_leaves_storage_as_it_was() {
     let kept = import(&engine, dir.path(), "kept");
     engine.create_document(None, "Kept".into(), vec![kept]).unwrap();
     let before = stored_files(&dir);
-    let session: Vec<String> = ["a", "b", "c"]
-        .iter()
-        .map(|n| import(&engine, dir.path(), n).file_id)
-        .collect();
+    let session = ids(&["a", "b", "c"].map(|n| shoot(&engine, &dir, n, None)));
     engine.discard_captures(session.clone()).unwrap();
     assert_eq!(stored_files(&dir), before);
-    assert_eq!(
-        failure_code(engine.preview_capture(session[0].clone(), 64)),
-        "scan.image.not_found"
-    );
+    assert!(engine.pending_captures().unwrap().is_empty());
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    assert_eq!(stored_files(&dir), before);
+    assert!(engine.pending_captures().unwrap().is_empty());
 }
 
 #[test]
 fn a_discard_naming_an_unknown_capture_changes_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    let held = import(&engine, dir.path(), "a").file_id;
+    let held = shoot(&engine, &dir, "a", None).file_id;
     let code = failure_code(engine.discard_captures(vec![held.clone(), "nope".into()]));
     assert_eq!(code, "scan.image.not_found");
-    assert_eq!(stored_files(&dir).len(), 1);
+    assert_eq!(ids(&engine.pending_captures().unwrap()), std::slice::from_ref(&held));
     assert!(engine.preview_capture(held, 64).is_ok());
 }
 
@@ -37,15 +99,31 @@ fn a_discard_naming_an_unknown_capture_changes_nothing() {
 fn a_capture_preview_shows_the_whole_picture_until_it_joins_a_document() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    let page = import(&engine, dir.path(), "a");
-    let preview = decode(&engine.preview_capture(page.file_id.clone(), 80).unwrap()).unwrap();
+    let capture = shoot(&engine, &dir, "a", None);
+    let preview = decode(&engine.preview_capture(capture.file_id.clone(), 80).unwrap()).unwrap();
     assert_eq!(preview.dimensions(), (60, 80));
-    let id = page.file_id.clone();
-    engine.create_document(None, "Lease".into(), vec![page]).unwrap();
+    engine
+        .create_document(None, "Lease".into(), as_pages(std::slice::from_ref(&capture)))
+        .unwrap();
     assert_eq!(
-        failure_code(engine.preview_capture(id.clone(), 80)),
+        failure_code(engine.preview_capture(capture.file_id.clone(), 80)),
         "scan.image.not_found"
     );
-    assert_eq!(failure_code(engine.discard_captures(vec![id])), "scan.image.not_found");
+    assert_eq!(
+        failure_code(engine.discard_captures(vec![capture.file_id])),
+        "scan.image.not_found"
+    );
     assert_eq!(stored_files(&dir).len(), 1);
+}
+
+#[test]
+fn an_unreadable_capture_stores_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let path = dir.path().join("broken.jpg");
+    std::fs::write(&path, b"not an image").unwrap();
+    let code = failure_code(engine.add_capture(path.to_string_lossy().into_owned(), None, None));
+    assert!(code.starts_with("scan.image."));
+    assert!(engine.pending_captures().unwrap().is_empty());
+    assert!(stored_files(&dir).is_empty());
 }

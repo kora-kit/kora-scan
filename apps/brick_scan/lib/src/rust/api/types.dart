@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanCorners {
   final double topLeftX;
@@ -260,4 +260,43 @@ class ScanPage {
           corners == other.corners &&
           look == other.look &&
           quarterTurns == other.quarterTurns;
+}
+
+class ScanPendingCapture {
+  final String fileId;
+  final String? folderId;
+  final int width;
+  final int height;
+  final ScanCorners? detected;
+  final PlatformInt64 capturedAt;
+
+  const ScanPendingCapture({
+    required this.fileId,
+    this.folderId,
+    required this.width,
+    required this.height,
+    this.detected,
+    required this.capturedAt,
+  });
+
+  @override
+  int get hashCode =>
+      fileId.hashCode ^
+      folderId.hashCode ^
+      width.hashCode ^
+      height.hashCode ^
+      detected.hashCode ^
+      capturedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanPendingCapture &&
+          runtimeType == other.runtimeType &&
+          fileId == other.fileId &&
+          folderId == other.folderId &&
+          width == other.width &&
+          height == other.height &&
+          detected == other.detected &&
+          capturedAt == other.capturedAt;
 }

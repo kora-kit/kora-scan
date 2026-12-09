@@ -1,12 +1,44 @@
 use brick_engine::files::FileKey;
-use brick_engine::sql::{OptionalExtension, params};
-use brick_engine::{Command, CommandError};
-use brick_scan_imaging::decode;
+use brick_engine::sql::{Connection, OptionalExtension, params};
+use brick_engine::{Command, CommandError, StorageError};
+use brick_scan_imaging::{Quad, decode};
 
 use super::context::ScanContext;
-use super::files::remove_files;
+use super::document::{MAX_PAGES, folder_exists};
+use super::files::{ORIGINAL_IMAGE, insert_file, remove_files};
+use super::import::stage_original;
+use super::now;
 use super::page::preview;
 use super::refusal::{Outcome, Refusal};
+use super::rows::{corner_values, corners_at};
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingCapture {
+    pub file_id: String,
+    pub folder_id: Option<String>,
+    pub width: u32,
+    pub height: u32,
+    pub detected: Option<Quad>,
+    pub captured_at: i64,
+}
+
+pub struct AddCapture {
+    pub path: String,
+    pub folder_id: Option<String>,
+    pub replacing: Option<String>,
+}
+
+impl Command for AddCapture {
+    const NAME: &'static str = "scan.capture.add";
+    type Output = Outcome<PendingCapture>;
+}
+
+pub struct PendingCaptures;
+
+impl Command for PendingCaptures {
+    const NAME: &'static str = "scan.capture.pending";
+    type Output = Vec<PendingCapture>;
+}
 
 pub struct PreviewCapture {
     pub file_id: String,
@@ -27,18 +59,103 @@ impl Command for DiscardCaptures {
     type Output = Outcome<()>;
 }
 
+pub(super) fn add_capture(context: &ScanContext, command: AddCapture) -> Result<Outcome<PendingCapture>, CommandError> {
+    let staged = match stage_original::<AddCapture>(context, &command.path)? {
+        Ok(staged) => staged,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let capture = PendingCapture {
+        file_id: staged.file_id.clone(),
+        folder_id: command.folder_id,
+        width: staged.width,
+        height: staged.height,
+        detected: staged.detected,
+        captured_at: now(),
+    };
+    let stored = context.store.command::<AddCapture, _>(|store| {
+        store.transaction(|tx| {
+            if let Some(folder_id) = &capture.folder_id
+                && !folder_exists(tx, folder_id)?
+            {
+                return Ok(Err(Refusal::FolderNotFound));
+            }
+            let position = match &command.replacing {
+                Some(old) => {
+                    let Some(position) = position_of(tx, old)? else {
+                        return Ok(Err(Refusal::ImageNotFound));
+                    };
+                    release_pending(tx, old)?;
+                    position
+                }
+                None => {
+                    if pending_count(tx)? >= MAX_PAGES {
+                        return Ok(Err(Refusal::TooManyPages));
+                    }
+                    next_position(tx)?
+                }
+            };
+            insert_file(
+                tx,
+                &capture.file_id,
+                ORIGINAL_IMAGE,
+                &staged.seal,
+                "complete",
+                capture.captured_at,
+            )?;
+            insert_pending(tx, &capture, position)?;
+            Ok(Ok(()))
+        })
+    });
+    match stored {
+        Ok(Ok(())) => {}
+        Ok(Err(refusal)) => {
+            let _ = context.files.remove(&capture.file_id);
+            return Ok(Err(refusal));
+        }
+        Err(error) => {
+            let _ = context.files.remove(&capture.file_id);
+            return Err(error);
+        }
+    }
+    if let Some(old) = command.replacing {
+        remove_files(context, &[old])?;
+    }
+    Ok(Ok(capture))
+}
+
+pub(super) fn pending_captures(context: &ScanContext) -> Result<Vec<PendingCapture>, CommandError> {
+    context.store.command::<PendingCaptures, _>(|store| {
+        let mut statement = store.connection().prepare(
+            "SELECT file_id, folder_id, width, height, top_left_x, top_left_y, top_right_x, top_right_y, \
+             bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, captured_at \
+             FROM scan_pending_captures ORDER BY position;",
+        )?;
+        let captures = statement
+            .query_map([], |row| {
+                Ok(PendingCapture {
+                    file_id: row.get(0)?,
+                    folder_id: row.get(1)?,
+                    width: row.get(2)?,
+                    height: row.get(3)?,
+                    detected: corners_at(row, 4)?,
+                    captured_at: row.get(12)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(captures)
+    })
+}
+
 pub(super) fn preview_capture(
     context: &ScanContext,
     command: PreviewCapture,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
-    if context.unclaimed_size::<PreviewCapture>(&command.file_id)?.is_none() {
-        return Ok(Err(Refusal::ImageNotFound));
-    }
     let key = context.store.command::<PreviewCapture, _>(|store| {
         Ok(store
             .connection()
             .query_row(
-                "SELECT file_key FROM scan_files WHERE id = ?1;",
+                "SELECT f.file_key FROM scan_pending_captures p JOIN scan_files f ON f.id = p.file_id \
+                 WHERE p.file_id = ?1;",
                 params![command.file_id],
                 |row| row.get::<_, Vec<u8>>(0),
             )
@@ -58,12 +175,98 @@ pub(super) fn preview_capture(
 }
 
 pub(super) fn discard_captures(context: &ScanContext, command: DiscardCaptures) -> Result<Outcome<()>, CommandError> {
-    for id in &command.file_ids {
-        if context.unclaimed_size::<DiscardCaptures>(id)?.is_none() {
-            return Ok(Err(Refusal::ImageNotFound));
-        }
+    let released = context.store.command::<DiscardCaptures, _>(|store| {
+        store.transaction(|tx| {
+            for id in &command.file_ids {
+                if position_of(tx, id)?.is_none() {
+                    return Ok(Err(Refusal::ImageNotFound));
+                }
+            }
+            for id in &command.file_ids {
+                release_pending(tx, id)?;
+            }
+            Ok(Ok(()))
+        })
+    })?;
+    if let Err(refusal) = released {
+        return Ok(Err(refusal));
     }
-    context.release_claimed::<DiscardCaptures>(&command.file_ids)?;
     remove_files(context, &command.file_ids)?;
     Ok(Ok(()))
+}
+
+pub(super) fn pending_size(connection: &Connection, file_id: &str) -> Result<Option<(u32, u32)>, StorageError> {
+    Ok(connection
+        .query_row(
+            "SELECT width, height FROM scan_pending_captures WHERE file_id = ?1;",
+            params![file_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?)
+}
+
+pub(super) fn claim_pending(connection: &Connection, file_id: &str) -> Result<(), StorageError> {
+    connection.execute(
+        "DELETE FROM scan_pending_captures WHERE file_id = ?1;",
+        params![file_id],
+    )?;
+    Ok(())
+}
+
+fn release_pending(connection: &Connection, file_id: &str) -> Result<(), StorageError> {
+    claim_pending(connection, file_id)?;
+    connection.execute(
+        "UPDATE scan_files SET state = 'orphaned' WHERE id = ?1;",
+        params![file_id],
+    )?;
+    Ok(())
+}
+
+fn position_of(connection: &Connection, file_id: &str) -> Result<Option<i64>, StorageError> {
+    Ok(connection
+        .query_row(
+            "SELECT position FROM scan_pending_captures WHERE file_id = ?1;",
+            params![file_id],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
+fn pending_count(connection: &Connection) -> Result<usize, StorageError> {
+    let count: i64 = connection.query_row("SELECT count(*) FROM scan_pending_captures;", [], |row| row.get(0))?;
+    Ok(usize::try_from(count).unwrap_or(usize::MAX))
+}
+
+fn next_position(connection: &Connection) -> Result<i64, StorageError> {
+    Ok(connection.query_row(
+        "SELECT coalesce(max(position) + 1, 0) FROM scan_pending_captures;",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+fn insert_pending(connection: &Connection, capture: &PendingCapture, position: i64) -> Result<(), StorageError> {
+    let [a, b, c, d, e, f, g, h] = corner_values(capture.detected);
+    connection.execute(
+        "INSERT INTO scan_pending_captures (file_id, folder_id, position, width, height, \
+         top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
+         captured_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14);",
+        params![
+            capture.file_id,
+            capture.folder_id,
+            position,
+            capture.width,
+            capture.height,
+            a,
+            b,
+            c,
+            d,
+            e,
+            f,
+            g,
+            h,
+            capture.captured_at
+        ],
+    )?;
+    Ok(())
 }

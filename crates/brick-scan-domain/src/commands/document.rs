@@ -5,6 +5,7 @@ use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_imaging::{Look, Quad};
 use uuid::Uuid;
 
+use super::capture::{claim_pending, pending_size};
 use super::context::ScanContext;
 use super::files::{orphan_document_files, remove_files};
 use super::now;
@@ -194,7 +195,12 @@ pub(super) fn create_document(
     let mut seen = HashSet::new();
     let mut sizes = Vec::with_capacity(command.pages.len());
     for page in &command.pages {
-        let size = context.unclaimed_size::<CreateDocument>(&page.file_id)?;
+        let size = match context.unclaimed_size::<CreateDocument>(&page.file_id)? {
+            Some(size) => Some(size),
+            None => context
+                .store
+                .command::<CreateDocument, _>(|store| pending_size(store.connection(), &page.file_id))?,
+        };
         let Some((width, height)) = size.filter(|_| seen.insert(page.file_id.clone())) else {
             return Ok(Err(Refusal::ImageNotFound));
         };
@@ -236,6 +242,7 @@ pub(super) fn create_document(
             )?;
             for (position, (page, (width, height))) in command.pages.iter().zip(&sizes).enumerate() {
                 insert_page(tx, &document.id, position, page, (*width, *height))?;
+                claim_pending(tx, &page.file_id)?;
             }
             Ok(Ok(()))
         })

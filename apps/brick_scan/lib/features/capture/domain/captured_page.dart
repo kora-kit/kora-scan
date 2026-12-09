@@ -5,6 +5,10 @@ part 'captured_page.freezed.dart';
 
 @freezed
 abstract class CapturedPage with _$CapturedPage {
-  const factory({required String fileId, required PageCorners? detected}) =
-      _CapturedPage;
+  const factory({
+    required String fileId,
+    required String? folderId,
+    required PageCorners? detected,
+    required DateTime capturedAt,
+  }) = _CapturedPage;
 }

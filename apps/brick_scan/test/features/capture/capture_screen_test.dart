@@ -158,4 +158,24 @@ void main() {
     expect(find.text(l10n.captureFinish(2)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'an unfinished scan resumes in its folder and finishes with its pages',
+    (tester) async {
+      final world = CaptureWorld()
+        ..captures = MemoryCaptureRepository(clock: () => firstShot);
+      for (final path in ['/a.jpg', '/b.jpg']) {
+        await world.captures.store(path, folderId: 'receipts');
+      }
+      await pumpCapture(tester, world);
+      expect(find.text(l10n.captureFinish(2)), findsOneWidget);
+      await shoot(tester, 1);
+      await tester.tap(find.text(l10n.captureFinish(3)));
+      await tester.pumpAndSettle();
+      final scan = world.captures.finished.single;
+      expect(scan.folderId, 'receipts');
+      expect(scan.fileIds, ['capture-0', 'capture-1', 'capture-2']);
+      expect(world.captures.held, isEmpty);
+    },
+  );
 }

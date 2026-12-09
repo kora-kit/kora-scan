@@ -38,6 +38,11 @@ pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
             name: "jobs",
             sql: include_str!("../migrations/scan/0007_jobs.sql"),
         },
+        Migration {
+            version: 8,
+            name: "pending_captures",
+            sql: include_str!("../migrations/scan/0008_pending_captures.sql"),
+        },
     ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };

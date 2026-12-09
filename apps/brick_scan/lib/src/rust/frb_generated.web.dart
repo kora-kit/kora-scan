@@ -83,6 +83,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPage> dco_decode_list_scan_page(dynamic raw);
 
   @protected
+  List<ScanPendingCapture> dco_decode_list_scan_pending_capture(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
@@ -111,6 +114,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPage dco_decode_scan_page(dynamic raw);
+
+  @protected
+  ScanPendingCapture dco_decode_scan_pending_capture(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -181,6 +187,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPage> sse_decode_list_scan_page(SseDeserializer deserializer);
 
   @protected
+  List<ScanPendingCapture> sse_decode_list_scan_pending_capture(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
@@ -215,6 +226,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPage sse_decode_scan_page(SseDeserializer deserializer);
+
+  @protected
+  ScanPendingCapture sse_decode_scan_pending_capture(
+    SseDeserializer deserializer,
+  );
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -304,6 +320,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_scan_page(List<ScanPage> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_scan_pending_capture(
+    List<ScanPendingCapture> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -341,6 +363,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_page(ScanPage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_pending_capture(
+    ScanPendingCapture self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);

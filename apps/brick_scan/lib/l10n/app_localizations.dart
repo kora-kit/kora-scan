@@ -765,6 +765,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening the camera'**
   String get captureOpening;
+
+  /// No description provided for @captureUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an unfinished scan with {count, plural, =1{1 page} other{{count} pages}}.'**
+  String captureUnfinished(int count);
+
+  /// No description provided for @captureReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get captureReview;
 }
 
 class _AppLocalizationsDelegate

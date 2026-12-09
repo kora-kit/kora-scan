@@ -1,3 +1,5 @@
+import 'package:brick_scan/features/capture/data/capture_providers.dart';
+import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
 import 'package:brick_scan/features/vault/data/memory_vault_repository.dart';
 import 'package:brick_scan/features/vault/data/vault_providers.dart';
 import 'package:brick_scan/features/vault/domain/folder_documents.dart';
@@ -20,9 +22,13 @@ Future<MemoryVaultRepository> _pump(
   List<ScanFolder> folders,
 ) async {
   final repository = MemoryVaultRepository(folders: folders);
+  final captures = MemoryCaptureRepository();
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [vaultRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        vaultRepositoryProvider.overrideWithValue(repository),
+        captureRepositoryProvider.overrideWithValue(captures),
+      ],
       child: MaterialApp(
         theme: BrickTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::Read;
 
+use brick_engine::files::FileSeal;
 use brick_engine::{Command, CommandError};
 use brick_scan_imaging::{ImagingError, MAX_IMAGE_BYTES, Quad, decode, detect_page};
 use uuid::Uuid;
@@ -27,11 +28,16 @@ impl Command for ImportImage {
     type Output = Outcome<ImportedImage>;
 }
 
-pub(super) fn import_image(
-    context: &ScanContext,
-    command: ImportImage,
-) -> Result<Outcome<ImportedImage>, CommandError> {
-    let bytes = match read_bounded(&command.path) {
+pub(super) struct Staged {
+    pub file_id: String,
+    pub seal: FileSeal,
+    pub width: u32,
+    pub height: u32,
+    pub detected: Option<Quad>,
+}
+
+pub(super) fn stage_original<C: Command>(context: &ScanContext, path: &str) -> Result<Outcome<Staged>, CommandError> {
+    let bytes = match read_bounded(path) {
         Ok(bytes) => bytes,
         Err(refusal) => return Ok(Err(refusal)),
     };
@@ -44,20 +50,37 @@ pub(super) fn import_image(
     let seal = context
         .files
         .write_bytes(&file_id, &bytes)
-        .map_err(|error| CommandError::failed::<ImportImage>(error.to_string()))?;
-    let stored = context.store.command::<ImportImage, _>(|store| {
-        insert_unclaimed(store.connection(), &file_id, ORIGINAL_IMAGE, &seal, now())
-    });
-    if let Err(error) = stored {
-        let _ = context.files.remove(&file_id);
-        return Err(error);
-    }
-    context.hold_unclaimed::<ImportImage>(&file_id, image.dimensions())?;
-    Ok(Ok(ImportedImage {
+        .map_err(|error| CommandError::failed::<C>(error.to_string()))?;
+    Ok(Ok(Staged {
         file_id,
+        seal,
         width: image.width(),
         height: image.height(),
         detected,
+    }))
+}
+
+pub(super) fn import_image(
+    context: &ScanContext,
+    command: ImportImage,
+) -> Result<Outcome<ImportedImage>, CommandError> {
+    let staged = match stage_original::<ImportImage>(context, &command.path)? {
+        Ok(staged) => staged,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let stored = context.store.command::<ImportImage, _>(|store| {
+        insert_unclaimed(store.connection(), &staged.file_id, ORIGINAL_IMAGE, &staged.seal, now())
+    });
+    if let Err(error) = stored {
+        let _ = context.files.remove(&staged.file_id);
+        return Err(error);
+    }
+    context.hold_unclaimed::<ImportImage>(&staged.file_id, (staged.width, staged.height))?;
+    Ok(Ok(ImportedImage {
+        file_id: staged.file_id,
+        width: staged.width,
+        height: staged.height,
+        detected: staged.detected,
     }))
 }
 

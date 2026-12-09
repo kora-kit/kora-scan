@@ -20,16 +20,28 @@ pub(super) fn insert_unclaimed(
     seal: &FileSeal,
     now: i64,
 ) -> Result<(), StorageError> {
+    insert_file(connection, id, kind, seal, "orphaned", now)
+}
+
+pub(super) fn insert_file(
+    connection: &Connection,
+    id: &str,
+    kind: &str,
+    seal: &FileSeal,
+    state: &str,
+    now: i64,
+) -> Result<(), StorageError> {
     let size = i64::try_from(seal.size).unwrap_or(i64::MAX);
     connection.execute(
         "INSERT INTO scan_files (id, kind, byte_size, file_key, ciphertext_sha256, state, created_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, 'orphaned', ?6);",
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7);",
         params![
             id,
             kind,
             size,
             seal.key.as_bytes().as_slice(),
             seal.ciphertext_sha256,
+            state,
             now
         ],
     )?;

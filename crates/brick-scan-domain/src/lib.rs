@@ -13,6 +13,7 @@ mod commands;
 mod frb_generated;
 mod schema;
 
+pub use commands::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
 pub use commands::{
     CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, Document, DocumentDetail, DocumentKind, Folder,
     FolderDocuments, GetDocument, ImportImage, ImportedImage, ListDocuments, ListFolders, MAX_FOLDER_NAME_CHARS,

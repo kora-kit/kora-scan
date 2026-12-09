@@ -1,7 +1,9 @@
 use brick_engine::EngineError;
 use brick_scan_imaging::{Look, Point, Quad};
 
-use crate::commands::{Document, DocumentDetail, DocumentKind, Folder, ImportedImage, NewPage, Page, Refusal};
+use crate::commands::{
+    Document, DocumentDetail, DocumentKind, Folder, ImportedImage, NewPage, Page, PendingCapture, Refusal,
+};
 
 #[derive(Debug, Clone)]
 pub struct ScanFailure {
@@ -97,6 +99,29 @@ impl From<ImportedImage> for ScanImportedImage {
             width: image.width,
             height: image.height,
             detected: image.detected.map(ScanCorners::from),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanPendingCapture {
+    pub file_id: String,
+    pub folder_id: Option<String>,
+    pub width: u32,
+    pub height: u32,
+    pub detected: Option<ScanCorners>,
+    pub captured_at: i64,
+}
+
+impl From<PendingCapture> for ScanPendingCapture {
+    fn from(capture: PendingCapture) -> Self {
+        Self {
+            file_id: capture.file_id,
+            folder_id: capture.folder_id,
+            width: capture.width,
+            height: capture.height,
+            detected: capture.detected.map(ScanCorners::from),
+            captured_at: capture.captured_at,
         }
     }
 }

@@ -1,5 +1,6 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
 import 'package:brick_scan/features/vault/presentation/folder_actions.dart';
@@ -22,6 +23,7 @@ class VaultScreen extends ConsumerWidget {
     final state = _loadState(folders);
     return BrickScaffold(
       title: l10n.vaultTitle,
+      banner: const _UnfinishedScan(),
       actions: [
         BrickButton(
           label: l10n.vaultUnfiled,
@@ -103,4 +105,24 @@ BrickLoadState<List<ScanFolder>> _loadState(
     AsyncError() => const BrickLoadFailed(VaultUnexpected('app.unexpected')),
     AsyncLoading() => const BrickLoading(),
   };
+}
+
+class _UnfinishedScan extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final count = ref.watch(pendingCaptureCountProvider).value ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+    return BrickStatusBanner(
+      message: l10n.captureUnfinished(count),
+      icon: Icons.document_scanner_outlined,
+      action: BrickButton(
+        label: l10n.captureReview,
+        variant: BrickButtonVariant.quiet,
+        onPressed: () => context.push(AppRoutes.captureLocation(null)),
+      ),
+    );
+  }
 }

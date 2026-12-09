@@ -15,23 +15,48 @@ class BridgeCaptureRepository implements CaptureRepository {
   final Future<rust.ScanEngine> Function() _engine;
 
   @override
-  Future<Result<CapturedPage, CaptureFailure>> store(String imagePath) {
-    return _guard(() async {
-      final image = await (await _engine()).importImage(path: imagePath);
-      return CapturedPage(
-        fileId: image.fileId,
-        detected: switch (image.detected) {
-          final c? => PageCorners(
-            topLeft: Offset(c.topLeftX, c.topLeftY),
-            topRight: Offset(c.topRightX, c.topRightY),
-            bottomRight: Offset(c.bottomRightX, c.bottomRightY),
-            bottomLeft: Offset(c.bottomLeftX, c.bottomLeftY),
-          ),
-          null => null,
-        },
-      );
-    });
+  Future<Result<CapturedPage, CaptureFailure>> store(
+    String imagePath, {
+    required String? folderId,
+    String? replacing,
+  }) {
+    return _guard(
+      () async => _page(
+        await (await _engine()).addCapture(
+          path: imagePath,
+          folderId: folderId,
+          replacing: replacing,
+        ),
+      ),
+    );
   }
+
+  @override
+  Future<Result<List<CapturedPage>, CaptureFailure>> pending() {
+    return _guard(
+      () async => [
+        for (final capture in await (await _engine()).pendingCaptures())
+          _page(capture),
+      ],
+    );
+  }
+
+  CapturedPage _page(rust.ScanPendingCapture capture) => CapturedPage(
+    fileId: capture.fileId,
+    folderId: capture.folderId,
+    capturedAt: DateTime.fromMillisecondsSinceEpoch(
+      capture.capturedAt * Duration.millisecondsPerSecond,
+    ),
+    detected: switch (capture.detected) {
+      final c? => PageCorners(
+        topLeft: Offset(c.topLeftX, c.topLeftY),
+        topRight: Offset(c.topRightX, c.topRightY),
+        bottomRight: Offset(c.bottomRightX, c.bottomRightY),
+        bottomLeft: Offset(c.bottomLeftX, c.bottomLeftY),
+      ),
+      null => null,
+    },
+  );
 
   @override
   Future<Result<Uint8List, CaptureFailure>> preview(

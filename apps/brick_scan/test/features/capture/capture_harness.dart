@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
@@ -77,7 +76,9 @@ class FakeIntroStore implements CameraIntroStore {
 class CaptureWorld {
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
-  MemoryCaptureRepository captures = MemoryCaptureRepository();
+  MemoryCaptureRepository captures = MemoryCaptureRepository(
+    clock: () => firstShot,
+  );
   final documents = MemoryDocumentRepository();
   final source = FakeImageSource();
 
@@ -87,7 +88,6 @@ class CaptureWorld {
     captureRepositoryProvider.overrideWithValue(captures),
     documentRepositoryProvider.overrideWithValue(documents),
     pageImageSourceProvider.overrideWithValue(source),
-    clockProvider.overrideWithValue(() => firstShot),
   ];
 }
 
