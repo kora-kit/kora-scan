@@ -25,19 +25,24 @@ class SteadyShutter extends StatelessWidget {
     final steadiness = this.steadiness;
     return Semantics(
       hint: hint,
-      child: CustomPaint(
-        foregroundPainter: steadiness == null
-            ? null
-            : _RingPainter(
-                fraction: steadiness.clamp(0, 1).toDouble(),
-                color: tokens.colors.success,
-                width: tokens.spacing.xs,
-              ),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: steadiness?.clamp(0, 1).toDouble() ?? 0),
+        duration: tokens.motion.fast,
+        builder: (context, fraction, child) => CustomPaint(
+          foregroundPainter: steadiness == null
+              ? null
+              : _RingPainter(
+                  fraction: fraction,
+                  color: tokens.colors.success,
+                  width: tokens.spacing.xs,
+                ),
+          child: child,
+        ),
         child: BrickShutter(
           label: label,
           showLabel: false,
           busy: busy,
-          armed: steadiness != null,
+          armed: steadiness == null,
           onPressed: onPressed,
         ),
       ),

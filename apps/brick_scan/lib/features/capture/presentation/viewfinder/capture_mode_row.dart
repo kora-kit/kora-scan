@@ -45,6 +45,30 @@ class CaptureGuideChips extends StatelessWidget {
   }
 }
 
+class CaptureGuideName extends StatelessWidget {
+  const new({required this.guide, super.key});
+
+  final CaptureGuide guide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.brick;
+    return Semantics(
+      container: true,
+      label: l10n.captureGuideLabel,
+      value: l10n.captureGuide(guide),
+      child: ExcludeSemantics(
+        child: Text(
+          l10n.captureGuide(guide),
+          textAlign: TextAlign.center,
+          style: tokens.typography.label.copyWith(color: tokens.colors.muted),
+        ),
+      ),
+    );
+  }
+}
+
 class CaptureSwitches extends StatelessWidget {
   const new({
     required this.settings,

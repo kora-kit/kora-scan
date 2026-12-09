@@ -8,7 +8,7 @@ use crate::lines::find_lines;
 use crate::quads::best_quad;
 use crate::raster::luminance;
 
-const WORK_SIDE: u32 = 400;
+const WORK_SIDE: u32 = 640;
 const MIN_SIDE: u32 = 16;
 
 pub fn detect_page(image: &RgbImage) -> Option<Quad> {

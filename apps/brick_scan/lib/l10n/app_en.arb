@@ -2992,6 +2992,34 @@
   "captureHintTakeByHand": "No page edges found. Take the picture yourself",
   "captureHoldStill": "Hold still",
   "captureNextPage": "Next page",
+  "captureStillLooking": "Still looking",
+  "captureAutoPaused": "Paused after {count} pictures in a row",
+  "@captureAutoPaused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureKeepGoing": "Keep going",
+  "captureDiscardScan": "Discard this scan",
+  "captureDiscardScanTitle": "Discard this scan?",
+  "captureDiscardScanMessage": "{count, plural, =1{This removes the 1 page you took.} other{This removes the {count} pages you took.}} It cannot be undone.",
+  "@captureDiscardScanMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureDiscardScanConfirm": "{count, plural, =1{Discard 1 page} other{Discard {count} pages}}",
+  "@captureDiscardScanConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "captureCardTurnOver": "Turn the card over",
   "captureNoteIntro": "Hold the phone over a page. Brick takes the picture when it is steady",
   "captureNoteGuideOn": "Scanning: {guide}",

@@ -9,74 +9,117 @@ final class OutlineView {
     this.status = OutlineStatus.none,
     this.corners,
     this.steadiness = 0,
+    this.fresh = true,
   });
 
   final OutlineStatus status;
   final PageCorners? corners;
   final double steadiness;
+  final bool fresh;
+
+  bool get settling => steadiness >= OutlineTracker.settling;
 }
 
 final class OutlineTracker {
-  static const showAfter = 3;
-  static const steadyAfter = 8;
-  static const hideAfter = 4;
-  static const samePage = 0.05;
-  static const still = 0.015;
-  static const follow = 0.5;
+  new(this._clock);
 
+  static const showAfter = Duration(milliseconds: 150);
+  static const steadyAfter = Duration(milliseconds: 800);
+  static const keepFor = Duration(milliseconds: 500);
+  static const freshAfter = Duration(seconds: 1);
+  static const samePage = 0.08;
+  static const still = 0.035;
+  static const otherPage = 0.12;
+  static const follow = 0.5;
+  static const settling = 0.25;
+
+  final DateTime Function() _clock;
   PageCorners? _last;
   PageCorners? _shown;
-  int _seen = 0;
-  int _still = 0;
-  int _missed = 0;
+  PageCorners? _anchor;
+  PageCorners? _taken;
+  DateTime? _since;
+  DateTime? _stillSince;
+  DateTime? _seenAt;
+  bool _visible = false;
+  bool _fresh = true;
   OutlineView _view = const OutlineView();
 
   OutlineView get view => _view;
 
   OutlineView feed(PageCorners? found) {
-    final last = _last;
-    if (found == null) {
-      _missed++;
-      if (_missed >= hideAfter) _reset();
-      return _view;
+    final now = _clock();
+    final seenAt = _seenAt;
+    if (seenAt != null) {
+      final gap = now.difference(seenAt);
+      if (gap >= freshAfter) _renew();
+      if (gap > keepFor) _lose();
     }
-    _missed = 0;
+    if (found == null) return _view = _repeated();
+    final last = _last;
     final shown = _shown;
     if (last != null && shown != null && _distance(last, found) <= samePage) {
-      _seen++;
-      _still = _distance(last, found) <= still ? _still + 1 : 0;
       _shown = _towards(shown, found);
     } else {
-      _seen = 1;
-      _still = 0;
+      _since = now;
       _shown = found;
+      _anchor = null;
+    }
+    final anchor = _anchor;
+    if (anchor == null || _distance(anchor, found) > still) {
+      _anchor = found;
+      _stillSince = now;
     }
     _last = found;
-    final corners = _shown;
-    return _view = switch (_seen) {
-      < showAfter =>
-        _view.status == OutlineStatus.none
-            ? _view
-            : OutlineView(status: OutlineStatus.found, corners: corners),
-      _ when _still >= steadyAfter => OutlineView(
-        status: OutlineStatus.steady,
-        corners: corners,
-        steadiness: 1,
-      ),
-      _ => OutlineView(
-        status: OutlineStatus.found,
-        corners: corners,
-        steadiness: _still / steadyAfter,
-      ),
-    };
+    _seenAt = now;
+    final taken = _taken;
+    if (taken != null && _distance(taken, found) > otherPage) _renew();
+    return _view = _measured(now, found);
   }
 
-  void _reset() {
+  OutlineView taken() {
+    _taken = _last;
+    _fresh = _last == null;
+    return _view = _repeated();
+  }
+
+  OutlineView _measured(DateTime now, PageCorners found) {
+    final since = _since ?? now;
+    _visible = _visible || now.difference(since) >= showAfter;
+    if (!_visible) return OutlineView(fresh: _fresh);
+    final held = now.difference(_stillSince ?? now);
+    final steadiness = (held.inMicroseconds / steadyAfter.inMicroseconds)
+        .clamp(0, 1)
+        .toDouble();
+    return OutlineView(
+      status: steadiness >= 1 ? OutlineStatus.steady : OutlineStatus.found,
+      corners: _shown ?? found,
+      steadiness: steadiness,
+      fresh: _fresh,
+    );
+  }
+
+  OutlineView _repeated() => _visible
+      ? OutlineView(
+          status: _view.status,
+          corners: _view.corners,
+          steadiness: _view.steadiness,
+          fresh: _fresh,
+        )
+      : OutlineView(fresh: _fresh);
+
+  void _renew() {
+    _fresh = true;
+    _taken = null;
+  }
+
+  void _lose() {
     _last = null;
     _shown = null;
-    _seen = 0;
-    _still = 0;
-    _view = const OutlineView();
+    _anchor = null;
+    _since = null;
+    _stillSince = null;
+    _visible = false;
   }
 
   static PageCorners _towards(PageCorners from, PageCorners to) {

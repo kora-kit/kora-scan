@@ -58,7 +58,7 @@ final class CaptureControllerProvider
   }
 }
 
-String _$captureControllerHash() => r'fd569b76744861c11e610c43eb21f1df4be14d49';
+String _$captureControllerHash() => r'1d8d5fd580613db218b0d258c91978f2b4621835';
 
 final class CaptureControllerFamily extends $Family
     with

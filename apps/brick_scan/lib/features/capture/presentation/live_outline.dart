@@ -20,7 +20,7 @@ final class LiveView {
 
 @riverpod
 class LiveOutline extends _$LiveOutline {
-  final _tracker = OutlineTracker();
+  late final _tracker = OutlineTracker(ref.read(captureClockProvider));
   final _hints = HintTracker();
   bool _busy = false;
 
@@ -30,6 +30,9 @@ class LiveOutline extends _$LiveOutline {
     ref.onDispose(subscription.cancel);
     return const LiveView();
   }
+
+  void pageTaken() =>
+      state = LiveView(outline: _tracker.taken(), hint: state.hint);
 
   void _read(PreviewFrame frame) {
     if (_busy) return;
@@ -51,6 +54,7 @@ class LiveOutline extends _$LiveOutline {
     if (view.status != last.status ||
         view.corners != last.corners ||
         view.steadiness != last.steadiness ||
+        view.fresh != last.fresh ||
         hint != state.hint) {
       state = LiveView(outline: view, hint: hint);
     }

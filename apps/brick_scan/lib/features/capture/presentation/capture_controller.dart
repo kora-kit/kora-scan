@@ -11,6 +11,7 @@ import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
+import 'package:brick_scan/features/capture/presentation/live_outline.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/domain/card_layout.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
@@ -44,7 +45,11 @@ class CaptureController extends _$CaptureController
     );
   }
 
-  bool _armed = true;
+  static const autoRunLimit = 20;
+
+  int _run = 0;
+  ({OutlineView view, CaptureHint? hint, TitleFor titleFor, PageSize paper})?
+  _seen;
 
   Future<void> start() async {
     final settings = await ref.read(captureSettingsControllerProvider.future);
@@ -105,13 +110,35 @@ class CaptureController extends _$CaptureController
     }
   }
 
-  void cover() => state = state.copyWith(covered: state.covered + 1);
+  void cover() {
+    touched();
+    state = state.copyWith(covered: state.covered + 1);
+  }
 
-  void uncover() => state = state.copyWith(
-    covered: state.covered > 0 ? state.covered - 1 : 0,
-  );
+  void uncover() {
+    state = state.copyWith(covered: state.covered > 0 ? state.covered - 1 : 0);
+    if (state.covered == 0) _lookAgain();
+  }
+
+  void touched() {
+    _run = 0;
+    if (state.autoPaused) state = state.copyWith(autoPaused: false);
+  }
+
+  void keepGoing() {
+    touched();
+    _lookAgain();
+  }
 
   void dismissNote() => state = state.copyWith(note: null);
+
+  void _lookAgain() {
+    final seen = _seen;
+    if (seen == null) return;
+    unawaited(
+      outlineChanged(seen.view, seen.hint, seen.titleFor, paper: seen.paper),
+    );
+  }
 
   Future<void> outlineChanged(
     OutlineView view,
@@ -119,25 +146,31 @@ class CaptureController extends _$CaptureController
     TitleFor titleFor, {
     PageSize paper = PageSize.a4,
   }) async {
+    _seen = (view: view, hint: hint, titleFor: titleFor, paper: paper);
     if (hint == CaptureHint.dark) await _darkScene();
-    if (view.status == OutlineStatus.none) _armed = true;
     final settings = ref.read(captureSettingsControllerProvider.notifier);
     if (view.status != OutlineStatus.steady ||
-        !_armed ||
+        !view.fresh ||
         !settings.current.autoCapture ||
         hint == CaptureHint.moveCloser ||
+        state.autoPaused ||
+        state.opened != null ||
+        state.leftWithDocuments != null ||
         state.busy ||
         state.full) {
       return;
     }
-    _armed = false;
-    await capture(titleFor, paper: paper);
+    await _take(titleFor, paper);
+    _run++;
+    if (_run >= autoRunLimit) state = state.copyWith(autoPaused: true);
   }
 
-  Future<void> capture(
-    TitleFor titleFor, {
-    PageSize paper = PageSize.a4,
-  }) async {
+  Future<void> capture(TitleFor titleFor, {PageSize paper = PageSize.a4}) {
+    touched();
+    return _take(titleFor, paper);
+  }
+
+  Future<void> _take(TitleFor titleFor, PageSize paper) async {
     if (state.storing || state.full || state.phase != CapturePhase.live) {
       return;
     }
@@ -148,6 +181,7 @@ class CaptureController extends _$CaptureController
       failure: null,
       note: null,
       codes: const [],
+      shutters: state.shutters + 1,
     );
     final shot = await _camera.takePicture();
     switch (shot) {
@@ -157,6 +191,7 @@ class CaptureController extends _$CaptureController
           failure: const CaptureCameraStopped(),
         );
       case ShotTaken(:final path):
+        ref.read(liveOutlineProvider.notifier).pageTaken();
         try {
           await _place(path, titleFor, paper);
         } finally {
@@ -198,7 +233,12 @@ class CaptureController extends _$CaptureController
       } else {
         items.add(item);
       }
-      state = state.copyWith(items: items, storing: false, retaking: null);
+      state = state.copyWith(
+        items: items,
+        storing: false,
+        retaking: null,
+        shot: _shot(page),
+      );
       ref.invalidate(pendingCaptureCountProvider);
       unawaited(_lookForCodes(page.fileId));
     }

@@ -64,7 +64,12 @@ final class CaptureFlows {
   Future<void> setRightFirst({required bool on}) =>
       _settings.setRightPageFirst(on: on);
 
-  Future<void> setAuto({required bool on}) => _settings.setAutoCapture(on: on);
+  Future<void> setAuto({required bool on}) {
+    _controller.touched();
+    return _settings.setAutoCapture(on: on);
+  }
+
+  void keepGoing() => _controller.keepGoing();
 
   Future<void> setSeparate({required bool on}) => _controller.chooseSession(
     on ? SessionMode.perCapture : SessionMode.oneDocument,
@@ -81,35 +86,31 @@ final class CaptureFlows {
 
   Future<void> openSettings() => _covered(() => showCaptureSettings(context));
 
-  Future<void> openPages() async {
-    await _covered(
-      () => context.push<void>(
-        AppRoutes.capturePagesLocation(
-          target.folderId,
-          documentId: target.documentId,
-          item: _state.items.length - 1,
-        ),
+  Future<void> openPages() => _covered(() async {
+    await context.push<void>(
+      AppRoutes.capturePagesLocation(
+        target.folderId,
+        documentId: target.documentId,
+        item: _state.items.length - 1,
       ),
     );
     if (_state.items.isNotEmpty) await _controller.commitRemoval();
-  }
+  });
 
   Future<void> openCodes() =>
       _covered(() => showCodeList(context, _state.codes));
 
-  Future<void> importIntoScan() async {
-    final source = await _covered(
-      () => showImportSourceSheet(context, intoScan: true),
-    );
+  Future<void> importIntoScan() => _covered(() async {
+    final source = await showImportSourceSheet(context, intoScan: true);
     switch (source) {
       case ImportSource.photos:
-        await _covered(_controller.importPictures);
+        await _controller.importPictures();
       case ImportSource.files:
-        await _covered(() => importPdfs(context, ref, _state.folderId));
+        if (context.mounted) await importPdfs(context, ref, _state.folderId);
       case null:
         break;
     }
-  }
+  });
 
   Future<void> close() async {
     if (_state.pending.isEmpty && _state.cardFront == null) {
@@ -117,7 +118,7 @@ final class CaptureFlows {
       await _leaveSaved();
       return;
     }
-    await _leave();
+    await _covered(_leave);
   }
 
   Future<void> _leaveSaved() async {
@@ -128,27 +129,38 @@ final class CaptureFlows {
     }
   }
 
+  Future<void> discardScan() => _covered(() async {
+    final l10n = _l10n;
+    final pages = _state.pendingPageCount + (_state.cardFront == null ? 0 : 1);
+    final discard = await BrickConfirmSheet.show(
+      context: context,
+      title: l10n.captureDiscardScanTitle,
+      message: l10n.captureDiscardScanMessage(pages),
+      confirmLabel: l10n.captureDiscardScanConfirm(pages),
+      cancelLabel: l10n.captureStay,
+    );
+    if (discard) await _controller.discardAll();
+  });
+
   Future<void> _leave() async {
     final l10n = _l10n;
-    final choice = await _covered(
-      () => BrickActionSheet.show<_Leave>(
-        context: context,
-        title: l10n.captureLeaveTitle,
-        cancelLabel: l10n.captureStay,
-        actions: [
-          BrickSheetAction(
-            value: _Leave.keep,
-            label: l10n.captureKeepAsScan,
-            icon: Icons.save_outlined,
-          ),
-          BrickSheetAction(
-            value: _Leave.discard,
-            label: l10n.captureDiscardPages,
-            icon: Icons.delete_outline_rounded,
-            destructive: true,
-          ),
-        ],
-      ),
+    final choice = await BrickActionSheet.show<_Leave>(
+      context: context,
+      title: l10n.captureLeaveTitle,
+      cancelLabel: l10n.captureStay,
+      actions: [
+        BrickSheetAction(
+          value: _Leave.keep,
+          label: l10n.captureKeepAsScan,
+          icon: Icons.save_outlined,
+        ),
+        BrickSheetAction(
+          value: _Leave.discard,
+          label: l10n.captureDiscardPages,
+          icon: Icons.delete_outline_rounded,
+          destructive: true,
+        ),
+      ],
     );
     switch (choice) {
       case _Leave.keep:
@@ -163,21 +175,24 @@ final class CaptureFlows {
   }
 
   Future<void> chooseGuide(CaptureGuide guide) async {
+    if (guide == _settings.current.guide) return;
+    await _covered(() => _changeGuide(guide));
+  }
+
+  Future<void> _changeGuide(CaptureGuide guide) async {
     final current = _settings.current.guide;
-    if (guide == current) return;
     if (current == CaptureGuide.idCard && _state.cardFront != null) {
       if (!await _settleFront()) return;
     }
+    if (!context.mounted) return;
     if (guide == CaptureGuide.idCard && _state.pending.isNotEmpty) {
-      final save = await _covered(
-        () => BrickConfirmSheet.show(
-          context: context,
-          title: _l10n.captureSaveFirstTitle,
-          message: _l10n.captureSaveFirst(_state.pendingPageCount),
-          confirmLabel: _l10n.captureSaveFirstConfirm,
-          cancelLabel: _l10n.captureStay,
-          destructive: false,
-        ),
+      final save = await BrickConfirmSheet.show(
+        context: context,
+        title: _l10n.captureSaveFirstTitle,
+        message: _l10n.captureSaveFirst(_state.pendingPageCount),
+        confirmLabel: _l10n.captureSaveFirstConfirm,
+        cancelLabel: _l10n.captureStay,
+        destructive: false,
       );
       if (!save || !context.mounted) return;
       await _controller.saveSessionPages(_l10n.defaultTitle);
@@ -187,25 +202,23 @@ final class CaptureFlows {
 
   Future<bool> _settleFront() async {
     final l10n = _l10n;
-    final choice = await _covered(
-      () => BrickActionSheet.show<_Front>(
-        context: context,
-        title: l10n.captureCardFrontTitle,
-        cancelLabel: l10n.captureStay,
-        actions: [
-          BrickSheetAction(
-            value: _Front.keep,
-            label: l10n.captureCardKeepFront,
-            icon: Icons.note_add_outlined,
-          ),
-          BrickSheetAction(
-            value: _Front.discard,
-            label: l10n.captureCardDiscardFront,
-            icon: Icons.delete_outline_rounded,
-            destructive: true,
-          ),
-        ],
-      ),
+    final choice = await BrickActionSheet.show<_Front>(
+      context: context,
+      title: l10n.captureCardFrontTitle,
+      cancelLabel: l10n.captureStay,
+      actions: [
+        BrickSheetAction(
+          value: _Front.keep,
+          label: l10n.captureCardKeepFront,
+          icon: Icons.note_add_outlined,
+        ),
+        BrickSheetAction(
+          value: _Front.discard,
+          label: l10n.captureCardDiscardFront,
+          icon: Icons.delete_outline_rounded,
+          destructive: true,
+        ),
+      ],
     );
     switch (choice) {
       case _Front.keep:

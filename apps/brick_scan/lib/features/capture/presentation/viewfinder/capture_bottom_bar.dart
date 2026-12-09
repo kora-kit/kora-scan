@@ -2,6 +2,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
+import 'package:brick_scan/features/capture/presentation/viewfinder/capture_flights.dart';
 import 'package:brick_scan/features/capture/presentation/viewfinder/steady_shutter.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -13,9 +14,11 @@ class CaptureBottomBar extends StatelessWidget {
     required this.capture,
     required this.settings,
     required this.steadiness,
+    required this.anchors,
     required this.onShutter,
     required this.onTray,
     required this.onImport,
+    required this.onDiscard,
     required this.onDone,
     required this.onUndo,
     super.key,
@@ -24,9 +27,11 @@ class CaptureBottomBar extends StatelessWidget {
   final CaptureState capture;
   final CaptureSettings settings;
   final double steadiness;
+  final FlightAnchors anchors;
   final VoidCallback onShutter;
   final VoidCallback onTray;
   final VoidCallback onImport;
+  final VoidCallback onDiscard;
   final VoidCallback onDone;
   final VoidCallback onUndo;
 
@@ -43,14 +48,28 @@ class CaptureBottomBar extends StatelessWidget {
             spacing: spacing.sm,
             runSpacing: spacing.xs,
             children: [
-              if (capture.removed != null)
+              KeyedSubtree(
+                key: anchors.tray,
+                child: capture.removed != null
+                    ? BrickIconButton(
+                        icon: Icons.undo_rounded,
+                        label: l10n.captureUndoRemove,
+                        onPressed: onUndo,
+                      )
+                    : hasItems
+                    ? _TrayThumb(
+                        capture: capture,
+                        anchors: anchors,
+                        onPressed: onTray,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              if (capture.pending.isNotEmpty && capture.removed == null)
                 BrickIconButton(
-                  icon: Icons.undo_rounded,
-                  label: l10n.captureUndoRemove,
-                  onPressed: onUndo,
-                )
-              else if (hasItems)
-                _TrayThumb(capture: capture, onPressed: onTray),
+                  icon: Icons.delete_sweep_outlined,
+                  label: l10n.captureDiscardScan,
+                  onPressed: idle ? onDiscard : null,
+                ),
               BrickIconButton(
                 icon: Icons.add_photo_alternate_outlined,
                 label: l10n.captureImport,
@@ -93,32 +112,44 @@ class CaptureBottomBar extends StatelessWidget {
 }
 
 class _TrayThumb extends ConsumerWidget {
-  const new({required this.capture, required this.onPressed});
+  const new({
+    required this.capture,
+    required this.anchors,
+    required this.onPressed,
+  });
 
   final CaptureState capture;
+  final FlightAnchors anchors;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final last = capture.items.last;
+    final landed = capture.items.length - anchors.arrivingItems;
+    final last = capture.items[landed > 0 ? landed - 1 : 0];
     final preview = ref.watch(switch (last) {
       PendingItem(:final page) => capturePreviewProvider(page.fileId),
       MadeItem(:final documentId) => madeDocumentPreviewProvider(documentId),
     });
     final count = capture.items.length;
-    return BrickIconButton(
-      icon: Icons.photo_library_outlined,
-      label: capture.pending.isEmpty
-          ? l10n.captureTrayDocuments(count)
-          : l10n.captureTrayPages(capture.pageCount),
-      shape: BrickIconButtonShape.square,
-      badge: '${capture.pageCount}',
-      image: switch (preview) {
-        AsyncData(value: Ok(:final value)) => MemoryImage(value),
-        _ => null,
-      },
-      onPressed: onPressed,
+    return Visibility(
+      visible: landed > 0,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: BrickIconButton(
+        icon: Icons.photo_library_outlined,
+        label: capture.pending.isEmpty
+            ? l10n.captureTrayDocuments(count)
+            : l10n.captureTrayPages(capture.pageCount),
+        shape: BrickIconButtonShape.square,
+        badge: '${capture.pageCount - anchors.arrivingPages}',
+        image: switch (preview) {
+          AsyncData(value: Ok(:final value)) => MemoryImage(value),
+          _ => null,
+        },
+        onPressed: onPressed,
+      ),
     );
   }
 }

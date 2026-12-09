@@ -1,7 +1,7 @@
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/hint_tracker.dart';
 import 'package:brick_scan/features/capture/domain/outline_tracker.dart';
-import 'package:brick_scan/features/capture/presentation/capture_state.dart';
+import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_text.dart';
 import 'package:brick_scan/features/capture/presentation/live_outline.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -43,6 +43,11 @@ class CaptureStatusBand extends StatelessWidget {
         BrickTone.warning,
         Icons.replay_rounded,
       ),
+      CaptureState(autoPaused: true) => (
+        l10n.captureAutoPaused(CaptureController.autoRunLimit),
+        BrickTone.warning,
+        Icons.pause_circle_outline_rounded,
+      ),
       CaptureState(note: CaptureNote.intro) => (
         l10n.captureNoteIntro,
         BrickTone.neutral,
@@ -71,16 +76,7 @@ class CaptureStatusBand extends StatelessWidget {
         Icons.lightbulb_outline_rounded,
       ),
       _ when !settings.autoCapture => null,
-      _ when status == OutlineStatus.steady => (
-        l10n.captureHoldStill,
-        BrickTone.success,
-        Icons.check_circle_rounded,
-      ),
-      _ when status == OutlineStatus.found => (
-        l10n.captureHoldStill,
-        BrickTone.neutral,
-        Icons.pan_tool_alt_outlined,
-      ),
+      _ when status != OutlineStatus.none => null,
       _ when capture.items.isNotEmpty || capture.cardFront != null => (
         capture.cardFront == null
             ? l10n.captureNextPage
