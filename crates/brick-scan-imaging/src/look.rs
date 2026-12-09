@@ -1,5 +1,6 @@
 use image::{Rgb, RgbImage};
 
+use crate::adjust::{Adjustments, adjust};
 use crate::raster::{clamp_u8, luminance, otsu_threshold};
 
 const BLOCKS_ACROSS_SHORT_SIDE: u32 = 32;
@@ -27,6 +28,13 @@ pub fn render_look(page: &RgbImage, look: Look) -> RgbImage {
         Look::CleanColour => clean_colour(page),
         Look::Greyscale => greyscale(&clean_colour(page)),
         Look::BlackWhite => black_and_white(&greyscale(&clean_colour(page))),
+    }
+}
+
+pub fn render_adjusted_look(page: &RgbImage, look: Look, adjustments: Adjustments) -> RgbImage {
+    match look {
+        Look::BlackWhite => two_tone(&greyscale(&clean_colour(page)), adjustments),
+        _ => adjust(&render_look(page, look), adjustments),
     }
 }
 
@@ -66,6 +74,10 @@ fn greyscale(page: &RgbImage) -> RgbImage {
 }
 
 fn black_and_white(grey: &RgbImage) -> RgbImage {
+    two_tone(grey, Adjustments::UNCHANGED)
+}
+
+fn two_tone(grey: &RgbImage, adjustments: Adjustments) -> RgbImage {
     let mut histogram = [0_u64; 256];
     for pixel in grey.pixels() {
         if let Some(bin) = histogram.get_mut(usize::from(pixel.0[0])) {
@@ -75,7 +87,11 @@ fn black_and_white(grey: &RgbImage) -> RgbImage {
     let threshold = otsu_threshold(&histogram).clamp(MIN_INK_THRESHOLD, MAX_INK_THRESHOLD);
     RgbImage::from_fn(grey.width(), grey.height(), |x, y| {
         let v = grey.get_pixel_checked(x, y).map_or(0, |p| p.0[0]);
-        Rgb([if v <= threshold { 0 } else { 255 }; 3])
+        Rgb([if adjustments.level(v) <= f64::from(threshold) {
+            0
+        } else {
+            255
+        }; 3])
     })
 }
 

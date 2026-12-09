@@ -12,6 +12,7 @@ mod document_info;
 mod documents;
 mod export;
 mod finder;
+mod finishing;
 mod flatten;
 mod library;
 mod markup;

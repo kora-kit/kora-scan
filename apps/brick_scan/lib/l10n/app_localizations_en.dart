@@ -3722,6 +3722,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editingKindFlatten => 'Flattening changed';
 
   @override
+  String get editingKindAdjust => 'Brightness and contrast changed';
+
+  @override
+  String get editingKindTrim => 'Trim changed';
+
+  @override
+  String get documentFailureTrimTooSmall =>
+      'That trim is too small to read. Make the frame larger.';
+
+  @override
+  String get documentFailureInvalidTrim =>
+      'The trim has to stay inside the page.';
+
+  @override
+  String get adjustTitle => 'Brightness and contrast';
+
+  @override
+  String get adjustBrightness => 'Brightness';
+
+  @override
+  String get adjustContrast => 'Contrast';
+
+  @override
+  String get adjustUnchanged => 'Unchanged';
+
+  @override
+  String adjustLighter(int amount) {
+    return 'Lighter by $amount';
+  }
+
+  @override
+  String adjustDarker(int amount) {
+    return 'Darker by $amount';
+  }
+
+  @override
+  String adjustMoreContrast(int amount) {
+    return 'More contrast by $amount';
+  }
+
+  @override
+  String adjustLessContrast(int amount) {
+    return 'Less contrast by $amount';
+  }
+
+  @override
+  String get adjustResetBrightness => 'Reset brightness';
+
+  @override
+  String get adjustResetContrast => 'Reset contrast';
+
+  @override
+  String get adjustEveryPage => 'Use these settings for every page';
+
+  @override
+  String get adjustLookEveryPage =>
+      'Use this look, brightness and contrast for every page';
+
+  @override
+  String get adjustPreviewLabel => 'Preview of the page with these settings';
+
+  @override
+  String get trimApply => 'Apply trim';
+
+  @override
+  String get trimWholePage => 'Keep whole page';
+
+  @override
+  String get trimShape => 'Trim shape';
+
+  @override
+  String get trimShapeFree => 'Free';
+
+  @override
+  String trimShapePreset(String size) {
+    return 'Like $size';
+  }
+
+  @override
+  String get trimShapeSquare => 'Square';
+
+  @override
+  String get trimHint =>
+      'Trim keeps the straightened page and cuts away its edges. Drag the frame, its corners or its edges.';
+
+  @override
+  String get trimTooSmall =>
+      'The frame is too small to read. Make it larger to apply the trim.';
+
+  @override
+  String get trimFrame => 'Trim frame';
+
+  @override
+  String get trimFrameChosen => 'Frame chosen';
+
+  @override
+  String get trimNudgePad => 'Move the chosen part of the frame';
+
+  @override
+  String get trimRemovedNotice =>
+      'The trim no longer fitted the new corners, so it was removed. Undo brings it back.';
+
+  @override
+  String get cropChoiceTitle => 'Crop';
+
+  @override
   String get editingTurnRight => 'Turn right';
 
   @override

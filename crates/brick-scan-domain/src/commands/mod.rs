@@ -12,6 +12,7 @@ mod document_info;
 mod export;
 mod files;
 mod finder;
+mod finish;
 mod flatten;
 mod folder;
 mod import;
@@ -57,6 +58,7 @@ pub use finder::{
     CheckPhoto, ForgetPhotos, KnownPhotos, MAX_PHOTO_ID_CHARS, MAX_PHOTO_IDS, MIN_PHOTO_PAGE_FRACTION, MarkPhotos,
     PhotoCheck, PhotoMark,
 };
+pub use finish::{AdjustTarget, SetAdjustments, SetTrim};
 pub use flatten::{Flatten, FlattenReport, FlattenTarget, PreviewFlatten};
 pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
@@ -120,6 +122,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: SetCorners| page::set_corners(&c, command))?;
     let c = context.clone();
     bus.register(move |command: SetLook| page::set_look(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetAdjustments| finish::set_adjustments(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetTrim| finish::set_trim(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: ReadCodes| page::read_codes(&c, &command))?;
     bus.register(|command: FindOutline| capture::find_frame_outline(&command))?;

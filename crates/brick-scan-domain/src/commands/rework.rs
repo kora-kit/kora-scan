@@ -1,5 +1,5 @@
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{Look, Retouch, RgbImage, encode_jpeg};
+use brick_scan_imaging::{Finish, Look, Retouch, RgbImage, encode_jpeg};
 use brick_scan_pdf::{PickedPage, assemble};
 use uuid::Uuid;
 
@@ -125,6 +125,7 @@ where
                 page_size: page.card.as_ref().map(|card| card.paper),
                 card: None,
                 retouch: Retouch::default(),
+                finish: Finish::default(),
             },
             (sheet.width(), sheet.height()),
         )))
@@ -135,7 +136,14 @@ where
             Ok((_, original)) => original,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        let mut sheet = match render_whole::<C>(self.context, page, &original, page.look, page.quarter_turns)? {
+        let mut sheet = match render_whole::<C>(
+            self.context,
+            page,
+            &original,
+            page.look,
+            page.quarter_turns,
+            page.finish,
+        )? {
             Ok(sheet) => sheet,
             Err(refusal) => return Ok(Err(refusal)),
         };

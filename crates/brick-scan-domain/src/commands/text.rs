@@ -1,6 +1,6 @@
 use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
-use brick_scan_imaging::Look;
+use brick_scan_imaging::{Finish, Look};
 use brick_scan_ocr::TextLine;
 
 use super::card::render_whole;
@@ -226,7 +226,11 @@ fn read_page_lines<C: Command>(context: &ScanContext, page_id: &str) -> Result<O
     let Ok((page, original)) = load_original::<C>(context, page_id)? else {
         return Ok(None);
     };
-    let Ok(shown) = render_whole::<C>(context, &page, &original, Look::Original, page.quarter_turns)? else {
+    let kept = Finish {
+        trim: page.finish.trim,
+        ..Finish::default()
+    };
+    let Ok(shown) = render_whole::<C>(context, &page, &original, Look::Original, page.quarter_turns, kept)? else {
         return Ok(None);
     };
     let Ok(lines) = context.recogniser::<C>()?.recognise(&shown) else {

@@ -42,6 +42,14 @@ final class DocumentPdfPageFixed extends DocumentFailure {
   const new();
 }
 
+final class DocumentTrimTooSmall extends DocumentFailure {
+  const new();
+}
+
+final class DocumentInvalidTrim extends DocumentFailure {
+  const new();
+}
+
 final class DocumentUnexpected extends DocumentFailure {
   const new(this.code);
 

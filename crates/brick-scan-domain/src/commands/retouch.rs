@@ -1,6 +1,6 @@
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{EraseStroke, Look, Point, Retouch, Surface, erase_coverage};
+use brick_scan_imaging::{EraseStroke, Finish, Look, Point, Retouch, Surface, erase_coverage};
 
 use super::card::render_with;
 use super::context::ScanContext;
@@ -234,7 +234,14 @@ pub(super) fn preview_erase(context: &ScanContext, command: &PreviewErase) -> Re
         .command::<PreviewErase, _>(|store| stored_retouch(store.connection(), &page.id))?
         .surface;
     let retouch = Retouch { surface, erase: stored };
-    let shown = render_with(&page, &original, Look::Original, page.quarter_turns, &retouch);
+    let shown = render_with(
+        &page,
+        &original,
+        Look::Original,
+        page.quarter_turns,
+        &retouch,
+        &Finish::default(),
+    );
     Ok(match shown {
         Ok(shown) => Ok(preview::<PreviewErase>(&shown, command.max_side)?),
         Err(refusal) => Err(refusal),

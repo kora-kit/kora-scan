@@ -4,7 +4,7 @@ use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_imaging::{
-    FoundCode, Look, PageSize, Point, Quad, Retouch, RgbImage, decode, detect_page, draw_strokes, encode_jpeg,
+    Finish, FoundCode, Look, PageSize, Point, Quad, Retouch, RgbImage, decode, detect_page, draw_strokes, encode_jpeg,
     find_codes, fit_within,
 };
 
@@ -12,12 +12,13 @@ use super::card::{read_card, render_whole};
 use super::context::ScanContext;
 use super::document::{MAX_PAGES, NewPage, Page, insert_page, read_pages};
 use super::files::remove_files;
+use super::finish::refit_trim;
 use super::flatten::refresh_surface;
 use super::markup::shown_marks;
 use super::now;
 use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
 use super::refusal::{Outcome, Refusal};
-use super::rows::{corner_values, corners_at, look_from_name, look_name, size_from_name, size_name};
+use super::rows::{corner_values, corners_at, finish_at, look_from_name, look_name, size_from_name, size_name};
 use super::text::{forget_lost_text, forget_page_text};
 
 pub const MAX_PREVIEW_SIDE: u32 = 4096;
@@ -120,6 +121,7 @@ pub struct RenderPage {
     pub page_id: String,
     pub max_side: u32,
     pub markings: bool,
+    pub trimmed: bool,
 }
 
 impl Command for RenderPage {
@@ -170,8 +172,10 @@ fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<Stored
              p.bottom_right_x, p.bottom_right_y, p.bottom_left_x, p.bottom_left_y, \
              f.id, f.file_key, p.source_page_index, s.id, s.file_key, p.page_size, \
              EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.erase_strokes IS NOT NULL) \
-             , EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.flatten = 1) \
+             , EXISTS (SELECT 1 FROM scan_page_retouch r WHERE r.page_id = p.id AND r.flatten = 1), \
+             p.brightness, p.contrast, t.x, t.y, t.width, t.height \
              FROM scan_pages p LEFT JOIN scan_files f ON f.id = p.original_file_id \
+             LEFT JOIN scan_page_trims t ON t.page_id = p.id \
              JOIN scan_documents d ON d.id = p.document_id \
              LEFT JOIN scan_files s ON s.id = d.source_pdf_file_id \
              WHERE p.id = ?1 AND p.state = 'live';",
@@ -197,6 +201,7 @@ fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<Stored
                         card: None,
                         erased: row.get(21)?,
                         flattened: row.get(22)?,
+                        finish: finish_at(row, 23)?,
                     },
                     original: file_id.zip(file_key),
                     source_pdf: source_id.zip(source_key),
@@ -264,6 +269,7 @@ fn recorner(context: &ScanContext, command: &SetCorners) -> Result<Outcome<Page>
              bottom_right_x = ?6, bottom_right_y = ?7, bottom_left_x = ?8, bottom_left_y = ?9 WHERE id = ?1;",
             params![page.id, a, b, c, d, e, f, g, h],
         )?;
+        refit_trim(tx, page, command.corners.as_ref())?;
         forget_page_text(tx, &page.id)?;
         Ok(Ok(()))
     })
@@ -473,7 +479,15 @@ pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outco
         Ok(loaded) => loaded,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let rendered = match render_whole::<RenderPage>(context, &page, &original, page.look, page.quarter_turns)? {
+    let finish = if command.trimmed {
+        page.finish
+    } else {
+        Finish {
+            trim: None,
+            ..page.finish
+        }
+    };
+    let rendered = match render_whole::<RenderPage>(context, &page, &original, page.look, page.quarter_turns, finish)? {
         Ok(rendered) => rendered,
         Err(refusal) => return Ok(Err(refusal)),
     };
@@ -561,6 +575,10 @@ pub(super) fn split_facing_pages(
                     page_size: page.page_size,
                     card: None,
                     retouch: Retouch::default(),
+                    finish: Finish {
+                        adjustments: page.finish.adjustments,
+                        trim: None,
+                    },
                 };
                 made.push(insert_page(
                     tx,
@@ -617,7 +635,7 @@ pub(super) fn read_codes(context: &ScanContext, command: &ReadCodes) -> Result<O
         Ok(loaded) => loaded,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let straight = match render_whole::<ReadCodes>(context, &page, &original, Look::Original, 0)? {
+    let straight = match render_whole::<ReadCodes>(context, &page, &original, Look::Original, 0, Finish::default())? {
         Ok(straight) => straight,
         Err(refusal) => return Ok(Err(refusal)),
     };

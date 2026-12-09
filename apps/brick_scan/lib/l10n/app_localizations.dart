@@ -5626,6 +5626,186 @@ abstract class AppLocalizations {
   /// **'Flattening changed'**
   String get editingKindFlatten;
 
+  /// No description provided for @editingKindAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness and contrast changed'**
+  String get editingKindAdjust;
+
+  /// No description provided for @editingKindTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim changed'**
+  String get editingKindTrim;
+
+  /// No description provided for @documentFailureTrimTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'That trim is too small to read. Make the frame larger.'**
+  String get documentFailureTrimTooSmall;
+
+  /// No description provided for @documentFailureInvalidTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'The trim has to stay inside the page.'**
+  String get documentFailureInvalidTrim;
+
+  /// No description provided for @adjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness and contrast'**
+  String get adjustTitle;
+
+  /// No description provided for @adjustBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get adjustBrightness;
+
+  /// No description provided for @adjustContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get adjustContrast;
+
+  /// No description provided for @adjustUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Unchanged'**
+  String get adjustUnchanged;
+
+  /// No description provided for @adjustLighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter by {amount}'**
+  String adjustLighter(int amount);
+
+  /// No description provided for @adjustDarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Darker by {amount}'**
+  String adjustDarker(int amount);
+
+  /// No description provided for @adjustMoreContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'More contrast by {amount}'**
+  String adjustMoreContrast(int amount);
+
+  /// No description provided for @adjustLessContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Less contrast by {amount}'**
+  String adjustLessContrast(int amount);
+
+  /// No description provided for @adjustResetBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset brightness'**
+  String get adjustResetBrightness;
+
+  /// No description provided for @adjustResetContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset contrast'**
+  String get adjustResetContrast;
+
+  /// No description provided for @adjustEveryPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these settings for every page'**
+  String get adjustEveryPage;
+
+  /// No description provided for @adjustLookEveryPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this look, brightness and contrast for every page'**
+  String get adjustLookEveryPage;
+
+  /// No description provided for @adjustPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of the page with these settings'**
+  String get adjustPreviewLabel;
+
+  /// No description provided for @trimApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply trim'**
+  String get trimApply;
+
+  /// No description provided for @trimWholePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep whole page'**
+  String get trimWholePage;
+
+  /// No description provided for @trimShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim shape'**
+  String get trimShape;
+
+  /// No description provided for @trimShapeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get trimShapeFree;
+
+  /// No description provided for @trimShapePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Like {size}'**
+  String trimShapePreset(String size);
+
+  /// No description provided for @trimShapeSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get trimShapeSquare;
+
+  /// No description provided for @trimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim keeps the straightened page and cuts away its edges. Drag the frame, its corners or its edges.'**
+  String get trimHint;
+
+  /// No description provided for @trimTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The frame is too small to read. Make it larger to apply the trim.'**
+  String get trimTooSmall;
+
+  /// No description provided for @trimFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim frame'**
+  String get trimFrame;
+
+  /// No description provided for @trimFrameChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame chosen'**
+  String get trimFrameChosen;
+
+  /// No description provided for @trimNudgePad.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the chosen part of the frame'**
+  String get trimNudgePad;
+
+  /// No description provided for @trimRemovedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The trim no longer fitted the new corners, so it was removed. Undo brings it back.'**
+  String get trimRemovedNotice;
+
+  /// No description provided for @cropChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get cropChoiceTitle;
+
   /// No description provided for @editingTurnRight.
   ///
   /// In en, this message translates to:

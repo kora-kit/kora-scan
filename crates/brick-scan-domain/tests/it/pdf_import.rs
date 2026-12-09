@@ -11,7 +11,7 @@ use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
 use crate::documents::{failure_code, stored_files};
 use crate::open;
 
-fn pdf_bytes(pages: usize) -> Vec<u8> {
+pub fn pdf_bytes(pages: usize) -> Vec<u8> {
     let mut pdf = Pdf::new();
     let tree = Ref::new(2);
     let ids: Vec<Ref> = (0..pages).map(|i| Ref::new(10 + 2 * i as i32)).collect();
@@ -34,7 +34,7 @@ fn pdf_bytes(pages: usize) -> Vec<u8> {
     pdf.finish()
 }
 
-fn write(dir: &Path, name: &str, bytes: &[u8]) -> String {
+pub fn write(dir: &Path, name: &str, bytes: &[u8]) -> String {
     let path: PathBuf = dir.join(name);
     fs::write(&path, bytes).unwrap();
     path.to_string_lossy().into_owned()

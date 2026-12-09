@@ -1,5 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod adjusting;
 mod cards;
 mod codes;
 mod decoding;
@@ -12,3 +13,4 @@ mod output;
 mod rectifying;
 mod scene;
 mod text;
+mod trimming;

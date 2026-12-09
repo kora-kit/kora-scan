@@ -1,8 +1,11 @@
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/documents/domain/page_trim.dart';
 
-enum PageEditKind { look, size, rotate, corners, order, flatten }
+enum PageEditKind { look, size, rotate, corners, order, flatten, adjust, trim }
+
+typedef Adjustment = ({int brightness, int contrast});
 
 sealed class PageEdit {
   const new();
@@ -116,6 +119,41 @@ final class FlattenEdit extends PageEdit {
 
   @override
   PageEdit get inverse => FlattenEdit(pageId: pageId, on: !on);
+}
+
+final class AdjustEdit extends PageEdit {
+  const new({required this.before, required this.after, this.documentId});
+
+  final Map<String, Adjustment> before;
+  final Map<String, Adjustment> after;
+  final String? documentId;
+
+  @override
+  PageEditKind get kind => PageEditKind.adjust;
+
+  @override
+  List<String> get pageIds => [...after.keys];
+
+  @override
+  PageEdit get inverse => AdjustEdit(before: after, after: before);
+}
+
+final class TrimEdit extends PageEdit {
+  const new({required this.pageId, required this.before, required this.after});
+
+  final String pageId;
+  final PageTrim? before;
+  final PageTrim? after;
+
+  @override
+  PageEditKind get kind => PageEditKind.trim;
+
+  @override
+  List<String> get pageIds => [pageId];
+
+  @override
+  PageEdit get inverse =>
+      TrimEdit(pageId: pageId, before: after, after: before);
 }
 
 final class CombinedEdit extends PageEdit {

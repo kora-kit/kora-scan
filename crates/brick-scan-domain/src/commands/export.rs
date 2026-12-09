@@ -478,7 +478,7 @@ pub(super) fn rendered<C: Command>(context: &ScanContext, page: &Page) -> Result
         Ok((_, original)) => original,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let rendered = match render_whole::<C>(context, page, &original, page.look, page.quarter_turns)? {
+    let rendered = match render_whole::<C>(context, page, &original, page.look, page.quarter_turns, page.finish)? {
         Ok(rendered) => rendered,
         Err(refusal) => return Ok(Err(refusal)),
     };

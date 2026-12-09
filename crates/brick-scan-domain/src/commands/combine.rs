@@ -285,6 +285,7 @@ pub(super) fn copy_page<C: Command>(
         retouch: context
             .store
             .command::<C, _>(|store| stored_retouch(store.connection(), &page.id))?,
+        finish: page.finish,
     }))
 }
 
