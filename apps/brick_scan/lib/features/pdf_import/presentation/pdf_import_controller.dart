@@ -1,0 +1,51 @@
+import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
+import 'package:brick_scan/features/pdf_import/data/pdf_import_providers.dart';
+import 'package:brick_scan/features/pdf_import/domain/pdf_import_failure.dart';
+import 'package:brick_scan/features/pdf_import/domain/pdf_title.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'pdf_import_controller.g.dart';
+
+typedef PdfImportSummary = ({
+  List<String> imported,
+  List<({String name, PdfImportFailure failure})> refused,
+});
+
+@Riverpod(keepAlive: true)
+class PdfImportController extends _$PdfImportController {
+  @override
+  bool build(String? folderId) => false;
+
+  Future<PdfImportSummary?> importPdfs(String untitled) async {
+    if (state) return null;
+    final source = ref.read(pdfFileSourceProvider);
+    final picked = await source.pickPdfs();
+    if (picked.isEmpty) return null;
+    state = true;
+    final imported = <String>[];
+    final refused = <({String name, PdfImportFailure failure})>[];
+    try {
+      for (final file in picked) {
+        final result = await ref
+            .read(pdfImportRepositoryProvider)
+            .importPdf(
+              path: file.path,
+              folderId: folderId,
+              title: pdfTitle(file.name, untitled),
+            );
+        switch (result) {
+          case Ok(:final value):
+            imported.add(value.title);
+          case Err(:final failure):
+            refused.add((name: file.name, failure: failure));
+        }
+      }
+    } finally {
+      await source.discardPicked();
+      state = false;
+    }
+    ref.invalidate(folderDocumentsControllerProvider(folderId));
+    return (imported: imported, refused: refused);
+  }
+}

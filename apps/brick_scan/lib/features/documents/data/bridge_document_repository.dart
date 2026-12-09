@@ -250,6 +250,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     },
     look: _look(page.look),
     quarterTurns: page.quarterTurns,
+    fromPdf: page.fromPdf,
   );
 
   static PageLook _look(String code) => switch (code) {
@@ -274,6 +275,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     'scan.document.too_many_pages' => const DocumentTooManyPages(),
     'scan.page.last_page' => const DocumentLastPage(),
     'scan.page.invalid_corners' => const DocumentInvalidCorners(),
+    'scan.page.imported_pdf' => const DocumentPdfPageFixed(),
     'scan.image.file_too_large' ||
     'scan.image.too_many_pixels' => const DocumentImageTooLarge(),
     'scan.image.not_found' ||

@@ -463,6 +463,7 @@ class ScanPage {
   final ScanCorners? corners;
   final String look;
   final int quarterTurns;
+  final bool fromPdf;
 
   const ScanPage({
     required this.id,
@@ -472,6 +473,7 @@ class ScanPage {
     this.corners,
     required this.look,
     required this.quarterTurns,
+    required this.fromPdf,
   });
 
   @override
@@ -482,7 +484,8 @@ class ScanPage {
       height.hashCode ^
       corners.hashCode ^
       look.hashCode ^
-      quarterTurns.hashCode;
+      quarterTurns.hashCode ^
+      fromPdf.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -495,7 +498,8 @@ class ScanPage {
           height == other.height &&
           corners == other.corners &&
           look == other.look &&
-          quarterTurns == other.quarterTurns;
+          quarterTurns == other.quarterTurns &&
+          fromPdf == other.fromPdf;
 }
 
 class ScanPageRange {

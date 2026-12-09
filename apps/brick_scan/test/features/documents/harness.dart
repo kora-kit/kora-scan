@@ -6,6 +6,8 @@ import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
+import 'package:brick_scan/features/pdf_import/data/pdf_import_providers.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -35,6 +37,8 @@ Future<void> pumpAt(
   MemoryDocumentRepository repository,
   String location, {
   FakeImageSource? source,
+  MemoryPdfImportRepository? pdfs,
+  MemoryPdfFileSource? pdfSource,
   bool stressed = false,
 }) async {
   final router = GoRouter(
@@ -72,6 +76,12 @@ Future<void> pumpAt(
         documentRepositoryProvider.overrideWithValue(repository),
         pageImageSourceProvider.overrideWithValue(source ?? FakeImageSource()),
         clockProvider.overrideWithValue(() => importedAt),
+        pdfImportRepositoryProvider.overrideWithValue(
+          pdfs ?? MemoryPdfImportRepository(),
+        ),
+        pdfFileSourceProvider.overrideWithValue(
+          pdfSource ?? MemoryPdfFileSource(const []),
+        ),
       ],
       child: MaterialApp.router(
         theme: stressed ? BrickTheme.dark() : BrickTheme.light(),

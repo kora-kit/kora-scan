@@ -9,6 +9,7 @@ use super::context::ScanContext;
 use super::document::{Page, read_pages};
 use super::files::remove_files;
 use super::now;
+use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
 use super::refusal::{Outcome, Refusal};
 use super::rows::{corner_values, corners_at, look_from_name, look_name};
 
@@ -98,6 +99,7 @@ struct StoredPage {
     document_id: String,
     page: Page,
     original: Option<(String, Vec<u8>)>,
+    source_pdf: Option<(String, Vec<u8>)>,
 }
 
 fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage>, StorageError> {
@@ -106,14 +108,18 @@ fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage
             "SELECT p.document_id, p.id, p.position, p.width, p.height, p.look, p.quarter_turns, \
              p.top_left_x, p.top_left_y, p.top_right_x, p.top_right_y, \
              p.bottom_right_x, p.bottom_right_y, p.bottom_left_x, p.bottom_left_y, \
-             f.id, f.file_key \
+             f.id, f.file_key, p.source_page_index, s.id, s.file_key \
              FROM scan_pages p LEFT JOIN scan_files f ON f.id = p.original_file_id \
+             JOIN scan_documents d ON d.id = p.document_id \
+             LEFT JOIN scan_files s ON s.id = d.source_pdf_file_id \
              WHERE p.id = ?1 AND p.state = 'live';",
             params![page_id],
             |row| {
                 let look: String = row.get(5)?;
                 let file_id: Option<String> = row.get(15)?;
                 let file_key: Option<Vec<u8>> = row.get(16)?;
+                let source_id: Option<String> = row.get(18)?;
+                let source_key: Option<Vec<u8>> = row.get(19)?;
                 Ok(StoredPage {
                     document_id: row.get(0)?,
                     page: Page {
@@ -124,8 +130,10 @@ fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage
                         look: look_from_name(&look).unwrap_or(Look::Original),
                         quarter_turns: row.get(6)?,
                         corners: corners_at(row, 7)?,
+                        source_page: row.get(17)?,
                     },
                     original: file_id.zip(file_key),
+                    source_pdf: source_id.zip(source_key),
                 })
             },
         )
@@ -161,6 +169,9 @@ fn change_page<C: Command<Output = Outcome<Page>>>(
 
 pub(super) fn set_corners(context: &ScanContext, command: SetCorners) -> Result<Outcome<Page>, CommandError> {
     change_page::<SetCorners>(context, &command.page_id, |tx, page| {
+        if page.source_page.is_some() {
+            return Ok(Err(Refusal::ImportedPdfPage));
+        }
         if command
             .corners
             .is_some_and(|corners| corners.validate(page.width, page.height).is_err())
@@ -179,6 +190,9 @@ pub(super) fn set_corners(context: &ScanContext, command: SetCorners) -> Result<
 
 pub(super) fn set_look(context: &ScanContext, command: SetLook) -> Result<Outcome<Page>, CommandError> {
     change_page::<SetLook>(context, &command.page_id, |tx, page| {
+        if page.source_page.is_some() {
+            return Ok(Err(Refusal::ImportedPdfPage));
+        }
         tx.execute(
             "UPDATE scan_pages SET look = ?2 WHERE id = ?1;",
             params![page.id, look_name(command.look)],
@@ -296,17 +310,32 @@ pub(super) fn load_original<C: Command>(
     let Some(stored) = stored else {
         return Ok(Err(Refusal::PageNotFound));
     };
+    if let (Some(index), Some((file_id, key))) = (stored.page.source_page, &stored.source_pdf) {
+        let Some(bytes) = read_file::<C>(context, file_id, key)? else {
+            return Ok(Err(Refusal::DamagedPdf));
+        };
+        return Ok(render_pdf_page(&bytes, index, PDF_PAGE_SIDE).map(|image| (stored.page, image)));
+    }
     let Some((file_id, key)) = stored.original else {
         return Ok(Err(Refusal::ImageNotFound));
     };
-    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<C>(error.to_string()))?;
-    let Ok(bytes) = context.files.read_to_vec(&file_id, &key) else {
+    let Some(bytes) = read_file::<C>(context, &file_id, &key)? else {
         return Ok(Err(Refusal::DamagedImage));
     };
     let Ok(original) = decode(&bytes) else {
         return Ok(Err(Refusal::DamagedImage));
     };
     Ok(Ok((stored.page, original)))
+}
+
+fn read_file<C: Command>(context: &ScanContext, file_id: &str, key: &[u8]) -> Result<Option<Vec<u8>>, CommandError> {
+    let key = FileKey::from_bytes(key).map_err(|error| CommandError::failed::<C>(error.to_string()))?;
+    Ok(context.files.read_to_vec(file_id, &key).ok())
+}
+
+pub(super) fn render_pdf_page(bytes: &[u8], index: u32, side: u32) -> Outcome<RgbImage> {
+    let index = usize::try_from(index).map_err(|_| Refusal::DamagedPdf)?;
+    brick_scan_pdf::render_page(bytes, index, side).map_err(refusal_for)
 }
 
 pub(super) fn preview<C: Command>(image: &RgbImage, max_side: u32) -> Result<Vec<u8>, CommandError> {

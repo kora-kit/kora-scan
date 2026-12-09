@@ -6,6 +6,7 @@ mod combine;
 mod documents;
 mod export;
 mod pages;
+mod pdf_import;
 mod signatures;
 mod trash;
 

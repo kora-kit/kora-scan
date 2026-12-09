@@ -5,11 +5,15 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
+import 'package:brick_scan/features/pdf_import/presentation/pdf_import_controller.dart';
+import 'package:brick_scan/features/pdf_import/presentation/pdf_import_summary_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _ImportChoice { images, pdfs }
 
 class FolderScreen extends ConsumerStatefulWidget {
   const new({required this.folderId, required this.title, super.key});
@@ -26,6 +30,46 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
   bool _importing = false;
 
   Future<void> _import() async {
+    final l10n = AppLocalizations.of(context);
+    final choice = await BrickActionSheet.show<_ImportChoice>(
+      context: context,
+      title: l10n.documentsImportTitle,
+      actions: [
+        BrickSheetAction(
+          value: _ImportChoice.images,
+          label: l10n.documentsImportImages,
+          icon: Icons.add_photo_alternate_outlined,
+        ),
+        BrickSheetAction(
+          value: _ImportChoice.pdfs,
+          label: l10n.documentsImportPdfs,
+          icon: Icons.picture_as_pdf_outlined,
+        ),
+      ],
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case null:
+        return;
+      case _ImportChoice.images:
+        await _importImages();
+      case _ImportChoice.pdfs:
+        await _importPdfs();
+    }
+  }
+
+  Future<void> _importPdfs() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _importing = true);
+    final summary = await ref
+        .read(pdfImportControllerProvider(widget.folderId).notifier)
+        .importPdfs(l10n.pdfImportUntitled);
+    if (!mounted) return;
+    setState(() => _importing = false);
+    if (summary != null) await PdfImportSummarySheet.show(context, summary);
+  }
+
+  Future<void> _importImages() async {
     final title = AppLocalizations.of(context).defaultTitle;
     setState(() => _importing = true);
     final failure = await ref
@@ -69,7 +113,7 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
           BrickButton(
             label: l10n.documentsImport,
             variant: BrickButtonVariant.secondary,
-            icon: Icons.add_photo_alternate_outlined,
+            icon: Icons.file_open_outlined,
             loading: _importing,
             expand: true,
             onPressed: _import,

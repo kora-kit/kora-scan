@@ -39,7 +39,7 @@
   "vaultUnfiled": "Unfiled scans",
   "documentsEmptyTitle": "No scans here yet",
   "documentsEmptyMessage": "Import photos of documents to keep them encrypted on this device.",
-  "documentsImport": "Import images",
+  "documentsImport": "Import",
   "documentDefaultTitle": "Scan {date} {time}, {count, plural, =1{1 page} other{{count} pages}}",
   "@documentDefaultTitle": {
     "placeholders": {
@@ -509,6 +509,37 @@
   "archiveFolderMissing": "One of the chosen folders no longer exists.",
   "archiveUnexpected": "Something went wrong ({code}).",
   "@archiveUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsImportTitle": "Import from files",
+  "documentsImportImages": "Images, as one scan",
+  "documentsImportPdfs": "PDF files, one scan each",
+  "documentFailurePdfPageFixed": "Pages from a PDF can be turned, moved and deleted, but not cropped or recoloured.",
+  "pdfImportUntitled": "Imported PDF",
+  "pdfImportSummaryTitle": "Import finished",
+  "pdfImportSummary": "{imported, plural, =0{No files were imported.} =1{1 file was imported.} other{{imported} files were imported.}} {refused, plural, =0{} =1{1 file could not be imported.} other{{refused} files could not be imported.}}",
+  "@pdfImportSummary": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "refused": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfImportNotSupported": "This file is not a PDF.",
+  "pdfImportDamaged": "This PDF is damaged and could not be read.",
+  "pdfImportProtected": "This PDF is protected by a password or encrypted.",
+  "pdfImportTooLarge": "This PDF is larger than 200 MB.",
+  "pdfImportTooManyPages": "This PDF has more than 500 pages.",
+  "pdfImportFolderMissing": "The folder no longer exists.",
+  "pdfImportUnexpected": "Something went wrong ({code}).",
+  "@pdfImportUnexpected": {
     "placeholders": {
       "code": {
         "type": "String"

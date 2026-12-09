@@ -1,0 +1,139 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use brick_scan_domain::MAX_PDF_PAGES;
+use brick_scan_domain::api::types::ScanCorners;
+use lopdf::encryption::{EncryptionState, EncryptionVersion};
+use lopdf::{Document, Object, Permissions, StringFormat};
+use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
+
+use crate::documents::{failure_code, stored_files};
+use crate::open;
+
+fn pdf_bytes(pages: usize) -> Vec<u8> {
+    let mut pdf = Pdf::new();
+    let tree = Ref::new(2);
+    let ids: Vec<Ref> = (0..pages).map(|i| Ref::new(10 + 2 * i as i32)).collect();
+    pdf.catalog(Ref::new(1)).pages(tree);
+    pdf.pages(tree).kids(ids.iter().copied()).count(pages as i32);
+    for (i, id) in ids.iter().enumerate() {
+        let content = Ref::new(11 + 2 * i as i32);
+        pdf.page(*id)
+            .media_box(Rect::new(0.0, 0.0, 600.0, 300.0))
+            .parent(tree)
+            .contents(content)
+            .finish();
+        let mut drawing = Content::new();
+        drawing
+            .set_fill_rgb(0.0, 0.0, 1.0)
+            .rect(0.0, 0.0, 300.0, 300.0)
+            .fill_nonzero();
+        pdf.stream(content, &drawing.finish());
+    }
+    pdf.finish()
+}
+
+fn write(dir: &Path, name: &str, bytes: &[u8]) -> String {
+    let path: PathBuf = dir.join(name);
+    fs::write(&path, bytes).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+fn protected(bytes: &[u8]) -> Vec<u8> {
+    let mut document = Document::load_mem(bytes).unwrap();
+    let id = Object::String(b"fixture".to_vec(), StringFormat::Hexadecimal);
+    document.trailer.set("ID", Object::Array(vec![id.clone(), id]));
+    let state = EncryptionState::try_from(EncryptionVersion::V2 {
+        document: &document,
+        owner_password: "owner",
+        user_password: "",
+        key_length: 128,
+        permissions: Permissions::default(),
+    })
+    .unwrap();
+    document.encrypt(&state).unwrap();
+    let mut out = Vec::new();
+    document.save_to(&mut out).unwrap();
+    out
+}
+
+#[test]
+fn an_imported_pdf_becomes_one_document_whose_pages_show_its_content() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let path = write(dir.path(), "in.pdf", &pdf_bytes(2));
+    let document = engine.import_pdf(path, None, "Lease".into()).unwrap();
+    assert!(document.imported_pdf);
+    let detail = engine.get_document(document.id).unwrap();
+    assert_eq!(detail.pages.len(), 2);
+    let page = &detail.pages[1];
+    assert!(page.from_pdf);
+    assert_eq!(page.width, 2 * page.height);
+    let jpeg = engine.render_page(page.id.clone(), 400).unwrap();
+    let image = image::load_from_memory(&jpeg).unwrap().to_rgb8();
+    assert_eq!((image.width(), image.height()), (400, 200));
+    let left = image.get_pixel(50, 100).0;
+    let right = image.get_pixel(350, 100).0;
+    assert!(left[2] > 200 && left[0] < 60, "{left:?}");
+    assert!(right.iter().all(|c| *c > 230), "{right:?}");
+}
+
+#[test]
+fn the_received_pdf_is_kept_only_in_encrypted_storage() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let bytes = pdf_bytes(1);
+    let path = write(dir.path(), "in.pdf", &bytes);
+    engine.import_pdf(path.clone(), None, "Lease".into()).unwrap();
+    fs::remove_file(path).unwrap();
+    let stored = stored_files(&dir);
+    assert_eq!(stored.len(), 1);
+    assert!(!stored[0].windows(5).any(|w| w == b"%PDF-"));
+}
+
+#[test]
+fn imported_pages_keep_their_content_and_refuse_corners_and_looks() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let path = write(dir.path(), "in.pdf", &pdf_bytes(1));
+    let document = engine.import_pdf(path, None, "Lease".into()).unwrap();
+    let page = engine.get_document(document.id).unwrap().pages.remove(0);
+    let corners = ScanCorners {
+        top_left_x: 1.0,
+        top_left_y: 1.0,
+        top_right_x: 100.0,
+        top_right_y: 1.0,
+        bottom_right_x: 100.0,
+        bottom_right_y: 100.0,
+        bottom_left_x: 1.0,
+        bottom_left_y: 100.0,
+    };
+    assert_eq!(
+        failure_code(engine.set_corners(page.id.clone(), Some(corners))),
+        "scan.page.imported_pdf"
+    );
+    assert_eq!(
+        failure_code(engine.set_look(page.id.clone(), "greyscale".into())),
+        "scan.page.imported_pdf"
+    );
+    assert_eq!(engine.rotate_page(page.id, 1).unwrap().quarter_turns, 1);
+}
+
+#[test]
+fn each_unreadable_pdf_is_refused_with_its_reason_and_stores_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let whole = pdf_bytes(1);
+    let cases = [
+        ("note.pdf", b"just some text".to_vec(), "scan.pdf.unsupported"),
+        ("cut.pdf", whole[..20].to_vec(), "scan.pdf.damaged"),
+        ("locked.pdf", protected(&whole), "scan.pdf.protected"),
+        ("long.pdf", pdf_bytes(MAX_PDF_PAGES + 1), "scan.pdf.too_many_pages"),
+    ];
+    for (name, bytes, code) in cases {
+        let path = write(dir.path(), name, &bytes);
+        assert_eq!(failure_code(engine.import_pdf(path, None, "x".into())), code, "{name}");
+    }
+    assert!(engine.list_documents(None).unwrap().is_empty());
+    assert!(stored_files(&dir).is_empty());
+}

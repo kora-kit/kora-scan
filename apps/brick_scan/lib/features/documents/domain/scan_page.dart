@@ -14,5 +14,6 @@ abstract class ScanPage with _$ScanPage {
     required PageCorners? corners,
     required PageLook look,
     required int quarterTurns,
+    @Default(false) bool fromPdf,
   }) = _ScanPage;
 }

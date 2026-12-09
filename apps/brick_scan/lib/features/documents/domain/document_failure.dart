@@ -38,6 +38,10 @@ final class DocumentLastPage extends DocumentFailure {
   const new();
 }
 
+final class DocumentPdfPageFixed extends DocumentFailure {
+  const new();
+}
+
 final class DocumentUnexpected extends DocumentFailure {
   const new(this.code);
 

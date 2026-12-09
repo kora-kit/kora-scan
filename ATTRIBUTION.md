@@ -9,3 +9,4 @@ Third-party assets and bundled code in this repository, each with its author, so
 | SQLCipher with SQLite and LibTomCrypt, compiled in through `brick-core` | Zetetic LLC; the SQLite authors; the LibTomCrypt authors | [sqlcipher-src 420.0.0](https://crates.io/crates/sqlcipher-src), used unmodified | BSD-3-Clause; public domain (SQLite blessing); public domain or WTFPL |
 | OpenSSL, compiled in through `openssl-src` | The OpenSSL Project | [openssl-src](https://crates.io/crates/openssl-src), used unmodified | Apache-2.0 |
 | Material Icons glyphs referenced through `Icons.*` | Google | Bundled with the Flutter SDK and `material_ui` | Apache-2.0 |
+| CMYK and Lab colour profiles (`CGATS001Compat-v2-micro.icc`, `LAB.icc`), compiled in through `hayro-interpret` | Clinton Ingram (Compact-ICC-Profiles); generated with LCMS2 | [hayro-interpret 0.10.0](https://crates.io/crates/hayro-interpret), used unmodified | CC0-1.0 |

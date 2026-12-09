@@ -14,6 +14,7 @@ crate-type = ["lib", "cdylib", "staticlib"]
 [dependencies]
 brick-engine = { workspace = true, features = ["files"] }
 brick-scan-imaging.workspace = true
+brick-scan-pdf.workspace = true
 flutter_rust_bridge.workspace = true
 pdf-writer.workspace = true
 serde.workspace = true

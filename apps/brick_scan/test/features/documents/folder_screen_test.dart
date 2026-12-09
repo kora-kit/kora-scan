@@ -5,6 +5,8 @@ import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
+import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
+import 'package:brick_scan/features/pdf_import/domain/pdf_import_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
@@ -19,6 +21,13 @@ Future<List<ScanDocument>> _listed(
   Err() => const [],
 };
 
+Future<void> _chooseImport(WidgetTester tester, String choice) async {
+  await tester.tap(find.text(l10n.documentsImport));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(choice));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('a folder without scans shows the empty state', (tester) async {
     await pumpAt(tester, MemoryDocumentRepository(), _taxes);
@@ -32,8 +41,7 @@ void main() {
       final source = FakeImageSource()
         ..picks.add(const ImagesChosen(['/tmp/a.jpg', '/tmp/b.jpg']));
       await pumpAt(tester, repository, _taxes, source: source);
-      await tester.tap(find.text(l10n.documentsImport));
-      await tester.pumpAndSettle();
+      await _chooseImport(tester, l10n.documentsImportImages);
       expect(find.text(l10n.defaultTitle(importedAt, 2)), findsOneWidget);
       expect(find.text(l10n.documentsPageCount(2)), findsOneWidget);
       expect((await _listed(repository, 'folder-1')).single.pageCount, 2);
@@ -45,8 +53,7 @@ void main() {
   testWidgets('a cancelled pick changes nothing', (tester) async {
     final repository = MemoryDocumentRepository();
     await pumpAt(tester, repository, _taxes);
-    await tester.tap(find.text(l10n.documentsImport));
-    await tester.pumpAndSettle();
+    await _chooseImport(tester, l10n.documentsImportImages);
     expect(find.text(l10n.documentsEmptyTitle), findsOneWidget);
     expect(await _listed(repository, 'folder-1'), isEmpty);
   });
@@ -60,8 +67,7 @@ void main() {
     final source = FakeImageSource()
       ..picks.add(const ImagesChosen(['/tmp/a.jpg', '/tmp/notes.heic']));
     await pumpAt(tester, repository, _taxes, source: source);
-    await tester.tap(find.text(l10n.documentsImport));
-    await tester.pumpAndSettle();
+    await _chooseImport(tester, l10n.documentsImportImages);
     expect(find.text(l10n.documentFailureImageUnreadable), findsOneWidget);
     expect(find.text(l10n.documentsEmptyTitle), findsOneWidget);
     expect(source.discarded, 1);
@@ -91,5 +97,31 @@ void main() {
     await pumpAt(tester, repository, _taxes, stressed: true);
     expect(find.text(l10n.documentsPageCount(1)), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each picked PDF is imported here and refusals are listed', (
+    tester,
+  ) async {
+    final pdfs = MemoryPdfImportRepository(
+      refusals: {'/tmp/locked.pdf': const PdfProtected()},
+    );
+    final source = MemoryPdfFileSource(const [
+      (path: '/tmp/lease.pdf', name: 'Lease 2026.pdf'),
+      (path: '/tmp/locked.pdf', name: 'locked.pdf'),
+    ]);
+    await pumpAt(
+      tester,
+      MemoryDocumentRepository(),
+      _taxes,
+      pdfs: pdfs,
+      pdfSource: source,
+    );
+    await _chooseImport(tester, l10n.documentsImportPdfs);
+    expect(pdfs.imported.single.title, 'Lease 2026');
+    expect(pdfs.imported.single.folderId, 'folder-1');
+    expect(find.text(l10n.pdfImportSummary(1, 1)), findsOneWidget);
+    expect(find.text('locked.pdf'), findsOneWidget);
+    expect(find.text(l10n.pdfImportProtected), findsOneWidget);
+    expect(source.discarded, 1);
   });
 }

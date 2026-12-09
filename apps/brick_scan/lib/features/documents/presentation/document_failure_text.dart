@@ -12,6 +12,7 @@ extension DocumentFailureText on AppLocalizations {
     DocumentTooManyPages() => documentFailureTooManyPages,
     DocumentLastPage() => documentFailureLastPage,
     DocumentInvalidCorners() => documentFailureInvalidCorners,
+    DocumentPdfPageFixed() => documentFailurePdfPageFixed,
     DocumentUnexpected(:final code) => documentFailureUnexpected(code),
   };
 }

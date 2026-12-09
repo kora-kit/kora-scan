@@ -24,16 +24,18 @@ Future<void> showPageActions(
     context: context,
     title: l10n.pageLabel(number),
     actions: [
-      BrickSheetAction(
-        value: _PageAction.corners,
-        label: l10n.pageAdjustCorners,
-        icon: Icons.crop,
-      ),
-      BrickSheetAction(
-        value: _PageAction.look,
-        label: l10n.pageLookAction(l10n.pageLook(page.look)),
-        icon: Icons.tune,
-      ),
+      if (!page.fromPdf) ...[
+        BrickSheetAction(
+          value: _PageAction.corners,
+          label: l10n.pageAdjustCorners,
+          icon: Icons.crop,
+        ),
+        BrickSheetAction(
+          value: _PageAction.look,
+          label: l10n.pageLookAction(l10n.pageLook(page.look)),
+          icon: Icons.tune,
+        ),
+      ],
       BrickSheetAction(
         value: _PageAction.rotate,
         label: l10n.pageRotate,

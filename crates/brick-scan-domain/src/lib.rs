@@ -35,5 +35,6 @@ pub use commands::{
 pub use commands::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
 };
+pub use commands::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use commands::{MergeDocuments, SplitDocument, SplitPart};
 pub use schema::SCAN_SCHEMA;

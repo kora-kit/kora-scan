@@ -20,7 +20,7 @@ use crate::commands::{
     RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SplitDocument, SweepFiles,
     register,
 };
-use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, InspectArchive};
+use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::ranges::parse_ranges;
@@ -85,6 +85,15 @@ impl ScanEngine {
 
     pub fn import_image(&self, path: String) -> Result<ScanImportedImage, ScanFailure> {
         Ok(self.outcome(ImportImage { path })?.into())
+    }
+
+    pub fn import_pdf(
+        &self,
+        path: String,
+        folder_id: Option<String>,
+        title: String,
+    ) -> Result<ScanDocument, ScanFailure> {
+        Ok(self.outcome(ImportPdf { path, folder_id, title })?.into())
     }
 
     pub fn create_document(

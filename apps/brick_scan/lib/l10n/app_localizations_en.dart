@@ -94,7 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Import photos of documents to keep them encrypted on this device.';
 
   @override
-  String get documentsImport => 'Import images';
+  String get documentsImport => 'Import';
 
   @override
   String documentDefaultTitle(DateTime date, DateTime time, int count) {
@@ -910,6 +910,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String archiveUnexpected(String code) {
+    return 'Something went wrong ($code).';
+  }
+
+  @override
+  String get documentsImportTitle => 'Import from files';
+
+  @override
+  String get documentsImportImages => 'Images, as one scan';
+
+  @override
+  String get documentsImportPdfs => 'PDF files, one scan each';
+
+  @override
+  String get documentFailurePdfPageFixed =>
+      'Pages from a PDF can be turned, moved and deleted, but not cropped or recoloured.';
+
+  @override
+  String get pdfImportUntitled => 'Imported PDF';
+
+  @override
+  String get pdfImportSummaryTitle => 'Import finished';
+
+  @override
+  String pdfImportSummary(int imported, int refused) {
+    String _temp0 = intl.Intl.pluralLogic(
+      imported,
+      locale: localeName,
+      other: '$imported files were imported.',
+      one: '1 file was imported.',
+      zero: 'No files were imported.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      refused,
+      locale: localeName,
+      other: '$refused files could not be imported.',
+      one: '1 file could not be imported.',
+      zero: '',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get pdfImportNotSupported => 'This file is not a PDF.';
+
+  @override
+  String get pdfImportDamaged => 'This PDF is damaged and could not be read.';
+
+  @override
+  String get pdfImportProtected =>
+      'This PDF is protected by a password or encrypted.';
+
+  @override
+  String get pdfImportTooLarge => 'This PDF is larger than 200 MB.';
+
+  @override
+  String get pdfImportTooManyPages => 'This PDF has more than 500 pages.';
+
+  @override
+  String get pdfImportFolderMissing => 'The folder no longer exists.';
+
+  @override
+  String pdfImportUnexpected(String code) {
     return 'Something went wrong ($code).';
   }
 }

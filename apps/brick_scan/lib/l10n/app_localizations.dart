@@ -247,7 +247,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentsImport.
   ///
   /// In en, this message translates to:
-  /// **'Import images'**
+  /// **'Import'**
   String get documentsImport;
 
   /// No description provided for @documentDefaultTitle.
@@ -1521,6 +1521,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong ({code}).'**
   String archiveUnexpected(String code);
+
+  /// No description provided for @documentsImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from files'**
+  String get documentsImportTitle;
+
+  /// No description provided for @documentsImportImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images, as one scan'**
+  String get documentsImportImages;
+
+  /// No description provided for @documentsImportPdfs.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF files, one scan each'**
+  String get documentsImportPdfs;
+
+  /// No description provided for @documentFailurePdfPageFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages from a PDF can be turned, moved and deleted, but not cropped or recoloured.'**
+  String get documentFailurePdfPageFixed;
+
+  /// No description provided for @pdfImportUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported PDF'**
+  String get pdfImportUntitled;
+
+  /// No description provided for @pdfImportSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import finished'**
+  String get pdfImportSummaryTitle;
+
+  /// No description provided for @pdfImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{imported, plural, =0{No files were imported.} =1{1 file was imported.} other{{imported} files were imported.}} {refused, plural, =0{} =1{1 file could not be imported.} other{{refused} files could not be imported.}}'**
+  String pdfImportSummary(int imported, int refused);
+
+  /// No description provided for @pdfImportNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a PDF.'**
+  String get pdfImportNotSupported;
+
+  /// No description provided for @pdfImportDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is damaged and could not be read.'**
+  String get pdfImportDamaged;
+
+  /// No description provided for @pdfImportProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is protected by a password or encrypted.'**
+  String get pdfImportProtected;
+
+  /// No description provided for @pdfImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is larger than 200 MB.'**
+  String get pdfImportTooLarge;
+
+  /// No description provided for @pdfImportTooManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has more than 500 pages.'**
+  String get pdfImportTooManyPages;
+
+  /// No description provided for @pdfImportFolderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder no longer exists.'**
+  String get pdfImportFolderMissing;
+
+  /// No description provided for @pdfImportUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String pdfImportUnexpected(String code);
 }
 
 class _AppLocalizationsDelegate

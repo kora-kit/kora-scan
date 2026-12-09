@@ -1,0 +1,16 @@
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum PdfError {
+    #[error("the file is not a PDF")]
+    NotPdf,
+    #[error("the PDF could not be read")]
+    Damaged,
+    #[error("the PDF is protected by a password or encrypted")]
+    Protected,
+    #[error("the PDF has {pages} pages, more than {limit}")]
+    TooManyPages { pages: usize, limit: usize },
+    #[error("the PDF has no pages")]
+    NoPages,
+    #[error("page {index} does not exist")]
+    PageMissing { index: usize },
+}

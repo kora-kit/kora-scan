@@ -31,6 +31,12 @@ pub enum Refusal {
     ArchiveNotRecognised,
     ArchiveTooNew,
     UnsupportedArchiveItem,
+    UnsupportedPdf,
+    DamagedPdf,
+    ProtectedPdf,
+    PdfTooLarge,
+    PdfTooManyPages,
+    ImportedPdfPage,
 }
 
 impl Refusal {
@@ -66,6 +72,12 @@ impl Refusal {
             Self::ArchiveNotRecognised => "scan.data.not_an_archive",
             Self::ArchiveTooNew => "scan.data.newer_version",
             Self::UnsupportedArchiveItem => "scan.data.unsupported_item",
+            Self::UnsupportedPdf => "scan.pdf.unsupported",
+            Self::DamagedPdf => "scan.pdf.damaged",
+            Self::ProtectedPdf => "scan.pdf.protected",
+            Self::PdfTooLarge => "scan.pdf.too_large",
+            Self::PdfTooManyPages => "scan.pdf.too_many_pages",
+            Self::ImportedPdfPage => "scan.page.imported_pdf",
         }
     }
 }

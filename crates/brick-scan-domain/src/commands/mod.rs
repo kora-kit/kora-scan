@@ -9,6 +9,7 @@ mod files;
 mod folder;
 mod import;
 mod page;
+mod pdf_import;
 mod refusal;
 mod rows;
 mod signature;
@@ -37,6 +38,7 @@ pub use page::{
     DeletePage, DetectEdges, MAX_PREVIEW_SIDE, RenderOriginal, RenderPage, ReorderPages, RotatePage, SetCorners,
     SetLook,
 };
+pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use refusal::{Outcome, Refusal};
 pub use signature::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
@@ -57,6 +59,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: DeleteFolder| folder::delete_folder(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ImportImage| import::import_image(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ImportPdf| pdf_import::import_pdf(&c, command))?;
     let c = context.clone();
     bus.register(move |command: CreateDocument| document::create_document(&c, command))?;
     let c = context.clone();

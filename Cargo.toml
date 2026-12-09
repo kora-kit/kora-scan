@@ -1,18 +1,19 @@
 [workspace]
 resolver = "3"
-members = ["crates/brick-scan-domain", "crates/brick-scan-imaging"]
+members = ["crates/brick-scan-domain", "crates/brick-scan-imaging", "crates/brick-scan-pdf"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Puvistyne-tech/brick-scan"
-rust-version = "1.88"
+rust-version = "1.92"
 publish = false
 
 [workspace.dependencies]
 brick-engine = { path = "../brick-core/crates/brick-engine" }
 brick-scan-imaging = { path = "crates/brick-scan-imaging" }
+brick-scan-pdf = { path = "crates/brick-scan-pdf" }
 flutter_rust_bridge = "=2.13.0"
 thiserror = "2"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
@@ -23,6 +24,7 @@ zip = { version = "9.9", default-features = false, features = ["deflate-flate2-z
 tempfile = "3"
 pdf-writer = "0.15"
 lopdf = { version = "0.48", default-features = false }
+hayro = { version = "0.10", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

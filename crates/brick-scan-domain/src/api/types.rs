@@ -207,6 +207,7 @@ pub struct ScanPage {
     pub corners: Option<ScanCorners>,
     pub look: String,
     pub quarter_turns: u8,
+    pub from_pdf: bool,
 }
 
 impl From<Page> for ScanPage {
@@ -219,6 +220,7 @@ impl From<Page> for ScanPage {
             corners: page.corners.map(ScanCorners::from),
             look: look_code(page.look),
             quarter_turns: page.quarter_turns,
+            from_pdf: page.source_page.is_some(),
         }
     }
 }

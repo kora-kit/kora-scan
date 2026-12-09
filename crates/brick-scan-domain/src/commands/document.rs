@@ -40,6 +40,7 @@ pub struct Page {
     pub corners: Option<Quad>,
     pub look: Look,
     pub quarter_turns: u8,
+    pub source_page: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -153,8 +154,8 @@ pub(super) fn folder_exists(connection: &Connection, id: &str) -> Result<bool, S
 pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<Vec<Page>, StorageError> {
     let mut statement = connection.prepare(
         "SELECT id, position, width, height, look, quarter_turns, \
-         top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y \
-         FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
+         top_left_x, top_left_y, top_right_x, top_right_y, bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, \
+         source_page_index FROM scan_pages WHERE document_id = ?1 AND state = 'live' ORDER BY position;",
     )?;
     let pages = statement
         .query_map(params![document_id], |row| {
@@ -167,6 +168,7 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
                 look: look_from_name(&look).unwrap_or(Look::Original),
                 quarter_turns: row.get(5)?,
                 corners: corners_at(row, 6)?,
+                source_page: row.get(14)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;

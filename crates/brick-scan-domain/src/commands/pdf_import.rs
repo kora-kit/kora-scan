@@ -1,0 +1,147 @@
+use std::fs::File;
+use std::io::Read;
+
+use brick_engine::sql::{Connection, params};
+use brick_engine::{Command, CommandError, StorageError};
+use brick_scan_pdf::{PageSize, PdfError, inspect};
+use uuid::Uuid;
+
+use super::context::ScanContext;
+use super::document::{Document, DocumentKind, document_title, folder_exists};
+use super::files::insert_file;
+use super::now;
+use super::refusal::{Outcome, Refusal};
+
+pub const MAX_PDF_BYTES: u64 = 200 * 1024 * 1024;
+pub const MAX_PDF_PAGES: usize = 500;
+pub const PDF_PAGE_SIDE: u32 = 2000;
+const PDF_FILE: &str = "pdf";
+
+pub struct ImportPdf {
+    pub path: String,
+    pub folder_id: Option<String>,
+    pub title: String,
+}
+
+impl Command for ImportPdf {
+    const NAME: &'static str = "scan.pdf.import";
+    type Output = Outcome<Document>;
+}
+
+pub(super) fn import_pdf(context: &ScanContext, command: ImportPdf) -> Result<Outcome<Document>, CommandError> {
+    let Some(title) = document_title(&command.title) else {
+        return Ok(Err(Refusal::InvalidTitle));
+    };
+    let bytes = match read_bounded(&command.path) {
+        Ok(bytes) => bytes,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let outline = match inspect(&bytes, MAX_PDF_PAGES) {
+        Ok(outline) => outline,
+        Err(error) => return Ok(Err(refusal_for(error))),
+    };
+    let time = now();
+    let document = Document {
+        id: Uuid::now_v7().to_string(),
+        folder_id: command.folder_id,
+        title,
+        kind: DocumentKind::ImportedPdf,
+        page_count: u32::try_from(outline.pages.len()).unwrap_or(u32::MAX),
+        created_at: time,
+        changed_at: time,
+    };
+    let file_id = Uuid::now_v7().to_string();
+    let seal = context
+        .files
+        .write_bytes(&file_id, &bytes)
+        .map_err(|error| CommandError::failed::<ImportPdf>(error.to_string()))?;
+    let stored = context.store.command::<ImportPdf, _>(|store| {
+        store.transaction(|tx| {
+            if let Some(folder_id) = &document.folder_id
+                && !folder_exists(tx, folder_id)?
+            {
+                return Ok(Err(Refusal::FolderNotFound));
+            }
+            insert_file(tx, &file_id, PDF_FILE, &seal, "complete", time)?;
+            insert_imported(tx, &document, &file_id, &outline.pages)?;
+            Ok(Ok(()))
+        })
+    });
+    match stored {
+        Ok(Ok(())) => Ok(Ok(document)),
+        Ok(Err(refusal)) => {
+            let _ = context.files.remove(&file_id);
+            Ok(Err(refusal))
+        }
+        Err(error) => {
+            let _ = context.files.remove(&file_id);
+            Err(error)
+        }
+    }
+}
+
+fn insert_imported(
+    connection: &Connection,
+    document: &Document,
+    file_id: &str,
+    pages: &[PageSize],
+) -> Result<(), StorageError> {
+    connection.execute(
+        "INSERT INTO scan_documents (id, folder_id, title, kind, source_pdf_file_id, page_count, created_at, changed_at) \
+         VALUES (?1, ?2, ?3, 'imported_pdf', ?4, ?5, ?6, ?7);",
+        params![
+            document.id,
+            document.folder_id,
+            document.title,
+            file_id,
+            document.page_count,
+            document.created_at,
+            document.changed_at
+        ],
+    )?;
+    for (index, size) in pages.iter().enumerate() {
+        let (width, height) = pixel_size(*size);
+        let index = i64::try_from(index).unwrap_or(i64::MAX);
+        connection.execute(
+            "INSERT INTO scan_pages (id, document_id, position, source_page_index, width, height) \
+             VALUES (?1, ?2, ?3, ?3, ?4, ?5);",
+            params![Uuid::now_v7().to_string(), document.id, index, width, height],
+        )?;
+    }
+    Ok(())
+}
+
+pub(super) fn pixel_size(size: PageSize) -> (u32, u32) {
+    let longest = size.width.max(size.height);
+    let scale = PDF_PAGE_SIDE as f32 / longest;
+    let side = |points: f32| ((points * scale).round() as u32).clamp(1, PDF_PAGE_SIDE);
+    (side(size.width), side(size.height))
+}
+
+fn read_bounded(path: &str) -> Result<Vec<u8>, Refusal> {
+    let file = File::open(path).map_err(|_| Refusal::ImageNotFound)?;
+    let metadata = file.metadata().map_err(|_| Refusal::ImageNotFound)?;
+    if !metadata.is_file() {
+        return Err(Refusal::ImageNotFound);
+    }
+    if metadata.len() > MAX_PDF_BYTES {
+        return Err(Refusal::PdfTooLarge);
+    }
+    let mut bytes = Vec::new();
+    file.take(MAX_PDF_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| Refusal::DamagedPdf)?;
+    if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > MAX_PDF_BYTES {
+        return Err(Refusal::PdfTooLarge);
+    }
+    Ok(bytes)
+}
+
+pub(super) fn refusal_for(error: PdfError) -> Refusal {
+    match error {
+        PdfError::NotPdf => Refusal::UnsupportedPdf,
+        PdfError::Protected => Refusal::ProtectedPdf,
+        PdfError::TooManyPages { .. } => Refusal::PdfTooManyPages,
+        _ => Refusal::DamagedPdf,
+    }
+}
