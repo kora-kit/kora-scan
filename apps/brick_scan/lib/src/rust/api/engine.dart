@@ -478,6 +478,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
     ScanCorners? corners,
   });
 
+  Future<List<ScanPage>> setCardLayout({
+    required String documentId,
+    required bool sidePerPage,
+    required String paper,
+  });
+
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});
 
   Future<List<ScanPage>> setDocumentAdjustments({

@@ -42,6 +42,7 @@ use crate::commands::{
 use crate::commands::{AdjustTarget, PreviewLook, SetAdjustments, SetTrim};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
+use crate::commands::{CardLayout, SetCardLayout};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{CheckPhoto, ForgetPhotos, KnownPhotos, MarkPhotos, PhotoMark};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
@@ -255,6 +256,26 @@ impl ScanEngine {
                 back: back.map(CardSide::from),
             })?
             .into())
+    }
+
+    pub fn set_card_layout(
+        &self,
+        document_id: String,
+        side_per_page: bool,
+        paper: String,
+    ) -> Result<Vec<ScanPage>, ScanFailure> {
+        let paper = size_from_code(&paper)?;
+        let layout = if side_per_page {
+            CardLayout::SidePerPage
+        } else {
+            CardLayout::OneSheet
+        };
+        let pages = self.outcome(SetCardLayout {
+            document_id,
+            layout,
+            paper,
+        })?;
+        Ok(pages.into_iter().map(ScanPage::from).collect())
     }
 
     pub fn set_back_corners(&self, page_id: String, corners: Option<ScanCorners>) -> Result<ScanPage, ScanFailure> {
