@@ -10,11 +10,11 @@ publish.workspace = true
 
 [dependencies]
 hayro.workspace = true
+lopdf.workspace = true
 image.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-lopdf.workspace = true
 pdf-writer.workspace = true
 
 [lints]

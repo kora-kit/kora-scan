@@ -1,7 +1,8 @@
 use std::fs::File;
 use std::io::Read;
 
-use brick_engine::sql::{Connection, params};
+use brick_engine::files::FileKey;
+use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_pdf::{PageSize, PdfError, inspect};
 use uuid::Uuid;
@@ -144,4 +145,29 @@ pub(super) fn refusal_for(error: PdfError) -> Refusal {
         PdfError::TooManyPages { .. } => Refusal::PdfTooManyPages,
         _ => Refusal::DamagedPdf,
     }
+}
+
+pub(super) fn source_pdf<C: Command>(
+    context: &ScanContext,
+    document_id: &str,
+) -> Result<Outcome<Vec<u8>>, CommandError> {
+    let stored = context.store.command::<C, _>(|store| {
+        Ok(store
+            .connection()
+            .query_row(
+                "SELECT f.id, f.file_key FROM scan_documents d JOIN scan_files f ON f.id = d.source_pdf_file_id \
+                 WHERE d.id = ?1;",
+                params![document_id],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, Vec<u8>>(1)?)),
+            )
+            .optional()?)
+    })?;
+    let Some((file_id, key)) = stored else {
+        return Ok(Err(Refusal::DamagedPdf));
+    };
+    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<C>(error.to_string()))?;
+    Ok(context
+        .files
+        .read_to_vec(&file_id, &key)
+        .map_err(|_| Refusal::DamagedPdf))
 }

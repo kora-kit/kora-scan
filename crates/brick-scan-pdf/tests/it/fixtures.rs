@@ -3,6 +3,10 @@ use lopdf::{Document, Object, Permissions, StringFormat};
 use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
 
 pub fn red_box_pdf(pages: usize, width: f32, height: f32) -> Vec<u8> {
+    box_pdf(pages, width, height, [1.0, 0.0, 0.0])
+}
+
+pub fn box_pdf(pages: usize, width: f32, height: f32, rgb: [f32; 3]) -> Vec<u8> {
     let mut pdf = Pdf::new();
     let catalog = Ref::new(1);
     let tree = Ref::new(2);
@@ -18,7 +22,7 @@ pub fn red_box_pdf(pages: usize, width: f32, height: f32) -> Vec<u8> {
         page.finish();
         let mut drawing = Content::new();
         drawing
-            .set_fill_rgb(1.0, 0.0, 0.0)
+            .set_fill_rgb(rgb[0], rgb[1], rgb[2])
             .rect(0.0, 0.0, width / 2.0, height)
             .fill_nonzero();
         pdf.stream(content, &drawing.finish());

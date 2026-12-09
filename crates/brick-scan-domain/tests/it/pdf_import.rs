@@ -137,3 +137,44 @@ fn each_unreadable_pdf_is_refused_with_its_reason_and_stores_nothing() {
     assert!(engine.list_documents(None).unwrap().is_empty());
     assert!(stored_files(&dir).is_empty());
 }
+
+#[test]
+fn exporting_an_imported_pdf_copies_its_pages_with_the_users_edits() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let path = write(dir.path(), "in.pdf", &pdf_bytes(3));
+    let document = engine.import_pdf(path, None, "Lease".into()).unwrap();
+    let pages = engine.get_document(document.id.clone()).unwrap().pages;
+    engine.delete_page(document.id.clone(), pages[0].id.clone()).unwrap();
+    engine.rotate_page(pages[2].id.clone(), 1).unwrap();
+    let out = dir.path().join("out.pdf");
+    let file = engine
+        .export_pdf(
+            engine.new_ticket(),
+            document.id,
+            "a4".into(),
+            out.to_string_lossy().into_owned(),
+        )
+        .unwrap();
+    assert_eq!(file.page_count, 2);
+    let exported = Document::load_mem(&fs::read(out).unwrap()).unwrap();
+    let rotations: Vec<i64> = exported
+        .get_pages()
+        .values()
+        .map(|id| {
+            exported
+                .get_dictionary(*id)
+                .unwrap()
+                .get(b"Rotate")
+                .map_or(0, |r| r.as_i64().unwrap())
+        })
+        .collect();
+    assert_eq!(rotations, [0, 90]);
+    assert!(!exported.objects.values().any(|object| {
+        object.as_stream().is_ok_and(|s| {
+            s.dict
+                .get(b"Subtype")
+                .is_ok_and(|k| k.as_name().is_ok_and(|n| n == b"Image"))
+        })
+    }));
+}

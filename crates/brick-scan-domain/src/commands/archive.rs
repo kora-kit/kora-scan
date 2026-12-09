@@ -265,7 +265,7 @@ fn write_archive(
         if put(&mut zip, &format!("{base}/document.json"), text, &json).is_err() {
             return Ok(Err(Refusal::ExportFailed));
         }
-        let pdf = match pdf_bytes::<ExportArchive>(context, &document.title, pages, Paper::FitImage, |step| {
+        let pdf = match pdf_bytes::<ExportArchive>(context, document, pages, Paper::FitImage, |step| {
             job.advance::<ExportArchive>(done + step, Some(total))
         })? {
             Ok(pdf) => pdf,

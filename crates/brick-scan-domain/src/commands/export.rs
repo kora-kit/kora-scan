@@ -5,8 +5,11 @@ use brick_engine::{Command, CommandError, JobContext};
 use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within, render_page};
 
 use super::context::ScanContext;
-use super::document::{Page, read_document, read_pages};
+use brick_scan_pdf::{PickedPage, assemble};
+
+use super::document::{Document, Page, read_document, read_pages};
 use super::page::load_original;
+use super::pdf_import::{refusal_for, source_pdf};
 use super::refusal::{Outcome, Refusal};
 use crate::pdf::{Paper, PdfBuilder};
 
@@ -54,7 +57,7 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         return Ok(Err(Refusal::DocumentNotFound));
     };
     let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
-    let bytes = match pdf_bytes::<ExportPdf>(context, &document.title, &pages, paper, |done| {
+    let bytes = match pdf_bytes::<ExportPdf>(context, &document, &pages, paper, |done| {
         command.job.advance::<ExportPdf>(done, Some(total))
     })? {
         Ok(bytes) => bytes,
@@ -72,6 +75,56 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
 }
 
 pub(super) fn pdf_bytes<C: Command>(
+    context: &ScanContext,
+    document: &Document,
+    pages: &[Page],
+    paper: Paper,
+    mut progress: impl FnMut(u64) -> Result<(), CommandError>,
+) -> Result<Outcome<Vec<u8>>, CommandError> {
+    if pages.iter().all(|page| page.source_page.is_none()) {
+        return scanned_pdf::<C>(context, &document.title, pages, paper, progress);
+    }
+    let source = match source_pdf::<C>(context, &document.id)? {
+        Ok(source) => source,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let scanned_pages: Vec<Page> = pages
+        .iter()
+        .filter(|page| page.source_page.is_none())
+        .cloned()
+        .collect();
+    let scanned = if scanned_pages.is_empty() {
+        Vec::new()
+    } else {
+        match scanned_pdf::<C>(context, &document.title, &scanned_pages, paper, &mut progress)? {
+            Ok(bytes) => bytes,
+            Err(refusal) => return Ok(Err(refusal)),
+        }
+    };
+    let mut next_scanned = 0;
+    let picks = pages
+        .iter()
+        .map(|page| match page.source_page {
+            Some(index) => PickedPage {
+                source: 0,
+                index: usize::try_from(index).unwrap_or(usize::MAX),
+                quarter_turns: page.quarter_turns,
+            },
+            None => {
+                next_scanned += 1;
+                PickedPage {
+                    source: 1,
+                    index: next_scanned - 1,
+                    quarter_turns: 0,
+                }
+            }
+        })
+        .collect::<Vec<_>>();
+    progress(u64::try_from(pages.len()).unwrap_or(u64::MAX))?;
+    Ok(assemble(&[&source, &scanned], &picks).map_err(refusal_for))
+}
+
+fn scanned_pdf<C: Command>(
     context: &ScanContext,
     title: &str,
     pages: &[Page],
