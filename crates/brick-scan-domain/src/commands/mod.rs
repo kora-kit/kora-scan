@@ -1,6 +1,7 @@
 mod archive;
 mod archive_import;
 mod capture;
+mod card;
 mod combine;
 mod context;
 mod document;
@@ -22,6 +23,7 @@ use brick_engine::{CommandBus, CommandError};
 pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use archive_import::{ArchiveInfo, ImportArchive, ImportReport, InspectArchive, MAX_ARCHIVE_ENTRIES, RefusedItem};
 pub use capture::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
+pub use card::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal, SetBackCorners};
 pub use combine::{MergeDocuments, SplitDocument, SplitPart};
 pub use context::ScanContext;
 pub use document::{
@@ -79,6 +81,14 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: SetLook| page::set_look(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ReadCodes| page::read_codes(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: CreateCardDocument| card::create_card_document(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetBackCorners| card::set_back_corners(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RenderBackOriginal| card::render_back_original(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: DetectBackEdges| card::detect_back_edges(&c, command))?;
     let c = context.clone();
     bus.register(move |command: SetPageSize| page::set_page_size(&c, command))?;
     let c = context.clone();

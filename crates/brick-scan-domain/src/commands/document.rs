@@ -6,6 +6,7 @@ use brick_scan_imaging::{Look, PageSize, Quad};
 use uuid::Uuid;
 
 use super::capture::{claim_pending, pending_size};
+use super::card::{Card, insert_card, with_cards};
 use super::context::ScanContext;
 use super::now;
 use super::refusal::{Outcome, Refusal};
@@ -42,6 +43,7 @@ pub struct Page {
     pub quarter_turns: u8,
     pub source_page: Option<u32>,
     pub page_size: Option<PageSize>,
+    pub card: Option<Card>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -57,6 +59,7 @@ pub struct NewPage {
     pub look: Look,
     pub quarter_turns: u8,
     pub page_size: Option<PageSize>,
+    pub card: Option<Card>,
 }
 
 pub struct CreateDocument {
@@ -172,9 +175,12 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
                 corners: corners_at(row, 6)?,
                 source_page: row.get(14)?,
                 page_size: row.get::<_, Option<String>>(15)?.as_deref().and_then(size_from_name),
+                card: None,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
+    let mut pages = pages;
+    with_cards(connection, &mut pages)?;
     Ok(pages)
 }
 
@@ -302,6 +308,9 @@ pub(super) fn insert_page(
         "UPDATE scan_files SET state = 'complete' WHERE id = ?1;",
         params![page.file_id],
     )?;
+    if let Some(card) = &page.card {
+        insert_card(connection, &id, card)?;
+    }
     Ok(id)
 }
 

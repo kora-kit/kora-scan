@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 420392465;
+  int get rustContentHash => 166084638;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -98,6 +98,15 @@ abstract class RustLibApi extends BaseApi {
     required int width,
     required int height,
     required ScanCorners corners,
+  });
+
+  Future<ScanDocument> crateApiEngineScanEngineCreateCardDocument({
+    required ScanEngine that,
+    String? folderId,
+    required String title,
+    required String paper,
+    required ScanCardSide front,
+    ScanCardSide? back,
   });
 
   Future<ScanDocument> crateApiEngineScanEngineCreateDocument({
@@ -137,6 +146,11 @@ abstract class RustLibApi extends BaseApi {
   Future<void> crateApiEngineScanEngineDeleteSignature({
     required ScanEngine that,
     required String id,
+  });
+
+  Future<ScanCorners?> crateApiEngineScanEngineDetectBackEdges({
+    required ScanEngine that,
+    required String pageId,
   });
 
   Future<ScanCorners?> crateApiEngineScanEngineDetectEdges({
@@ -295,6 +309,12 @@ abstract class RustLibApi extends BaseApi {
     required String name,
   });
 
+  Future<Uint8List> crateApiEngineScanEngineRenderBackOriginal({
+    required ScanEngine that,
+    required String pageId,
+    required int maxSide,
+  });
+
   Future<Uint8List> crateApiEngineScanEngineRenderOriginal({
     required ScanEngine that,
     required String pageId,
@@ -333,6 +353,12 @@ abstract class RustLibApi extends BaseApi {
     required ScanEngine that,
     required List<List<ScanInkPoint>> strokes,
     required double strokeWidth,
+  });
+
+  Future<ScanPage> crateApiEngineScanEngineSetBackCorners({
+    required ScanEngine that,
+    required String pageId,
+    ScanCorners? corners,
   });
 
   Future<ScanPage> crateApiEngineScanEngineSetCorners({
@@ -528,6 +554,52 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ScanDocument> crateApiEngineScanEngineCreateCardDocument({
+    required ScanEngine that,
+    String? folderId,
+    required String title,
+    required String paper,
+    required ScanCardSide front,
+    ScanCardSide? back,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_opt_String(folderId, serializer);
+          sse_encode_String(title, serializer);
+          sse_encode_String(paper, serializer);
+          sse_encode_box_autoadd_scan_card_side(front, serializer);
+          sse_encode_opt_box_autoadd_scan_card_side(back, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_document,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineCreateCardDocumentConstMeta,
+        argValues: [that, folderId, title, paper, front, back],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineCreateCardDocumentConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_create_card_document",
+        argNames: ["that", "folderId", "title", "paper", "front", "back"],
+      );
+
+  @override
   Future<ScanDocument> crateApiEngineScanEngineCreateDocument({
     required ScanEngine that,
     String? folderId,
@@ -548,7 +620,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -586,7 +658,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -618,7 +690,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_u_32(width, serializer);
           sse_encode_u_32(height, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_scan_corners,
@@ -654,7 +726,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -694,7 +766,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 10,
             port: port_,
           );
         },
@@ -734,7 +806,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -772,7 +844,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -794,6 +866,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ScanCorners?> crateApiEngineScanEngineDetectBackEdges({
+    required ScanEngine that,
+    required String pageId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_scan_corners,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineDetectBackEdgesConstMeta,
+        argValues: [that, pageId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineDetectBackEdgesConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_detect_back_edges",
+        argNames: ["that", "pageId"],
+      );
+
+  @override
   Future<ScanCorners?> crateApiEngineScanEngineDetectEdges({
     required ScanEngine that,
     required String pageId,
@@ -810,7 +920,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 14,
             port: port_,
           );
         },
@@ -848,7 +958,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 15,
             port: port_,
           );
         },
@@ -892,7 +1002,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 16,
             port: port_,
           );
         },
@@ -946,7 +1056,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 17,
             port: port_,
           );
         },
@@ -1006,7 +1116,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 18,
             port: port_,
           );
         },
@@ -1044,7 +1154,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 19,
             port: port_,
           );
         },
@@ -1084,7 +1194,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1122,7 +1232,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1164,7 +1274,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1202,7 +1312,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1238,7 +1348,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1276,7 +1386,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1312,7 +1422,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1348,7 +1458,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1392,7 +1502,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1432,7 +1542,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1463,7 +1573,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_u_64,
@@ -1496,7 +1606,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1534,7 +1644,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_String(text, serializer);
           sse_encode_u_32(pageCount, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_scan_page_range,
@@ -1568,7 +1678,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1616,7 +1726,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1672,7 +1782,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1712,7 +1822,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1750,7 +1860,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1788,7 +1898,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1828,7 +1938,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1868,7 +1978,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1890,6 +2000,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<Uint8List> crateApiEngineScanEngineRenderBackOriginal({
+    required ScanEngine that,
+    required String pageId,
+    required int maxSide,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_u_32(maxSide, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 41,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineRenderBackOriginalConstMeta,
+        argValues: [that, pageId, maxSide],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineRenderBackOriginalConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_render_back_original",
+        argNames: ["that", "pageId", "maxSide"],
+      );
+
+  @override
   Future<Uint8List> crateApiEngineScanEngineRenderOriginal({
     required ScanEngine that,
     required String pageId,
@@ -1908,7 +2058,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1948,7 +2098,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 43,
             port: port_,
           );
         },
@@ -1986,7 +2136,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 44,
             port: port_,
           );
         },
@@ -2026,7 +2176,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2064,7 +2214,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2104,7 +2254,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2144,7 +2294,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2166,6 +2316,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ScanPage> crateApiEngineScanEngineSetBackCorners({
+    required ScanEngine that,
+    required String pageId,
+    ScanCorners? corners,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
+            that,
+            serializer,
+          );
+          sse_encode_String(pageId, serializer);
+          sse_encode_opt_box_autoadd_scan_corners(corners, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 49,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_page,
+          decodeErrorData: sse_decode_scan_failure,
+        ),
+        constMeta: kCrateApiEngineScanEngineSetBackCornersConstMeta,
+        argValues: [that, pageId, corners],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEngineScanEngineSetBackCornersConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScanEngine_set_back_corners",
+        argNames: ["that", "pageId", "corners"],
+      );
+
+  @override
   Future<ScanPage> crateApiEngineScanEngineSetCorners({
     required ScanEngine that,
     required String pageId,
@@ -2184,7 +2374,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 50,
             port: port_,
           );
         },
@@ -2224,7 +2414,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 51,
             port: port_,
           );
         },
@@ -2264,7 +2454,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 52,
             port: port_,
           );
         },
@@ -2306,7 +2496,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 53,
             port: port_,
           );
         },
@@ -2348,7 +2538,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 54,
             port: port_,
           );
         },
@@ -2383,7 +2573,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_64(ticket, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_scan_job_progress,
@@ -2447,6 +2637,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  ScanCard dco_decode_box_autoadd_scan_card(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_card(raw);
+  }
+
+  @protected
+  ScanCardBack dco_decode_box_autoadd_scan_card_back(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_card_back(raw);
+  }
+
+  @protected
+  ScanCardSide dco_decode_box_autoadd_scan_card_side(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_card_side(raw);
   }
 
   @protected
@@ -2590,6 +2798,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScanCard? dco_decode_opt_box_autoadd_scan_card(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_scan_card(raw);
+  }
+
+  @protected
+  ScanCardBack? dco_decode_opt_box_autoadd_scan_card_back(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_scan_card_back(raw);
+  }
+
+  @protected
+  ScanCardSide? dco_decode_opt_box_autoadd_scan_card_side(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_scan_card_side(raw);
+  }
+
+  @protected
   ScanCorners? dco_decode_opt_box_autoadd_scan_corners(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_scan_corners(raw);
@@ -2645,6 +2871,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pages: dco_decode_u_32(arr[3]),
       signatures: dco_decode_u_32(arr[4]),
       byteSize: dco_decode_u_64(arr[5]),
+    );
+  }
+
+  @protected
+  ScanCard dco_decode_scan_card(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScanCard(
+      paper: dco_decode_String(arr[0]),
+      back: dco_decode_opt_box_autoadd_scan_card_back(arr[1]),
+    );
+  }
+
+  @protected
+  ScanCardBack dco_decode_scan_card_back(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ScanCardBack(
+      width: dco_decode_u_32(arr[0]),
+      height: dco_decode_u_32(arr[1]),
+      corners: dco_decode_opt_box_autoadd_scan_corners(arr[2]),
+    );
+  }
+
+  @protected
+  ScanCardSide dco_decode_scan_card_side(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScanCardSide(
+      fileId: dco_decode_String(arr[0]),
+      corners: dco_decode_opt_box_autoadd_scan_corners(arr[1]),
     );
   }
 
@@ -2844,8 +3107,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ScanPage dco_decode_scan_page(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return ScanPage(
       id: dco_decode_String(arr[0]),
       position: dco_decode_u_32(arr[1]),
@@ -2856,6 +3119,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       quarterTurns: dco_decode_u_8(arr[6]),
       fromPdf: dco_decode_bool(arr[7]),
       pageSize: dco_decode_opt_String(arr[8]),
+      card: dco_decode_opt_box_autoadd_scan_card(arr[9]),
     );
   }
 
@@ -3030,6 +3294,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  ScanCard sse_decode_box_autoadd_scan_card(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_card(deserializer));
+  }
+
+  @protected
+  ScanCardBack sse_decode_box_autoadd_scan_card_back(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_card_back(deserializer));
+  }
+
+  @protected
+  ScanCardSide sse_decode_box_autoadd_scan_card_side(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_card_side(deserializer));
   }
 
   @protected
@@ -3294,6 +3580,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScanCard? sse_decode_opt_box_autoadd_scan_card(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scan_card(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ScanCardBack? sse_decode_opt_box_autoadd_scan_card_back(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scan_card_back(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ScanCardSide? sse_decode_opt_box_autoadd_scan_card_side(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scan_card_side(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   ScanCorners? sse_decode_opt_box_autoadd_scan_corners(
     SseDeserializer deserializer,
   ) {
@@ -3383,6 +3706,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       signatures: var_signatures,
       byteSize: var_byteSize,
     );
+  }
+
+  @protected
+  ScanCard sse_decode_scan_card(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_paper = sse_decode_String(deserializer);
+    var var_back = sse_decode_opt_box_autoadd_scan_card_back(deserializer);
+    return ScanCard(paper: var_paper, back: var_back);
+  }
+
+  @protected
+  ScanCardBack sse_decode_scan_card_back(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_width = sse_decode_u_32(deserializer);
+    var var_height = sse_decode_u_32(deserializer);
+    var var_corners = sse_decode_opt_box_autoadd_scan_corners(deserializer);
+    return ScanCardBack(
+      width: var_width,
+      height: var_height,
+      corners: var_corners,
+    );
+  }
+
+  @protected
+  ScanCardSide sse_decode_scan_card_side(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_fileId = sse_decode_String(deserializer);
+    var var_corners = sse_decode_opt_box_autoadd_scan_corners(deserializer);
+    return ScanCardSide(fileId: var_fileId, corners: var_corners);
   }
 
   @protected
@@ -3581,6 +3933,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_quarterTurns = sse_decode_u_8(deserializer);
     var var_fromPdf = sse_decode_bool(deserializer);
     var var_pageSize = sse_decode_opt_String(deserializer);
+    var var_card = sse_decode_opt_box_autoadd_scan_card(deserializer);
     return ScanPage(
       id: var_id,
       position: var_position,
@@ -3591,6 +3944,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       quarterTurns: var_quarterTurns,
       fromPdf: var_fromPdf,
       pageSize: var_pageSize,
+      card: var_card,
     );
   }
 
@@ -3767,6 +4121,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_card(
+    ScanCard self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_card(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_card_back(
+    ScanCardBack self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_card_back(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_card_side(
+    ScanCardSide self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_card_side(self, serializer);
   }
 
   @protected
@@ -4015,6 +4396,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_scan_card(
+    ScanCard? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scan_card(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_card_back(
+    ScanCardBack? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scan_card_back(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_card_side(
+    ScanCardSide? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scan_card_side(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_scan_corners(
     ScanCorners? self,
     SseSerializer serializer,
@@ -4093,6 +4513,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_32(self.pages, serializer);
     sse_encode_u_32(self.signatures, serializer);
     sse_encode_u_64(self.byteSize, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_card(ScanCard self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.paper, serializer);
+    sse_encode_opt_box_autoadd_scan_card_back(self.back, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_card_back(ScanCardBack self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.width, serializer);
+    sse_encode_u_32(self.height, serializer);
+    sse_encode_opt_box_autoadd_scan_corners(self.corners, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_card_side(ScanCardSide self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.fileId, serializer);
+    sse_encode_opt_box_autoadd_scan_corners(self.corners, serializer);
   }
 
   @protected
@@ -4247,6 +4689,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_8(self.quarterTurns, serializer);
     sse_encode_bool(self.fromPdf, serializer);
     sse_encode_opt_String(self.pageSize, serializer);
+    sse_encode_opt_box_autoadd_scan_card(self.card, serializer);
   }
 
   @protected
@@ -4392,6 +4835,21 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
   List<String> commandNames() =>
       RustLib.instance.api.crateApiEngineScanEngineCommandNames(that: this);
 
+  Future<ScanDocument> createCardDocument({
+    String? folderId,
+    required String title,
+    required String paper,
+    required ScanCardSide front,
+    ScanCardSide? back,
+  }) => RustLib.instance.api.crateApiEngineScanEngineCreateCardDocument(
+    that: this,
+    folderId: folderId,
+    title: title,
+    paper: paper,
+    front: front,
+    back: back,
+  );
+
   Future<ScanDocument> createDocument({
     String? folderId,
     required String title,
@@ -4431,6 +4889,11 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
 
   Future<void> deleteSignature({required String id}) => RustLib.instance.api
       .crateApiEngineScanEngineDeleteSignature(that: this, id: id);
+
+  Future<ScanCorners?> detectBackEdges({required String pageId}) => RustLib
+      .instance
+      .api
+      .crateApiEngineScanEngineDetectBackEdges(that: this, pageId: pageId);
 
   Future<ScanCorners?> detectEdges({required String pageId}) => RustLib
       .instance
@@ -4628,6 +5091,15 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
         name: name,
       );
 
+  Future<Uint8List> renderBackOriginal({
+    required String pageId,
+    required int maxSide,
+  }) => RustLib.instance.api.crateApiEngineScanEngineRenderBackOriginal(
+    that: this,
+    pageId: pageId,
+    maxSide: maxSide,
+  );
+
   Future<Uint8List> renderOriginal({
     required String pageId,
     required int maxSide,
@@ -4681,6 +5153,15 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
     that: this,
     strokes: strokes,
     strokeWidth: strokeWidth,
+  );
+
+  Future<ScanPage> setBackCorners({
+    required String pageId,
+    ScanCorners? corners,
+  }) => RustLib.instance.api.crateApiEngineScanEngineSetBackCorners(
+    that: this,
+    pageId: pageId,
+    corners: corners,
   );
 
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners}) =>

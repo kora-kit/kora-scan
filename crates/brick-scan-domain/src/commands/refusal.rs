@@ -37,6 +37,8 @@ pub enum Refusal {
     PdfTooLarge,
     PdfTooManyPages,
     ImportedPdfPage,
+    CardSheet,
+    NoCardBack,
 }
 
 impl Refusal {
@@ -78,6 +80,8 @@ impl Refusal {
             Self::PdfTooLarge => "scan.pdf.too_large",
             Self::PdfTooManyPages => "scan.pdf.too_many_pages",
             Self::ImportedPdfPage => "scan.page.imported_pdf",
+            Self::CardSheet => "scan.page.card_sheet",
+            Self::NoCardBack => "scan.page.no_card_back",
         }
     }
 }

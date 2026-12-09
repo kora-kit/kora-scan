@@ -1,9 +1,10 @@
 use brick_engine::files::FileKey;
-use brick_engine::sql::{Connection, params};
+use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
 use brick_scan_pdf::{PickedPage, assemble};
 use uuid::Uuid;
 
+use super::card::{Card, CardBack};
 use super::context::ScanContext;
 use super::document::{
     Document, DocumentKind, MAX_PAGES, NewPage, Page, document_title, folder_exists, insert_document, insert_page,
@@ -176,19 +177,10 @@ fn copy_all<C: Command>(
         let mut pages = Vec::with_capacity(planned.pages.len());
         for page in &planned.pages {
             job.advance::<C>(done, Some(total))?;
-            let Some(file_id) = copy_original::<C>(context, &page.id, copied)? else {
+            let Some(new) = copy_page::<C>(context, page, copied)? else {
                 return Ok(Err(Refusal::ImageNotFound));
             };
-            pages.push((
-                NewPage {
-                    file_id,
-                    corners: page.corners,
-                    look: page.look,
-                    quarter_turns: page.quarter_turns,
-                    page_size: page.page_size,
-                },
-                (page.width, page.height),
-            ));
+            pages.push((new, (page.width, page.height)));
             done += 1;
         }
         built.push(Built {
@@ -219,8 +211,17 @@ pub(super) fn copy_original<C: Command>(
     let Some((file_id, key)) = source else {
         return Ok(None);
     };
-    let key = FileKey::from_bytes(&key).map_err(|e| CommandError::failed::<C>(e.to_string()))?;
-    let Ok(bytes) = context.files.read_to_vec(&file_id, &key) else {
+    copy_file::<C>(context, &file_id, &key, copied)
+}
+
+fn copy_file<C: Command>(
+    context: &ScanContext,
+    file_id: &str,
+    key: &[u8],
+    copied: &mut Vec<String>,
+) -> Result<Option<String>, CommandError> {
+    let key = FileKey::from_bytes(key).map_err(|e| CommandError::failed::<C>(e.to_string()))?;
+    let Ok(bytes) = context.files.read_to_vec(file_id, &key) else {
         return Ok(None);
     };
     let copy = Uuid::now_v7().to_string();
@@ -233,6 +234,61 @@ pub(super) fn copy_original<C: Command>(
         .store
         .command::<C, _>(|store| insert_unclaimed(store.connection(), &copy, ORIGINAL_IMAGE, &seal, now()))?;
     Ok(Some(copy))
+}
+
+pub(super) fn copy_page<C: Command>(
+    context: &ScanContext,
+    page: &Page,
+    copied: &mut Vec<String>,
+) -> Result<Option<NewPage>, CommandError> {
+    let Some(file_id) = copy_original::<C>(context, &page.id, copied)? else {
+        return Ok(None);
+    };
+    let card = match &page.card {
+        None => None,
+        Some(card) => {
+            let back = match &card.back {
+                None => None,
+                Some(back) => {
+                    let key = context
+                        .store
+                        .command::<C, _>(|store| file_key(store.connection(), &back.file_id))?;
+                    let Some(key) = key else {
+                        return Ok(None);
+                    };
+                    let Some(copy) = copy_file::<C>(context, &back.file_id, &key, copied)? else {
+                        return Ok(None);
+                    };
+                    Some(CardBack {
+                        file_id: copy,
+                        ..back.clone()
+                    })
+                }
+            };
+            Some(Card {
+                paper: card.paper,
+                back,
+            })
+        }
+    };
+    Ok(Some(NewPage {
+        file_id,
+        corners: page.corners,
+        look: page.look,
+        quarter_turns: page.quarter_turns,
+        page_size: page.page_size,
+        card,
+    }))
+}
+
+fn file_key(connection: &Connection, file_id: &str) -> Result<Option<Vec<u8>>, StorageError> {
+    Ok(connection
+        .query_row(
+            "SELECT file_key FROM scan_files WHERE id = ?1;",
+            params![file_id],
+            |row| row.get(0),
+        )
+        .optional()?)
 }
 
 pub(super) fn original_of(connection: &Connection, page_id: &str) -> Result<Option<(String, Vec<u8>)>, StorageError> {

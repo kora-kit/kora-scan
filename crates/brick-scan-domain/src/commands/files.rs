@@ -53,7 +53,9 @@ pub(super) fn orphan_document_files(connection: &Connection, document_id: &str) 
         "SELECT original_file_id FROM scan_pages WHERE document_id = ?1 \
          UNION SELECT rendered_file_id FROM scan_pages WHERE document_id = ?1 \
          UNION SELECT thumbnail_file_id FROM scan_pages WHERE document_id = ?1 \
-         UNION SELECT source_pdf_file_id FROM scan_documents WHERE id = ?1;",
+         UNION SELECT source_pdf_file_id FROM scan_documents WHERE id = ?1 \
+         UNION SELECT c.back_file_id FROM scan_card_sheets c JOIN scan_pages p ON p.id = c.page_id \
+         WHERE p.document_id = ?1;",
     )?;
     let ids = statement
         .query_map(params![document_id], |row| row.get::<_, Option<String>>(0))?

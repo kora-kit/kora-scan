@@ -53,6 +53,11 @@ pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
             name: "page_looks_and_sizes",
             sql: include_str!("../migrations/scan/0010_page_looks_and_sizes.sql"),
         },
+        Migration {
+            version: 11,
+            name: "card_sheets",
+            sql: include_str!("../migrations/scan/0011_card_sheets.sql"),
+        },
     ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };

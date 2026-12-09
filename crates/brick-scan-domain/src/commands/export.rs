@@ -2,8 +2,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within, render_page};
+use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within};
 
+use super::card::render_whole;
 use super::context::ScanContext;
 use brick_scan_pdf::{PickedPage, assemble};
 
@@ -139,10 +140,15 @@ fn scanned_pdf<C: Command>(
             Err(refusal) => return Ok(Err(refusal)),
         };
         let jpeg = encode_jpeg(&image, EXPORT_QUALITY).map_err(|e| CommandError::failed::<C>(e.to_string()))?;
-        let physical = page.page_size.map(|size| {
-            let (w, h) = size.oriented_like(image.width(), image.height());
-            (millimetres_to_points(w), millimetres_to_points(h))
-        });
+        let physical = page
+            .card
+            .as_ref()
+            .map(|card| card.paper)
+            .or(page.page_size)
+            .map(|size| {
+                let (w, h) = size.oriented_like(image.width(), image.height());
+                (millimetres_to_points(w), millimetres_to_points(h))
+            });
         builder.add_jpeg_page(&jpeg, image.width(), image.height(), physical);
     }
     Ok(Ok(builder.finish(title, PRODUCER)))
@@ -304,14 +310,9 @@ pub(super) fn rendered<C: Command>(context: &ScanContext, page: &Page) -> Result
         Ok((_, original)) => original,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let Ok(rendered) = render_page(
-        &original,
-        page.corners.as_ref(),
-        page.look,
-        page.quarter_turns,
-        page.page_size,
-    ) else {
-        return Ok(Err(Refusal::InvalidCorners));
+    let rendered = match render_whole::<C>(context, page, &original, page.look, page.quarter_turns)? {
+        Ok(rendered) => rendered,
+        Err(refusal) => return Ok(Err(refusal)),
     };
     Ok(Ok(fit_within(&rendered, EXPORT_MAX_SIDE)))
 }

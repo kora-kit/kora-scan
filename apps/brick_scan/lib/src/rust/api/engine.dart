@@ -34,6 +34,14 @@ abstract class ScanEngine implements RustOpaqueInterface {
     corners: corners,
   );
 
+  Future<ScanDocument> createCardDocument({
+    String? folderId,
+    required String title,
+    required String paper,
+    required ScanCardSide front,
+    ScanCardSide? back,
+  });
+
   Future<ScanDocument> createDocument({
     String? folderId,
     required String title,
@@ -63,6 +71,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<void> deleteSignature({required String id});
+
+  Future<ScanCorners?> detectBackEdges({required String pageId});
 
   Future<ScanCorners?> detectEdges({required String pageId});
 
@@ -172,6 +182,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanFolder> renameFolder({required String id, required String name});
 
+  Future<Uint8List> renderBackOriginal({
+    required String pageId,
+    required int maxSide,
+  });
+
   Future<Uint8List> renderOriginal({
     required String pageId,
     required int maxSide,
@@ -196,6 +211,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanSignature> saveSignature({
     required List<List<ScanInkPoint>> strokes,
     required double strokeWidth,
+  });
+
+  Future<ScanPage> setBackCorners({
+    required String pageId,
+    ScanCorners? corners,
   });
 
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});

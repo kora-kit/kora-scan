@@ -4,12 +4,13 @@ use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
 use brick_scan_imaging::{
-    InkPoint, Look, RgbImage, RgbaImage, decode_ink, encode_ink, encode_jpeg, rasterize_ink, render_page, stamp,
+    InkPoint, Look, RgbImage, RgbaImage, decode_ink, encode_ink, encode_jpeg, rasterize_ink, stamp,
 };
 use brick_scan_pdf::{PickedPage, assemble};
 use uuid::Uuid;
 
-use super::combine::{Built, copy_original, store_all};
+use super::card::render_whole;
+use super::combine::{Built, copy_page, store_all};
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, NewPage, Page, document_title, read_document, read_pages};
 use super::export::{PRODUCER, pdf_bytes};
@@ -334,17 +335,8 @@ impl Signing<'_> {
             self.job.advance::<PlaceSignatures>(done, Some(total))?;
             let next = match self.by_page.get(page.id.as_str()) {
                 Some(placements) => self.signed(page, placements, copied)?,
-                None => match copy_original::<PlaceSignatures>(self.context, &page.id, copied)? {
-                    Some(file_id) => Ok((
-                        NewPage {
-                            file_id,
-                            corners: page.corners,
-                            look: page.look,
-                            quarter_turns: page.quarter_turns,
-                            page_size: page.page_size,
-                        },
-                        (page.width, page.height),
-                    )),
+                None => match copy_page::<PlaceSignatures>(self.context, page, copied)? {
+                    Some(new) => Ok((new, (page.width, page.height))),
                     None => Err(Refusal::ImageNotFound),
                 },
             };
@@ -385,7 +377,8 @@ impl Signing<'_> {
                 corners: None,
                 look: Look::Original,
                 quarter_turns: 0,
-                page_size: None,
+                page_size: page.card.as_ref().map(|card| card.paper),
+                card: None,
             },
             (sheet.width(), sheet.height()),
         )))
@@ -396,15 +389,11 @@ impl Signing<'_> {
             Ok((_, original)) => original,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        let Ok(mut sheet) = render_page(
-            &original,
-            page.corners.as_ref(),
-            page.look,
-            page.quarter_turns,
-            page.page_size,
-        ) else {
-            return Ok(Err(Refusal::InvalidCorners));
-        };
+        let mut sheet =
+            match render_whole::<PlaceSignatures>(self.context, page, &original, page.look, page.quarter_turns)? {
+                Ok(sheet) => sheet,
+                Err(refusal) => return Ok(Err(refusal)),
+            };
         for placement in placements {
             let Some(ink) = self.inks.get(&placement.signature_id) else {
                 return Ok(Err(Refusal::SignatureNotFound));

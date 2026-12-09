@@ -100,6 +100,20 @@ pub(super) struct PageEntry {
     pub(super) source_page: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) page_size: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) card: Option<CardEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct CardEntry {
+    pub(super) paper: String,
+    pub(super) back: Option<CardBackEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct CardBackEntry {
+    pub(super) file: String,
+    pub(super) corners: Option<[[f64; 2]; 4]>,
 }
 
 struct Selection {
@@ -278,7 +292,30 @@ fn write_archive(
             if put(&mut zip, &format!("{base}/{file}"), stored, &bytes).is_err() {
                 return Ok(Err(Refusal::ExportFailed));
             }
-            entries.push(page_entry(page, file));
+            let mut entry = page_entry(page, file);
+            if let Some(card) = &page.card {
+                let back = match &card.back {
+                    None => None,
+                    Some(back) => {
+                        let Some(bytes) = file_bytes(context, &back.file_id)? else {
+                            return Ok(Err(Refusal::ImageNotFound));
+                        };
+                        let file = format!("pages/{}-{}-back.{}", page.position, page.id, extension(&bytes));
+                        if put(&mut zip, &format!("{base}/{file}"), stored, &bytes).is_err() {
+                            return Ok(Err(Refusal::ExportFailed));
+                        }
+                        Some(CardBackEntry {
+                            file,
+                            corners: back.corners.as_ref().map(corner_array),
+                        })
+                    }
+                };
+                entry.card = Some(CardEntry {
+                    paper: size_name(card.paper).to_owned(),
+                    back,
+                });
+            }
+            entries.push(entry);
             done += 1;
         }
         let entry = document_entry(document, entries);
@@ -336,6 +373,7 @@ fn page_entry(page: &Page, file: String) -> PageEntry {
         quarter_turns: page.quarter_turns,
         source_page: page.source_page,
         page_size: page.page_size.map(|size| size_name(size).to_owned()),
+        card: None,
     }
 }
 
@@ -363,6 +401,17 @@ fn original_bytes(context: &ScanContext, page_id: &str) -> Result<Option<Vec<u8>
     let source = context
         .store
         .command::<ExportArchive, _>(|store| original_of(store.connection(), page_id))?;
+    read_sealed(context, source)
+}
+
+fn file_bytes(context: &ScanContext, file_id: &str) -> Result<Option<Vec<u8>>, CommandError> {
+    let source = context.store.command::<ExportArchive, _>(|store| {
+        let mut statement = store
+            .connection()
+            .prepare("SELECT id, file_key FROM scan_files WHERE id = ?1;")?;
+        let mut rows = statement.query_map(params![file_id], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(rows.next().transpose()?)
+    })?;
     read_sealed(context, source)
 }
 

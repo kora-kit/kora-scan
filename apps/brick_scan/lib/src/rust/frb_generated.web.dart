@@ -53,6 +53,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  ScanCard dco_decode_box_autoadd_scan_card(dynamic raw);
+
+  @protected
+  ScanCardBack dco_decode_box_autoadd_scan_card_back(dynamic raw);
+
+  @protected
+  ScanCardSide dco_decode_box_autoadd_scan_card_side(dynamic raw);
+
+  @protected
   ScanCorners dco_decode_box_autoadd_scan_corners(dynamic raw);
 
   @protected
@@ -122,6 +131,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  ScanCard? dco_decode_opt_box_autoadd_scan_card(dynamic raw);
+
+  @protected
+  ScanCardBack? dco_decode_opt_box_autoadd_scan_card_back(dynamic raw);
+
+  @protected
+  ScanCardSide? dco_decode_opt_box_autoadd_scan_card_side(dynamic raw);
+
+  @protected
   ScanCorners? dco_decode_opt_box_autoadd_scan_corners(dynamic raw);
 
   @protected
@@ -140,6 +158,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanArchiveSummary dco_decode_scan_archive_summary(dynamic raw);
+
+  @protected
+  ScanCard dco_decode_scan_card(dynamic raw);
+
+  @protected
+  ScanCardBack dco_decode_scan_card_back(dynamic raw);
+
+  @protected
+  ScanCardSide dco_decode_scan_card_side(dynamic raw);
 
   @protected
   ScanCode dco_decode_scan_code(dynamic raw);
@@ -247,6 +274,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  ScanCard sse_decode_box_autoadd_scan_card(SseDeserializer deserializer);
+
+  @protected
+  ScanCardBack sse_decode_box_autoadd_scan_card_back(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanCardSide sse_decode_box_autoadd_scan_card_side(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanCorners sse_decode_box_autoadd_scan_corners(SseDeserializer deserializer);
 
   @protected
@@ -338,6 +378,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  ScanCard? sse_decode_opt_box_autoadd_scan_card(SseDeserializer deserializer);
+
+  @protected
+  ScanCardBack? sse_decode_opt_box_autoadd_scan_card_back(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanCardSide? sse_decode_opt_box_autoadd_scan_card_side(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanCorners? sse_decode_opt_box_autoadd_scan_corners(
     SseDeserializer deserializer,
   );
@@ -362,6 +415,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanArchiveSummary sse_decode_scan_archive_summary(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanCard sse_decode_scan_card(SseDeserializer deserializer);
+
+  @protected
+  ScanCardBack sse_decode_scan_card_back(SseDeserializer deserializer);
+
+  @protected
+  ScanCardSide sse_decode_scan_card_side(SseDeserializer deserializer);
 
   @protected
   ScanCode sse_decode_scan_code(SseDeserializer deserializer);
@@ -483,6 +545,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_scan_card(
+    ScanCard self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_card_back(
+    ScanCardBack self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_card_side(
+    ScanCardSide self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_scan_corners(
     ScanCorners self,
     SseSerializer serializer,
@@ -597,6 +677,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_scan_card(
+    ScanCard? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_card_back(
+    ScanCardBack? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_card_side(
+    ScanCardSide? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_scan_corners(
     ScanCorners? self,
     SseSerializer serializer,
@@ -628,6 +726,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanArchiveSummary self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_card(ScanCard self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_card_back(ScanCardBack self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_card_side(ScanCardSide self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_code(ScanCode self, SseSerializer serializer);

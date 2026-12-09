@@ -9,7 +9,7 @@ use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanRestored,
 };
 use crate::api::types::{
-    ScanCode, ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder,
+    ScanCardSide, ScanCode, ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder,
     ScanImportedImage, ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture,
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
@@ -17,10 +17,11 @@ use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
     MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, ReadCodes, Refusal, RenameDocument, RenameFolder,
-    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetPageSize, SplitDocument,
-    SplitFacingPages, SweepFiles, register,
+    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetBackCorners, SetCorners, SetLook,
+    SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
+use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::ranges::parse_ranges;
@@ -142,6 +143,39 @@ impl ScanEngine {
     pub fn set_corners(&self, page_id: String, corners: Option<ScanCorners>) -> Result<ScanPage, ScanFailure> {
         let corners = corners.map(brick_scan_imaging::Quad::from);
         Ok(self.outcome(SetCorners { page_id, corners })?.into())
+    }
+
+    pub fn create_card_document(
+        &self,
+        folder_id: Option<String>,
+        title: String,
+        paper: String,
+        front: ScanCardSide,
+        back: Option<ScanCardSide>,
+    ) -> Result<ScanDocument, ScanFailure> {
+        let paper = size_from_code(&paper)?;
+        Ok(self
+            .outcome(CreateCardDocument {
+                folder_id,
+                title,
+                paper,
+                front: front.into(),
+                back: back.map(CardSide::from),
+            })?
+            .into())
+    }
+
+    pub fn set_back_corners(&self, page_id: String, corners: Option<ScanCorners>) -> Result<ScanPage, ScanFailure> {
+        let corners = corners.map(brick_scan_imaging::Quad::from);
+        Ok(self.outcome(SetBackCorners { page_id, corners })?.into())
+    }
+
+    pub fn render_back_original(&self, page_id: String, max_side: u32) -> Result<Vec<u8>, ScanFailure> {
+        self.outcome(RenderBackOriginal { page_id, max_side })
+    }
+
+    pub fn detect_back_edges(&self, page_id: String) -> Result<Option<ScanCorners>, ScanFailure> {
+        Ok(self.outcome(DetectBackEdges { page_id })?.map(ScanCorners::from))
     }
 
     pub fn set_look(&self, page_id: String, look: String) -> Result<ScanPage, ScanFailure> {

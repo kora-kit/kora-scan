@@ -5,9 +5,9 @@ use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_imaging::{
     FoundCode, Look, PageSize, Point, Quad, RgbImage, decode, detect_page, encode_jpeg, find_codes, fit_within,
-    render_page,
 };
 
+use super::card::{read_card, render_whole};
 use super::context::ScanContext;
 use super::document::{MAX_PAGES, NewPage, Page, insert_page, read_pages};
 use super::files::remove_files;
@@ -138,6 +138,15 @@ struct StoredPage {
 }
 
 fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage>, StorageError> {
+    let stored = read_page_row(connection, page_id)?;
+    let Some(mut stored) = stored else {
+        return Ok(None);
+    };
+    stored.page.card = read_card(connection, page_id)?;
+    Ok(Some(stored))
+}
+
+fn read_page_row(connection: &Connection, page_id: &str) -> Result<Option<StoredPage>, StorageError> {
     Ok(connection
         .query_row(
             "SELECT p.document_id, p.id, p.position, p.width, p.height, p.look, p.quarter_turns, \
@@ -167,6 +176,7 @@ fn read_page(connection: &Connection, page_id: &str) -> Result<Option<StoredPage
                         corners: corners_at(row, 7)?,
                         source_page: row.get(17)?,
                         page_size: row.get::<_, Option<String>>(20)?.as_deref().and_then(size_from_name),
+                        card: None,
                     },
                     original: file_id.zip(file_key),
                     source_pdf: source_id.zip(source_key),
@@ -184,7 +194,7 @@ fn touch(connection: &Connection, document_id: &str) -> Result<(), StorageError>
     Ok(())
 }
 
-fn change_page<C: Command<Output = Outcome<Page>>>(
+pub(super) fn change_page<C: Command<Output = Outcome<Page>>>(
     context: &ScanContext,
     page_id: &str,
     change: impl FnOnce(&Connection, &Page) -> Result<Outcome<()>, StorageError>,
@@ -241,6 +251,9 @@ pub(super) fn set_page_size(context: &ScanContext, command: SetPageSize) -> Resu
     change_page::<SetPageSize>(context, &command.page_id, |tx, page| {
         if page.source_page.is_some() {
             return Ok(Err(Refusal::ImportedPdfPage));
+        }
+        if page.card.is_some() {
+            return Ok(Err(Refusal::CardSheet));
         }
         tx.execute(
             "UPDATE scan_pages SET page_size = ?2 WHERE id = ?1;",
@@ -315,7 +328,8 @@ pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<
             let mut statement = tx.prepare(
                 "SELECT original_file_id FROM scan_pages WHERE id = ?1 \
                  UNION SELECT rendered_file_id FROM scan_pages WHERE id = ?1 \
-                 UNION SELECT thumbnail_file_id FROM scan_pages WHERE id = ?1;",
+                 UNION SELECT thumbnail_file_id FROM scan_pages WHERE id = ?1 \
+                 UNION SELECT back_file_id FROM scan_card_sheets WHERE page_id = ?1;",
             )?;
             let files = statement
                 .query_map(params![command.page_id], |row| row.get::<_, Option<String>>(0))?
@@ -395,14 +409,9 @@ pub(super) fn render(context: &ScanContext, command: RenderPage) -> Result<Outco
         Ok(loaded) => loaded,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let Ok(rendered) = render_page(
-        &original,
-        page.corners.as_ref(),
-        page.look,
-        page.quarter_turns,
-        page.page_size,
-    ) else {
-        return Ok(Err(Refusal::InvalidCorners));
+    let rendered = match render_whole::<RenderPage>(context, &page, &original, page.look, page.quarter_turns)? {
+        Ok(rendered) => rendered,
+        Err(refusal) => return Ok(Err(refusal)),
     };
     Ok(Ok(preview::<RenderPage>(&rendered, command.max_side)?))
 }
@@ -426,7 +435,8 @@ fn orphan_unused(connection: &Connection, files: Vec<String>) -> Result<Vec<Stri
     for id in files {
         let changed = connection.execute(
             "UPDATE scan_files SET state = 'orphaned' WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM scan_pages \
-             WHERE original_file_id = ?1 OR rendered_file_id = ?1 OR thumbnail_file_id = ?1);",
+             WHERE original_file_id = ?1 OR rendered_file_id = ?1 OR thumbnail_file_id = ?1) \
+             AND NOT EXISTS (SELECT 1 FROM scan_card_sheets WHERE back_file_id = ?1);",
             params![id],
         )?;
         if changed > 0 {
@@ -452,6 +462,9 @@ pub(super) fn split_facing_pages(
             let Some((file_id, _)) = stored.original else {
                 return Ok(Err(Refusal::ImportedPdfPage));
             };
+            if page.card.is_some() {
+                return Ok(Err(Refusal::CardSheet));
+            }
             let pages = read_pages(tx, &stored.document_id)?;
             if pages.len() >= MAX_PAGES {
                 return Ok(Err(Refusal::TooManyPages));
@@ -475,6 +488,7 @@ pub(super) fn split_facing_pages(
                     look: page.look,
                     quarter_turns: page.quarter_turns,
                     page_size: page.page_size,
+                    card: None,
                 };
                 made.push(insert_page(
                     tx,
@@ -531,8 +545,9 @@ pub(super) fn read_codes(context: &ScanContext, command: &ReadCodes) -> Result<O
         Ok(loaded) => loaded,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let Ok(straight) = render_page(&original, page.corners.as_ref(), Look::Original, 0, None) else {
-        return Ok(Err(Refusal::InvalidCorners));
+    let straight = match render_whole::<ReadCodes>(context, &page, &original, Look::Original, 0)? {
+        Ok(straight) => straight,
+        Err(refusal) => return Ok(Err(refusal)),
     };
     Ok(Ok(find_codes(&straight)))
 }

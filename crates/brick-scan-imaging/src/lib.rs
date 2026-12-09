@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod card;
 mod decode;
 mod detect;
 mod encode;
@@ -16,6 +17,7 @@ mod rotate;
 mod size;
 mod stamp;
 
+pub use card::{card_sheet_size, compose_card_sheet};
 pub use decode::{MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, decode};
 pub use detect::detect_page;
 pub use encode::{encode_jpeg, encode_png, fit_within};

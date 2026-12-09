@@ -4,12 +4,13 @@ use std::io::{Read, Seek};
 
 use brick_engine::sql::{OptionalExtension, params};
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{MAX_IMAGE_BYTES, Point, Quad, decode, decode_ink};
+use brick_scan_imaging::{MAX_IMAGE_BYTES, PageSize, Point, Quad, decode, decode_ink};
 use brick_scan_pdf::{PickedPage, assemble, inspect};
 use uuid::Uuid;
 use zip::ZipArchive;
 
-use super::archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, DocumentEntry, Manifest, PageEntry, SOURCE_PDF};
+use super::archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, CardEntry, DocumentEntry, Manifest, PageEntry, SOURCE_PDF};
+use super::card::{Card, CardBack};
 use super::combine::{Built, store_all};
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, MAX_PAGES, NewPage, document_title};
@@ -335,21 +336,10 @@ fn import_pages(
     let mut pages = Vec::with_capacity(entries.len());
     for entry in entries {
         progress.step()?;
-        if !entry.file.starts_with("pages/") || entry.file.contains("..") {
-            return Ok(Err(Refusal::ArchiveDamaged));
-        }
-        let bytes = match read_entry(zip, &format!("{base}/{}", entry.file), MAX_IMAGE_BYTES) {
-            Ok(bytes) => bytes,
+        let (bytes, (width, height), corners) = match page_image(zip, base, &entry.file, entry.corners)? {
+            Ok(read) => read,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        let Ok(image) = decode(&bytes) else {
-            return Ok(Err(Refusal::DamagedImage));
-        };
-        let (width, height) = (image.width(), image.height());
-        let corners = entry.corners.map(quad);
-        if corners.as_ref().is_some_and(|c| c.validate(width, height).is_err()) {
-            return Ok(Err(Refusal::InvalidCorners));
-        }
         let Some(look) = look_from_name(&entry.look) else {
             return Ok(Err(Refusal::ArchiveDamaged));
         };
@@ -358,15 +348,14 @@ fn import_pages(
             Some(Some(size)) => Some(size),
             Some(None) => return Ok(Err(Refusal::ArchiveDamaged)),
         };
-        let file_id = Uuid::now_v7().to_string();
-        let seal = context
-            .files
-            .write_bytes(&file_id, &bytes)
-            .map_err(|e| CommandError::failed::<ImportArchive>(e.to_string()))?;
-        copied.push(file_id.clone());
-        context.store.command::<ImportArchive, _>(|store| {
-            insert_unclaimed(store.connection(), &file_id, ORIGINAL_IMAGE, &seal, now())
-        })?;
+        let card = match &entry.card {
+            None => None,
+            Some(card) => match import_card(context, zip, base, card, copied)? {
+                Ok(card) => Some(card),
+                Err(refusal) => return Ok(Err(refusal)),
+            },
+        };
+        let file_id = store_original(context, &bytes, copied)?;
         pages.push((
             NewPage {
                 file_id,
@@ -374,12 +363,81 @@ fn import_pages(
                 look,
                 quarter_turns: entry.quarter_turns % 4,
                 page_size,
+                card,
             },
             (width, height),
         ));
         progress.done += 1;
     }
     Ok(Ok(pages))
+}
+
+type PageImage = (Vec<u8>, (u32, u32), Option<Quad>);
+
+fn page_image(
+    zip: &mut Zip,
+    base: &str,
+    file: &str,
+    corners: Option<[[f64; 2]; 4]>,
+) -> Result<Outcome<PageImage>, CommandError> {
+    if !file.starts_with("pages/") || file.contains("..") {
+        return Ok(Err(Refusal::ArchiveDamaged));
+    }
+    let bytes = match read_entry(zip, &format!("{base}/{file}"), MAX_IMAGE_BYTES) {
+        Ok(bytes) => bytes,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let Ok(image) = decode(&bytes) else {
+        return Ok(Err(Refusal::DamagedImage));
+    };
+    let size = (image.width(), image.height());
+    let corners = corners.map(quad);
+    if corners.as_ref().is_some_and(|c| c.validate(size.0, size.1).is_err()) {
+        return Ok(Err(Refusal::InvalidCorners));
+    }
+    Ok(Ok((bytes, size, corners)))
+}
+
+fn store_original(context: &ScanContext, bytes: &[u8], copied: &mut Vec<String>) -> Result<String, CommandError> {
+    let file_id = Uuid::now_v7().to_string();
+    let seal = context
+        .files
+        .write_bytes(&file_id, bytes)
+        .map_err(|e| CommandError::failed::<ImportArchive>(e.to_string()))?;
+    copied.push(file_id.clone());
+    context.store.command::<ImportArchive, _>(|store| {
+        insert_unclaimed(store.connection(), &file_id, ORIGINAL_IMAGE, &seal, now())
+    })?;
+    Ok(file_id)
+}
+
+fn import_card(
+    context: &ScanContext,
+    zip: &mut Zip,
+    base: &str,
+    entry: &CardEntry,
+    copied: &mut Vec<String>,
+) -> Result<Outcome<Card>, CommandError> {
+    let paper = match size_from_name(&entry.paper) {
+        Some(paper @ (PageSize::A4 | PageSize::Letter)) => paper,
+        _ => return Ok(Err(Refusal::ArchiveDamaged)),
+    };
+    let back = match &entry.back {
+        None => None,
+        Some(back) => {
+            let (bytes, (width, height), corners) = match page_image(zip, base, &back.file, back.corners)? {
+                Ok(read) => read,
+                Err(refusal) => return Ok(Err(refusal)),
+            };
+            Some(CardBack {
+                file_id: store_original(context, &bytes, copied)?,
+                width,
+                height,
+                corners,
+            })
+        }
+    };
+    Ok(Ok(Card { paper, back }))
 }
 
 fn quad(corners: [[f64; 2]; 4]) -> Quad {

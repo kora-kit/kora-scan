@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `is_web_address`, `look_code`, `look_from_code`, `size_code`, `size_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanArchiveInfo {
   final int version;
@@ -90,6 +90,62 @@ class ScanArchiveSummary {
           pages == other.pages &&
           signatures == other.signatures &&
           byteSize == other.byteSize;
+}
+
+class ScanCard {
+  final String paper;
+  final ScanCardBack? back;
+
+  const ScanCard({required this.paper, this.back});
+
+  @override
+  int get hashCode => paper.hashCode ^ back.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanCard &&
+          runtimeType == other.runtimeType &&
+          paper == other.paper &&
+          back == other.back;
+}
+
+class ScanCardBack {
+  final int width;
+  final int height;
+  final ScanCorners? corners;
+
+  const ScanCardBack({required this.width, required this.height, this.corners});
+
+  @override
+  int get hashCode => width.hashCode ^ height.hashCode ^ corners.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanCardBack &&
+          runtimeType == other.runtimeType &&
+          width == other.width &&
+          height == other.height &&
+          corners == other.corners;
+}
+
+class ScanCardSide {
+  final String fileId;
+  final ScanCorners? corners;
+
+  const ScanCardSide({required this.fileId, this.corners});
+
+  @override
+  int get hashCode => fileId.hashCode ^ corners.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanCardSide &&
+          runtimeType == other.runtimeType &&
+          fileId == other.fileId &&
+          corners == other.corners;
 }
 
 class ScanCode {
@@ -483,6 +539,7 @@ class ScanPage {
   final int quarterTurns;
   final bool fromPdf;
   final String? pageSize;
+  final ScanCard? card;
 
   const ScanPage({
     required this.id,
@@ -494,6 +551,7 @@ class ScanPage {
     required this.quarterTurns,
     required this.fromPdf,
     this.pageSize,
+    this.card,
   });
 
   @override
@@ -506,7 +564,8 @@ class ScanPage {
       look.hashCode ^
       quarterTurns.hashCode ^
       fromPdf.hashCode ^
-      pageSize.hashCode;
+      pageSize.hashCode ^
+      card.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -521,7 +580,8 @@ class ScanPage {
           look == other.look &&
           quarterTurns == other.quarterTurns &&
           fromPdf == other.fromPdf &&
-          pageSize == other.pageSize;
+          pageSize == other.pageSize &&
+          card == other.card;
 }
 
 class ScanPageRange {

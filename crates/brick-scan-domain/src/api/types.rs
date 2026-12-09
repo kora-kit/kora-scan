@@ -2,9 +2,9 @@ use brick_engine::EngineError;
 use brick_scan_imaging::{FoundCode, InkPoint, Look, PageSize, Point, Quad};
 
 use crate::commands::{
-    ArchiveInfo, ArchiveSummary, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk, ExportedFile,
-    Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, Refusal, Restored, Signature,
-    SplitPart,
+    ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
+    ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, Refusal, Restored,
+    Signature, SplitPart,
 };
 use crate::ranges::PageRange;
 
@@ -147,6 +147,7 @@ impl TryFrom<ScanNewPage> for NewPage {
             look: look_from_code(&page.look)?,
             quarter_turns: page.quarter_turns,
             page_size: None,
+            card: None,
         })
     }
 }
@@ -235,6 +236,35 @@ pub struct ScanPage {
     pub quarter_turns: u8,
     pub from_pdf: bool,
     pub page_size: Option<String>,
+    pub card: Option<ScanCard>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanCard {
+    pub paper: String,
+    pub back: Option<ScanCardBack>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanCardBack {
+    pub width: u32,
+    pub height: u32,
+    pub corners: Option<ScanCorners>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanCardSide {
+    pub file_id: String,
+    pub corners: Option<ScanCorners>,
+}
+
+impl From<ScanCardSide> for CardSide {
+    fn from(side: ScanCardSide) -> Self {
+        Self {
+            file_id: side.file_id,
+            corners: side.corners.map(Quad::from),
+        }
+    }
 }
 
 impl From<Page> for ScanPage {
@@ -249,6 +279,14 @@ impl From<Page> for ScanPage {
             quarter_turns: page.quarter_turns,
             from_pdf: page.source_page.is_some(),
             page_size: page.page_size.map(size_code),
+            card: page.card.map(|card| ScanCard {
+                paper: size_code(card.paper),
+                back: card.back.map(|back| ScanCardBack {
+                    width: back.width,
+                    height: back.height,
+                    corners: back.corners.map(ScanCorners::from),
+                }),
+            }),
         }
     }
 }
