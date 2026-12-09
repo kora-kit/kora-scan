@@ -87,9 +87,7 @@ class CaptureViewfinder extends ConsumerWidget {
             SizedBox(height: spacing.xs),
             CaptureSwitches(
               settings: settings,
-              showSession: !capture.addingToDocument && capture.pending.isEmpty,
               onAuto: (on) => unawaited(flows.setAuto(on: on)),
-              onSession: (on) => unawaited(flows.setSeparate(on: on)),
             ),
             Padding(
               padding: EdgeInsets.all(spacing.md),

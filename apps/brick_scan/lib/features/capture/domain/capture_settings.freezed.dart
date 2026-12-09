@@ -221,7 +221,7 @@ return $default(_that.autoCapture,_that.session,_that.guide,_that.light,_that.gr
 
 
 class _CaptureSettings implements CaptureSettings {
-  const _CaptureSettings({this.autoCapture = true, this.session = SessionMode.oneDocument, this.guide = CaptureGuide.document, this.light = LightMode.auto, this.grid = false, this.look = PageLook.cleanColour, this.findImportEdges = true, this.rightPageFirst, this.introduced = false, this.cardLayout = CardLayout.oneSheet});
+  const _CaptureSettings({this.autoCapture = false, this.session = SessionMode.oneDocument, this.guide = CaptureGuide.document, this.light = LightMode.auto, this.grid = false, this.look = PageLook.cleanColour, this.findImportEdges = true, this.rightPageFirst, this.introduced = false, this.cardLayout = CardLayout.oneSheet});
   
 
 @override@JsonKey() final  bool autoCapture;

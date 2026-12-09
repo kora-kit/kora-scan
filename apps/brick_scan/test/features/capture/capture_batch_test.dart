@@ -24,11 +24,8 @@ void main() {
   testWidgets('each picture becomes its own titled document at once', (
     tester,
   ) async {
-    final world = CaptureWorld();
+    final world = _separateWorld();
     await pumpCapture(tester, world);
-    await tester.tap(find.bySemanticsLabel(l10n.captureSessionSwitch));
-    await tester.pumpAndSettle();
-    expect(world.settings.settings.session, SessionMode.perCapture);
     await _shoot(tester, 2);
     expect(world.captures.finished.map((d) => d.fileIds.length), [1, 1]);
     expect(world.captures.finished.map((d) => d.title).toSet(), {
@@ -43,21 +40,6 @@ void main() {
     await tester.tap(control(l10n.captureDoneDocuments(2)));
     await tester.pumpAndSettle();
     expect(find.byType(CaptureScreen), findsNothing);
-  });
-
-  testWidgets('switching mode mid-scan applies from the next picture', (
-    tester,
-  ) async {
-    final world = _separateWorld();
-    await pumpCapture(tester, world);
-    await _shoot(tester, 1);
-    await tester.tap(find.bySemanticsLabel(l10n.captureSessionSwitch));
-    await tester.pumpAndSettle();
-    expect(world.settings.settings.session, SessionMode.oneDocument);
-    expect(find.bySemanticsLabel(l10n.captureNoteSessionLater), findsOneWidget);
-    await _shoot(tester, 2);
-    expect(world.captures.finished, hasLength(1));
-    expect(world.captures.held, hasLength(2));
   });
 
   testWidgets('removing a made document moves it to Recently deleted', (

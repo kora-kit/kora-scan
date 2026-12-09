@@ -70,24 +70,15 @@ class CaptureGuideName extends StatelessWidget {
 }
 
 class CaptureSwitches extends StatelessWidget {
-  const new({
-    required this.settings,
-    required this.showSession,
-    required this.onAuto,
-    required this.onSession,
-    super.key,
-  });
+  const new({required this.settings, required this.onAuto, super.key});
 
   final CaptureSettings settings;
-  final bool showSession;
   final ValueChanged<bool> onAuto;
-  final ValueChanged<bool> onSession;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final spacing = context.brick.spacing;
-    final separate = settings.session == SessionMode.perCapture;
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: spacing.sm,
@@ -100,14 +91,6 @@ class CaptureSwitches extends StatelessWidget {
           on: settings.autoCapture,
           onChanged: onAuto,
         ),
-        if (showSession)
-          _PillToggle(
-            label: l10n.captureSessionShort,
-            semantics: l10n.captureSessionSwitch,
-            icon: Icons.library_add_outlined,
-            on: separate,
-            onChanged: onSession,
-          ),
       ],
     );
   }

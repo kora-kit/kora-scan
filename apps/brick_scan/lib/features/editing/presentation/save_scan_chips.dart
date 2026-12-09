@@ -67,10 +67,10 @@ class SaveFolderChip extends ConsumerWidget {
     final folder = ref
         .watch(folderTreeProvider)
         .byId(documents.firstOrNull?.folderId);
-    return BrickChip(
-      label: l10n.saveScanFolderChip(folder?.name ?? l10n.libraryNoFolder),
+    return BrickIconButton(
       icon: Icons.folder_outlined,
-      onTap: () => _choose(context, ref),
+      label: l10n.saveScanFolderChip(folder?.name ?? l10n.libraryNoFolder),
+      onPressed: () => _choose(context, ref),
     );
   }
 }
@@ -150,10 +150,10 @@ class SaveFormatChip extends ConsumerWidget {
       final detail? => cardLayoutOf(detail.pages),
       null => null,
     };
-    return BrickChip(
-      label: l10n.saveScanFormatChip(l10n.saveFormatName(format, layout)),
+    return BrickIconButton(
       icon: Icons.save_alt_rounded,
-      onTap: () => _choose(context, ref, layout),
+      label: l10n.saveScanFormatChip(l10n.saveFormatName(format, layout)),
+      onPressed: () => _choose(context, ref, layout),
     );
   }
 }
@@ -207,10 +207,10 @@ class CardLayoutChip extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final layout = cardLayoutOf(detail.pages);
     if (layout == null) return const SizedBox.shrink();
-    return BrickChip(
-      label: l10n.saveScanLayoutChip(l10n.cardLayoutName(layout)),
+    return BrickIconButton(
       icon: Icons.badge_outlined,
-      onTap: () => _choose(context, ref, layout),
+      label: l10n.saveScanLayoutChip(l10n.cardLayoutName(layout)),
+      onPressed: () => _choose(context, ref, layout),
     );
   }
 }

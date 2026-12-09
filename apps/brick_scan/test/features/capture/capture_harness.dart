@@ -127,7 +127,7 @@ class CaptureWorld {
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
   final settings = MemoryCaptureSettingsStore(
-    const CaptureSettings(autoCapture: false, introduced: true),
+    const CaptureSettings(introduced: true),
   );
   MemoryCaptureRepository captures = MemoryCaptureRepository(
     clock: () => firstShot,

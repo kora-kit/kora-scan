@@ -4768,12 +4768,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A picture is taken when the page is held steady';
 
   @override
-  String get captureSessionShort => 'Separate';
-
-  @override
-  String get captureSessionSwitch => 'Each picture its own document';
-
-  @override
   String get captureSessionHeader => 'Start each scan as';
 
   @override
@@ -5299,8 +5293,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveScanTitle => 'Save scan';
 
   @override
-  String saveScanNameOf(int number) {
-    return 'File name of document $number';
+  String saveScanTile(String title, String pages) {
+    return '$title, $pages';
   }
 
   @override
@@ -5330,14 +5324,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveScanAddPages => 'Add pages';
-
-  @override
-  String get saveScanReviewPages => 'Review pages';
-
-  @override
-  String saveScanDocumentOf(int number, int count) {
-    return 'Document $number of $count';
-  }
 
   @override
   String saveScanSaveAll(int count) {

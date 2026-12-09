@@ -23,7 +23,7 @@ enum LightMode {
 @freezed
 abstract class CaptureSettings with _$CaptureSettings {
   const factory({
-    @Default(true) bool autoCapture,
+    @Default(false) bool autoCapture,
     @Default(SessionMode.oneDocument) SessionMode session,
     @Default(CaptureGuide.document) CaptureGuide guide,
     @Default(LightMode.auto) LightMode light,

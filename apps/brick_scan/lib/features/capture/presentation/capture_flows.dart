@@ -71,10 +71,6 @@ final class CaptureFlows {
 
   void keepGoing() => _controller.keepGoing();
 
-  Future<void> setSeparate({required bool on}) => _controller.chooseSession(
-    on ? SessionMode.perCapture : SessionMode.oneDocument,
-  );
-
   Future<T> _covered<T>(Future<T> Function() open) async {
     _controller.cover();
     try {

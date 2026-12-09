@@ -36,30 +36,22 @@ class SaveScanPanel extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final spacing = context.brick.spacing;
     final document = detail.document;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(
-            horizontal: spacing.md,
-            vertical: spacing.xs,
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: spacing.md),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: spacing.sm,
+        children: [
+          SaveFolderChip(documentIds: document.id, documents: [document]),
+          SaveFormatChip(documentIds: document.id, detail: detail),
+          CardLayoutChip(documentIds: document.id, detail: detail),
+          BrickIconButton(
+            icon: Icons.add_a_photo_outlined,
+            label: l10n.saveScanAddPages,
+            onPressed: () => _addPages(context, ref),
           ),
-          child: Row(
-            spacing: spacing.xs,
-            children: [
-              SaveFolderChip(documentIds: document.id, documents: [document]),
-              SaveFormatChip(documentIds: document.id, detail: detail),
-              CardLayoutChip(documentIds: document.id, detail: detail),
-              BrickChip(
-                label: l10n.saveScanAddPages,
-                icon: Icons.add_a_photo_outlined,
-                onTap: () => _addPages(context, ref),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

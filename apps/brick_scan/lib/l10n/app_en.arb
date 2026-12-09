@@ -2964,8 +2964,6 @@
   "captureAutoShort": "Auto",
   "captureAutoSwitch": "Take pictures automatically",
   "captureAutoSwitchHint": "A picture is taken when the page is held steady",
-  "captureSessionShort": "Separate",
-  "captureSessionSwitch": "Each picture its own document",
   "captureSessionHeader": "Start each scan as",
   "captureSessionOne": "All pages in one document",
   "captureSessionEach": "Each picture its own document",
@@ -3304,12 +3302,11 @@
   "captureCornersNoEdges": "No page edges were found in this photo.",
   "captureCornersHint": "Drag a corner or an edge until the outline fits the page.",
   "saveScanTitle": "Save scan",
-  "saveScanNameOf": "File name of document {number}",
-  "@saveScanNameOf": {
+  "saveScanTile": "{title}, {pages}",
+  "@saveScanTile": {
     "placeholders": {
-      "number": {
-        "type": "int"
-      }
+      "title": {"type": "String"},
+      "pages": {"type": "String"}
     }
   },
   "saveScanFolderChip": "Folder: {name}",
@@ -3334,18 +3331,6 @@
   "saveScanLayoutSides": "One side per page",
   "saveScanLayoutFailed": "The card layout could not be changed.",
   "saveScanAddPages": "Add pages",
-  "saveScanReviewPages": "Review pages",
-  "saveScanDocumentOf": "Document {number} of {count}",
-  "@saveScanDocumentOf": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "saveScanSaveAll": "{count, plural, =1{Save} other{Save {count} documents}}",
   "@saveScanSaveAll": {
     "placeholders": {

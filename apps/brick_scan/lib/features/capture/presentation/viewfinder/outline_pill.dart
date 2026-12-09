@@ -1,6 +1,5 @@
 import 'package:brick_scan/features/capture/domain/outline_tracker.dart';
 import 'package:brick_scan/features/capture/presentation/live_outline.dart';
-import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,17 +40,11 @@ class OutlinePill extends ConsumerWidget {
         Icons.center_focus_weak_rounded,
       ),
     };
-    final centre = Corner.values
-        .map((corner) => corners[corner] / Corner.values.length.toDouble())
-        .reduce((sum, part) => sum + part);
     return IgnorePointer(
       child: Padding(
         padding: EdgeInsets.all(context.brick.spacing.sm),
         child: Align(
-          alignment: FractionalOffset(
-            centre.dx.clamp(0, 1).toDouble(),
-            centre.dy.clamp(0, 1).toDouble(),
-          ),
+          alignment: AlignmentDirectional.topCenter,
           child: Semantics(
             container: true,
             child: BrickStatusChip(

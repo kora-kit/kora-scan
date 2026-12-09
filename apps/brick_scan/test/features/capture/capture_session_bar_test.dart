@@ -8,16 +8,14 @@ import 'capture_harness.dart';
 final Finder _discard = control(l10n.captureDiscardScan);
 
 void main() {
-  testWidgets('after the first page the mode chips and the session switch '
-      'give way to discard, shutter and done', (tester) async {
+  testWidgets('after the first page the mode chips give way to discard, '
+      'shutter and done', (tester) async {
     final world = CaptureWorld();
     await pumpCapture(tester, world);
     expect(find.text(l10n.captureGuideIdCard), findsOneWidget);
-    expect(find.bySemanticsLabel(l10n.captureSessionSwitch), findsOneWidget);
     expect(_discard, findsNothing);
     await shoot(tester, 1);
     expect(find.text(l10n.captureGuideIdCard), findsNothing);
-    expect(find.bySemanticsLabel(l10n.captureSessionSwitch), findsNothing);
     expect(find.text(l10n.captureGuideDocument), findsOneWidget);
     expect(find.bySemanticsLabel(l10n.captureAutoSwitch), findsOneWidget);
     final discard = tester.getCenter(_discard).dx;

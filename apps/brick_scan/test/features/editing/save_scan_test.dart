@@ -27,7 +27,7 @@ Future<void> _open(
 );
 
 Future<void> _tapChip(WidgetTester tester, String label) async {
-  final chip = find.widgetWithText(BrickChip, label);
+  final chip = find.bySemanticsLabel(label);
   await tester.ensureVisible(chip);
   await tester.pumpAndSettle();
   await tester.tap(chip);
@@ -56,14 +56,14 @@ void main() {
     expect(find.text('Lease'), findsOneWidget);
     expect(find.bySemanticsLabel(l10n.documentToolRename), findsOneWidget);
     expect(
-      find.text(l10n.saveScanFolderChip(l10n.libraryNoFolder)),
+      find.bySemanticsLabel(l10n.saveScanFolderChip(l10n.libraryNoFolder)),
       findsOneWidget,
     );
     expect(
-      find.text(l10n.saveScanFormatChip(l10n.saveScanFormatPdf)),
+      find.bySemanticsLabel(l10n.saveScanFormatChip(l10n.saveScanFormatPdf)),
       findsOneWidget,
     );
-    expect(find.text(l10n.saveScanAddPages), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.saveScanAddPages), findsOneWidget);
     expect(find.text(l10n.editingTurnRight), findsOneWidget);
     expect(find.text(l10n.editingSave), findsOneWidget);
     expect(find.text(l10n.reviewPageOf(2, 2)), findsOneWidget);
@@ -161,7 +161,10 @@ void main() {
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
     expect(world.documents.documentById(id)?.folderId, 'f-home');
-    expect(find.text(l10n.saveScanFolderChip('Home')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.saveScanFolderChip('Home')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the chosen format becomes the default for sharing', (
@@ -174,7 +177,9 @@ void main() {
     expect(find.text(l10n.saveScanFormatPdfSides), findsNothing);
     await tapText(tester, l10n.saveScanFormatPictures);
     expect(
-      find.text(l10n.saveScanFormatChip(l10n.saveScanFormatPictures)),
+      find.bySemanticsLabel(
+        l10n.saveScanFormatChip(l10n.saveScanFormatPictures),
+      ),
       findsOneWidget,
     );
     await tester.tap(find.text(l10n.editingSave));
@@ -193,7 +198,9 @@ void main() {
     await tapText(tester, l10n.saveScanFormatPdfSides);
     expect((await detailOf(world.documents, id)).pages, hasLength(2));
     expect(
-      find.text(l10n.saveScanFormatChip(l10n.saveScanFormatPdfSides)),
+      find.bySemanticsLabel(
+        l10n.saveScanFormatChip(l10n.saveScanFormatPdfSides),
+      ),
       findsOneWidget,
     );
     await tester.tap(find.text(l10n.editingSave));
@@ -226,7 +233,7 @@ void main() {
     expect((await detailOf(world.documents, id)).pages, hasLength(2));
     expect(world.settings.settings.cardLayout, CardLayout.sidePerPage);
     expect(
-      find.text(l10n.saveScanLayoutChip(l10n.saveScanLayoutSides)),
+      find.bySemanticsLabel(l10n.saveScanLayoutChip(l10n.saveScanLayoutSides)),
       findsOneWidget,
     );
     await _tapChip(tester, l10n.saveScanLayoutChip(l10n.saveScanLayoutSides));
@@ -277,20 +284,17 @@ void main() {
       return ids;
     }
 
-    testWidgets('each document has its own name and Save applies all', (
+    testWidgets('each document shows as a thumbnail and Save keeps them all', (
       tester,
     ) async {
       final world = SaveWorld();
       final ids = await pump(tester, world);
-      expect(find.text(l10n.saveScanDocumentOf(1, 2)), findsOneWidget);
-      expect(find.text(l10n.saveScanDocumentOf(2, 2)), findsOneWidget);
-      await tester.enterText(find.byType(TextField).at(0), 'Front door');
-      await tester.enterText(find.byType(TextField).at(1), 'Back door');
-      await tester.pumpAndSettle();
+      expect(find.byType(BrickMediaTile), findsNWidgets(2));
+      expect(find.byType(TextField), findsNothing);
       await tester.tap(find.text(l10n.editingSave));
       await tester.pumpAndSettle();
-      expect(world.documents.documentById(ids[0])?.title, 'Front door');
-      expect(world.documents.documentById(ids[1])?.title, 'Back door');
+      expect(world.documents.documentById(ids[0]), isNotNull);
+      expect(world.documents.documentById(ids[1]), isNotNull);
       expect(find.byType(SaveScansScreen), findsNothing);
     });
 

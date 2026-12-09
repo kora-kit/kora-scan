@@ -71,7 +71,7 @@ void main() {
     expect(world.camera.paths, isEmpty);
   });
 
-  testWidgets('the pill in the outline says still looking, hold still, then '
+  testWidgets('the pill above the page says still looking, hold still, then '
       'next page', (tester) async {
     final semantics = tester.ensureSemantics();
     final world = CaptureWorld();
@@ -88,8 +88,8 @@ void main() {
     expect(tester.getSemantics(looking).flagsCollection.isLiveRegion, isTrue);
     final stage = tester.getRect(find.byKey(FakeCamera.previewKey));
     expect(
-      (tester.getCenter(looking) - stage.center).distance,
-      lessThan(stage.width * 0.05),
+      tester.getRect(looking).bottom,
+      lessThan(stage.top + stage.height / 4),
     );
     await watch(tester, world, _page, _ms * 300);
     await tester.pumpAndSettle();

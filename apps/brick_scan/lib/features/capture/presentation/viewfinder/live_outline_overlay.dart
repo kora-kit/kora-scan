@@ -31,12 +31,7 @@ class LiveOutlineOverlay extends ConsumerWidget {
               painter: FractionOutlinePainter(
                 corners: corners,
                 color: steady ? tokens.colors.success : tokens.colors.primary,
-                fill: steady
-                    ? tokens.colors.successContainer
-                    : tokens.colors.primaryTint,
-                halo: tokens.colors.scrim,
-                width: tokens.spacing.xs,
-                mark: tokens.spacing.lg,
+                width: tokens.spacing.xxs,
               ),
             ),
     );
@@ -47,18 +42,18 @@ class FractionOutlinePainter extends CustomPainter {
   const new({
     required this.corners,
     required this.color,
-    required this.fill,
-    required this.halo,
     required this.width,
-    required this.mark,
+    this.fill,
+    this.halo,
+    this.mark,
   });
 
   final PageCorners corners;
   final Color color;
-  final Color fill;
-  final Color halo;
+  final Color? fill;
+  final Color? halo;
   final double width;
-  final double mark;
+  final double? mark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -70,6 +65,38 @@ class FractionOutlinePainter extends CustomPainter {
         ),
     ];
     final outline = Path()..addPolygon(points, true);
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    if (fill case final fill?) {
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..color = fill.withValues(alpha: fill.a / 2)
+          ..style = PaintingStyle.fill,
+      );
+    }
+    if (halo case final halo?) {
+      canvas.drawPath(
+        outline,
+        pen
+          ..color = halo
+          ..strokeWidth = width * 2,
+      );
+    }
+    canvas.drawPath(
+      outline,
+      pen
+        ..color = color
+        ..strokeWidth = width,
+    );
+    if (mark case final mark?) {
+      canvas.drawPath(_marks(points, mark), pen..strokeWidth = width * 2);
+    }
+  }
+
+  static Path _marks(List<Offset> points, double mark) {
     final marks = Path();
     for (final (index, point) in points.indexed) {
       for (final next in [
@@ -86,30 +113,7 @@ class FractionOutlinePainter extends CustomPainter {
           ..lineTo(end.dx, end.dy);
       }
     }
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-    canvas
-      ..drawPath(
-        outline,
-        Paint()
-          ..color = fill.withValues(alpha: fill.a / 2)
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        outline,
-        pen
-          ..color = halo
-          ..strokeWidth = width * 2,
-      )
-      ..drawPath(
-        outline,
-        pen
-          ..color = color
-          ..strokeWidth = width,
-      )
-      ..drawPath(marks, pen..strokeWidth = width * 2);
+    return marks;
   }
 
   @override

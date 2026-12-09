@@ -7402,18 +7402,6 @@ abstract class AppLocalizations {
   /// **'A picture is taken when the page is held steady'**
   String get captureAutoSwitchHint;
 
-  /// No description provided for @captureSessionShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Separate'**
-  String get captureSessionShort;
-
-  /// No description provided for @captureSessionSwitch.
-  ///
-  /// In en, this message translates to:
-  /// **'Each picture its own document'**
-  String get captureSessionSwitch;
-
   /// No description provided for @captureSessionHeader.
   ///
   /// In en, this message translates to:
@@ -8156,11 +8144,11 @@ abstract class AppLocalizations {
   /// **'Save scan'**
   String get saveScanTitle;
 
-  /// No description provided for @saveScanNameOf.
+  /// No description provided for @saveScanTile.
   ///
   /// In en, this message translates to:
-  /// **'File name of document {number}'**
-  String saveScanNameOf(int number);
+  /// **'{title}, {pages}'**
+  String saveScanTile(String title, String pages);
 
   /// No description provided for @saveScanFolderChip.
   ///
@@ -8209,18 +8197,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add pages'**
   String get saveScanAddPages;
-
-  /// No description provided for @saveScanReviewPages.
-  ///
-  /// In en, this message translates to:
-  /// **'Review pages'**
-  String get saveScanReviewPages;
-
-  /// No description provided for @saveScanDocumentOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Document {number} of {count}'**
-  String saveScanDocumentOf(int number, int count);
 
   /// No description provided for @saveScanSaveAll.
   ///

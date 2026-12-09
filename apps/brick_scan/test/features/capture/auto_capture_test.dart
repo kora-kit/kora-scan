@@ -236,13 +236,13 @@ void main() {
     expect(world.camera.torch.last, isFalse);
   });
 
-  test('automatic capture starts on until the person turns it off', () async {
+  test('automatic capture stays off until the person turns it on', () async {
     SharedPreferences.setMockInitialValues({});
     const store = PreferencesCaptureSettingsStore();
     final first = await store.read();
-    expect(first.autoCapture, isTrue);
+    expect(first.autoCapture, isFalse);
     expect(first.light, LightMode.auto);
-    await store.write(first.copyWith(autoCapture: false));
-    expect((await store.read()).autoCapture, isFalse);
+    await store.write(first.copyWith(autoCapture: true));
+    expect((await store.read()).autoCapture, isTrue);
   });
 }

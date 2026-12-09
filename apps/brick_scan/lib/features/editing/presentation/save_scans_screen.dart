@@ -111,20 +111,21 @@ class SaveScansScreen extends ConsumerWidget {
         body: BrickAsyncView<List<DocumentDetail>>(
           state: state,
           isEmpty: (value) => value.isEmpty,
-          data: (_, value) => SaveScansList(
-            documentIds: documentIds,
-            details: value,
-            footer: Wrap(
-              spacing: context.brick.spacing.xs,
-              runSpacing: context.brick.spacing.xs,
-              children: [
-                SaveFolderChip(
-                  documentIds: documentIds,
-                  documents: [for (final detail in value) detail.document],
-                ),
-                SaveFormatChip(documentIds: documentIds),
-              ],
-            ),
+          data: (_, value) => Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: context.brick.spacing.sm,
+                children: [
+                  SaveFolderChip(
+                    documentIds: documentIds,
+                    documents: [for (final detail in value) detail.document],
+                  ),
+                  SaveFormatChip(documentIds: documentIds),
+                ],
+              ),
+              Expanded(child: SaveScansList(details: value)),
+            ],
           ),
           empty: (_) => BrickEmptyState(
             icon: Icons.description_outlined,

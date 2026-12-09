@@ -7,9 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PreferencesCaptureSettingsStore implements CaptureSettingsStore {
   const new();
 
-  static const _auto = 'scan.auto_capture';
+  static const _auto = 'scan.auto_take';
   static const _legacyMode = 'scan.capture_mode';
-  static const _session = 'scan.capture_session';
+  static const _session = 'scan.capture_documents';
   static const _guide = 'scan.capture_guide';
   static const _light = 'scan.capture_light';
   static const _grid = 'scan.capture_grid';
@@ -28,9 +28,7 @@ class PreferencesCaptureSettingsStore implements CaptureSettingsStore {
       autoCapture: prefs.getBool(_auto) ?? defaults.autoCapture,
       session:
           SessionMode.values.asNameMap()[prefs.getString(_session)] ??
-          (legacy == 'documentPerCapture'
-              ? SessionMode.perCapture
-              : defaults.session),
+          defaults.session,
       guide:
           CaptureGuide.values.asNameMap()[prefs.getString(_guide)] ??
           (legacy == 'idCard' ? CaptureGuide.idCard : defaults.guide),
