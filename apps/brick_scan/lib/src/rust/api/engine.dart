@@ -147,6 +147,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required bool withImages,
   });
 
+  Future<void> finaliseRemovedCaptures();
+
   Future<ScanPreviewReading> findOutline({
     required List<int> luma,
     required int width,
@@ -287,6 +289,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<int> purgeDeleted({String? id});
 
+  Future<List<ScanCode>> readCaptureCodes({required String fileId});
+
   Future<List<ScanCode>> readCodes({required String pageId});
 
   Future<List<ScanPageTextState>> recogniseText({
@@ -301,6 +305,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required List<ScanRedactionBox> boxes,
     required String title,
   });
+
+  Future<void> removeCapture({required String fileId});
 
   Future<ScanDocument> renameDocument({
     required String id,
@@ -342,6 +348,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required String documentId,
     required List<String> languages,
   });
+
+  Future<void> restoreCapture({required String fileId});
 
   Future<ScanRestored> restoreDeleted({required String id});
 

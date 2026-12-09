@@ -7264,6 +7264,18 @@ abstract class AppLocalizations {
   /// **'Removed from the scan'**
   String get captureRemoved;
 
+  /// No description provided for @captureTrayNoPages.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages left in this scan. Undo is still offered'**
+  String get captureTrayNoPages;
+
+  /// No description provided for @captureCodesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 code found} other{{count} codes found}}'**
+  String captureCodesFound(int count);
+
   /// No description provided for @captureTrayTitle.
   ///
   /// In en, this message translates to:

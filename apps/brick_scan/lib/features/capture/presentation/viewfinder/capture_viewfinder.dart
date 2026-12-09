@@ -114,7 +114,7 @@ class CaptureViewfinder extends ConsumerWidget {
               onTray: () => unawaited(flows.openTray()),
               onImport: () => unawaited(flows.importIntoScan()),
               onDone: () => unawaited(flows.done()),
-              onUndo: controller.undoRemove,
+              onUndo: () => unawaited(controller.undoRemove()),
             ),
           ),
         ],
@@ -171,6 +171,17 @@ class _Overlays extends ConsumerWidget {
               variant: BrickButtonVariant.secondary,
               size: BrickButtonSize.small,
               onPressed: controller.cancelRetake,
+            ),
+          ],
+          if (capture.codes.isNotEmpty) ...[
+            SizedBox(height: spacing.xs),
+            BrickButton(
+              label: AppLocalizations.of(context)
+                  .captureCodesFound(capture.codes.length),
+              icon: Icons.qr_code_2,
+              variant: BrickButtonVariant.secondary,
+              size: BrickButtonSize.small,
+              onPressed: () => unawaited(flows.openCodes()),
             ),
           ],
           SizedBox(height: spacing.xs),

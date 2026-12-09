@@ -1,6 +1,7 @@
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
+import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +52,7 @@ abstract class CaptureState with _$CaptureState {
     CaptureNote? note,
     ({int index, TrayItem item})? removed,
     @Default(0) int covered,
+    @Default([]) List<PageCode> codes,
   }) = _CaptureState;
 
   const new _();

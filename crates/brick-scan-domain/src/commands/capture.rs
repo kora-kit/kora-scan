@@ -1,7 +1,7 @@
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{FrameHints, Quad, assess_frame, decode, find_outline};
+use brick_scan_imaging::{FoundCode, FrameHints, Quad, RgbImage, assess_frame, decode, find_codes, find_outline};
 
 use super::context::ScanContext;
 use super::document::{Document, MAX_PAGES, NewPage, folder_exists, insert_page, read_document};
@@ -58,6 +58,34 @@ impl Command for DiscardCaptures {
     const NAME: &'static str = "scan.capture.discard";
     type Output = Outcome<()>;
 }
+
+pub struct RemoveCapture {
+    pub file_id: String,
+}
+
+impl Command for RemoveCapture {
+    const NAME: &'static str = "scan.capture.remove";
+    type Output = Outcome<()>;
+}
+
+pub struct RestoreCapture {
+    pub file_id: String,
+}
+
+impl Command for RestoreCapture {
+    const NAME: &'static str = "scan.capture.restore";
+    type Output = Outcome<()>;
+}
+
+pub struct FinaliseRemovedCaptures;
+
+impl Command for FinaliseRemovedCaptures {
+    const NAME: &'static str = "scan.capture.finalise_removed";
+    type Output = ();
+}
+
+const LIVE: &str = "live";
+const REMOVED: &str = "deleted_undoable";
 
 pub(super) fn add_capture(context: &ScanContext, command: AddCapture) -> Result<Outcome<PendingCapture>, CommandError> {
     let mut staged = match stage_original::<AddCapture>(context, &command.path)? {
@@ -131,7 +159,7 @@ pub(super) fn pending_captures(context: &ScanContext) -> Result<Vec<PendingCaptu
         let mut statement = store.connection().prepare(
             "SELECT file_id, folder_id, width, height, top_left_x, top_left_y, top_right_x, top_right_y, \
              bottom_right_x, bottom_right_y, bottom_left_x, bottom_left_y, captured_at \
-             FROM scan_pending_captures ORDER BY position;",
+             FROM scan_pending_captures WHERE state = 'live' ORDER BY position;",
         )?;
         let captures = statement
             .query_map([], |row| {
@@ -149,17 +177,66 @@ pub(super) fn pending_captures(context: &ScanContext) -> Result<Vec<PendingCaptu
     })
 }
 
+pub struct ReadCaptureCodes {
+    pub file_id: String,
+}
+
+impl Command for ReadCaptureCodes {
+    const NAME: &'static str = "scan.capture.read_codes";
+    type Output = Outcome<Vec<FoundCode>>;
+}
+
 pub(super) fn preview_capture(
     context: &ScanContext,
     command: PreviewCapture,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
-    let key = context.store.command::<PreviewCapture, _>(|store| {
+    let keeps = command.max_side <= KEPT_PREVIEW_SIDE;
+    if keeps
+        && let Some(kept) = context.capture_preview(&command.file_id)
+        && let Ok(image) = decode(&kept)
+        && is_live::<PreviewCapture>(context, &command.file_id)?
+    {
+        if image.width().max(image.height()) <= command.max_side {
+            return Ok(Ok(kept));
+        }
+        return Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?));
+    }
+    match load_capture::<PreviewCapture>(context, &command.file_id)? {
+        Ok(image) => {
+            if keeps && let Ok(kept) = preview::<PreviewCapture>(&image, KEPT_PREVIEW_SIDE) {
+                context.keep_capture_preview(&command.file_id, kept);
+            }
+            Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?))
+        }
+        Err(refusal) => Ok(Err(refusal)),
+    }
+}
+
+fn is_live<C: Command>(context: &ScanContext, file_id: &str) -> Result<bool, CommandError> {
+    context.store.command::<C, _>(|store| {
+        Ok(store.connection().query_row(
+            "SELECT EXISTS (SELECT 1 FROM scan_pending_captures WHERE file_id = ?1 AND state = 'live');",
+            params![file_id],
+            |row| row.get(0),
+        )?)
+    })
+}
+
+pub(super) fn read_capture_codes(
+    context: &ScanContext,
+    command: &ReadCaptureCodes,
+) -> Result<Outcome<Vec<FoundCode>>, CommandError> {
+    Ok(load_capture::<ReadCaptureCodes>(context, &command.file_id)?.map(|image| find_codes(&image)))
+}
+
+fn load_capture<C: Command>(context: &ScanContext, file_id: &str) -> Result<Outcome<RgbImage>, CommandError> {
+    let key = context.store.command::<C, _>(|store| {
         Ok(store
             .connection()
             .query_row(
                 "SELECT f.file_key FROM scan_pending_captures p JOIN scan_files f ON f.id = p.file_id \
-                 WHERE p.file_id = ?1;",
-                params![command.file_id],
+                 WHERE p.file_id = ?1 AND p.state = 'live';",
+                params![file_id],
                 |row| row.get::<_, Vec<u8>>(0),
             )
             .optional()?)
@@ -167,28 +244,14 @@ pub(super) fn preview_capture(
     let Some(key) = key else {
         return Ok(Err(Refusal::ImageNotFound));
     };
-    if command.max_side <= KEPT_PREVIEW_SIDE
-        && let Some(kept) = context.capture_preview(&command.file_id)
-        && let Ok(image) = decode(&kept)
-    {
-        if image.width().max(image.height()) <= command.max_side {
-            return Ok(Ok(kept));
-        }
-        return Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?));
-    }
-    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<PreviewCapture>(error.to_string()))?;
-    let Ok(bytes) = context.files.read_to_vec(&command.file_id, &key) else {
+    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<C>(error.to_string()))?;
+    let Ok(bytes) = context.files.read_to_vec(file_id, &key) else {
         return Ok(Err(Refusal::DamagedImage));
     };
     let Ok(image) = decode(&bytes) else {
         return Ok(Err(Refusal::DamagedImage));
     };
-    if command.max_side <= KEPT_PREVIEW_SIDE
-        && let Ok(kept) = preview::<PreviewCapture>(&image, KEPT_PREVIEW_SIDE)
-    {
-        context.keep_capture_preview(&command.file_id, kept);
-    }
-    Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?))
+    Ok(Ok(image))
 }
 
 pub(super) fn discard_captures(context: &ScanContext, command: DiscardCaptures) -> Result<Outcome<()>, CommandError> {
@@ -213,10 +276,71 @@ pub(super) fn discard_captures(context: &ScanContext, command: DiscardCaptures) 
     Ok(Ok(()))
 }
 
+pub(super) fn remove_capture(context: &ScanContext, command: RemoveCapture) -> Result<Outcome<()>, CommandError> {
+    let finalised = context.store.command::<RemoveCapture, _>(|store| {
+        store.transaction(|tx| {
+            if position_of(tx, &command.file_id)?.is_none() {
+                return Ok(Err(Refusal::ImageNotFound));
+            }
+            let finalised = release_removed(tx)?;
+            set_state(tx, &command.file_id, LIVE, REMOVED)?;
+            Ok(Ok(finalised))
+        })
+    })?;
+    let finalised = match finalised {
+        Ok(finalised) => finalised,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    remove_files(context, &finalised)?;
+    Ok(Ok(()))
+}
+
+pub(super) fn restore_capture(context: &ScanContext, command: RestoreCapture) -> Result<Outcome<()>, CommandError> {
+    context.store.command::<RestoreCapture, _>(|store| {
+        store.transaction(|tx| {
+            if pending_count(tx)? >= MAX_PAGES {
+                return Ok(Err(Refusal::TooManyPages));
+            }
+            if set_state(tx, &command.file_id, REMOVED, LIVE)? == 0 {
+                return Ok(Err(Refusal::ImageNotFound));
+            }
+            Ok(Ok(()))
+        })
+    })
+}
+
+pub(super) fn finalise_removed(context: &ScanContext) -> Result<(), CommandError> {
+    let finalised = context
+        .store
+        .command::<FinaliseRemovedCaptures, _>(|store| store.transaction(|tx| release_removed(tx)))?;
+    remove_files(context, &finalised)?;
+    Ok(())
+}
+
+fn set_state(connection: &Connection, file_id: &str, from: &str, to: &str) -> Result<usize, StorageError> {
+    Ok(connection.execute(
+        "UPDATE scan_pending_captures SET state = ?3 WHERE file_id = ?1 AND state = ?2;",
+        params![file_id, from, to],
+    )?)
+}
+
+fn release_removed(connection: &Connection) -> Result<Vec<String>, StorageError> {
+    let ids = {
+        let mut statement = connection.prepare("SELECT file_id FROM scan_pending_captures WHERE state = ?1;")?;
+        statement
+            .query_map(params![REMOVED], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?
+    };
+    for id in &ids {
+        release_pending(connection, id)?;
+    }
+    Ok(ids)
+}
+
 pub(super) fn pending_size(connection: &Connection, file_id: &str) -> Result<Option<(u32, u32)>, StorageError> {
     Ok(connection
         .query_row(
-            "SELECT width, height FROM scan_pending_captures WHERE file_id = ?1;",
+            "SELECT width, height FROM scan_pending_captures WHERE file_id = ?1 AND state = 'live';",
             params![file_id],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
@@ -243,7 +367,7 @@ fn release_pending(connection: &Connection, file_id: &str) -> Result<(), Storage
 fn position_of(connection: &Connection, file_id: &str) -> Result<Option<i64>, StorageError> {
     Ok(connection
         .query_row(
-            "SELECT position FROM scan_pending_captures WHERE file_id = ?1;",
+            "SELECT position FROM scan_pending_captures WHERE file_id = ?1 AND state = 'live';",
             params![file_id],
             |row| row.get(0),
         )
@@ -251,7 +375,11 @@ fn position_of(connection: &Connection, file_id: &str) -> Result<Option<i64>, St
 }
 
 fn pending_count(connection: &Connection) -> Result<usize, StorageError> {
-    let count: i64 = connection.query_row("SELECT count(*) FROM scan_pending_captures;", [], |row| row.get(0))?;
+    let count: i64 = connection.query_row(
+        "SELECT count(*) FROM scan_pending_captures WHERE state = 'live';",
+        [],
+        |row| row.get(0),
+    )?;
     Ok(usize::try_from(count).unwrap_or(usize::MAX))
 }
 
@@ -334,7 +462,7 @@ pub(super) fn reorder_captures(
     let reordered = context.store.command::<ReorderCaptures, _>(|store| {
         store.transaction(|tx| {
             let mut current = {
-                let mut statement = tx.prepare("SELECT file_id FROM scan_pending_captures;")?;
+                let mut statement = tx.prepare("SELECT file_id FROM scan_pending_captures WHERE state = 'live';")?;
                 statement
                     .query_map([], |row| row.get::<_, String>(0))?
                     .collect::<Result<Vec<_>, _>>()?
@@ -352,7 +480,7 @@ pub(super) fn reorder_captures(
             )?;
             for (position, id) in command.file_ids.iter().enumerate() {
                 tx.execute(
-                    "UPDATE scan_pending_captures SET position = ?1 WHERE file_id = ?2;",
+                    "UPDATE scan_pending_captures SET position = ?1 WHERE file_id = ?2 AND state = 'live';",
                     params![i64::try_from(position).unwrap_or(i64::MAX), id],
                 )?;
             }

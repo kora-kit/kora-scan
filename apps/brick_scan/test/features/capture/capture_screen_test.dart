@@ -107,13 +107,76 @@ void main() {
     await shoot(tester, 2);
     await openTray(tester, l10n.captureTrayPages(2));
     await trayAction(tester, 1, l10n.captureRemove);
-    expect(world.captures.held, {'capture-0', 'capture-1'});
+    expect(world.captures.held, {'capture-1'});
+    expect(world.captures.stored, {'capture-0', 'capture-1'});
     await tester.tap(find.text(l10n.captureUndoRemove));
     await tester.pumpAndSettle();
+    expect(world.captures.held, {'capture-0', 'capture-1'});
     await trayAction(tester, 2, l10n.captureRemove);
     await closeSheet(tester);
-    expect(world.captures.held, {'capture-0'});
+    expect(world.captures.stored, {'capture-0'});
     expect(control(l10n.captureDone(1)), findsOneWidget);
+  });
+
+  testWidgets('an undone removal returns the page to its place in the scan', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 3);
+    await openTray(tester, l10n.captureTrayPages(3));
+    await trayAction(tester, 2, l10n.captureRemove);
+    await tester.tap(find.text(l10n.captureUndoRemove));
+    await tester.pumpAndSettle();
+    await closeSheet(tester);
+    await tester.tap(control(l10n.captureDone(3)));
+    await tester.pumpAndSettle();
+    expect(world.captures.finished.single.fileIds, [
+      'capture-0',
+      'capture-1',
+      'capture-2',
+    ]);
+  });
+
+  testWidgets('a removal becomes final with the next action', (tester) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 3);
+    await openTray(tester, l10n.captureTrayPages(3));
+    await trayAction(tester, 1, l10n.captureRemove);
+    await trayAction(tester, 1, l10n.captureMoveLater);
+    expect(world.captures.stored, {'capture-1', 'capture-2'});
+    expect(find.text(l10n.captureUndoRemove), findsNothing);
+  });
+
+  testWidgets(
+    'removing the only page closes the tray with undo still offered',
+    (tester) async {
+      final world = CaptureWorld();
+      await pumpCapture(tester, world);
+      await shoot(tester, 1);
+      await openTray(tester, l10n.captureTrayPages(1));
+      await trayAction(tester, 1, l10n.captureRemove);
+      expect(find.text(l10n.captureTrayTitle), findsNothing);
+      expect(world.captures.stored, {'capture-0'});
+      await tester.tap(control(l10n.captureUndoRemove));
+      await tester.pumpAndSettle();
+      expect(world.captures.held, {'capture-0'});
+      expect(control(l10n.captureDone(1)), findsOneWidget);
+    },
+  );
+
+  testWidgets('a picture taken after removing the only page makes it final', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    await shoot(tester, 1);
+    await openTray(tester, l10n.captureTrayPages(1));
+    await trayAction(tester, 1, l10n.captureRemove);
+    await shoot(tester, 1);
+    expect(world.captures.stored, {'capture-1'});
+    expect(control(l10n.captureUndoRemove), findsNothing);
   });
 
   testWidgets('moving a page earlier changes the saved order', (tester) async {

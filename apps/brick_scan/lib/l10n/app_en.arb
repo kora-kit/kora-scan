@@ -2918,6 +2918,15 @@
   "captureDoneShort": "Done",
   "captureUndoRemove": "Undo",
   "captureRemoved": "Removed from the scan",
+  "captureTrayNoPages": "No pages left in this scan. Undo is still offered",
+  "captureCodesFound": "{count, plural, =1{1 code found} other{{count} codes found}}",
+  "@captureCodesFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "captureTrayTitle": "This scan",
   "captureTrayPages": "Show the {count, plural, =1{1 page} other{{count} pages}} of this scan",
   "@captureTrayPages": {

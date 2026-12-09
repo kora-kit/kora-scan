@@ -108,27 +108,52 @@ mixin _Session on _Store {
     ref.invalidate(pendingCaptureCountProvider);
   }
 
-  void retake(int index) => state = state.copyWith(retaking: index);
+  Future<void> retake(int index) async {
+    await commitRemoval();
+    state = state.copyWith(retaking: index);
+  }
 
   void cancelRetake() => state = state.copyWith(retaking: null);
 
-  Future<void> remove(int index) async {
+  Future<bool> remove(int index) async {
     await commitRemoval();
     final item = state.items.elementAtOrNull(index);
-    if (item == null) return;
+    if (item == null) return state.items.isEmpty;
+    if (item case PendingItem(:final page)) {
+      final marked = await ref
+          .read(captureRepositoryProvider)
+          .remove(page.fileId);
+      if (marked case Err(:final failure)) {
+        state = state.copyWith(failure: failure);
+        return false;
+      }
+      ref.invalidate(pendingCaptureCountProvider);
+    }
     state = state.copyWith(
       items: [...state.items]..removeAt(index),
       removed: (index: index, item: item),
       retaking: null,
     );
+    return state.items.isEmpty;
   }
 
-  void undoRemove() {
+  Future<void> undoRemove() async {
     final removed = state.removed;
     if (removed == null) return;
+    state = state.copyWith(removed: null);
+    if (removed.item case PendingItem(:final page)) {
+      final restored = await ref
+          .read(captureRepositoryProvider)
+          .restore(page.fileId);
+      if (restored case Err(:final failure)) {
+        state = state.copyWith(failure: failure);
+        return;
+      }
+      ref.invalidate(pendingCaptureCountProvider);
+    }
     final items = [...state.items]
       ..insert(removed.index.clamp(0, state.items.length), removed.item);
-    state = state.copyWith(items: items, removed: null);
+    state = state.copyWith(items: items);
   }
 
   Future<void> commitRemoval() async {
@@ -137,7 +162,7 @@ mixin _Session on _Store {
     state = state.copyWith(removed: null);
     final captures = ref.read(captureRepositoryProvider);
     final result = switch (removed.item) {
-      PendingItem(:final page) => await captures.discard([page.fileId]),
+      PendingItem() => await captures.finaliseRemoved(),
       MadeItem(:final documentId) => await captures.moveToRecentlyDeleted(
         documentId,
       ),
@@ -149,6 +174,7 @@ mixin _Session on _Store {
   }
 
   Future<void> move(int from, int to) async {
+    await commitRemoval();
     final items = [...state.items];
     if (from < 0 || from >= items.length || to < 0 || to >= items.length) {
       return;

@@ -19,6 +19,17 @@ Future<void> showPageCodes(BuildContext context, String pageId) {
   );
 }
 
+Future<void> showCodeList(BuildContext context, List<PageCode> codes) {
+  return BrickBottomSheet.show<void>(
+    context: context,
+    title: AppLocalizations.of(context).codesTitle,
+    builder: (_) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [for (final code in codes) _CodeItem(code: code)],
+    ),
+  );
+}
+
 class _CodesList extends ConsumerWidget {
   const new({required this.pageId});
 

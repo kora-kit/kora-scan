@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
+import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
@@ -25,7 +26,11 @@ class MemoryCaptureRepository implements CaptureRepository {
   finished = [];
   int _next = 0;
 
+  ({int index, CapturedPage page})? _removed;
+
   Set<String> get held => {for (final page in _pending) page.fileId};
+
+  Set<String> get stored => {...held, ?_removed?.page.fileId};
 
   @override
   Future<Result<CapturedPage, CaptureFailure>> store(
@@ -72,6 +77,40 @@ class MemoryCaptureRepository implements CaptureRepository {
     _pending.removeWhere((page) => fileIds.contains(page.fileId));
     return const Ok(null);
   }
+
+  @override
+  Future<Result<void, CaptureFailure>> remove(String fileId) async {
+    final index = _pending.indexWhere((page) => page.fileId == fileId);
+    if (index < 0) return const Err(CaptureNotFound());
+    _removed = (index: index, page: _pending.removeAt(index));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> restore(String fileId) async {
+    final removed = _removed;
+    if (removed == null || removed.page.fileId != fileId) {
+      return const Err(CaptureNotFound());
+    }
+    _removed = null;
+    _pending.insert(removed.index.clamp(0, _pending.length), removed.page);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> finaliseRemoved() async {
+    _removed = null;
+    return const Ok(null);
+  }
+
+  final Map<String, List<PageCode>> codes = {};
+
+  @override
+  Future<Result<List<PageCode>, CaptureFailure>> readCodes(
+    String fileId,
+  ) async => held.contains(fileId)
+      ? Ok(codes[fileId] ?? const [])
+      : const Err(CaptureNotFound());
 
   final Set<String> movedToRecentlyDeleted = {};
 

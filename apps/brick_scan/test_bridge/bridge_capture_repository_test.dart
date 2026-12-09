@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/data/bridge_capture_repository.dart'
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
+import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
@@ -71,6 +72,58 @@ void main() {
       await again.finish(folderId: null, title: 'Lease', pages: pending),
     );
     expect(_ok<List<CapturedPage>>(await again.pending()), isEmpty);
+  });
+
+  test('a removed capture can be undone until the app opens again', () async {
+    final first = reopen();
+    final taken = [
+      for (final name in ['a', 'b'])
+        _ok<CapturedPage>(await first.store(image(name), folderId: null)),
+    ];
+    _ok<void>(await first.remove(taken.first.fileId));
+    expect(
+      _ok<List<CapturedPage>>(await first.pending()).map((p) => p.fileId),
+      [taken.last.fileId],
+    );
+    _ok<void>(await first.restore(taken.first.fileId));
+    expect(
+      _ok<List<CapturedPage>>(await first.pending()).map((p) => p.fileId),
+      taken.map((p) => p.fileId),
+    );
+    _ok<void>(await first.remove(taken.first.fileId));
+    final again = reopen();
+    expect(
+      _ok<List<CapturedPage>>(await again.pending()).map((p) => p.fileId),
+      [taken.last.fileId],
+    );
+    expect(
+      await again.restore(taken.first.fileId),
+      isA<Err<void, CaptureFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<CaptureNotFound>(),
+      ),
+    );
+  });
+
+  test('a capture without codes reads none until it is removed', () async {
+    final repository = reopen();
+    final page = _ok<CapturedPage>(
+      await repository.store(image('a'), folderId: null),
+    );
+    expect(
+      _ok<List<PageCode>>(await repository.readCodes(page.fileId)),
+      isEmpty,
+    );
+    _ok<void>(await repository.remove(page.fileId));
+    expect(
+      await repository.readCodes(page.fileId),
+      isA<Err<List<PageCode>, CaptureFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<CaptureNotFound>(),
+      ),
+    );
   });
 
   test('a preview of a discarded capture is not found', () async {
