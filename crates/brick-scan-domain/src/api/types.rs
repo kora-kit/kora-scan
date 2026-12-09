@@ -4,6 +4,7 @@ use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point
 use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
 use crate::commands::PhotoCheck;
+use crate::commands::PreviewReading;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
     ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
@@ -132,6 +133,25 @@ impl From<PendingCapture> for ScanPendingCapture {
             height: capture.height,
             detected: capture.detected.map(ScanCorners::from),
             captured_at: capture.captured_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ScanPreviewReading {
+    pub outline: Option<ScanCorners>,
+    pub dark: bool,
+    pub glare: bool,
+    pub blurred: bool,
+}
+
+impl From<PreviewReading> for ScanPreviewReading {
+    fn from(reading: PreviewReading) -> Self {
+        Self {
+            outline: reading.outline.map(ScanCorners::from),
+            dark: reading.hints.dark,
+            glare: reading.hints.glare,
+            blurred: reading.hints.blurred,
         }
     }
 }

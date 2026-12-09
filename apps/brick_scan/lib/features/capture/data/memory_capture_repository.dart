@@ -99,16 +99,42 @@ class MemoryCaptureRepository implements CaptureRepository {
 
   final List<({PageSize paper, String front, String? back})> cards = [];
   PageCorners? outline;
+  bool dark = false;
+  bool glare = false;
+  bool blurred = false;
   int framesRead = 0;
   Future<void>? reading;
 
   @override
-  Future<Result<PageCorners?, CaptureFailure>> findOutline(
+  Future<Result<PreviewReading, CaptureFailure>> readPreview(
     PreviewFrame frame,
   ) async {
     framesRead++;
     await reading;
-    return Ok(outline);
+    return Ok(
+      PreviewReading(
+        outline: outline,
+        dark: dark,
+        glare: glare,
+        blurred: blurred,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<List<CapturedPage>, CaptureFailure>> reorder(
+    List<String> fileIds,
+  ) async {
+    final byId = {for (final page in _pending) page.fileId: page};
+    final sorted = [...fileIds]..sort();
+    final held = [...byId.keys]..sort();
+    if (sorted.join('\u0000') != held.join('\u0000')) {
+      return const Err(CaptureNotFound());
+    }
+    _pending
+      ..clear()
+      ..addAll([for (final id in fileIds) byId[id]!]);
+    return Ok(List.unmodifiable(_pending));
   }
 
   @override

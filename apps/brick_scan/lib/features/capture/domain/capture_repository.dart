@@ -4,7 +4,6 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
-import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 
 abstract interface class CaptureRepository {
@@ -27,7 +26,13 @@ abstract interface class CaptureRepository {
 
   Future<Result<void, CaptureFailure>> moveToRecentlyDeleted(String documentId);
 
-  Future<Result<PageCorners?, CaptureFailure>> findOutline(PreviewFrame frame);
+  Future<Result<List<CapturedPage>, CaptureFailure>> reorder(
+    List<String> fileIds,
+  );
+
+  Future<Result<PreviewReading, CaptureFailure>> readPreview(
+    PreviewFrame frame,
+  );
 
   Future<Result<String, CaptureFailure>> finishCard({
     required String? folderId,

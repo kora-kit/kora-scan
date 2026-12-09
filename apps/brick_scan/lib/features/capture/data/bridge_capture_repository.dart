@@ -111,25 +111,47 @@ class BridgeCaptureRepository implements CaptureRepository {
   }
 
   @override
-  Future<Result<PageCorners?, CaptureFailure>> findOutline(PreviewFrame frame) {
+  Future<Result<List<CapturedPage>, CaptureFailure>> reorder(
+    List<String> fileIds,
+  ) {
+    return _guard(
+      () async => [
+        for (final capture in await (await _engine()).reorderCaptures(
+          fileIds: fileIds,
+        ))
+          _page(capture),
+      ],
+    );
+  }
+
+  @override
+  Future<Result<PreviewReading, CaptureFailure>> readPreview(
+    PreviewFrame frame,
+  ) {
     return _guard(() async {
-      final found = await (await _engine()).findOutline(
+      final reading = await (await _engine()).findOutline(
         luma: frame.luma,
         width: frame.width,
         height: frame.height,
         rowStride: frame.rowStride,
       );
-      return found == null
-          ? null
-          : turnFractions(
-              PageCorners(
-                topLeft: Offset(found.topLeftX, found.topLeftY),
-                topRight: Offset(found.topRightX, found.topRightY),
-                bottomRight: Offset(found.bottomRightX, found.bottomRightY),
-                bottomLeft: Offset(found.bottomLeftX, found.bottomLeftY),
+      final found = reading.outline;
+      return PreviewReading(
+        outline: found == null
+            ? null
+            : turnFractions(
+                PageCorners(
+                  topLeft: Offset(found.topLeftX, found.topLeftY),
+                  topRight: Offset(found.topRightX, found.topRightY),
+                  bottomRight: Offset(found.bottomRightX, found.bottomRightY),
+                  bottomLeft: Offset(found.bottomLeftX, found.bottomLeftY),
+                ),
+                frame.quarterTurns,
               ),
-              frame.quarterTurns,
-            );
+        dark: reading.dark,
+        glare: reading.glare,
+        blurred: reading.blurred,
+      );
     });
   }
 
@@ -204,7 +226,8 @@ class BridgeCaptureRepository implements CaptureRepository {
         'scan.image.unsupported' ||
         'scan.image.damaged' => const CaptureUnreadable(),
         'scan.image.not_found' ||
-        'scan.document.not_found' => const CaptureNotFound(),
+        'scan.document.not_found' ||
+        'scan.page.order_not_permutation' => const CaptureNotFound(),
         final code => CaptureUnexpected(code),
       });
     }

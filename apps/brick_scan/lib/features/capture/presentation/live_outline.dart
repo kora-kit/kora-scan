@@ -27,11 +27,11 @@ class LiveOutline extends _$LiveOutline {
   }
 
   Future<void> _detect(PreviewFrame frame) async {
-    final found = await ref.read(captureRepositoryProvider).findOutline(frame);
+    final found = await ref.read(captureRepositoryProvider).readPreview(frame);
     _busy = false;
     if (!ref.mounted) return;
     final view = _tracker.feed(switch (found) {
-      Ok(:final value) => value,
+      Ok(:final value) => value.outline,
       Err() => null,
     });
     if (view.status != state.status || view.corners != state.corners) {

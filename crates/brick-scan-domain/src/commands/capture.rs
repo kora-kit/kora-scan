@@ -1,7 +1,7 @@
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{Quad, decode, find_outline};
+use brick_scan_imaging::{FrameHints, Quad, assess_frame, decode, find_outline};
 
 use super::context::ScanContext;
 use super::document::{MAX_PAGES, folder_exists};
@@ -278,16 +278,71 @@ pub struct FindOutline {
     pub row_stride: u32,
 }
 
-impl Command for FindOutline {
-    const NAME: &'static str = "scan.capture.find_outline";
-    type Output = Option<Quad>;
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PreviewReading {
+    pub outline: Option<Quad>,
+    pub hints: FrameHints,
 }
 
-pub(super) fn find_frame_outline(command: &FindOutline) -> Result<Option<Quad>, CommandError> {
-    Ok(find_outline(
-        &command.luma,
-        command.width,
-        command.height,
-        command.row_stride,
-    ))
+impl Command for FindOutline {
+    const NAME: &'static str = "scan.capture.find_outline";
+    type Output = PreviewReading;
+}
+
+pub(super) fn find_frame_outline(command: &FindOutline) -> Result<PreviewReading, CommandError> {
+    let (luma, width, height, stride) = (&command.luma, command.width, command.height, command.row_stride);
+    Ok(PreviewReading {
+        outline: find_outline(luma, width, height, stride),
+        hints: assess_frame(luma, width, height, stride),
+    })
+}
+
+pub struct ReorderCaptures {
+    pub file_ids: Vec<String>,
+}
+
+impl Command for ReorderCaptures {
+    const NAME: &'static str = "scan.capture.reorder";
+    type Output = Outcome<Vec<PendingCapture>>;
+}
+
+pub(super) fn reorder_captures(
+    context: &ScanContext,
+    command: ReorderCaptures,
+) -> Result<Outcome<Vec<PendingCapture>>, CommandError> {
+    if command.file_ids.len() > MAX_PAGES {
+        return Ok(Err(Refusal::NotAPermutation));
+    }
+    let reordered = context.store.command::<ReorderCaptures, _>(|store| {
+        store.transaction(|tx| {
+            let mut current = {
+                let mut statement = tx.prepare("SELECT file_id FROM scan_pending_captures;")?;
+                statement
+                    .query_map([], |row| row.get::<_, String>(0))?
+                    .collect::<Result<Vec<_>, _>>()?
+            };
+            let mut wanted = command.file_ids.clone();
+            current.sort();
+            wanted.sort();
+            if current != wanted {
+                return Ok(Err(Refusal::NotAPermutation));
+            }
+            let shift = next_position(tx)?;
+            tx.execute(
+                "UPDATE scan_pending_captures SET position = position + ?1;",
+                params![shift],
+            )?;
+            for (position, id) in command.file_ids.iter().enumerate() {
+                tx.execute(
+                    "UPDATE scan_pending_captures SET position = ?1 WHERE file_id = ?2;",
+                    params![i64::try_from(position).unwrap_or(i64::MAX), id],
+                )?;
+            }
+            Ok(Ok(()))
+        })
+    })?;
+    if let Err(refusal) = reordered {
+        return Ok(Err(refusal));
+    }
+    Ok(Ok(pending_captures(context)?))
 }

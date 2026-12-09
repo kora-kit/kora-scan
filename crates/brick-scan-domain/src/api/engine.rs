@@ -6,6 +6,7 @@ use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::types::ScanFoundLine;
+use crate::api::types::ScanPreviewReading;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
     ScanPrintFile, ScanRedactionBox, ScanRestored,
@@ -20,6 +21,7 @@ use crate::api::types::{ScanEraseStroke, ScanPageTextState, ScanSearchHit, ScanT
 use crate::api::types::{ScanFlattenReport, ScanPhotoCheck};
 use crate::api::types::{ScanMarkColour, ScanMarking, marking_kind_from_code, points_from_flat};
 use crate::commands::FindText;
+use crate::commands::ReorderCaptures;
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -268,7 +270,7 @@ impl ScanEngine {
         width: u32,
         height: u32,
         row_stride: u32,
-    ) -> Result<Option<ScanCorners>, ScanFailure> {
+    ) -> Result<ScanPreviewReading, ScanFailure> {
         Ok(self
             .engine
             .dispatch(FindOutline {
@@ -277,7 +279,7 @@ impl ScanEngine {
                 height,
                 row_stride,
             })?
-            .map(ScanCorners::from))
+            .into())
     }
 
     pub fn add_capture(
@@ -310,6 +312,14 @@ impl ScanEngine {
 
     pub fn discard_captures(&self, file_ids: Vec<String>) -> Result<(), ScanFailure> {
         self.outcome(DiscardCaptures { file_ids })
+    }
+
+    pub fn reorder_captures(&self, file_ids: Vec<String>) -> Result<Vec<ScanPendingCapture>, ScanFailure> {
+        Ok(self
+            .outcome(ReorderCaptures { file_ids })?
+            .into_iter()
+            .map(ScanPendingCapture::from)
+            .collect())
     }
 
     #[frb(sync)]

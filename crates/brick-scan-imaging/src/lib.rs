@@ -29,7 +29,7 @@ pub use encode::{encode_jpeg, encode_png, fit_within};
 pub use erase::{EraseStroke, erase_coverage, fill_erased};
 pub use error::{CornerProblem, ImagingError};
 pub use flatten::{FlatLine, MAX_FLAT_LINES, Surface, estimate_surface, flatten, looks_written};
-pub use frame::{MAX_FRAME_SIDE, find_outline};
+pub use frame::{FrameHints, MAX_FRAME_SIDE, assess_frame, find_outline};
 pub use geometry::{MIN_PAGE_AREA_FRACTION, Point, Quad};
 pub use image::{RgbImage, RgbaImage};
 pub use ink::{InkPoint, MAX_INK_POINTS, MAX_INK_SIDE, decode_ink, encode_ink, rasterize_ink};

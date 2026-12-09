@@ -170,7 +170,7 @@ void main() {
       for (var y = 96; y < 384; y++) {
         luma.fillRange(y * width + 64, y * width + 256, 230);
       }
-      final found = await captures.findOutline(
+      final found = await captures.readPreview(
         PreviewFrame(
           luma: luma,
           width: width,
@@ -179,11 +179,25 @@ void main() {
           quarterTurns: 1,
         ),
       );
-      final corners = (found as Ok<PageCorners?, CaptureFailure>).value!;
+      final corners =
+          (found as Ok<PreviewReading, CaptureFailure>).value.outline!;
       expect(corners.topLeft.dx, closeTo(0.2, 0.03));
       expect(corners.topLeft.dy, closeTo(0.1, 0.03));
       expect(corners.bottomRight.dx, closeTo(0.8, 0.03));
       expect(corners.bottomRight.dy, closeTo(0.4, 0.03));
     },
   );
+
+  test('a session reordered through the bridge keeps its new order', () async {
+    final captures = reopen();
+    final taken = <String>[];
+    for (final name in ['a', 'b', 'c']) {
+      final stored = await captures.store(image(name), folderId: null);
+      taken.add(_ok<CapturedPage>(stored).fileId);
+    }
+    final wanted = [taken[2], taken[0], taken[1]];
+    await captures.reorder(wanted);
+    final pending = _ok<List<CapturedPage>>(await reopen().pending());
+    expect([for (final page in pending) page.fileId], wanted);
+  });
 }

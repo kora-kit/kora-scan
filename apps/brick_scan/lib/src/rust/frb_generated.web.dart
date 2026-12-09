@@ -316,6 +316,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPlacement dco_decode_scan_placement(dynamic raw);
 
   @protected
+  ScanPreviewReading dco_decode_scan_preview_reading(dynamic raw);
+
+  @protected
   ScanPrintFile dco_decode_scan_print_file(dynamic raw);
 
   @protected
@@ -716,6 +719,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanPlacement sse_decode_scan_placement(SseDeserializer deserializer);
+
+  @protected
+  ScanPreviewReading sse_decode_scan_preview_reading(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScanPrintFile sse_decode_scan_print_file(SseDeserializer deserializer);
@@ -1216,6 +1224,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_placement(ScanPlacement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_preview_reading(
+    ScanPreviewReading self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_print_file(ScanPrintFile self, SseSerializer serializer);
