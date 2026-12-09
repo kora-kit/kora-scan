@@ -56,7 +56,7 @@ final class CornerEditorControllerProvider
 }
 
 String _$cornerEditorControllerHash() =>
-    r'6e069a4c5a914a135b0d5006c8f1962198f1fa5b';
+    r'7d8be7364f5deb6ae880fc343a580db04f92b4d5';
 
 final class CornerEditorControllerFamily extends $Family
     with

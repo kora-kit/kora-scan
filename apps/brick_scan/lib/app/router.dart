@@ -187,6 +187,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.flatten,
       builder: (context, state) => FlattenScreen(
         pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
+        documentId: state.pathParameters[AppRoutes.documentIdParameter],
       ),
     ),
     GoRoute(

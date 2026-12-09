@@ -16,7 +16,7 @@ final class FlattenControllerProvider
     extends $NotifierProvider<FlattenController, FlattenState> {
   FlattenControllerProvider._({
     required FlattenControllerFamily super.from,
-    required String super.argument,
+    required (String, {String? documentId}) super.argument,
   }) : super(
          retry: null,
          name: r'flattenControllerProvider',
@@ -32,7 +32,7 @@ final class FlattenControllerProvider
   String toString() {
     return r'flattenControllerProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -58,7 +58,7 @@ final class FlattenControllerProvider
   }
 }
 
-String _$flattenControllerHash() => r'f6148cc34106cbc8d6e70cb13626df6e769828f7';
+String _$flattenControllerHash() => r'795defc40809147e45c283391d9fea58c33e269b';
 
 final class FlattenControllerFamily extends $Family
     with
@@ -67,7 +67,7 @@ final class FlattenControllerFamily extends $Family
           FlattenState,
           FlattenState,
           FlattenState,
-          String
+          (String, {String? documentId})
         > {
   FlattenControllerFamily._()
     : super(
@@ -78,18 +78,22 @@ final class FlattenControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  FlattenControllerProvider call(String pageId) =>
-      FlattenControllerProvider._(argument: pageId, from: this);
+  FlattenControllerProvider call(String pageId, {String? documentId}) =>
+      FlattenControllerProvider._(
+        argument: (pageId, documentId: documentId),
+        from: this,
+      );
 
   @override
   String toString() => r'flattenControllerProvider';
 }
 
 abstract class _$FlattenController extends $Notifier<FlattenState> {
-  late final _$args = ref.$arg as String;
-  String get pageId => _$args;
+  late final _$args = ref.$arg as (String, {String? documentId});
+  String get pageId => _$args.$1;
+  String? get documentId => _$args.documentId;
 
-  FlattenState build(String pageId);
+  FlattenState build(String pageId, {String? documentId});
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -102,6 +106,9 @@ abstract class _$FlattenController extends $Notifier<FlattenState> {
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(
+      ref,
+      () => build(_$args.$1, documentId: _$args.documentId),
+    );
   }
 }
