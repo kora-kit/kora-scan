@@ -266,7 +266,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(
       find.byType(BrickRoundButton),
-      findsNWidgets(ScanTool.values.length),
+      findsNWidgets(ScanTool.values.length + LaterTool.values.length),
     );
     final first = tester.getTopRight(tile(ScanTool.scanPages));
     final second = tester.getTopRight(tile(ScanTool.idCard));
@@ -303,5 +303,65 @@ void main() {
     await openTile(tester, ScanTool.password);
     expect(find.text(l10n.toolPasswordAbout), findsOneWidget);
     expect(find.text(l10n.toolsFromFiles), findsOneWidget);
+  });
+
+  testWidgets('tools that are not built sit in their own group, each tagged '
+      'coming soon in words, after every working tool', (tester) async {
+    await pumpTools(tester, ToolsWorld());
+    final heading = tester.getTopLeft(find.text(l10n.toolsGroupLater));
+    for (final tool in ScanTool.values) {
+      expect(tester.getTopLeft(tile(tool)).dy, lessThan(heading.dy));
+    }
+    for (final tool in LaterTool.values) {
+      final own = find.byKey(ValueKey(tool));
+      expect(tester.getTopLeft(own).dy, greaterThan(heading.dy));
+      expect(
+        find.descendant(of: own, matching: find.text(l10n.toolsLaterBadge)),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(l10n.toolsLaterLabel(l10n.laterToolName(tool))),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('a coming soon tile opens no tool, only a note about the '
+      'Brick PDF app', (tester) async {
+    final world = ToolsWorld();
+    await world.add('Lease');
+    await pumpTools(tester, world);
+    final own = find.byKey(const ValueKey(LaterTool.unlockPdf));
+    await tester.ensureVisible(own);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: own, matching: find.byType(BrickRoundButton)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsLaterMessage), findsOneWidget);
+    expect(find.text(l10n.toolsFromDocuments), findsNothing);
+    expect(find.text(l10n.toolsPickDocument), findsNothing);
+    await tester.tap(find.text(l10n.toolsLaterClose));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsLaterMessage), findsNothing);
+    expect(find.text(l10n.toolsTitle), findsOneWidget);
+    expect(
+      LaterTool.values.map((tool) => tool.destination),
+      everyElement(isNull),
+    );
+  });
+
+  testWidgets('search finds a coming soon tool by a keyword and still shows '
+      'its badge', (tester) async {
+    await pumpTools(tester, ToolsWorld());
+    await tester.tap(find.bySemanticsLabel(l10n.toolsSearch));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'excel');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey(LaterTool.pdfToSheets)), findsOneWidget);
+    expect(find.byKey(const ValueKey(LaterTool.officeToPdf)), findsOneWidget);
+    expect(find.byKey(const ValueKey(LaterTool.repairPdf)), findsNothing);
+    expect(find.text(l10n.toolsLaterBadge), findsNWidgets(2));
+    expect(find.text(l10n.toolsNoMatch), findsNothing);
   });
 }

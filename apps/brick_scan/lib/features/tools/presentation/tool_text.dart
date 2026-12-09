@@ -116,3 +116,54 @@ extension ToolIcon on ScanTool {
     ScanTool.lockApp => Icons.lock_outline,
   };
 }
+
+extension LaterToolText on AppLocalizations {
+  String laterToolName(LaterTool tool) => switch (tool) {
+    LaterTool.editPdfText => laterEditPdfText,
+    LaterTool.fillForms => laterFillForms,
+    LaterTool.pdfToSheets => laterPdfToSheets,
+    LaterTool.officeToPdf => laterOfficeToPdf,
+    LaterTool.comparePdfs => laterComparePdfs,
+    LaterTool.repairPdf => laterRepairPdf,
+    LaterTool.pageNumbers => laterPageNumbers,
+    LaterTool.headersFooters => laterHeadersFooters,
+    LaterTool.bookmarks => laterBookmarks,
+    LaterTool.unlockPdf => laterUnlockPdf,
+  };
+
+  String laterToolWords(LaterTool tool) => switch (tool) {
+    LaterTool.editPdfText => laterEditPdfTextWords,
+    LaterTool.fillForms => laterFillFormsWords,
+    LaterTool.pdfToSheets => laterPdfToSheetsWords,
+    LaterTool.officeToPdf => laterOfficeToPdfWords,
+    LaterTool.comparePdfs => laterComparePdfsWords,
+    LaterTool.repairPdf => laterRepairPdfWords,
+    LaterTool.pageNumbers => laterPageNumbersWords,
+    LaterTool.headersFooters => laterHeadersFootersWords,
+    LaterTool.bookmarks => laterBookmarksWords,
+    LaterTool.unlockPdf => laterUnlockPdfWords,
+  };
+
+  bool laterToolMatches(LaterTool tool, String query) {
+    final wanted = foldTitle(query.trim());
+    return wanted.isEmpty ||
+        foldTitle(
+          '${laterToolName(tool)} ${laterToolWords(tool)} $toolsLaterBadge',
+        ).contains(wanted);
+  }
+}
+
+extension LaterToolIcon on LaterTool {
+  IconData get icon => switch (this) {
+    LaterTool.editPdfText => Icons.edit_note_rounded,
+    LaterTool.fillForms => Icons.fact_check_outlined,
+    LaterTool.pdfToSheets => Icons.table_chart_outlined,
+    LaterTool.officeToPdf => Icons.upload_file_outlined,
+    LaterTool.comparePdfs => Icons.difference_outlined,
+    LaterTool.repairPdf => Icons.build_outlined,
+    LaterTool.pageNumbers => Icons.format_list_numbered_rounded,
+    LaterTool.headersFooters => Icons.vertical_align_center_rounded,
+    LaterTool.bookmarks => Icons.bookmarks_outlined,
+    LaterTool.unlockPdf => Icons.lock_open_outlined,
+  };
+}

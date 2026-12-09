@@ -5462,6 +5462,89 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sends the document to a printer this phone can reach.';
 
   @override
+  String get toolsGroupLater => 'More PDF tools';
+
+  @override
+  String get toolsGroupLaterDetail =>
+      'Not in Brick Scan. These will arrive with the Brick PDF app.';
+
+  @override
+  String get toolsLaterBadge => 'Coming soon';
+
+  @override
+  String toolsLaterLabel(String name) {
+    return '$name, coming soon, not available yet';
+  }
+
+  @override
+  String get toolsLaterMessage =>
+      'This tool is not part of Brick Scan. It will arrive with the Brick PDF app.';
+
+  @override
+  String get toolsLaterClose => 'Close';
+
+  @override
+  String get laterEditPdfText => 'Edit text in a PDF';
+
+  @override
+  String get laterEditPdfTextWords => 'change words typo rewrite';
+
+  @override
+  String get laterFillForms => 'Fill in forms';
+
+  @override
+  String get laterFillFormsWords => 'form fields boxes tick application';
+
+  @override
+  String get laterPdfToSheets => 'PDF to spreadsheet or slides';
+
+  @override
+  String get laterPdfToSheetsWords =>
+      'convert excel table presentation powerpoint';
+
+  @override
+  String get laterOfficeToPdf => 'Office files to PDF';
+
+  @override
+  String get laterOfficeToPdfWords => 'convert word excel slides docx';
+
+  @override
+  String get laterComparePdfs => 'Compare two PDFs';
+
+  @override
+  String get laterComparePdfsWords => 'differences changes versions';
+
+  @override
+  String get laterRepairPdf => 'Repair a PDF';
+
+  @override
+  String get laterRepairPdfWords => 'fix damaged broken open';
+
+  @override
+  String get laterPageNumbers => 'Page numbers';
+
+  @override
+  String get laterPageNumbersWords => 'number count footer';
+
+  @override
+  String get laterHeadersFooters => 'Headers and footers';
+
+  @override
+  String get laterHeadersFootersWords => 'top bottom running title';
+
+  @override
+  String get laterBookmarks => 'Organise bookmarks';
+
+  @override
+  String get laterBookmarksWords => 'outline contents chapters';
+
+  @override
+  String get laterUnlockPdf => 'Unlock a PDF';
+
+  @override
+  String get laterUnlockPdfWords => 'remove password open protected';
+
+  @override
   String get toolsGroupScan => 'Scan';
 
   @override

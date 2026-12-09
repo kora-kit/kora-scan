@@ -8390,6 +8390,162 @@ abstract class AppLocalizations {
   /// **'Sends the document to a printer this phone can reach.'**
   String get toolPrintAbout;
 
+  /// No description provided for @toolsGroupLater.
+  ///
+  /// In en, this message translates to:
+  /// **'More PDF tools'**
+  String get toolsGroupLater;
+
+  /// No description provided for @toolsGroupLaterDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in Brick Scan. These will arrive with the Brick PDF app.'**
+  String get toolsGroupLaterDetail;
+
+  /// No description provided for @toolsLaterBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get toolsLaterBadge;
+
+  /// No description provided for @toolsLaterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, coming soon, not available yet'**
+  String toolsLaterLabel(String name);
+
+  /// No description provided for @toolsLaterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This tool is not part of Brick Scan. It will arrive with the Brick PDF app.'**
+  String get toolsLaterMessage;
+
+  /// No description provided for @toolsLaterClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get toolsLaterClose;
+
+  /// No description provided for @laterEditPdfText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text in a PDF'**
+  String get laterEditPdfText;
+
+  /// No description provided for @laterEditPdfTextWords.
+  ///
+  /// In en, this message translates to:
+  /// **'change words typo rewrite'**
+  String get laterEditPdfTextWords;
+
+  /// No description provided for @laterFillForms.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in forms'**
+  String get laterFillForms;
+
+  /// No description provided for @laterFillFormsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'form fields boxes tick application'**
+  String get laterFillFormsWords;
+
+  /// No description provided for @laterPdfToSheets.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to spreadsheet or slides'**
+  String get laterPdfToSheets;
+
+  /// No description provided for @laterPdfToSheetsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert excel table presentation powerpoint'**
+  String get laterPdfToSheetsWords;
+
+  /// No description provided for @laterOfficeToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Office files to PDF'**
+  String get laterOfficeToPdf;
+
+  /// No description provided for @laterOfficeToPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'convert word excel slides docx'**
+  String get laterOfficeToPdfWords;
+
+  /// No description provided for @laterComparePdfs.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare two PDFs'**
+  String get laterComparePdfs;
+
+  /// No description provided for @laterComparePdfsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'differences changes versions'**
+  String get laterComparePdfsWords;
+
+  /// No description provided for @laterRepairPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair a PDF'**
+  String get laterRepairPdf;
+
+  /// No description provided for @laterRepairPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'fix damaged broken open'**
+  String get laterRepairPdfWords;
+
+  /// No description provided for @laterPageNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Page numbers'**
+  String get laterPageNumbers;
+
+  /// No description provided for @laterPageNumbersWords.
+  ///
+  /// In en, this message translates to:
+  /// **'number count footer'**
+  String get laterPageNumbersWords;
+
+  /// No description provided for @laterHeadersFooters.
+  ///
+  /// In en, this message translates to:
+  /// **'Headers and footers'**
+  String get laterHeadersFooters;
+
+  /// No description provided for @laterHeadersFootersWords.
+  ///
+  /// In en, this message translates to:
+  /// **'top bottom running title'**
+  String get laterHeadersFootersWords;
+
+  /// No description provided for @laterBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Organise bookmarks'**
+  String get laterBookmarks;
+
+  /// No description provided for @laterBookmarksWords.
+  ///
+  /// In en, this message translates to:
+  /// **'outline contents chapters'**
+  String get laterBookmarksWords;
+
+  /// No description provided for @laterUnlockPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock a PDF'**
+  String get laterUnlockPdf;
+
+  /// No description provided for @laterUnlockPdfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'remove password open protected'**
+  String get laterUnlockPdfWords;
+
   /// No description provided for @toolsGroupScan.
   ///
   /// In en, this message translates to:

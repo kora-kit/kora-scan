@@ -39,6 +39,8 @@ enum ScanTool {
   final ToolGroup group;
   final ToolNeed need;
 
+  ToolDestination get destination => InAppDestination(this);
+
   bool get needsDocument => need != ToolNeed.nothing;
 
   bool get takesFiles => switch (this) {
@@ -69,3 +71,34 @@ List<ToolSection> arrangeTools(bool Function(ScanTool tool) matches) => [
         case final tools when tools.isNotEmpty)
       (group: group, tools: tools),
 ];
+
+sealed class ToolDestination {
+  const new();
+}
+
+final class InAppDestination extends ToolDestination {
+  const new(this.tool);
+
+  final ScanTool tool;
+}
+
+final class OtherAppDestination extends ToolDestination {
+  const new(this.link);
+
+  final Uri link;
+}
+
+enum LaterTool {
+  editPdfText,
+  fillForms,
+  pdfToSheets,
+  officeToPdf,
+  comparePdfs,
+  repairPdf,
+  pageNumbers,
+  headersFooters,
+  bookmarks,
+  unlockPdf;
+
+  ToolDestination? get destination => null;
+}
