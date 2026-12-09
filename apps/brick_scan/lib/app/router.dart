@@ -3,6 +3,7 @@ import 'package:brick_scan/features/documents/presentation/corner_editor_screen.
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/erase/presentation/erase_screen.dart';
 import 'package:brick_scan/features/markup/presentation/markup_screen.dart';
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
@@ -28,6 +29,7 @@ abstract final class AppRoutes {
   static const backCorners = '$document/page/:$pageIdParameter/back-corners';
   static const facingSplit = '$document/page/:$pageIdParameter/split';
   static const markup = '$document/page/:$pageIdParameter/markup';
+  static const erase = '$document/page/:$pageIdParameter/erase';
   static const sign = '$document/sign';
   static const redact = '$document/redact';
   static const found = '$document/found';
@@ -71,6 +73,9 @@ abstract final class AppRoutes {
 
   static String backCornersPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/back-corners';
+
+  static String erasePath(String documentId, String pageId) =>
+      '${documentPath(documentId)}/page/$pageId/erase';
 
   static String markupPath(String documentId, String pageId) =>
       '${documentPath(documentId)}/page/$pageId/markup';
@@ -136,6 +141,12 @@ GoRouter appRouter(Ref ref) => GoRouter(
       path: AppRoutes.redact,
       builder: (context, state) => RedactScreen(
         documentId: state.pathParameters[AppRoutes.documentIdParameter] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.erase,
+      builder: (context, state) => EraseScreen(
+        pageId: state.pathParameters[AppRoutes.pageIdParameter] ?? '',
       ),
     ),
     GoRoute(

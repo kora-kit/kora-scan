@@ -36,6 +36,8 @@ Future<DocumentDetail?> _detail(
 Future<void> _pageAction(WidgetTester tester, int page, String action) async {
   await tester.tap(find.text(l10n.pageLabel(page)).first);
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text(action));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(action));
   await tester.pumpAndSettle();
 }

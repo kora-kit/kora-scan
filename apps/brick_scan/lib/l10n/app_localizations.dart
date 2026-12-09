@@ -3087,6 +3087,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
+
+  /// No description provided for @eraseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get eraseAction;
+
+  /// No description provided for @eraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get eraseTitle;
+
+  /// No description provided for @eraseLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the page'**
+  String get eraseLoading;
+
+  /// No description provided for @erasePageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page to erase on'**
+  String get erasePageLabel;
+
+  /// No description provided for @eraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint over what should go. The original photo keeps it, so use Redact to hide something for good.'**
+  String get eraseHint;
+
+  /// No description provided for @eraseAppliedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the erased page. Keep it, or go back and change the painted area.'**
+  String get eraseAppliedHint;
+
+  /// No description provided for @erasePaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint'**
+  String get erasePaint;
+
+  /// No description provided for @eraseUnpaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaint'**
+  String get eraseUnpaint;
+
+  /// No description provided for @eraseToolsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get eraseToolsLabel;
+
+  /// No description provided for @eraseBrushLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size'**
+  String get eraseBrushLabel;
+
+  /// No description provided for @eraseBrushSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get eraseBrushSmall;
+
+  /// No description provided for @eraseBrushMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get eraseBrushMedium;
+
+  /// No description provided for @eraseBrushLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get eraseBrushLarge;
+
+  /// No description provided for @eraseUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get eraseUndo;
+
+  /// No description provided for @eraseClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get eraseClear;
+
+  /// No description provided for @eraseAddBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a box'**
+  String get eraseAddBox;
+
+  /// No description provided for @eraseBoxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Box to erase'**
+  String get eraseBoxLabel;
+
+  /// No description provided for @eraseBoxLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the box left'**
+  String get eraseBoxLeft;
+
+  /// No description provided for @eraseBoxRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the box right'**
+  String get eraseBoxRight;
+
+  /// No description provided for @eraseBoxUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the box up'**
+  String get eraseBoxUp;
+
+  /// No description provided for @eraseBoxDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the box down'**
+  String get eraseBoxDown;
+
+  /// No description provided for @eraseBoxWider.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the box wider'**
+  String get eraseBoxWider;
+
+  /// No description provided for @eraseBoxNarrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the box narrower'**
+  String get eraseBoxNarrower;
+
+  /// No description provided for @eraseBoxTaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the box taller'**
+  String get eraseBoxTaller;
+
+  /// No description provided for @eraseBoxShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the box shorter'**
+  String get eraseBoxShorter;
+
+  /// No description provided for @eraseApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase the painted area'**
+  String get eraseApply;
+
+  /// No description provided for @eraseWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Filling from the paper around it'**
+  String get eraseWorking;
+
+  /// No description provided for @eraseKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get eraseKeep;
+
+  /// No description provided for @eraseRepaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the painted area'**
+  String get eraseRepaint;
+
+  /// No description provided for @eraseShowBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show before'**
+  String get eraseShowBefore;
+
+  /// No description provided for @erasePaintedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing is painted} =1{1 painted stroke} other{{count} painted strokes}}'**
+  String erasePaintedCount(int count);
+
+  /// No description provided for @erasePageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This page no longer exists.'**
+  String get erasePageMissing;
+
+  /// No description provided for @erasePageUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This page could not be opened.'**
+  String get erasePageUnreadable;
+
+  /// No description provided for @eraseNotScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Only scanned pages can be erased.'**
+  String get eraseNotScanned;
+
+  /// No description provided for @eraseTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The painted area covers more than half of the page, so there is too little paper left to fill it from.'**
+  String get eraseTooLarge;
+
+  /// No description provided for @eraseInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That painted area could not be used.'**
+  String get eraseInvalid;
+
+  /// No description provided for @eraseUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Erasing failed ({code}).'**
+  String eraseUnexpected(String code);
+
+  /// No description provided for @cornersErasedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This page has erased areas. After moving the corners, check them in Erase.'**
+  String get cornersErasedNote;
 }
 
 class _AppLocalizationsDelegate

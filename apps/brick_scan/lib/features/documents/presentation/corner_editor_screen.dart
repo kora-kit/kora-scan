@@ -75,6 +75,11 @@ class _CornerEditorScreenState extends ConsumerState<CornerEditorScreen> {
               tone: BrickTone.warning,
               icon: Icons.warning_amber_outlined,
             )
+          : (loaded?.page.erased ?? false) && !widget.back
+          ? BrickStatusBanner(
+              message: l10n.cornersErasedNote,
+              icon: Icons.auto_fix_high_outlined,
+            )
           : null,
       primaryAction: BrickButton(
         label: l10n.cornerConfirm,

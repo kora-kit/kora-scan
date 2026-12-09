@@ -17,6 +17,7 @@ enum _PageAction {
   look,
   size,
   split,
+  erase,
   markup,
   codes,
   rotate,
@@ -78,6 +79,12 @@ Future<void> showPageActions(
           ),
         ],
       ],
+      if (!page.fromPdf && page.card == null)
+        BrickSheetAction(
+          value: _PageAction.erase,
+          label: l10n.eraseAction,
+          icon: Icons.auto_fix_high_outlined,
+        ),
       BrickSheetAction(
         value: _PageAction.markup,
         label: l10n.markupAction,
@@ -137,6 +144,8 @@ Future<void> showPageActions(
       );
     case _PageAction.split:
       await context.push(AppRoutes.facingSplitPath(documentId, page.id));
+    case _PageAction.erase:
+      await context.push(AppRoutes.erasePath(documentId, page.id));
     case _PageAction.markup:
       await context.push(AppRoutes.markupPath(documentId, page.id));
     case _PageAction.codes:

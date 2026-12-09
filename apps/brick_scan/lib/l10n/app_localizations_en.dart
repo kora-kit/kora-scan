@@ -1859,4 +1859,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exportImagesMarkingsNote =>
       'Pen and highlighter are drawn on the images. Notes are left out.';
+
+  @override
+  String get eraseAction => 'Erase';
+
+  @override
+  String get eraseTitle => 'Erase';
+
+  @override
+  String get eraseLoading => 'Opening the page';
+
+  @override
+  String get erasePageLabel => 'Page to erase on';
+
+  @override
+  String get eraseHint =>
+      'Paint over what should go. The original photo keeps it, so use Redact to hide something for good.';
+
+  @override
+  String get eraseAppliedHint =>
+      'This is the erased page. Keep it, or go back and change the painted area.';
+
+  @override
+  String get erasePaint => 'Paint';
+
+  @override
+  String get eraseUnpaint => 'Unpaint';
+
+  @override
+  String get eraseToolsLabel => 'Tool';
+
+  @override
+  String get eraseBrushLabel => 'Brush size';
+
+  @override
+  String get eraseBrushSmall => 'Small';
+
+  @override
+  String get eraseBrushMedium => 'Medium';
+
+  @override
+  String get eraseBrushLarge => 'Large';
+
+  @override
+  String get eraseUndo => 'Undo';
+
+  @override
+  String get eraseClear => 'Clear all';
+
+  @override
+  String get eraseAddBox => 'Add a box';
+
+  @override
+  String get eraseBoxLabel => 'Box to erase';
+
+  @override
+  String get eraseBoxLeft => 'Move the box left';
+
+  @override
+  String get eraseBoxRight => 'Move the box right';
+
+  @override
+  String get eraseBoxUp => 'Move the box up';
+
+  @override
+  String get eraseBoxDown => 'Move the box down';
+
+  @override
+  String get eraseBoxWider => 'Make the box wider';
+
+  @override
+  String get eraseBoxNarrower => 'Make the box narrower';
+
+  @override
+  String get eraseBoxTaller => 'Make the box taller';
+
+  @override
+  String get eraseBoxShorter => 'Make the box shorter';
+
+  @override
+  String get eraseApply => 'Erase the painted area';
+
+  @override
+  String get eraseWorking => 'Filling from the paper around it';
+
+  @override
+  String get eraseKeep => 'Keep';
+
+  @override
+  String get eraseRepaint => 'Change the painted area';
+
+  @override
+  String get eraseShowBefore => 'Show before';
+
+  @override
+  String erasePaintedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count painted strokes',
+      one: '1 painted stroke',
+      zero: 'Nothing is painted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get erasePageMissing => 'This page no longer exists.';
+
+  @override
+  String get erasePageUnreadable => 'This page could not be opened.';
+
+  @override
+  String get eraseNotScanned => 'Only scanned pages can be erased.';
+
+  @override
+  String get eraseTooLarge =>
+      'The painted area covers more than half of the page, so there is too little paper left to fill it from.';
+
+  @override
+  String get eraseInvalid => 'That painted area could not be used.';
+
+  @override
+  String eraseUnexpected(String code) {
+    return 'Erasing failed ($code).';
+  }
+
+  @override
+  String get cornersErasedNote =>
+      'This page has erased areas. After moving the corners, check them in Erase.';
 }

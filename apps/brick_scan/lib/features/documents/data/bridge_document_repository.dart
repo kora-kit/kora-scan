@@ -340,6 +340,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     look: _look(page.look),
     quarterTurns: page.quarterTurns,
     fromPdf: page.fromPdf,
+    erased: page.erased,
     pageSize: switch (page.pageSize) {
       final code? => _size(code),
       null => null,

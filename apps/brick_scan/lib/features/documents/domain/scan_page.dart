@@ -17,6 +17,7 @@ abstract class ScanPage with _$ScanPage {
     required PageLook look,
     required int quarterTurns,
     @Default(false) bool fromPdf,
+    @Default(false) bool erased,
     PageSize? pageSize,
     PageCard? card,
   }) = _ScanPage;
