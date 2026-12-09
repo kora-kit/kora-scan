@@ -563,35 +563,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unlockHeadline => 'Unlock every tool, once';
-
-  @override
-  String get unlockBenefitCombine => 'Merge, split and sign scans';
-
-  @override
-  String get unlockBenefitOnce =>
-      'One purchase, no subscription, works offline';
-
-  @override
-  String get unlockBuy => 'Unlock';
-
-  @override
-  String get unlockRestore => 'Restore purchase';
-
-  @override
-  String get unlockCancelled => 'The purchase was cancelled.';
-
-  @override
-  String get unlockStoreUnavailable =>
-      'The store can’t be reached from this build. Try again later.';
-
-  @override
-  String get unlockNotFound => 'The unlock isn’t available in the store yet.';
-
-  @override
-  String get unlockUnknown => 'The store reported a problem. Try again later.';
-
-  @override
   String get signMenu => 'Sign';
 
   @override

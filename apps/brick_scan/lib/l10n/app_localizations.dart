@@ -1012,60 +1012,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong ({code}). Nothing was created.'**
   String combineUnexpected(String code);
 
-  /// No description provided for @unlockHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock every tool, once'**
-  String get unlockHeadline;
-
-  /// No description provided for @unlockBenefitCombine.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge, split and sign scans'**
-  String get unlockBenefitCombine;
-
-  /// No description provided for @unlockBenefitOnce.
-  ///
-  /// In en, this message translates to:
-  /// **'One purchase, no subscription, works offline'**
-  String get unlockBenefitOnce;
-
-  /// No description provided for @unlockBuy.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock'**
-  String get unlockBuy;
-
-  /// No description provided for @unlockRestore.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore purchase'**
-  String get unlockRestore;
-
-  /// No description provided for @unlockCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'The purchase was cancelled.'**
-  String get unlockCancelled;
-
-  /// No description provided for @unlockStoreUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'The store can’t be reached from this build. Try again later.'**
-  String get unlockStoreUnavailable;
-
-  /// No description provided for @unlockNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'The unlock isn’t available in the store yet.'**
-  String get unlockNotFound;
-
-  /// No description provided for @unlockUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'The store reported a problem. Try again later.'**
-  String get unlockUnknown;
-
   /// No description provided for @signMenu.
   ///
   /// In en, this message translates to:
