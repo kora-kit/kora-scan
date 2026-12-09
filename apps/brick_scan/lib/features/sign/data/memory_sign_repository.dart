@@ -13,6 +13,7 @@ class MemorySignRepository implements SignRepository {
   new({this.failure, this.gate});
 
   SignFailure? failure;
+  SignFailure? stampFailure;
   Completer<void>? gate;
   final signatures = <SavedSignature>[];
   final saved = <List<InkStroke>>[];
@@ -62,6 +63,20 @@ class MemorySignRepository implements SignRepository {
         ink: MemoryDocumentRepository.blankPage,
         width: 300,
         height: 100,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<TextStamp, SignFailure>> stamp(String text) async {
+    final refused = stampFailure;
+    if (refused != null) return Err(refused);
+    return Ok(
+      TextStamp(
+        text: text,
+        ink: MemoryDocumentRepository.blankPage,
+        width: 300,
+        height: 60,
       ),
     );
   }

@@ -39,3 +39,7 @@ Future<Result<Uint8List, SignFailure>> signatureInk(Ref ref, String id) =>
 @riverpod
 Future<Result<SignPage, SignFailure>> signPage(Ref ref, String pageId) =>
     ref.read(signRepositoryProvider).page(pageId);
+
+@riverpod
+Future<Result<TextStamp, SignFailure>> stampInk(Ref ref, String text) =>
+    ref.read(signRepositoryProvider).stamp(text);

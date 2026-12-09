@@ -7,6 +7,8 @@ extension SignFailureText on AppLocalizations {
     SignEmptyDrawing() => signEmptyDrawing,
     SignSignatureMissing() => signSignatureMissing,
     SignOutOfBounds() => signOutOfBounds,
+    SignTextTooLong() => signTextTooLong,
+    SignTextUnsupported() => signTextUnsupported,
     SignDocumentMissing() => signDocumentMissing,
     SignPageUnreadable() => signPageUnreadable,
     SignUnexpected(:final code) => signUnexpected(code),

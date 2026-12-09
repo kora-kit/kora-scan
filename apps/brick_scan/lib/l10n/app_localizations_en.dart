@@ -938,13 +938,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signAdd => 'Add signature';
 
   @override
-  String get signRemove => 'Remove signature';
-
-  @override
   String get signSave => 'Save signed copy';
-
-  @override
-  String get signPlacementLabel => 'Signature on the page';
 
   @override
   String get signMoveLeft => 'Move left';
@@ -1005,6 +999,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signaturePadUseOnce => 'Use once without saving';
+
+  @override
+  String get stampAdd => 'Add text';
+
+  @override
+  String get stampTitle => 'Add text';
+
+  @override
+  String get stampText => 'Text';
+
+  @override
+  String get stampHint => 'For example Paid, your initials or a date';
+
+  @override
+  String get stampToday => 'Use today\'s date';
+
+  @override
+  String get stampPlace => 'Place on the page';
+
+  @override
+  String get signTextTooLong =>
+      'Keep the text to 100 characters, and not empty.';
+
+  @override
+  String get signTextUnsupported =>
+      'The text has a character that cannot be drawn yet. Latin, Greek and Cyrillic letters work.';
+
+  @override
+  String get signRemove => 'Remove';
+
+  @override
+  String get signPlacementLabel => 'Signature or text on the page';
 
   @override
   String get signCancelled => 'Stopped. Nothing was created.';

@@ -15,6 +15,8 @@ abstract interface class SignRepository {
 
   Future<Result<DrawnSignature, SignFailure>> preview(List<InkStroke> strokes);
 
+  Future<Result<TextStamp, SignFailure>> stamp(String text);
+
   Future<Result<void, SignFailure>> delete(String id);
 
   Future<Result<Uint8List, SignFailure>> ink(String id);

@@ -40,6 +40,25 @@ class DrawnSignature {
   double get aspect => height / width;
 }
 
+const maxStampCharacters = 100;
+
+@immutable
+class TextStamp {
+  const new({
+    required this.text,
+    required this.ink,
+    required this.width,
+    required this.height,
+  });
+
+  final String text;
+  final Uint8List ink;
+  final int width;
+  final int height;
+
+  double get aspect => height / width;
+}
+
 sealed class PickedSignature {
   const new();
 }

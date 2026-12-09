@@ -58,7 +58,7 @@ final class SignControllerProvider
   }
 }
 
-String _$signControllerHash() => r'a3cdfe77cb6de69d2718f1dfc5db3135de3569fc';
+String _$signControllerHash() => r'98d8afe580625a35e1a7ec8b85f7d680bb6c77a0';
 
 final class SignControllerFamily extends $Family
     with

@@ -227,3 +227,84 @@ final class SignPageFamily extends $Family
   @override
   String toString() => r'signPageProvider';
 }
+
+@ProviderFor(stampInk)
+final stampInkProvider = StampInkFamily._();
+
+final class StampInkProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Result<TextStamp, SignFailure>>,
+          Result<TextStamp, SignFailure>,
+          FutureOr<Result<TextStamp, SignFailure>>
+        >
+    with
+        $FutureModifier<Result<TextStamp, SignFailure>>,
+        $FutureProvider<Result<TextStamp, SignFailure>> {
+  StampInkProvider._({
+    required StampInkFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'stampInkProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$stampInkHash();
+
+  @override
+  String toString() {
+    return r'stampInkProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Result<TextStamp, SignFailure>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Result<TextStamp, SignFailure>> create(Ref ref) {
+    final argument = this.argument as String;
+    return stampInk(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is StampInkProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$stampInkHash() => r'978bd2bff0b6de7679e3d8c821b60e3fb198557f';
+
+final class StampInkFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<Result<TextStamp, SignFailure>>,
+          String
+        > {
+  StampInkFamily._()
+    : super(
+        retry: null,
+        name: r'stampInkProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  StampInkProvider call(String text) =>
+      StampInkProvider._(argument: text, from: this);
+
+  @override
+  String toString() => r'stampInkProvider';
+}

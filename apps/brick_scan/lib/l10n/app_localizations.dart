@@ -1666,23 +1666,11 @@ abstract class AppLocalizations {
   /// **'Add signature'**
   String get signAdd;
 
-  /// No description provided for @signRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove signature'**
-  String get signRemove;
-
   /// No description provided for @signSave.
   ///
   /// In en, this message translates to:
   /// **'Save signed copy'**
   String get signSave;
-
-  /// No description provided for @signPlacementLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Signature on the page'**
-  String get signPlacementLabel;
 
   /// No description provided for @signMoveLeft.
   ///
@@ -1797,6 +1785,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use once without saving'**
   String get signaturePadUseOnce;
+
+  /// No description provided for @stampAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text'**
+  String get stampAdd;
+
+  /// No description provided for @stampTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text'**
+  String get stampTitle;
+
+  /// No description provided for @stampText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get stampText;
+
+  /// No description provided for @stampHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Paid, your initials or a date'**
+  String get stampHint;
+
+  /// No description provided for @stampToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Use today\'s date'**
+  String get stampToday;
+
+  /// No description provided for @stampPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place on the page'**
+  String get stampPlace;
+
+  /// No description provided for @signTextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the text to 100 characters, and not empty.'**
+  String get signTextTooLong;
+
+  /// No description provided for @signTextUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The text has a character that cannot be drawn yet. Latin, Greek and Cyrillic letters work.'**
+  String get signTextUnsupported;
+
+  /// No description provided for @signRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get signRemove;
+
+  /// No description provided for @signPlacementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature or text on the page'**
+  String get signPlacementLabel;
 
   /// No description provided for @signCancelled.
   ///

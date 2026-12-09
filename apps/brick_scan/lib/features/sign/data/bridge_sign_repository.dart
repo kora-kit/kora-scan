@@ -53,6 +53,17 @@ class BridgeSignRepository implements SignRepository {
     );
   });
 
+  @override
+  Future<Result<TextStamp, SignFailure>> stamp(String text) => _guard(() async {
+    final drawn = await (await _engine()).previewStamp(text: text);
+    return TextStamp(
+      text: text,
+      ink: drawn.png,
+      width: drawn.width,
+      height: drawn.height,
+    );
+  });
+
   static List<List<rust.ScanInkPoint>> _points(List<InkStroke> strokes) => [
     for (final stroke in strokes)
       [
@@ -126,6 +137,7 @@ class BridgeSignRepository implements SignRepository {
           rust.ScanPlacement(
             pageId: placement.pageId,
             signatureId: placement.signatureId,
+            text: placement.text,
             left: placement.left,
             top: placement.top,
             width: placement.width,
@@ -157,6 +169,8 @@ class BridgeSignRepository implements SignRepository {
         'scan.signature.empty' => const SignEmptyDrawing(),
         'scan.signature.not_found' => const SignSignatureMissing(),
         'scan.signature.out_of_bounds' => const SignOutOfBounds(),
+        'scan.stamp.text_too_long' => const SignTextTooLong(),
+        'scan.stamp.text_unsupported' => const SignTextUnsupported(),
         'scan.document.not_found' ||
         'scan.page.not_found' => const SignDocumentMissing(),
         'scan.image.not_found' ||

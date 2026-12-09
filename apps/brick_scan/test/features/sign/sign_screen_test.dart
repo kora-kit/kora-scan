@@ -1,3 +1,4 @@
+import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
@@ -6,6 +7,8 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/sign/data/memory_sign_repository.dart';
 import 'package:brick_scan/features/sign/data/sign_providers.dart';
 import 'package:brick_scan/features/sign/domain/sign_failure.dart';
+import 'package:brick_scan/features/sign/presentation/sign_canvas.dart';
+import 'package:brick_scan/features/sign/presentation/sign_failure_text.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
@@ -55,6 +58,7 @@ Future<List<String>> _open(
       overrides: [
         signRepositoryProvider.overrideWithValue(sign),
         documentRepositoryProvider.overrideWithValue(documents),
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 9)),
       ],
       child: MaterialApp.router(
         theme: stressed ? BrickTheme.dark() : BrickTheme.light(),
@@ -188,5 +192,103 @@ void main() {
     final placed = sign.placed.single;
     expect(placed.placements.single.signatureId, isNull);
     expect(placed.drawing?.single.length, greaterThan(1));
+  });
+
+  testWidgets('typed text is placed on the page and sent as text', (
+    tester,
+  ) async {
+    final sign = MemorySignRepository();
+    final pages = await _open(tester, sign: sign);
+    await tester.tap(find.text(_l10n.stampAdd));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(BrickInput), ' Paid in full ');
+    await tester.tap(find.text(_l10n.stampPlace));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(_l10n.signPlacementLabel), findsOneWidget);
+    await tester.tap(find.text(_l10n.signSave));
+    await tester.pumpAndSettle();
+    final sent = sign.placed.single;
+    expect(sent.drawing, isNull);
+    final placed = sent.placements.single;
+    expect(placed.text, 'Paid in full');
+    expect(placed.signatureId, isNull);
+    expect(placed.pageId, pages.first);
+    expect(placed.left + placed.width, lessThanOrEqualTo(1));
+  });
+
+  testWidgets("today's date is offered in the reader's own format", (
+    tester,
+  ) async {
+    final sign = MemorySignRepository();
+    await _open(tester, sign: sign);
+    await tester.tap(find.text(_l10n.stampAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.stampToday));
+    await tester.pump();
+    await tester.tap(find.text(_l10n.stampPlace));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signSave));
+    await tester.pumpAndSettle();
+    expect(sign.placed.single.placements.single.text, '12/9/2026');
+  });
+
+  testWidgets('text that cannot be used stays in the sheet with a reason', (
+    tester,
+  ) async {
+    final sign = MemorySignRepository()
+      ..stampFailure = const SignTextUnsupported();
+    await _open(tester, sign: sign);
+    await tester.tap(find.text(_l10n.stampAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.stampPlace));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(_l10n.signFailure(const SignTextTooLong())),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(BrickInput), '承認');
+    await tester.tap(find.text(_l10n.stampPlace));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(_l10n.signFailure(const SignTextUnsupported())),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(_l10n.signPlacementLabel), findsNothing);
+  });
+
+  testWidgets('text and a drawing used once are saved together', (
+    tester,
+  ) async {
+    final sign = MemorySignRepository();
+    await _open(tester, sign: sign);
+    await tester.tap(find.text(_l10n.stampAdd));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(BrickInput), 'Approved');
+    await tester.tap(find.text(_l10n.stampPlace));
+    await tester.pumpAndSettle();
+    final page = tester.getRect(
+      find
+          .descendant(of: find.byType(SignCanvas), matching: find.byType(Image))
+          .first,
+    );
+    await tester.tapAt(page.topLeft + const Offset(4, 4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signatureDraw));
+    await tester.pumpAndSettle();
+    await _draw(tester);
+    await tester.tap(find.text(_l10n.signaturePadUseOnce));
+    await tester.pumpAndSettle();
+    await tester.tapAt(page.topLeft + const Offset(4, 4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signSave));
+    await tester.pumpAndSettle();
+    final sent = sign.placed.single;
+    expect(sent.drawing, isNotNull);
+    expect(
+      [for (final placed in sent.placements) placed.text],
+      ['Approved', null],
+    );
   });
 }

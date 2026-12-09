@@ -47,11 +47,14 @@ class SignCanvas extends ConsumerWidget {
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  child: Image.memory(
-                    page.bytes,
-                    fit: BoxFit.fill,
-                    gaplessPlayback: true,
-                    excludeFromSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => controller.select(null),
+                    child: Image.memory(
+                      page.bytes,
+                      fit: BoxFit.fill,
+                      gaplessPlayback: true,
+                      excludeFromSemantics: true,
+                    ),
                   ),
                 ),
                 for (final (index, placement) in sign.placements.indexed)
@@ -63,6 +66,7 @@ class SignCanvas extends ConsumerWidget {
                       height: placement.heightOn(page.aspect) * size.height,
                       child: _Placed(
                         signatureId: placement.signatureId,
+                        text: placement.text,
                         drawn: sign.drawn?.ink,
                         builder: (ink) => PlacementBox(
                           placement: placement,
@@ -89,16 +93,25 @@ class SignCanvas extends ConsumerWidget {
 class _Placed extends ConsumerWidget {
   const new({
     required this.signatureId,
+    required this.text,
     required this.drawn,
     required this.builder,
   });
 
   final String? signatureId;
+  final String? text;
   final Uint8List? drawn;
   final Widget Function(ImageProvider? ink) builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final text = this.text;
+    if (text != null) {
+      return builder(switch (ref.watch(stampInkProvider(text)).value) {
+        Ok(:final value) => MemoryImage(value.ink),
+        _ => null,
+      });
+    }
     final id = signatureId;
     if (id == null) {
       final drawn = this.drawn;

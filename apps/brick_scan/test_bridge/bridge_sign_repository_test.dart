@@ -124,4 +124,46 @@ void main() {
     expect(placed, isA<Ok<ScanDocument, SignFailure>>());
     expect((await sign.list() as Ok).value, isEmpty);
   });
+
+  test('text is drawn as ink, placed on a copy, or refused by name', () async {
+    final image = File('${directory.path}/a.png')
+      ..writeAsBytesSync(MemoryDocumentRepository.blankPage);
+    final created = await documents.createFromImages(
+      folderId: null,
+      title: 'Lease',
+      imagePaths: [image.path],
+    );
+    final lease = (created as Ok<ScanDocument, Object>).value;
+    final detail = await documents.getDocument(lease.id);
+    final pageId = (detail as Ok<DocumentDetail, Object>).value.pages.single.id;
+    final made = await sign.stamp('Paid');
+    final stamp = (made as Ok<TextStamp, SignFailure>).value;
+    expect(stamp.width, greaterThan(stamp.height));
+    final placed = await sign.place(
+      ticket: await sign.newTicket(),
+      documentId: lease.id,
+      placements: [
+        SignPlacement.centred(
+          pageId: pageId,
+          signatureId: null,
+          text: stamp.text,
+          inkAspect: stamp.aspect,
+          pageAspect: 1,
+        ),
+      ],
+      drawing: null,
+      title: 'Lease (stamped)',
+    );
+    expect((placed as Ok<ScanDocument, SignFailure>).value.id, isNot(lease.id));
+    final refused = await sign.stamp('承認');
+    expect(
+      (refused as Err<TextStamp, SignFailure>).failure,
+      isA<SignTextUnsupported>(),
+    );
+    final long = await sign.stamp('a' * 101);
+    expect(
+      (long as Err<TextStamp, SignFailure>).failure,
+      isA<SignTextTooLong>(),
+    );
+  });
 }

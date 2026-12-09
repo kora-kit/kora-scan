@@ -18,6 +18,14 @@ final class SignOutOfBounds extends SignFailure {
   const new();
 }
 
+final class SignTextTooLong extends SignFailure {
+  const new();
+}
+
+final class SignTextUnsupported extends SignFailure {
+  const new();
+}
+
 final class SignDocumentMissing extends SignFailure {
   const new();
 }

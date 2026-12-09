@@ -1,5 +1,6 @@
 import 'package:brick_scan/features/redact/domain/redact_box.dart';
 import 'package:brick_scan/features/redact/presentation/redact_controller.dart';
+import 'package:brick_scan/features/sign/presentation/page_switcher.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,32 +35,10 @@ class RedactToolbar extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (pageCount > 1)
-          Row(
-            children: [
-              BrickButton(
-                label: l10n.signPreviousPage,
-                icon: Icons.chevron_left,
-                variant: BrickButtonVariant.quiet,
-                onPressed: pageIndex > 0
-                    ? () => controller.showPage(pageIndex - 1)
-                    : null,
-              ),
-              Expanded(
-                child: Text(
-                  l10n.signPageOf(pageIndex + 1, pageCount),
-                  textAlign: TextAlign.center,
-                  style: context.brick.typography.label,
-                ),
-              ),
-              BrickButton(
-                label: l10n.signNextPage,
-                icon: Icons.chevron_right,
-                variant: BrickButtonVariant.quiet,
-                onPressed: pageIndex < pageCount - 1
-                    ? () => controller.showPage(pageIndex + 1)
-                    : null,
-              ),
-            ],
+          PageSwitcher(
+            pageIndex: pageIndex,
+            pageCount: pageCount,
+            onShow: controller.showPage,
           ),
         SizedBox(height: spacing.sm),
         Row(

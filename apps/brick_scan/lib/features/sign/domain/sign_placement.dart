@@ -14,6 +14,7 @@ class SignPlacement {
     required this.left,
     required this.top,
     required this.width,
+    this.text,
   });
 
   factory centred({
@@ -21,12 +22,14 @@ class SignPlacement {
     required String? signatureId,
     required double inkAspect,
     required double pageAspect,
+    String? text,
   }) {
     const width = 0.4;
     final height = width * inkAspect / pageAspect;
     return SignPlacement(
       pageId: pageId,
       signatureId: signatureId,
+      text: text,
       inkAspect: inkAspect,
       left: (1 - width) / 2,
       top: (1 - height) / 2,
@@ -36,10 +39,13 @@ class SignPlacement {
 
   final String pageId;
   final String? signatureId;
+  final String? text;
   final double inkAspect;
   final double left;
   final double top;
   final double width;
+
+  bool get needsDrawing => signatureId == null && text == null;
 
   double heightOn(double pageAspect) => width * inkAspect / pageAspect;
 
@@ -52,6 +58,7 @@ class SignPlacement {
     return SignPlacement(
       pageId: pageId,
       signatureId: signatureId,
+      text: text,
       inkAspect: inkAspect,
       left: left.clamp(0, 1 - fitted).toDouble(),
       top: top.clamp(0, math.max(0, 1 - height)).toDouble(),
@@ -69,6 +76,7 @@ class SignPlacement {
       SignPlacement(
         pageId: pageId,
         signatureId: signatureId,
+        text: text,
         inkAspect: inkAspect,
         left: left ?? this.left,
         top: top ?? this.top,

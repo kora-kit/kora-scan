@@ -61,7 +61,7 @@ class SignController extends _$SignController {
     );
     final kept = [
       for (final p in state.placements)
-        if (p.signatureId != null) p,
+        if (!p.needsDrawing) p,
     ];
     state = state.copyWith(
       drawn: drawn,
@@ -71,7 +71,22 @@ class SignController extends _$SignController {
     );
   }
 
-  void select(int index) => state = state.copyWith(selected: index);
+  void addText(TextStamp stamp, String pageId, double pageAspect) {
+    final placement = SignPlacement.centred(
+      pageId: pageId,
+      signatureId: null,
+      text: stamp.text,
+      inkAspect: stamp.aspect,
+      pageAspect: pageAspect,
+    );
+    state = state.copyWith(
+      placements: [...state.placements, placement],
+      selected: state.placements.length,
+      failure: null,
+    );
+  }
+
+  void select(int? index) => state = state.copyWith(selected: index);
 
   void move(int index, double dx, double dy, double pageAspect) =>
       _replace(index, (p) => p.movedBy(dx, dy, pageAspect));
@@ -102,7 +117,7 @@ class SignController extends _$SignController {
       ticket: ticket,
       documentId: documentId,
       placements: state.placements,
-      drawing: state.placements.any((p) => p.signatureId == null)
+      drawing: state.placements.any((p) => p.needsDrawing)
           ? state.drawn?.strokes
           : null,
       title: title,
