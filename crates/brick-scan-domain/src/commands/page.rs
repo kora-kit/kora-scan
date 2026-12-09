@@ -15,6 +15,7 @@ use super::now;
 use super::pdf_import::{PDF_PAGE_SIDE, refusal_for};
 use super::refusal::{Outcome, Refusal};
 use super::rows::{corner_values, corners_at, look_from_name, look_name, size_from_name, size_name};
+use super::text::{forget_lost_text, forget_page_text};
 
 pub const MAX_PREVIEW_SIDE: u32 = 4096;
 const PREVIEW_QUALITY: u8 = 85;
@@ -230,6 +231,7 @@ pub(super) fn set_corners(context: &ScanContext, command: SetCorners) -> Result<
              bottom_right_x = ?6, bottom_right_y = ?7, bottom_left_x = ?8, bottom_left_y = ?9 WHERE id = ?1;",
             params![page.id, a, b, c, d, e, f, g, h],
         )?;
+        forget_page_text(tx, &page.id)?;
         Ok(Ok(()))
     })
 }
@@ -338,6 +340,7 @@ pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<
                 .flatten()
                 .collect::<Vec<_>>();
             tx.execute("DELETE FROM scan_pages WHERE id = ?1;", params![command.page_id])?;
+            forget_lost_text(tx)?;
             let files = orphan_unused(tx, files)?;
             let order: Vec<String> = pages
                 .into_iter()

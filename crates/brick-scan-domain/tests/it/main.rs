@@ -15,6 +15,7 @@ mod protect;
 mod redact;
 mod signatures;
 mod stamps;
+mod text;
 mod trash;
 mod upgrade;
 mod watermark;

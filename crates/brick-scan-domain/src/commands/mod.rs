@@ -18,6 +18,7 @@ mod refusal;
 mod rework;
 mod rows;
 mod signature;
+mod text;
 mod trash;
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -51,6 +52,10 @@ pub use refusal::{Outcome, Refusal};
 pub use signature::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
     Placement, RenderSignature, SaveSignature, Signature, StampText,
+};
+pub use text::{
+    CancelText, PageText, PageTextState, PendingText, RecogniseText, RecognisedLine, ResumeText, RetryPageText,
+    TextState, TextStatus,
 };
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
@@ -129,6 +134,20 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(|command: StampText| signature::preview_stamp(&command))?;
     let c = context.clone();
     bus.register(move |command: RedactDocument| redact::redact_document(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RecogniseText| text::recognise_text(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ResumeText| text::resume_text(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: CancelText| text::cancel_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: RetryPageText| text::retry_page_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: TextStatus| text::text_status(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: PageText| text::page_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |_: PendingText| text::pending_text(&c))?;
     let c = context.clone();
     bus.register(move |command: PreparePrint| print::prepare_print(&c, command))?;
     let c = context.clone();

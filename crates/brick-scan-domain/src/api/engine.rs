@@ -14,6 +14,7 @@ use crate::api::types::{
     ScanImportedImage, ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture,
     ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
+use crate::api::types::{ScanPageTextState, ScanTextLine};
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
@@ -22,6 +23,7 @@ use crate::commands::{
     SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
+use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
@@ -498,6 +500,72 @@ impl ScanEngine {
             })
             .map(ScanPrintFile::from)
         })
+    }
+
+    pub fn recognise_text(
+        &self,
+        ticket: u64,
+        document_id: String,
+        languages: Vec<String>,
+    ) -> Result<Vec<ScanPageTextState>, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            Ok(self
+                .outcome(RecogniseText {
+                    document_id,
+                    languages,
+                    job,
+                })?
+                .into_iter()
+                .map(Into::into)
+                .collect())
+        })
+    }
+
+    pub fn resume_text(
+        &self,
+        ticket: u64,
+        document_id: String,
+        languages: Vec<String>,
+    ) -> Result<Vec<ScanPageTextState>, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            Ok(self
+                .outcome(ResumeText {
+                    document_id,
+                    languages,
+                    job,
+                })?
+                .into_iter()
+                .map(Into::into)
+                .collect())
+        })
+    }
+
+    pub fn stop_text(&self, document_id: Option<String>) -> Result<u32, ScanFailure> {
+        self.outcome(CancelText { document_id })
+    }
+
+    pub fn retry_page_text(&self, page_id: String) -> Result<(), ScanFailure> {
+        self.outcome(RetryPageText { page_id })
+    }
+
+    pub fn text_status(&self, document_id: String) -> Result<Vec<ScanPageTextState>, ScanFailure> {
+        Ok(self
+            .outcome(TextStatus { document_id })?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    pub fn page_text(&self, page_id: String) -> Result<Vec<ScanTextLine>, ScanFailure> {
+        Ok(self
+            .outcome(PageText { page_id })?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    pub fn pending_text(&self) -> Result<Vec<String>, ScanFailure> {
+        Ok(self.engine.dispatch(PendingText)?)
     }
 
     pub fn take_print(&self, file_id: String) -> Result<Vec<u8>, ScanFailure> {

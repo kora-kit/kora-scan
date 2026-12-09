@@ -15,6 +15,7 @@ pub mod pdf;
 pub mod ranges;
 mod schema;
 mod tickets;
+pub mod words;
 
 pub use commands::{
     ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveInfo, ArchiveScope, ArchiveSummary, ExportArchive, ImportArchive,

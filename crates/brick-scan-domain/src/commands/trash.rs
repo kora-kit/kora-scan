@@ -5,6 +5,7 @@ use super::context::ScanContext;
 use super::document::{DOCUMENT_COLUMNS, Document, document_from, folder_exists};
 use super::files::{orphan_document_files, remove_files};
 use super::refusal::{Outcome, Refusal};
+use super::text::forget_lost_text;
 
 pub const KEEP_DELETED_DAYS: i64 = 30;
 const DAY: i64 = 24 * 60 * 60;
@@ -173,6 +174,7 @@ fn remove_for_good<C: Command>(context: &ScanContext, ids: &[String]) -> Result<
                     params![id],
                 )?;
             }
+            forget_lost_text(tx)?;
             Ok(orphaned)
         })
     })?;

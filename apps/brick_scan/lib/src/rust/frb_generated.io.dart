@@ -117,6 +117,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPageRange> dco_decode_list_scan_page_range(dynamic raw);
 
   @protected
+  List<ScanPageTextState> dco_decode_list_scan_page_text_state(dynamic raw);
+
+  @protected
   List<ScanPendingCapture> dco_decode_list_scan_pending_capture(dynamic raw);
 
   @protected
@@ -133,6 +136,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanSplitPart> dco_decode_list_scan_split_part(dynamic raw);
+
+  @protected
+  List<ScanTextLine> dco_decode_list_scan_text_line(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -227,6 +233,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPageRange dco_decode_scan_page_range(dynamic raw);
 
   @protected
+  ScanPageTextState dco_decode_scan_page_text_state(dynamic raw);
+
+  @protected
   ScanPdfOptions dco_decode_scan_pdf_options(dynamic raw);
 
   @protected
@@ -252,6 +261,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanSplitPart dco_decode_scan_split_part(dynamic raw);
+
+  @protected
+  ScanTextLine dco_decode_scan_text_line(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -377,6 +389,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScanPageTextState> sse_decode_list_scan_page_text_state(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanPendingCapture> sse_decode_list_scan_pending_capture(
     SseDeserializer deserializer,
   );
@@ -403,6 +420,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ScanSplitPart> sse_decode_list_scan_split_part(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ScanTextLine> sse_decode_list_scan_text_line(
     SseDeserializer deserializer,
   );
 
@@ -515,6 +537,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPageRange sse_decode_scan_page_range(SseDeserializer deserializer);
 
   @protected
+  ScanPageTextState sse_decode_scan_page_text_state(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanPdfOptions sse_decode_scan_pdf_options(SseDeserializer deserializer);
 
   @protected
@@ -542,6 +569,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanSplitPart sse_decode_scan_split_part(SseDeserializer deserializer);
+
+  @protected
+  ScanTextLine sse_decode_scan_text_line(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -697,6 +727,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_page_text_state(
+    List<ScanPageTextState> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_pending_capture(
     List<ScanPendingCapture> self,
     SseSerializer serializer,
@@ -729,6 +765,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_scan_split_part(
     List<ScanSplitPart> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_text_line(
+    List<ScanTextLine> self,
     SseSerializer serializer,
   );
 
@@ -865,6 +907,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_page_range(ScanPageRange self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_page_text_state(
+    ScanPageTextState self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_scan_pdf_options(
     ScanPdfOptions self,
     SseSerializer serializer,
@@ -902,6 +950,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_split_part(ScanSplitPart self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_text_line(ScanTextLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);

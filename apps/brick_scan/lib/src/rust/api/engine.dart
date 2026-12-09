@@ -152,12 +152,16 @@ abstract class ScanEngine implements RustOpaqueInterface {
     key: key,
   );
 
+  Future<List<ScanTextLine>> pageText({required String pageId});
+
   List<ScanPageRange> parsePageRanges({
     required String text,
     required int pageCount,
   });
 
   Future<List<ScanPendingCapture>> pendingCaptures();
+
+  Future<List<String>> pendingText();
 
   Future<ScanDocument> placeSignatures({
     required BigInt ticket,
@@ -189,6 +193,12 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<int> purgeDeleted({String? id});
 
   Future<List<ScanCode>> readCodes({required String pageId});
+
+  Future<List<ScanPageTextState>> recogniseText({
+    required BigInt ticket,
+    required String documentId,
+    required List<String> languages,
+  });
 
   Future<ScanDocument> redactDocument({
     required BigInt ticket,
@@ -225,6 +235,14 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanRestored> restoreDeleted({required String id});
 
+  Future<List<ScanPageTextState>> resumeText({
+    required BigInt ticket,
+    required String documentId,
+    required List<String> languages,
+  });
+
+  Future<void> retryPageText({required String pageId});
+
   Future<ScanPage> rotatePage({
     required String pageId,
     required int quarterTurns,
@@ -258,7 +276,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     required bool rightFirst,
   });
 
+  Future<int> stopText({String? documentId});
+
   Future<Uint8List> takePrint({required String fileId});
+
+  Future<List<ScanPageTextState>> textStatus({required String documentId});
 
   ScanJobProgress? ticketProgress({required BigInt ticket});
 }

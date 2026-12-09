@@ -6,6 +6,7 @@ use crate::commands::{
     ExportedFile, Folder, ImportReport, ImportedImage, NewPage, Page, PendingCapture, Placement, PrintFile,
     RedactionBox, Refusal, Restored, Signature, SplitPart,
 };
+use crate::commands::{PageTextState, RecognisedLine, TextState};
 use crate::ranges::PageRange;
 
 #[derive(Debug, Clone)]
@@ -629,4 +630,52 @@ fn is_web_address(text: &str) -> bool {
     (lower.starts_with("https://") || lower.starts_with("http://"))
         && !text.trim().chars().any(char::is_whitespace)
         && lower.len() > "https://".len()
+}
+
+#[derive(Clone)]
+pub struct ScanPageTextState {
+    pub page_id: String,
+    pub state: String,
+}
+
+impl From<PageTextState> for ScanPageTextState {
+    fn from(page: PageTextState) -> Self {
+        Self {
+            page_id: page.page_id,
+            state: match page.state {
+                TextState::None => "none",
+                TextState::Queued => "queued",
+                TextState::Running => "running",
+                TextState::Done => "done",
+                TextState::Stopped => "stopped",
+                TextState::Failed => "failed",
+            }
+            .to_owned(),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct ScanTextLine {
+    pub text: String,
+    pub confidence: f64,
+    pub low_confidence: bool,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+impl From<RecognisedLine> for ScanTextLine {
+    fn from(line: RecognisedLine) -> Self {
+        Self {
+            text: line.text,
+            confidence: line.confidence,
+            low_confidence: line.low_confidence,
+            x: line.x,
+            y: line.y,
+            width: line.width,
+            height: line.height,
+        }
+    }
 }

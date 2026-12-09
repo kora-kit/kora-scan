@@ -1,8 +1,9 @@
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use brick_engine::files::FileStore;
 use brick_engine::{Command, CommandError, SharedStore};
+use brick_scan_ocr::{BundledRecogniser, Recogniser};
 
 #[derive(Clone)]
 pub struct ScanContext {
@@ -10,6 +11,7 @@ pub struct ScanContext {
     pub files: FileStore,
     unclaimed: Arc<Mutex<HashMap<String, (u32, u32)>>>,
     working: Arc<Mutex<HashSet<(&'static str, String)>>>,
+    recogniser: Arc<OnceLock<Option<Arc<dyn Recogniser>>>>,
 }
 
 impl ScanContext {
@@ -19,7 +21,19 @@ impl ScanContext {
             files,
             unclaimed: Arc::default(),
             working: Arc::default(),
+            recogniser: Arc::default(),
         }
+    }
+
+    pub(super) fn recogniser<C: Command>(&self) -> Result<Arc<dyn Recogniser>, CommandError> {
+        self.recogniser
+            .get_or_init(|| {
+                BundledRecogniser::load()
+                    .ok()
+                    .map(|loaded| Arc::new(loaded) as Arc<dyn Recogniser>)
+            })
+            .clone()
+            .ok_or_else(|| CommandError::failed::<C>("the recogniser could not be loaded"))
     }
 
     pub(super) fn hold_unclaimed<C: Command>(&self, file_id: &str, size: (u32, u32)) -> Result<(), CommandError> {

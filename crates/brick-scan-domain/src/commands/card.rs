@@ -17,6 +17,7 @@ use super::now;
 use super::page::{change_page, preview};
 use super::refusal::{Outcome, Refusal};
 use super::rows::{corner_values, corners_at, size_from_name, size_name};
+use super::text::forget_page_text;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Card {
@@ -263,6 +264,7 @@ pub(super) fn set_back_corners(context: &ScanContext, command: SetBackCorners) -
              back_bottom_left_y = ?9 WHERE page_id = ?1;",
             params![page.id, a, b, c, d, e, f, g, h],
         )?;
+        forget_page_text(tx, &page.id)?;
         Ok(Ok(()))
     })
 }
