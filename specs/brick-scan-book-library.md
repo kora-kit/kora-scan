@@ -73,7 +73,7 @@ Reached: every ordinary launch after L1, back from any screen opened from it, af
 
 Layout, top to bottom: a top bar with the app name, a search field (looks like a field; tapping it opens L3), a sort and view button, and a more button. Under it, a row of folder pills that scrolls sideways: "All", "No folder", each folder by name, then a pill to add a folder. Then the document list (or grid). At the bottom a large scan button, and next to it a smaller import button. Under the top bar, a one-line banner area used only for important states (unfinished capture session, storage full, recognition running).
 
-Each document row shows: the first page's thumbnail, the title, the date it was last changed in the user's locale, the page count, the folder name when the "All" pill is selected, and a small labelled recognition state when recognition is queued, running, stopped or failed (text RW1.2). Nothing is shown when recognition is done.
+Each document row shows: the first page's thumbnail, the title, the date it was last changed in the user's locale, the page count, the folder name when the "All" pill is selected, and a small labelled recognition state when recognition is queued, running, stopped or failed (text RW1.2). Nothing is shown when recognition is done. Each row also carries quick tools at its trailing edge: share, sign and more (book index section 6, owner feedback 2026-12-09). In grid view the same three sit under the thumbnail.
 
 | # | Element (our words) | Where | Touch | Precondition | Result the user sees | States | Accessibility |
 |---|---|---|---|---|---|---|---|
@@ -87,7 +87,7 @@ Each document row shows: the first page's thumbnail, the title, the date it was 
 | L2.8 | Add folder pill | pill row end | tap | — | L8 in "new folder" mode | enabled | button, "New folder" |
 | L2.9 | Pill row | pill row | swipe left/right | more pills than fit | The row scrolls; the selected pill is kept in view | — | scrollable list |
 | L2.10 | Document row | list | tap | — | D1 opens for that document | enabled; dimmed with a busy mark while a long operation runs on it (MVP B12.4), still openable | button, "<title>, <n> pages, changed <date>, <folder>, <recognition state>" |
-| L2.11 | Document row | list | long press | — | L6 opens with this document selected; haptic | — | custom action "Select" |
+| L2.11 | Document row | list | long press | — | L5 opens as a menu over a large preview of the first page, with every document tool; a haptic tick on open; "Select" in it starts L6 with this document selected (owner feedback 2026-12-09) | — | custom actions on the row list the same tools |
 | L2.12 | Document row more button | row trailing edge | tap | — | L5 for this document | enabled | button, "More actions for <title>" |
 | L2.13 | Document row | list | long press then drag onto a folder pill | at least one folder | The row lifts under the finger; the pill under it highlights; dropping moves the document there with a notice and an Undo action (LBB4.4). Dropping elsewhere cancels. New in book | — | alternative: L5 "Move" |
 | L2.14 | Document row | list | swipe toward the leading edge | — | No action. Swipe-to-delete is deliberately not offered (LBB5.6) | — | — |
@@ -106,6 +106,8 @@ Each document row shows: the first page's thumbnail, the title, the date it was 
 | L2.27 | Keyboard shortcut | hardware keyboard | Ctrl or Cmd + N | — | As L2.17 | — | — |
 | L2.28 | Rotation | screen | rotate | — | Layout reflows; in landscape or on a wide screen the grid view MAY show more columns; selected pill, scroll and banner kept | — | — |
 | L2.29 | Background and return | system | — | — | State kept; the list refreshes from storage on return, so a document finished in the background appears; with the lock on, L12 first | — | — |
+| L2.31 | Quick share | row trailing edge | tap | — | X1 for this document, without opening it | disabled with reason while busy (MVP B12.4) | button, "Share <title>" |
+| L2.32 | Quick sign | row trailing edge | tap | — | X6 then X7 for this document, without opening it; finishing returns to L2 with the row marked as changed | disabled with reason while busy | button, "Sign <title>" |
 | L2.30 | Low storage | screen | — | free space too low for a new capture | The scan and import buttons stay enabled; the failure is reported by the capture or import step with its typed reason, and L2.22 appears | — | — |
 
 States:
@@ -166,11 +168,11 @@ States: empty folder: a line saying the folder is empty, with scan and import bu
 
 ### L5. Document actions sheet
 
-Purpose: the actions on one document without opening it.
+Purpose: every tool for one document without opening it (book index section 6).
 
-Reached: L2.12, L3.7, L4.6 (more button), screen reader custom action on a row. Left: an action, a tap outside, a swipe down, or back.
+Reached: long press on a row (L2.11 and the same row in L3 and L4), the row's more button (L2.12, L3.7), screen reader custom actions on a row. Left: an action, a tap outside, a swipe down, or back.
 
-Layout: a bottom sheet with the document's thumbnail, title and page count at the top, then a list of actions.
+Layout: a large preview of the first page with title, page count and folder, then the tools grouped as: share and sign; text (copy text, find); PDF tools (merge, split, redact, stamps, watermark, print); pages (add pages); document (rename, move, select, delete). On a phone it is a sheet that can be pulled to full height; on a wide screen it is a menu beside the row.
 
 | # | Element (our words) | Where | Touch | Precondition | Result the user sees | States | Accessibility |
 |---|---|---|---|---|---|---|---|
@@ -179,11 +181,22 @@ Layout: a bottom sheet with the document's thumbnail, title and page count at th
 | L5.3 | Rename | list | tap | — | D3 rename sheet (area D) with title suggestions when available (text RB7) | — | button, "Rename" |
 | L5.4 | Share or export | list | tap | — | X1 for this document | disabled with reason while a long operation of the same kind runs (MVP B12.4) | button |
 | L5.5 | Move to folder | list | tap | — | L9 | — | button |
-| L5.6 | Merge with others | list | tap | — | L6 with this document selected and the merge action highlighted (pdf-tools TW3) | — | button |
+| L5.6 | Merge with others | list | tap | — | X4 opens with this document chosen first (pdf-tools TW3) | — | button |
 | L5.7 | Delete | list | tap | — | L15 single-document variant | — | button, "Delete", marked as destructive |
 | L5.8 | Sheet | outside | tap | — | Sheet closes; nothing changes | — | the scrim has a "Close" label |
 | L5.9 | Sheet | sheet | swipe down | — | Sheet closes | — | close button available to the screen reader |
 | L5.10 | Back | system | back | — | Sheet closes | — | — |
+| L5.12 | Sign | list | tap | — | X6 then X7 for this document | disabled with reason while busy | button |
+| L5.13 | Split | list | tap | more than one page | X5 | disabled with reason on one page | button |
+| L5.14 | Copy text | list | tap | some page has recognised or PDF text | All text copied as D5 copy all does, with the count of unsure lines left out (DBB5); a notice confirms | disabled with reason while no text exists | button |
+| L5.15 | Find in document | list | tap | — | D1 opens with D6 active | — | button |
+| L5.16 | Redact | list | tap | — | X8 | disabled with reason while busy | button |
+| L5.17 | Stamps | list | tap | — | X10 | as L5.16 | button |
+| L5.18 | Watermark | list | tap | — | X1 with the watermark option opened (X9) | — | button |
+| L5.19 | Print | list | tap | — | X11 | — | button |
+| L5.20 | Add pages | list | tap | under the page limit | C3 in "add to this document" mode; done returns here with the document updated | disabled with the limit named | button |
+| L5.21 | Select | list | tap | — | L6 with this document selected | — | button |
+| L5.22 | Preview | top | tap | — | D2 at page 1 | — | image button, "Open <title>" |
 | L5.11 | Rotation, background | — | — | — | Sheet stays open with the same document; if the document was deleted meanwhile, the sheet closes with a notice | — | — |
 
 States: largest text: the sheet scrolls and can be dragged to full height. Busy document: actions that would start a second long operation of the same kind are disabled with "busy" (MVP B12.4); open, rename and move stay enabled. Imported PDF: the same actions. Failed: an action that fails shows its typed reason in a notice and the sheet stays open.
@@ -192,7 +205,7 @@ States: largest text: the sheet scrolls and can be dragged to full height. Busy 
 
 Purpose: act on several documents at once: move, delete, merge (TW3) and share.
 
-Reached: L2.11 or L4.6 long press, L2.3 or L4.2 "Select documents", L5.6. Left: the close button, back, or finishing an action.
+Reached: L5.21 "Select", L2.3 or L4.2 "Select documents", L5.6. Left: the close button, back, or finishing an action.
 
 Layout: the top bar changes to a close button, a count of selected documents, and a select-all button. Rows show a check mark. The bottom bar replaces the scan and import buttons with: Move, Merge, Share, Delete. The pill row stays and can be changed; selection is kept across pills (a selected document stays selected when its folder is not shown, and the count says so).
 
@@ -470,7 +483,7 @@ States: there is no "reset" or "delete all data" button on this screen; see open
 
 1. New folder: L2.8, type a name (L8.1), save (L8.3). A taken name or an invalid one keeps the sheet open with the reason.
 2. Move one document: row more (L2.12), Move (L5.5), pick a folder (L9.2). A notice offers Undo (L9.6).
-3. Move several: long press a row (L2.11), tap others (L6.4), Move (L6.7), pick (L9.2).
+3. Move several: long press a row (L2.11), Select (L5.21), tap others (L6.4), Move (L6.7), pick (L9.2).
 4. Rename a folder: long press its pill (L2.7) or the folder more button (L4.2), Rename, edit (L8.1), save.
 5. Delete a folder: as step 4 but Delete; L15 variant 3 or 4.
 6. Sort and view: L2.2, choose (L7.1 to L7.6).

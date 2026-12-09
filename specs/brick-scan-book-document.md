@@ -56,7 +56,7 @@ Purpose: show one document's pages in order with its title and state, and reach 
 
 Reached from: a document row in L2, L3 or L4; the end of a capture session (C4 done) or of the review studio (E2 done), which opens the new document; a search result (L3) opens D2 at the first match instead (text RW4.4), and back from there lands here. Left by: back to where it was reached from; opening D2, D3, D4, D5, D6, D7, D8, D9, E2, E4, X1, C3 or C8.
 
-Layout, top to bottom: a top bar with back, the title (one line, tappable) and three actions (find, share, more); a status strip under the bar for recognition state and, when present, title suggestions; the page area, a grid of page thumbnails each with its position number (a single column of large pages when the document has one page); a bottom bar with add pages, edit pages and text.
+Layout, top to bottom: a top bar with back, the title (one line, tappable) and three actions (find, share, more); a status strip under the bar for recognition state and, when present, title suggestions; the page area, a grid of page thumbnails each with its position number (a single column of large pages when the document has one page); an action bar at the bottom holding every document tool in one row that scrolls sideways: share, sign, add pages, text, edit pages, merge, split, redact, stamps, watermark, print (book index section 6, owner feedback 2026-12-09). The first five are always in view on a phone in portrait.
 
 | # | Element (our words) | Where | Touch | Precondition | Result the user sees | States | Accessibility |
 |---|---|---|---|---|---|---|---|
@@ -71,13 +71,18 @@ Layout, top to bottom: a top bar with back, the title (one line, tappable) and t
 | D1.9 | Title suggestion banner | status strip | tap a suggestion | text RB7.1 conditions hold | Opens D3 with that suggestion filled in, not yet saved | up to three suggestions as chips | each chip a button, "use title" plus the suggestion |
 | D1.10 | Dismiss suggestions | banner, trailing | tap | banner shown | Banner closes; suggestions do not return for this document (text RB7.3) | enabled | button, "hide title suggestions" |
 | D1.11 | Page thumbnail | page area | tap | none | Opens D2 at that page; the thumbnail grows into the full page | enabled; a thumbnail still rendering shows a neutral placeholder with a progress mark | image button, "page n of m", plus "text ready", "text waiting" or "no text found" |
-| D1.12 | Page thumbnail | page area | long press | scanned or imported pages | Opens E4 with that page selected (page-editing EW3.3) | enabled | the same action is in the thumbnail's screen-reader actions as "select pages" |
+| D1.12 | Page thumbnail | page area | long press | scanned or imported pages | A page menu opens over a larger preview of the page, with a haptic tick: rotate left, rotate right, change look (E3 for this page), adjust corners (E1), erase (E5, 1.1), mark up (E6, 1.1), share page (X1 with this page), copy page image, select pages (E4 with this page selected, page-editing EW3.3), delete page (with undo, PB4). Each tool returns to D1 (DBB13) | items not possible for the page (for example corners on an imported PDF page) are shown disabled with the reason | the same items are the thumbnail's screen-reader actions |
 | D1.13 | Page area | page area | swipe up or down | more pages than fit | Scrolls the grid | none | scroll container, "pages" |
 | D1.14 | Page area | page area | pinch | none | Pinch out makes thumbnails larger (fewer per row), pinch in smaller, in steps; the choice is kept for the app (new in book) | at least one and at most a few columns, relative to screen width | also offered as "larger pages" and "smaller pages" in D9 |
 | D1.15 | Add pages | bottom bar | tap | under the page limit (MVP B10.2) | Opens C3 in "add to this document" mode; after done, new pages are appended and D1 returns scrolled to them | disabled with the limit named at 200 pages; disabled with reason for imported PDF documents if the owner decides so (Open question 9) | button, "add pages" |
 | D1.16 | Add pages | bottom bar | long press | as D1.15 | Offers camera or import (C8) | as D1.15 | the same two choices are reachable by tapping and choosing in C3 |
 | D1.17 | Edit pages | bottom bar | tap | none | Opens E2 at page 1 (or at the last page viewed in D2) | enabled; disabled with reason while busy (MVP B12.4) | button, "edit pages" |
 | D1.18 | Text | bottom bar | tap | none | Opens D5 at page 1 | enabled; shows "waiting" mark until any page has text | button, "recognised text" plus state |
+| D1.25 | Sign | action bar | tap | none | X6 then X7; finishing returns to D1 | disabled with reason while busy | button, "sign" |
+| D1.26 | Merge | action bar | tap | none | X4 with this document first | enabled | button, "merge with other documents" |
+| D1.27 | Split | action bar | tap | more than one page | X5 | disabled with reason on one page | button, "split" |
+| D1.28 | Redact, stamps, watermark, print | action bar | tap | none | X8, X10, X9 (inside X1) and X11 respectively; each returns to D1 | disabled with reason while busy | one button each |
+| D1.29 | Action bar | bottom | swipe left or right | more tools than fit | The row scrolls; the first tool stays reachable by scrolling back | none | each tool is its own focus stop in reading order |
 | D1.19 | Keyboard | anywhere | keyboard enter on a focused thumbnail | hardware keyboard | Same as D1.11 | enabled | focus order: back, title, find, share, more, status strip, pages in order, bottom bar |
 | D1.20 | Keyboard | anywhere | Ctrl or Cmd plus F | hardware keyboard | Same as D1.5 | enabled | none |
 | D1.21 | Rotation | screen | none | none | Grid reflows to more columns; scroll position keeps the same first visible page; open sheets stay open | none | none |
@@ -127,6 +132,9 @@ Layout: the page fills the screen on a neutral background. A light overlay of ch
 | D2.16 | Share page | bottom bar | tap | none | Opens X1 with only this page chosen | as D1.6 | button, "share this page" |
 | D2.17 | Find | top bar | tap | none | Opens D6 on this page | enabled | button, "find in document" |
 | D2.18 | Page more | top bar | tap | none | Small menu: rotate left, rotate right (page-editing PB3, undoable while D1 is open), copy page image (DBB3.8), show codes found (capture CB9.1, only when codes were found), page info (position, size in pixels, look, text state) | enabled; rotate disabled while busy | menu |
+| D2.27 | Look | bottom bar | tap | scanned page | E3 opens as a sheet over this page; the choice applies at once and the sheet closes back to D2 | disabled with reason on imported PDF pages | button, "change look" |
+| D2.28 | Corners | bottom bar | tap | scanned page | E1 for this page; confirm returns to D2 with the page straightened again | as D2.27 | button, "adjust corners" |
+| D2.29 | Sign this page | page more menu | tap | none | X7 opens on this page | disabled with reason while busy | menu item |
 | D2.19 | Codes found mark | top bar | tap | the page contains decodable codes (capture CB9.1) | Opens C7 for this page | hidden when none | button, "codes found on this page" |
 | D2.20 | Keyboard | anywhere | arrow left or right, page up or down | hardware keyboard | Previous or next page (swapped in right-to-left) | none | none |
 | D2.21 | Keyboard | anywhere | plus, minus, zero | hardware keyboard | Zoom in, zoom out, fit | none | none |
@@ -452,7 +460,7 @@ Branches: more than one page (D9.8 disabled); recognition not finished (D8 loadi
 1. D1 MUST open and show the title and page placeholders without waiting for any rendering or recognition.
 2. Thumbnails MUST show each page's current look and rotation (page-editing PB3.3) and MUST be read from encrypted storage only (MVP B9.2).
 3. The page order shown MUST equal the document's stored order; position numbers start at 1.
-4. Every action on the document MUST be reachable from D1 within two touches (D1 top bar, bottom bar or D9).
+4. Every document tool MUST be reachable from D1 in one touch on the action bar, and every page tool in one long press on the page (book index section 6). D9 lists them all again, grouped.
 5. An action not available for this document (size, kind, busy) MUST stay visible, disabled, with the reason in words.
 6. The thumbnail size choice of D1.14 is a UI preference for the whole app (new in book).
 
@@ -532,6 +540,12 @@ Branches: more than one page (D9.8 disabled); recognition not finished (D8 loadi
 
 1. D9 lists every document action of every chapter, grouped as in the D9 layout.
 2. An item never leads to an offer, purchase or locked state (MVP B11).
+
+### DBB13. Tools in place (owner feedback 2026-12-09)
+
+1. A page tool opened from D1 or D2 MUST open its focused screen or sheet directly (E1, E3, E5, E6, X1, X7) and MUST return to the screen it was opened from, with the change applied and undoable. It MUST NOT pass through E2.
+2. The D1 action bar MUST keep the same order on every document; tools that do not apply are disabled with the reason, never removed.
+3. At text scale 2.0 the action bar keeps every tool reachable by scrolling; labels wrap under icons and no tool moves into a menu only.
 
 ### DBB11. Undo and safety
 

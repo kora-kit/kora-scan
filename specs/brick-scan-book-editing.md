@@ -52,7 +52,7 @@ Conventions for every table: "Start edge" and "end edge" follow reading directio
 
 Purpose: place a scanned page's four corners on the paper's real corners (EW1, PB1).
 
-Reached from: E2 crop control; E2 badge "edges not found"; D2 page viewer edit action (area D) on a scanned page. Left by: confirm (returns to where it came from, page straightened again), cancel or back (E10 if anything changed).
+Reached from: E2 crop control; E2 badge "edges not found"; D2 corners button and the D1 page menu (area D) on a scanned page. Left by: confirm (returns to where it came from, page straightened again), cancel or back (E10 if anything changed).
 
 Layout: a top bar with cancel at the start edge, a title naming the page position ("page 3 of 7" in our wording), and confirm at the end edge. The main surface shows the whole original capture, fitted, with a translucent shade outside the four corners, the quadrilateral outline, four corner handles and four edge-midpoint handles. A bottom bar holds reset to detected, full page, rotate left and rotate right. While a handle is dragged, a round magnifier shows the area under the finger at higher zoom with a crosshair on the exact corner point, placed on the far side of the finger (EBB1.3). When corners are invalid, a line of text above the bottom bar says why.
 
@@ -153,7 +153,7 @@ States:
 
 Purpose: choose how a page looks (EW2, B4, PB2).
 
-Reached from: E2 looks control (sheet over E2). Left by: tapping outside, a close control, back, or swipe down; the choice is already applied.
+Reached from: E2 looks control (sheet over E2); the D1 page menu and D2 look button, as a sheet over that screen (book index section 6). Left by: tapping outside, a close control, back, or swipe down; the choice is already applied.
 
 Layout: a sheet with a row of five previews of the current page, each labelled: original, shadow-free, cleaned colour, greyscale, black and white. The current one has a frame and a check mark. Below, a switch "use this look for every page" and, in session mode, a note that new pages in this session will use it too.
 
@@ -208,7 +208,7 @@ States: one page shows a single thumbnail with move and delete disabled; many pa
 
 Purpose: remove fingers, clips, stains and marks from a scanned page (XW1, XB1).
 
-Reached from: E2 more → erase; D2 edit (area D). Left by: confirm, cancel or back (E10 if changed).
+Reached from: E2 more → erase; the D1 page menu and D2 (area D). Left by: confirm, cancel or back (E10 if changed).
 
 Layout: top bar with cancel, title, undo, redo, confirm. Main surface shows the page in its current look with the mask in a translucent tint. A bottom bar has: paint, unpaint, brush size slider, find fingers, rectangle, before and after. A line of small text says that erased content stays in the original capture and points to redaction for permanent hiding (XB1.6).
 
@@ -239,7 +239,7 @@ States: first use shows a hint to paint over what to remove; empty mask disables
 
 Purpose: mark up any page, scanned or imported (XW3, XB3).
 
-Reached from: E2 more → mark up; D2 mark up (area D). Left by: done (markings saved, XW3.6), back (same: markings are saved per stroke, so there is nothing to discard and E10 is not shown).
+Reached from: E2 more → mark up; the D1 page menu and D2 mark up (area D). Left by: done (markings saved, XW3.6), back (same: markings are saved per stroke, so there is nothing to discard and E10 is not shown).
 
 Layout: top bar with done, undo, redo, show or hide markings, and list of markings. Main surface shows the page. A tool bar has highlighter, pen, note, marking eraser and select; when pen or highlighter is chosen, a second row shows colour swatches (each with a name) and three widths.
 

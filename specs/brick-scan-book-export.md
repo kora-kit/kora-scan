@@ -177,11 +177,13 @@ States: empty: both fields empty, Done disabled. One or many items: not applicab
 
 Purpose: combine two or more documents into one new document in a chosen order (pdf-tools TW3, TB3).
 
-Reached from: L6 selection mode with two or more documents, "merge"; D9 "merge with other documents" (the current document is pre-selected first). Left by: confirm (lands on D1 of the new document), close, platform back.
+Reached from: L6 selection mode with two or more documents, "merge"; L5 and D9 "merge with other documents" and the D1 action bar (the current document is pre-selected first). Left by: confirm (lands on D1 of the new document), close, platform back.
 
 Layout, two steps on one screen stack:
-1. Choose: a document list grouped by folder with check boxes, a search field at the top, and a footer showing "n documents, m pages" with Next.
-2. Order: the chosen documents as rows (thumbnail, title, page count) with drag handles; a title field and a destination folder row; a footer with the total pages and Merge.
+1. Choose: a document list grouped by folder with check boxes, a search field at the top, and a footer showing "n documents, m pages" with Next. Each row shows a strip of its page thumbnails that scrolls sideways, so the user sees what is inside before choosing (owner feedback 2026-12-09).
+2. Order: the chosen documents as rows (page thumbnail strip, title, page count) with drag handles; above them, a preview strip of every page of the result in merged order, numbered, updating as rows move; a title field and a destination folder row; a footer with the total pages and Merge.
+
+Tapping any page thumbnail, in either step, opens a full-size preview (X4.21).
 
 | # | Element (our words) | Where | Touch | Precondition | Result the user sees | States | Accessibility |
 |---|---|---|---|---|---|---|---|
@@ -204,6 +206,10 @@ Layout, two steps on one screen stack:
 | X4.17 | Platform back | System | hardware back, edge swipe | — | From order step to choose step; from choose step as close | — | — |
 | X4.18 | Rotation | Device | rotate | — | Choices, order and title kept | — | — |
 | X4.19 | Backgrounding | System | leave and return | — | Choices kept; a merge in progress continues as X2.15 | — | — |
+| X4.21 | Page thumbnail | Row strip or result strip | tap | — | A full-size preview of that page opens over the picker; swipe left or right moves through that document's pages (or the merged result's pages from the result strip); pinch zooms; back or swipe down returns with choices unchanged | thumbnails show placeholders while rendering | image button, "Page 2 of Title, preview" |
+| X4.22 | Row strip | Choose and order rows | swipe left or right | more pages than fit | Scrolls that row's thumbnails without moving the list | — | screen readers reach pages through "preview pages" on the row |
+| X4.23 | Preview | Over the picker | tap "choose" in the preview | choose step, document not chosen | Chooses that document and returns | hidden when already chosen | button, "Choose Title" |
+| X4.24 | Result strip | Order step, top | none | two or more chosen | Shows the merged page order with numbers; changes as X4.8 to X4.10 change the order | — | list, "Merged pages, m in total" |
 | X4.20 | Low storage | — | none | — | Checked before writing; X2.9 | — | — |
 
 Failures shown after Merge: a protected or damaged input is named and nothing is made (TB3.4); busy; storage full; an input deleted meanwhile is named.
@@ -466,8 +472,8 @@ States: empty: never shown with nothing to report. One item: a single refused PD
 
 ### XW3. Merge
 
-1. From L6 with documents selected, or from D9, the user opens X4.
-2. The user checks documents (X4.3), taps Next (X4.7), orders them (X4.8, X4.9), and MAY change title and folder (X4.12, X4.13).
+1. From L6 with documents selected, from L5 or D9, or from the D1 action bar, the user opens X4.
+2. The user checks documents (X4.3), MAY open any page full size to check it (X4.21), taps Next (X4.7), orders them (X4.8, X4.9) while watching the result strip (X4.24), and MAY change title and folder (X4.12, X4.13).
 3. Branch: total over the page limit: X4.14 disables Merge until the user removes documents.
 4. The user taps Merge (X4.15). X2 progress; on success D1 of the new document opens.
 5. Branch: a protected or damaged input: named, nothing made (TB3.4).
@@ -551,6 +557,7 @@ States: empty: never shown with nothing to report. One item: a single refused PD
 4. The page total MUST be shown before confirm and MUST block confirm over the document page limit (TB3.5).
 5. Merge MUST follow TB3 and B6: inputs unchanged, sum of pages, chosen order, failure names a bad input.
 6. New in book: recognised text of finished pages MUST be copied to the new document; pages whose recognition is unfinished are queued in the new document.
+7. Owner feedback 2026-12-09: every row in both steps MUST show its pages as thumbnails, any page MUST open full size before the merge is confirmed (X4.21), and the order step MUST show the merged page order as it will be (X4.24).
 
 ### XBB5. Split
 
