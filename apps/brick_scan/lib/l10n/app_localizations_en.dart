@@ -1340,4 +1340,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String pdfImportUnexpected(String code) {
     return 'Something went wrong ($code).';
   }
+
+  @override
+  String get vaultHeroLabel => 'Your private vault';
+
+  @override
+  String vaultHeroFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+      zero: 'No folders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultHeroDetail =>
+      'Every scan is encrypted and stays on this phone.';
+
+  @override
+  String get vaultOnDevice => 'On device only';
+
+  @override
+  String get vaultShortcutsTitle => 'Shortcuts';
+
+  @override
+  String get vaultFoldersSection => 'Your folders';
+
+  @override
+  String get captureStatusSearching => 'Looking for a page';
+
+  @override
+  String get captureStatusFound => 'Page found';
+
+  @override
+  String get captureStatusLocked => 'Edges locked';
+
+  @override
+  String capturePagesSoFar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentsSection => 'Documents';
 }

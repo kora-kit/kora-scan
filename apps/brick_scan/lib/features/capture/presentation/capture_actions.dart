@@ -24,60 +24,70 @@ class CaptureLiveActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final spacing = context.brick.spacing;
     final retaking = capture.retaking;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final count = capture.pages.length;
+    final secondary = switch ((retaking, capture.idCard, capture.perCapture)) {
+      (_?, _, _) => (l10n.captureKeepPage, Icons.undo_rounded, onCancelRetake),
+      (null, true, _) when count > 0 => (
+        l10n.captureCardSkipBack,
+        Icons.skip_next_rounded,
+        capture.storing ? null : onSkipBack,
+      ),
+      (null, false, true) when count > 0 => (
+        l10n.captureMadeDone(count),
+        Icons.check_rounded,
+        capture.storing ? null : onDone,
+      ),
+      (null, false, false) when count > 0 => (
+        l10n.captureFinish(count),
+        Icons.check_rounded,
+        capture.storing ? null : onFinish,
+      ),
+      _ => null,
+    };
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        BrickButton(
-          label: switch ((retaking, capture.idCard, capture.pages.length)) {
+        Expanded(
+          child: count == 0
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: context.brick.spacing.lg),
+                    child: BrickStatusChip(
+                      label: l10n.capturePagesSoFar(count),
+                      icon: Icons.layers_outlined,
+                    ),
+                  ),
+                ),
+        ),
+        BrickShutter(
+          label: switch ((retaking, capture.idCard, count)) {
             (final index?, _, _) => l10n.captureRetakeShutter(index + 1),
             (null, true, 0) => l10n.captureCardFront,
             (null, true, _) => l10n.captureCardBack,
             (null, false, _) => l10n.captureShutter,
           },
-          icon: Icons.photo_camera_outlined,
-          loading: capture.storing,
-          expand: true,
+          busy: capture.storing,
+          armed: capture.autoCapture,
           onPressed: capture.full ? null : onCapture,
         ),
-        if (retaking != null) ...[
-          SizedBox(height: spacing.sm),
-          BrickButton(
-            label: l10n.captureKeepPage,
-            variant: BrickButtonVariant.secondary,
-            expand: true,
-            onPressed: onCancelRetake,
-          ),
-        ] else if (capture.idCard && capture.pages.isNotEmpty) ...[
-          SizedBox(height: spacing.sm),
-          BrickButton(
-            label: l10n.captureCardSkipBack,
-            variant: BrickButtonVariant.secondary,
-            icon: Icons.skip_next,
-            expand: true,
-            onPressed: capture.storing ? null : onSkipBack,
-          ),
-        ] else if (capture.perCapture && capture.pages.isNotEmpty) ...[
-          SizedBox(height: spacing.sm),
-          BrickButton(
-            label: l10n.captureMadeDone(capture.pages.length),
-            variant: BrickButtonVariant.secondary,
-            icon: Icons.check,
-            expand: true,
-            onPressed: capture.storing ? null : onDone,
-          ),
-        ] else if (capture.pages.isNotEmpty) ...[
-          SizedBox(height: spacing.sm),
-          BrickButton(
-            label: l10n.captureFinish(capture.pages.length),
-            variant: BrickButtonVariant.secondary,
-            icon: Icons.check,
-            expand: true,
-            onPressed: capture.storing ? null : onFinish,
-          ),
-        ],
+        Expanded(
+          child: secondary == null
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: AlignmentDirectional.topEnd,
+                  child: BrickRoundButton(
+                    icon: secondary.$2,
+                    label: secondary.$1,
+                    tone: retaking == null
+                        ? BrickRoundTone.success
+                        : BrickRoundTone.neutral,
+                    onPressed: secondary.$3,
+                  ),
+                ),
+        ),
       ],
     );
   }

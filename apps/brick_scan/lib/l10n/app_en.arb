@@ -326,8 +326,20 @@
   "exportOverTargetMessage": "The PDF could not be made smaller than {limit} MB and still be readable. The smallest file is {size} MB. Share it anyway?",
   "@exportOverTargetMessage": {
     "placeholders": {
-      "limit": {"type": "double", "format": "decimalPatternDigits", "optionalParameters": {"decimalDigits": 2}},
-      "size": {"type": "double", "format": "decimalPatternDigits", "optionalParameters": {"decimalDigits": 2}}
+      "limit": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 2
+        }
+      },
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 2
+        }
+      }
     }
   },
   "exportOverTargetShare": "Share it",
@@ -437,7 +449,13 @@
   "redactWorking": "Making the redacted copy",
   "redactNotice": "Drag over what you want to hide. The new copy is solid black there and nothing under it can be recovered.",
   "redactedTitle": "{title} (redacted)",
-  "@redactedTitle": {"placeholders": {"title": {"type": "String"}}},
+  "@redactedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "redactAdd": "Add box",
   "redactRemove": "Remove box",
   "redactSave": "Save redacted copy",
@@ -452,7 +470,13 @@
   "redactBoxTooSmall": "A box is too small. Make it larger or remove it.",
   "redactDoneTitle": "Redacted copy saved",
   "redactDoneMessage": "The original still shows everything you hid. Delete the original? It stays in Recently deleted for {days} days.",
-  "@redactDoneMessage": {"placeholders": {"days": {"type": "int"}}},
+  "@redactDoneMessage": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "redactDeleteSource": "Delete the original",
   "redactKeepSource": "Keep both",
   "signMenu": "Sign",
@@ -688,5 +712,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "vaultHeroLabel": "Your private vault",
+  "vaultHeroFolders": "{count, plural, =0{No folders} =1{1 folder} other{{count} folders}}",
+  "@vaultHeroFolders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHeroDetail": "Every scan is encrypted and stays on this phone.",
+  "vaultOnDevice": "On device only",
+  "vaultShortcutsTitle": "Shortcuts",
+  "vaultFoldersSection": "Your folders",
+  "captureStatusSearching": "Looking for a page",
+  "captureStatusFound": "Page found",
+  "captureStatusLocked": "Edges locked",
+  "capturePagesSoFar": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@capturePagesSoFar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentsSection": "Documents"
 }

@@ -15,14 +15,13 @@ class AutoCaptureToggle extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(captureControllerProvider(folderId).notifier);
     return Semantics(
-      toggled: on,
       liveRegion: true,
-      child: BrickListItem(
+      child: BrickSwitchItem(
         title: l10n.autoCapture,
         subtitle: on ? l10n.autoCaptureWaiting : l10n.autoCaptureOff,
         icon: Icons.motion_photos_auto_outlined,
-        trailing: Icon(on ? Icons.toggle_on : Icons.toggle_off_outlined),
-        onTap: () => controller.setAutoCapture(on: !on),
+        value: on,
+        onChanged: (value) => controller.setAutoCapture(on: value),
       ),
     );
   }

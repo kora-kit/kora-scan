@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:brick_scan/app/accent.dart';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/presentation/capture_actions.dart';
@@ -139,73 +140,77 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped) unawaited(_leave());
       },
-      child: BrickScaffold(
-        title: l10n.captureScreenTitle,
-        banner: switch ((failure, capture.full, capture.idCard)) {
-          (final failure?, _, _) => BrickStatusBanner(
-            message: l10n.captureFailure(failure),
-            tone: BrickTone.danger,
-            icon: Icons.error_outline,
-          ),
-          (null, true, _) => BrickStatusBanner(
-            message: l10n.captureFull,
-            tone: BrickTone.warning,
-            icon: Icons.info_outline,
-          ),
-          (null, false, true) when capture.phase == CapturePhase.live =>
-            BrickStatusBanner(
-              message: l10n.captureCardHint,
-              icon: Icons.badge_outlined,
+      child: BrickDarkZone(
+        accent: scanAccent,
+        child: BrickScaffold(
+          immersive: true,
+          title: l10n.captureScreenTitle,
+          banner: switch ((failure, capture.full, capture.idCard)) {
+            (final failure?, _, _) => BrickStatusBanner(
+              message: l10n.captureFailure(failure),
+              tone: BrickTone.danger,
+              icon: Icons.error_outline,
             ),
-          _ => null,
-        },
-        primaryAction: capture.phase == CapturePhase.live
-            ? CaptureLiveActions(
-                capture: capture,
-                onCapture: () => _controller.capture(
-                  AppLocalizations.of(context).defaultTitle,
-                  paper: _cardPaper,
-                ),
-                onSkipBack: () => _controller.finishCard(
-                  AppLocalizations.of(context).defaultTitle,
-                  paper: _cardPaper,
-                ),
-                onCancelRetake: _controller.cancelRetake,
-                onFinish: _finish,
-                onDone: context.pop,
-              )
-            : null,
-        body: switch (capture.phase) {
-          CapturePhase.starting || CapturePhase.paused => Center(
-            child: BrickProgress(label: l10n.captureOpening),
-          ),
-          CapturePhase.explaining => BrickEmptyState(
-            icon: Icons.photo_camera_outlined,
-            title: l10n.captureIntroTitle,
-            message: l10n.captureIntroMessage,
-            action: CaptureChoices(
-              primary: l10n.captureIntroContinue,
-              onPrimary: _controller.continueAfterExplanation,
-              onImport: _importInstead,
+            (null, true, _) => BrickStatusBanner(
+              message: l10n.captureFull,
+              tone: BrickTone.warning,
+              icon: Icons.info_outline,
             ),
-          ),
-          CapturePhase.denied => BrickEmptyState(
-            icon: Icons.no_photography_outlined,
-            title: l10n.captureDeniedTitle,
-            message: l10n.captureDeniedMessage,
-            action: CaptureChoices(onImport: _importInstead),
-          ),
-          CapturePhase.unavailable => BrickEmptyState(
-            icon: Icons.no_photography_outlined,
-            title: l10n.captureUnavailableTitle,
-            message: l10n.captureUnavailableMessage,
-            action: CaptureChoices(onImport: _importInstead),
-          ),
-          CapturePhase.live => CaptureLive(
-            folderId: widget.folderId,
-            capture: capture,
-          ),
-        },
+            (null, false, true) when capture.phase == CapturePhase.live =>
+              BrickStatusBanner(
+                message: l10n.captureCardHint,
+                icon: Icons.badge_outlined,
+              ),
+            _ => null,
+          },
+          primaryAction: capture.phase == CapturePhase.live
+              ? CaptureLiveActions(
+                  capture: capture,
+                  onCapture: () => _controller.capture(
+                    AppLocalizations.of(context).defaultTitle,
+                    paper: _cardPaper,
+                  ),
+                  onSkipBack: () => _controller.finishCard(
+                    AppLocalizations.of(context).defaultTitle,
+                    paper: _cardPaper,
+                  ),
+                  onCancelRetake: _controller.cancelRetake,
+                  onFinish: _finish,
+                  onDone: context.pop,
+                )
+              : null,
+          body: switch (capture.phase) {
+            CapturePhase.starting || CapturePhase.paused => Center(
+              child: BrickProgress(label: l10n.captureOpening),
+            ),
+            CapturePhase.explaining => BrickEmptyState(
+              icon: Icons.photo_camera_outlined,
+              title: l10n.captureIntroTitle,
+              message: l10n.captureIntroMessage,
+              action: CaptureChoices(
+                primary: l10n.captureIntroContinue,
+                onPrimary: _controller.continueAfterExplanation,
+                onImport: _importInstead,
+              ),
+            ),
+            CapturePhase.denied => BrickEmptyState(
+              icon: Icons.no_photography_outlined,
+              title: l10n.captureDeniedTitle,
+              message: l10n.captureDeniedMessage,
+              action: CaptureChoices(onImport: _importInstead),
+            ),
+            CapturePhase.unavailable => BrickEmptyState(
+              icon: Icons.no_photography_outlined,
+              title: l10n.captureUnavailableTitle,
+              message: l10n.captureUnavailableMessage,
+              action: CaptureChoices(onImport: _importInstead),
+            ),
+            CapturePhase.live => CaptureLive(
+              folderId: widget.folderId,
+              capture: capture,
+            ),
+          },
+        ),
       ),
     );
   }

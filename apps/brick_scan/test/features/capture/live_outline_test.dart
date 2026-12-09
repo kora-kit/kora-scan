@@ -50,6 +50,23 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the status chip shows the edges as locked only once steady', (
+    tester,
+  ) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    final locked = find.text(l10n.captureStatusLocked.toUpperCase());
+    expect(
+      find.text(l10n.captureStatusSearching.toUpperCase()),
+      findsOneWidget,
+    );
+    world.captures.outline = _page;
+    await _frames(tester, world, 3);
+    expect(locked, findsNothing);
+    await _frames(tester, world, 10);
+    expect(locked, findsOneWidget);
+  });
+
   testWidgets('frames that arrive while one is being read are skipped', (
     tester,
   ) async {

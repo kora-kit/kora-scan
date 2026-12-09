@@ -2247,6 +2247,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong ({code}).'**
   String pdfImportUnexpected(String code);
+
+  /// No description provided for @vaultHeroLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your private vault'**
+  String get vaultHeroLabel;
+
+  /// No description provided for @vaultHeroFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No folders} =1{1 folder} other{{count} folders}}'**
+  String vaultHeroFolders(int count);
+
+  /// No description provided for @vaultHeroDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Every scan is encrypted and stays on this phone.'**
+  String get vaultHeroDetail;
+
+  /// No description provided for @vaultOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On device only'**
+  String get vaultOnDevice;
+
+  /// No description provided for @vaultShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get vaultShortcutsTitle;
+
+  /// No description provided for @vaultFoldersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your folders'**
+  String get vaultFoldersSection;
+
+  /// No description provided for @captureStatusSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for a page'**
+  String get captureStatusSearching;
+
+  /// No description provided for @captureStatusFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page found'**
+  String get captureStatusFound;
+
+  /// No description provided for @captureStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Edges locked'**
+  String get captureStatusLocked;
+
+  /// No description provided for @capturePagesSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String capturePagesSoFar(int count);
+
+  /// No description provided for @documentsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documentsSection;
 }
 
 class _AppLocalizationsDelegate

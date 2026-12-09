@@ -1,3 +1,4 @@
+import 'package:brick_scan/app/accent.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -11,8 +12,8 @@ class BrickScanApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: BrickTheme.light(),
-      darkTheme: BrickTheme.dark(),
+      theme: BrickTheme.light(accent: scanAccent),
+      darkTheme: BrickTheme.dark(accent: scanAccent),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),

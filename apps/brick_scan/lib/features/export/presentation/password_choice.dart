@@ -29,15 +29,12 @@ class PasswordChoice extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          toggled: on,
-          child: BrickListItem(
-            title: l10n.exportPasswordProtect,
-            subtitle: on ? l10n.exportPasswordOn : l10n.exportPasswordOff,
-            icon: Icons.lock_outline,
-            trailing: Icon(on ? Icons.toggle_on : Icons.toggle_off_outlined),
-            onTap: onToggle,
-          ),
+        BrickSwitchItem(
+          title: l10n.exportPasswordProtect,
+          subtitle: on ? l10n.exportPasswordOn : l10n.exportPasswordOff,
+          icon: Icons.lock_outline,
+          value: on,
+          onChanged: (_) => onToggle(),
         ),
         if (on) ...[
           BrickStatusBanner(

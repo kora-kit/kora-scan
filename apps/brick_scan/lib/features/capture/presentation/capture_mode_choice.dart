@@ -14,27 +14,39 @@ class CaptureModeChoice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final spacing = context.brick.spacing;
     final controller = ref.read(captureControllerProvider(folderId).notifier);
-    return BrickSegmentedChoice<CaptureMode>(
-      segments: [
-        BrickSegment(
-          value: CaptureMode.oneDocument,
-          label: l10n.captureModeOneDocument,
-          icon: Icons.description_outlined,
-        ),
-        BrickSegment(
-          value: CaptureMode.documentPerCapture,
-          label: l10n.captureModeDocumentPerCapture,
-          icon: Icons.library_books_outlined,
-        ),
-        BrickSegment(
-          value: CaptureMode.idCard,
-          label: l10n.captureModeIdCard,
-          icon: Icons.badge_outlined,
-        ),
-      ],
-      selected: capture.mode,
-      onChanged: capture.modeLocked ? null : controller.chooseMode,
+    final modes = [
+      (
+        CaptureMode.oneDocument,
+        l10n.captureModeOneDocument,
+        Icons.description_outlined,
+      ),
+      (
+        CaptureMode.documentPerCapture,
+        l10n.captureModeDocumentPerCapture,
+        Icons.library_books_outlined,
+      ),
+      (CaptureMode.idCard, l10n.captureModeIdCard, Icons.badge_outlined),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(vertical: spacing.xs),
+      child: Row(
+        children: [
+          for (final (mode, label, icon) in modes) ...[
+            BrickChip(
+              label: label,
+              icon: icon,
+              selected: capture.mode == mode,
+              onTap: capture.modeLocked || capture.mode == mode
+                  ? null
+                  : () => controller.chooseMode(mode),
+            ),
+            SizedBox(width: spacing.sm),
+          ],
+        ],
+      ),
     );
   }
 }

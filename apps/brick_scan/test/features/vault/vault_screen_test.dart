@@ -93,6 +93,24 @@ void main() {
     expect(find.byType(BrickListItem), findsOneWidget);
   });
 
+  testWidgets('the overview counts folders and keeps shortcuts reachable', (
+    tester,
+  ) async {
+    await _pump(tester, MemoryVaultRepository());
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.vaultHeroFolders(0)), findsOneWidget);
+    await _create(tester, 'Receipts');
+    expect(find.text(_l10n.vaultHeroFolders(1)), findsOneWidget);
+    for (final shortcut in [
+      _l10n.vaultUnfiled,
+      _l10n.trashOpen,
+      _l10n.settingsOpen,
+    ]) {
+      await tester.scrollUntilVisible(find.text(shortcut), 100);
+      expect(find.bySemanticsLabel(shortcut), findsOneWidget);
+    }
+  });
+
   testWidgets('a load failure is explained and retry recovers', (tester) async {
     final repository = MemoryVaultRepository(loadFailure: const VaultLocked());
     await _pump(tester, repository);

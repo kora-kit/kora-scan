@@ -144,18 +144,38 @@ class _DocumentList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListView.builder(
-      itemCount: documents.length,
-      itemBuilder: (context, index) {
-        final document = documents[index];
-        return BrickListItem(
-          key: ValueKey(document.id),
-          icon: Icons.description_outlined,
-          title: document.title,
-          subtitle: l10n.documentsPageCount(document.pageCount),
-          onTap: () => context.push(AppRoutes.documentPath(document.id)),
-        );
-      },
+    final tokens = context.brick;
+    return ListView(
+      padding: EdgeInsets.all(tokens.spacing.md),
+      children: [
+        BrickSectionHeader(
+          title: l10n.documentsSection,
+          detail: '${documents.length}',
+        ),
+        BrickCard(
+          padding: EdgeInsets.all(tokens.spacing.xs),
+          child: Column(
+            children: [
+              for (final document in documents)
+                BrickListItem(
+                  key: ValueKey(document.id),
+                  icon: Icons.description_rounded,
+                  hue: BrickHue.accent,
+                  title: document.title,
+                  below: Text(
+                    l10n.documentsPageCount(document.pageCount),
+                    style: tokens.typography.mono.copyWith(
+                      color: tokens.colors.muted,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      context.push(AppRoutes.documentPath(document.id)),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
