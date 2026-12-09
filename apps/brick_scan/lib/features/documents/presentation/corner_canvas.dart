@@ -1,47 +1,77 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_controller.dart';
 import 'package:brick_scan/features/documents/presentation/corner_handle.dart';
 import 'package:brick_ui/brick_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _magnification = 2;
 
-class CornerCanvas extends ConsumerStatefulWidget {
-  const new({required this.documentId, required this.editor, super.key});
+class CornerCanvas extends StatefulWidget {
+  const new({
+    required this.image,
+    required this.imageSize,
+    required this.corners,
+    required this.selected,
+    required this.onBegin,
+    required this.onMoveCorner,
+    required this.onMoveEdge,
+    required this.onSelect,
+    required this.onNudge,
+    super.key,
+  });
 
-  final String documentId;
-  final CornerEditorState editor;
+  factory forEditor({
+    required CornerEditorState editor,
+    required CornerEditorController controller,
+    Key? key,
+  }) => CornerCanvas(
+    key: key,
+    image: editor.original,
+    imageSize: Size(
+      editor.page.width.toDouble(),
+      editor.page.height.toDouble(),
+    ),
+    corners: editor.corners,
+    selected: editor.selected,
+    onBegin: controller.beginChange,
+    onMoveCorner: controller.moveCorner,
+    onMoveEdge: controller.moveEdge,
+    onSelect: controller.select,
+    onNudge: controller.nudge,
+  );
+
+  final Uint8List image;
+  final Size imageSize;
+  final PageCorners corners;
+  final Corner? selected;
+  final VoidCallback onBegin;
+  final void Function(Corner corner, Offset to) onMoveCorner;
+  final void Function(Corner from, Offset delta) onMoveEdge;
+  final ValueChanged<Corner?> onSelect;
+  final void Function(Corner corner, Offset direction, CornerStep step) onNudge;
 
   @override
-  ConsumerState<CornerCanvas> createState() => _CornerCanvasState();
+  State<CornerCanvas> createState() => _CornerCanvasState();
 }
 
-class _CornerCanvasState extends ConsumerState<CornerCanvas> {
+class _CornerCanvasState extends State<CornerCanvas> {
   Corner? _dragging;
-
-  CornerEditorController get _controller => ref.read(
-    cornerEditorControllerProvider(
-      widget.documentId,
-      widget.editor.page.id,
-      widget.editor.back,
-    ).notifier,
-  );
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final target = tokens.spacing.minTapTarget;
-    final page = widget.editor.page;
+    final page = widget.imageSize;
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = math.min(
           (constraints.maxWidth - target) / page.width,
           (constraints.maxHeight - target) / page.height,
         );
-        final corners = widget.editor.corners;
+        final corners = widget.corners;
         Offset at(Corner corner) => corners[corner] * scale;
         final dragging = _dragging;
         return Center(
@@ -55,7 +85,7 @@ class _CornerCanvasState extends ConsumerState<CornerCanvas> {
                 children: [
                   Positioned.fill(
                     child: Image.memory(
-                      widget.editor.original,
+                      widget.image,
                       fit: BoxFit.fill,
                       gaplessPlayback: true,
                       excludeFromSemantics: true,
@@ -78,23 +108,22 @@ class _CornerCanvasState extends ConsumerState<CornerCanvas> {
                             Corner.values.length],
                       ),
                       size: target,
-                      onStart: _controller.beginChange,
+                      onStart: widget.onBegin,
                       onDrag: (delta) =>
-                          _controller.moveEdge(corner, delta / scale),
+                          widget.onMoveEdge(corner, delta / scale),
                     ),
                   if (dragging != null)
                     _Magnifier(at: at(dragging), size: tokens.spacing.gridTile),
                   _CornerHandles(
                     corners: corners,
                     scale: scale,
-                    imageSize: Size(
-                      page.width.toDouble(),
-                      page.height.toDouble(),
-                    ),
-                    controller: _controller,
-                    selected: widget.editor.selected,
+                    imageSize: page,
+                    selected: widget.selected,
+                    onSelect: widget.onSelect,
+                    onMoveCorner: widget.onMoveCorner,
+                    onNudge: widget.onNudge,
                     onDragging: (corner) {
-                      if (corner != null) _controller.beginChange();
+                      if (corner != null) widget.onBegin();
                       setState(() => _dragging = corner);
                     },
                   ),
@@ -113,16 +142,20 @@ class _CornerHandles extends StatelessWidget {
     required this.corners,
     required this.scale,
     required this.imageSize,
-    required this.controller,
     required this.selected,
+    required this.onSelect,
+    required this.onMoveCorner,
+    required this.onNudge,
     required this.onDragging,
   });
 
   final PageCorners corners;
   final double scale;
   final Size imageSize;
-  final CornerEditorController controller;
   final Corner? selected;
+  final ValueChanged<Corner?> onSelect;
+  final void Function(Corner corner, Offset to) onMoveCorner;
+  final void Function(Corner corner, Offset direction, CornerStep step) onNudge;
   final ValueChanged<Corner?> onDragging;
 
   @override
@@ -139,16 +172,12 @@ class _CornerHandles extends StatelessWidget {
               position: corners[corner],
               imageSize: imageSize,
               selected: selected == corner,
-              onTap: () =>
-                  controller.select(selected == corner ? null : corner),
+              onTap: () => onSelect(selected == corner ? null : corner),
               onDragStart: () => onDragging(corner),
               onDragEnd: () => onDragging(null),
-              onDrag: (delta) => controller.moveCorner(
-                corner,
-                corners[corner] + delta / scale,
-              ),
-              onNudge: (direction, step) =>
-                  controller.nudge(corner, direction, step),
+              onDrag: (delta) =>
+                  onMoveCorner(corner, corners[corner] + delta / scale),
+              onNudge: (direction, step) => onNudge(corner, direction, step),
             ),
         ],
       ),
