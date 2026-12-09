@@ -7,6 +7,9 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
 import 'package:brick_scan/features/pdf_import/domain/pdf_import_failure.dart';
+import 'package:brick_scan/features/text/data/memory_text_repository.dart';
+import 'package:brick_scan/features/text/domain/text_summary.dart';
+import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
@@ -123,5 +126,30 @@ void main() {
     expect(find.text('locked.pdf'), findsOneWidget);
     expect(find.text(l10n.pdfImportProtected), findsOneWidget);
     expect(source.discarded, 1);
+  });
+
+  testWidgets('each scan says how far its text has been read', (tester) async {
+    final repository = MemoryDocumentRepository();
+    final ids = <String>[];
+    for (final title in ['Read', 'Paused', 'Untouched']) {
+      final made = await repository.createFromImages(
+        folderId: 'folder-1',
+        title: title,
+        imagePaths: ['/tmp/$title.jpg'],
+      );
+      ids.add((made as Ok<ScanDocument, DocumentFailure>).value.id);
+    }
+    final texts = MemoryTextRepository(
+      documents: {
+        ids[0]: [PageTextState.done],
+        ids[1]: [PageTextState.stopped],
+        ids[2]: [PageTextState.none],
+      },
+    );
+    await pumpAt(tester, repository, _taxes, texts: texts, stressed: true);
+    expect(tester.takeException(), isNull);
+    expect(find.text(l10n.textChipDone.toUpperCase()), findsOneWidget);
+    expect(find.text(l10n.textChipStopped.toUpperCase()), findsOneWidget);
+    expect(find.byType(BrickStatusChip), findsNWidgets(2));
   });
 }

@@ -2655,6 +2655,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The words may be in the title, or in text that came with an imported PDF, which cannot be shown on the page yet.'**
   String get foundNothingMessage;
+
+  /// No description provided for @textChipReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading {done} of {total}'**
+  String textChipReading(int done, int total);
+
+  /// No description provided for @textChipWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to read'**
+  String get textChipWaiting;
+
+  /// No description provided for @textChipDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Text read'**
+  String get textChipDone;
+
+  /// No description provided for @textChipStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading stopped'**
+  String get textChipStopped;
+
+  /// No description provided for @textChipFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all read'**
+  String get textChipFailed;
 }
 
 class _AppLocalizationsDelegate

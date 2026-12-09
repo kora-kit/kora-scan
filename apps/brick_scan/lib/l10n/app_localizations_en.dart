@@ -1612,4 +1612,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get foundNothingMessage =>
       'The words may be in the title, or in text that came with an imported PDF, which cannot be shown on the page yet.';
+
+  @override
+  String textChipReading(int done, int total) {
+    return 'Reading $done of $total';
+  }
+
+  @override
+  String get textChipWaiting => 'Waiting to read';
+
+  @override
+  String get textChipDone => 'Text read';
+
+  @override
+  String get textChipStopped => 'Reading stopped';
+
+  @override
+  String get textChipFailed => 'Not all read';
 }

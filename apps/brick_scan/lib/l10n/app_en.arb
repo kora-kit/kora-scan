@@ -850,5 +850,16 @@
   "foundPrevious": "Previous",
   "foundNext": "Next",
   "foundNothingTitle": "No match on the pages",
-  "foundNothingMessage": "The words may be in the title, or in text that came with an imported PDF, which cannot be shown on the page yet."
+  "foundNothingMessage": "The words may be in the title, or in text that came with an imported PDF, which cannot be shown on the page yet.",
+  "textChipReading": "Reading {done} of {total}",
+  "@textChipReading": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "textChipWaiting": "Waiting to read",
+  "textChipDone": "Text read",
+  "textChipStopped": "Reading stopped",
+  "textChipFailed": "Not all read"
 }

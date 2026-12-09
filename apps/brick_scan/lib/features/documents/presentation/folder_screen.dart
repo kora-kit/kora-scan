@@ -7,6 +7,7 @@ import 'package:brick_scan/features/documents/presentation/document_failure_text
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
 import 'package:brick_scan/features/pdf_import/presentation/pdf_import_controller.dart';
 import 'package:brick_scan/features/pdf_import/presentation/pdf_import_summary_sheet.dart';
+import 'package:brick_scan/features/text/presentation/document_text_chip.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -171,11 +172,19 @@ class _DocumentList extends StatelessWidget {
                   icon: Icons.description_rounded,
                   hue: BrickHue.accent,
                   title: document.title,
-                  below: Text(
-                    l10n.documentsPageCount(document.pageCount),
-                    style: tokens.typography.mono.copyWith(
-                      color: tokens.colors.muted,
-                    ),
+                  below: Wrap(
+                    spacing: tokens.spacing.sm,
+                    runSpacing: tokens.spacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        l10n.documentsPageCount(document.pageCount),
+                        style: tokens.typography.mono.copyWith(
+                          color: tokens.colors.muted,
+                        ),
+                      ),
+                      DocumentTextChip(documentId: document.id),
+                    ],
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () =>
