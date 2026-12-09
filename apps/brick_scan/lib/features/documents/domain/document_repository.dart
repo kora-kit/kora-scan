@@ -48,7 +48,16 @@ abstract interface class DocumentRepository {
 
   Future<Result<List<PageCode>, DocumentFailure>> readCodes(String pageId);
 
-  Future<Result<ScanPage, DocumentFailure>> rotatePage(String pageId);
+  Future<Result<ScanPage, DocumentFailure>> rotatePage(
+    String pageId, {
+    int quarterTurns = 1,
+  });
+
+  Future<Result<List<ScanPage>, DocumentFailure>> rotatePages(
+    String documentId,
+    List<String> pageIds, {
+    required int quarterTurns,
+  });
 
   Future<Result<List<ScanPage>, DocumentFailure>> reorderPages(
     String documentId,

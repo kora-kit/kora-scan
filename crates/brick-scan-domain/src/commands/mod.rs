@@ -61,7 +61,7 @@ pub use markup::{
 };
 pub use page::{
     DeletePage, DetectEdges, MAX_PREVIEW_SIDE, ReadCodes, RenderOriginal, RenderPage, ReorderPages, RotatePage,
-    SetCorners, SetLook, SetPageSize, SplitFacingPages,
+    RotatePages, SetCorners, SetLook, SetPageSize, SplitFacingPages,
 };
 pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use print::{PreparePrint, PrintFile, TakePrint};
@@ -130,6 +130,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RotatePage| page::rotate_page(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ReorderPages| page::reorder_pages(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RotatePages| page::rotate_pages(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DeletePage| page::delete_page(&c, command))?;
     let c = context.clone();
