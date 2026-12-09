@@ -64,10 +64,9 @@ void main() {
         .pages;
     expect(pages.map((p) => p.look), everyElement(PageLook.cleanColour));
     final page = pages.first.id;
-    expect(
-      _ok(await repository.setLook(page, PageLook.greyscale)).look,
-      PageLook.greyscale,
-    );
+    for (final look in PageLook.values) {
+      expect(_ok(await repository.setLook(page, look)).look, look);
+    }
     expect(_ok(await repository.rotatePage(page)).quarterTurns, 1);
     final reordered = _ok(
       await repository.reorderPages(scan.id, [pages[1].id, pages[0].id]),

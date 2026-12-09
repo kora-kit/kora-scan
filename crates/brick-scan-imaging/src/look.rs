@@ -14,6 +14,7 @@ const MAX_INK_THRESHOLD: u8 = 200;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Look {
     Original,
+    ShadowFree,
     CleanColour,
     Greyscale,
     BlackWhite,
@@ -22,6 +23,7 @@ pub enum Look {
 pub fn render_look(page: &RgbImage, look: Look) -> RgbImage {
     match look {
         Look::Original => page.clone(),
+        Look::ShadowFree => shadow_free(page),
         Look::CleanColour => clean_colour(page),
         Look::Greyscale => greyscale(&clean_colour(page)),
         Look::BlackWhite => black_and_white(&greyscale(&clean_colour(page))),
@@ -37,6 +39,20 @@ fn clean_colour(page: &RgbImage) -> RgbImage {
         let mut out = [0_u8; 3];
         for ((value, &channel), &level) in out.iter_mut().zip(&ink).zip(&paper) {
             *value = clamp_u8(f64::from(channel) / level.max(1.0) * white);
+        }
+        Rgb(out)
+    })
+}
+
+fn shadow_free(page: &RgbImage) -> RgbImage {
+    let background = Background::estimate(page);
+    let paper = background.paper();
+    RgbImage::from_fn(page.width(), page.height(), |x, y| {
+        let local = background.at(x, y);
+        let ink = page.get_pixel_checked(x, y).map_or([0; 3], |p| p.0);
+        let mut out = [0_u8; 3];
+        for (((value, &channel), &level), &target) in out.iter_mut().zip(&ink).zip(&local).zip(&paper) {
+            *value = clamp_u8(f64::from(channel) / level.max(1.0) * target);
         }
         Rgb(out)
     })
@@ -88,6 +104,16 @@ impl Background {
             rows,
             levels: smooth(&filled, columns, rows),
         }
+    }
+
+    fn paper(&self) -> [f64; 3] {
+        let mut levels = self.levels.clone();
+        levels.sort_by(|a, b| brightness(*a).total_cmp(&brightness(*b)));
+        let rank = ((levels.len() as f64) * PAPER_PERCENTILE) as usize;
+        levels
+            .get(rank.min(levels.len().saturating_sub(1)))
+            .copied()
+            .unwrap_or([255.0; 3])
     }
 
     fn level(&self, column: usize, row: usize) -> [f64; 3] {

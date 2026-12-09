@@ -1,1 +1,1 @@
-enum PageLook { original, cleanColour, greyscale, blackWhite }
+enum PageLook { original, shadowFree, cleanColour, greyscale, blackWhite }

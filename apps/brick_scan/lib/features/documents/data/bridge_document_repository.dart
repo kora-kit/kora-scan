@@ -254,6 +254,7 @@ class BridgeDocumentRepository implements DocumentRepository {
   );
 
   static PageLook _look(String code) => switch (code) {
+    'shadow_free' => PageLook.shadowFree,
     'clean_colour' => PageLook.cleanColour,
     'greyscale' => PageLook.greyscale,
     'black_white' => PageLook.blackWhite,
@@ -262,6 +263,7 @@ class BridgeDocumentRepository implements DocumentRepository {
 
   static String _lookCode(PageLook look) => switch (look) {
     PageLook.original => 'original',
+    PageLook.shadowFree => 'shadow_free',
     PageLook.cleanColour => 'clean_colour',
     PageLook.greyscale => 'greyscale',
     PageLook.blackWhite => 'black_white',

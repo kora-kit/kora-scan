@@ -78,7 +78,7 @@ fn a_look_reached_through_other_looks_renders_as_if_chosen_first() {
     let page = document_with(&engine, &dir, 1).pages[0].id.clone();
     engine.set_look(page.clone(), "greyscale".into()).unwrap();
     let direct = engine.render_page(page.clone(), 200).unwrap();
-    for look in ["black_white", "original", "clean_colour", "greyscale"] {
+    for look in ["black_white", "original", "shadow_free", "clean_colour", "greyscale"] {
         engine.set_look(page.clone(), look.into()).unwrap();
     }
     assert_eq!(engine.render_page(page.clone(), 200).unwrap(), direct);

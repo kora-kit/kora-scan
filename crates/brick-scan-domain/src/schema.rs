@@ -48,6 +48,11 @@ pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
             name: "recently_deleted",
             sql: include_str!("../migrations/scan/0009_recently_deleted.sql"),
         },
+        Migration {
+            version: 10,
+            name: "page_looks_and_sizes",
+            sql: include_str!("../migrations/scan/0010_page_looks_and_sizes.sql"),
+        },
     ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };

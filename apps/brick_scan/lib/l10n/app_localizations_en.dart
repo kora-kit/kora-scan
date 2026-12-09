@@ -189,6 +189,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lookOriginal => 'Original';
 
   @override
+  String get lookShadowFree => 'Shadow-free';
+
+  @override
   String get lookCleanColour => 'Clean colour';
 
   @override

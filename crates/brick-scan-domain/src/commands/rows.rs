@@ -3,6 +3,7 @@ use brick_scan_imaging::{Look, Point, Quad};
 
 pub(super) fn look_name(look: Look) -> &'static str {
     match look {
+        Look::ShadowFree => "shadow_free",
         Look::CleanColour => "clean_colour",
         Look::Greyscale => "greyscale",
         Look::BlackWhite => "black_white",
@@ -13,6 +14,7 @@ pub(super) fn look_name(look: Look) -> &'static str {
 pub(super) fn look_from_name(name: &str) -> Option<Look> {
     match name {
         "original" => Some(Look::Original),
+        "shadow_free" => Some(Look::ShadowFree),
         "clean_colour" => Some(Look::CleanColour),
         "greyscale" => Some(Look::Greyscale),
         "black_white" => Some(Look::BlackWhite),

@@ -376,6 +376,12 @@ abstract class AppLocalizations {
   /// **'Original'**
   String get lookOriginal;
 
+  /// No description provided for @lookShadowFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow-free'**
+  String get lookShadowFree;
+
   /// No description provided for @lookCleanColour.
   ///
   /// In en, this message translates to:

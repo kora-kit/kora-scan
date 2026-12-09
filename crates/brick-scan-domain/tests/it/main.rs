@@ -9,6 +9,7 @@ mod pages;
 mod pdf_import;
 mod signatures;
 mod trash;
+mod upgrade;
 
 use brick_scan_domain::api::engine::ScanEngine;
 use brick_scan_domain::{MAX_FOLDER_NAME_CHARS, SCAN_SCHEMA};

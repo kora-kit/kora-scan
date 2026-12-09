@@ -153,6 +153,7 @@ impl TryFrom<ScanNewPage> for NewPage {
 pub(crate) fn look_from_code(code: &str) -> Result<Look, ScanFailure> {
     match code {
         "original" => Ok(Look::Original),
+        "shadow_free" => Ok(Look::ShadowFree),
         "clean_colour" => Ok(Look::CleanColour),
         "greyscale" => Ok(Look::Greyscale),
         "black_white" => Ok(Look::BlackWhite),
@@ -166,6 +167,7 @@ pub(crate) fn look_from_code(code: &str) -> Result<Look, ScanFailure> {
 pub(crate) fn look_code(look: Look) -> String {
     match look {
         Look::Original => "original",
+        Look::ShadowFree => "shadow_free",
         Look::CleanColour => "clean_colour",
         Look::Greyscale => "greyscale",
         Look::BlackWhite => "black_white",
