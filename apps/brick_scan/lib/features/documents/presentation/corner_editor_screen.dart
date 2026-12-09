@@ -1,3 +1,4 @@
+import 'package:brick_scan/app/accent.dart';
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
@@ -61,50 +62,53 @@ class _CornerEditorScreenState extends ConsumerState<CornerEditorScreen> {
     };
     final failure = _failure;
     final problem = loaded?.problem;
-    return BrickScaffold(
-      title: widget.back ? l10n.pageAdjustBackCorners : l10n.pageAdjustCorners,
-      banner: failure != null
-          ? BrickStatusBanner(
-              message: l10n.documentFailure(failure),
-              tone: BrickTone.danger,
-              icon: Icons.error_outline,
-            )
-          : problem != null
-          ? BrickStatusBanner(
-              message: l10n.cornerProblem(problem),
-              tone: BrickTone.warning,
-              icon: Icons.warning_amber_outlined,
-            )
-          : (loaded?.page.erased ?? false) && !widget.back
-          ? BrickStatusBanner(
-              message: l10n.cornersErasedNote,
-              icon: Icons.auto_fix_high_outlined,
-            )
-          : null,
-      primaryAction: BrickButton(
-        label: l10n.cornerConfirm,
-        icon: Icons.check,
-        loading: _saving,
-        expand: true,
-        onPressed: loaded != null && problem == null ? _confirm : null,
-      ),
-      body: BrickAsyncView<CornerEditorState>(
-        state: switch (editor) {
-          AsyncData(value: Ok(:final value)) => BrickLoaded(value),
-          AsyncData(value: Err(:final failure)) => BrickLoadFailed(failure),
-          AsyncError() => const BrickLoadFailed(DocumentUnexpected('app')),
-          AsyncLoading() => const BrickLoading(),
-        },
-        isEmpty: (_) => false,
-        data: (_, value) =>
-            _Editor(documentId: widget.documentId, editor: value),
-        empty: (_) => const SizedBox.shrink(),
-        error: (_, failure) => BrickEmptyState(
-          icon: Icons.error_outline,
-          title: l10n.documentFailure(
-            failure is DocumentFailure
-                ? failure
-                : const DocumentUnexpected('app'),
+    return BrickDarkZone(
+      accent: scanAccent,
+      child: BrickScaffold(
+        immersive: true,
+        title: widget.back
+            ? l10n.pageAdjustBackCorners
+            : l10n.pageAdjustCorners,
+        banner: failure != null
+            ? BrickStatusBanner(
+                message: l10n.documentFailure(failure),
+                tone: BrickTone.danger,
+                icon: Icons.error_outline,
+              )
+            : problem != null
+            ? BrickStatusBanner(
+                message: l10n.cornerProblem(problem),
+                tone: BrickTone.warning,
+                icon: Icons.warning_amber_outlined,
+              )
+            : (loaded?.page.erased ?? false) && !widget.back
+            ? BrickStatusBanner(
+                message: l10n.cornersErasedNote,
+                icon: Icons.auto_fix_high_outlined,
+              )
+            : null,
+        body: BrickAsyncView<CornerEditorState>(
+          state: switch (editor) {
+            AsyncData(value: Ok(:final value)) => BrickLoaded(value),
+            AsyncData(value: Err(:final failure)) => BrickLoadFailed(failure),
+            AsyncError() => const BrickLoadFailed(DocumentUnexpected('app')),
+            AsyncLoading() => const BrickLoading(),
+          },
+          isEmpty: (_) => false,
+          data: (_, value) => _Editor(
+            documentId: widget.documentId,
+            editor: value,
+            saving: _saving,
+            onConfirm: value.problem == null ? _confirm : null,
+          ),
+          empty: (_) => const SizedBox.shrink(),
+          error: (_, failure) => BrickEmptyState(
+            icon: Icons.error_outline,
+            title: l10n.documentFailure(
+              failure is DocumentFailure
+                  ? failure
+                  : const DocumentUnexpected('app'),
+            ),
           ),
         ),
       ),
@@ -113,10 +117,17 @@ class _CornerEditorScreenState extends ConsumerState<CornerEditorScreen> {
 }
 
 class _Editor extends ConsumerWidget {
-  const new({required this.documentId, required this.editor});
+  const new({
+    required this.documentId,
+    required this.editor,
+    required this.saving,
+    required this.onConfirm,
+  });
 
   final String documentId;
   final CornerEditorState editor;
+  final bool saving;
+  final VoidCallback? onConfirm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,18 +155,25 @@ class _Editor extends ConsumerWidget {
             if (editor.detected != null)
               BrickButton(
                 label: l10n.cornerResetDetected,
-                variant: BrickButtonVariant.secondary,
+                variant: BrickButtonVariant.tonal,
                 icon: Icons.auto_fix_high_outlined,
                 onPressed: controller.resetToDetected,
               ),
             BrickButton(
               label: l10n.cornerWholeImage,
-              variant: BrickButtonVariant.secondary,
+              variant: BrickButtonVariant.tonal,
               icon: Icons.crop_free,
               onPressed: controller.useWholeImage,
             ),
+            BrickButton(
+              label: l10n.cornerConfirm,
+              icon: Icons.check,
+              loading: saving,
+              onPressed: onConfirm,
+            ),
           ],
         ),
+        SizedBox(height: spacing.md),
       ],
     );
   }
