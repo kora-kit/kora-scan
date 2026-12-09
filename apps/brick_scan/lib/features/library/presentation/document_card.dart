@@ -42,6 +42,9 @@ class DocumentCard extends ConsumerWidget {
             l10n.libraryPages(document.pageCount),
             document.changedAt,
           );
+    final described = document.pinnedAt == null
+        ? label
+        : l10n.libraryPinnedLabel(label);
     final body = grid
         ? _Tile(
             document: document,
@@ -73,7 +76,7 @@ class DocumentCard extends ConsumerWidget {
       child: BrickCard(
         key: ValueKey(document.id),
         tone: selected ? BrickCardTone.tinted : BrickCardTone.raised,
-        semanticLabel: label,
+        semanticLabel: described,
         padding: EdgeInsets.all(context.brick.spacing.sm),
         onTap: selecting
             ? toggle
@@ -156,7 +159,10 @@ class _Tile extends StatelessWidget {
           child: DocumentThumbnail(
             document: document,
             large: true,
-            badges: [if (selecting) _Check(selected: selected)],
+            badges: [
+              if (selecting) _Check(selected: selected),
+              if (document.pinnedAt != null) const _PinMark(),
+            ],
           ),
         ),
         SizedBox(height: tokens.spacing.xs),
@@ -225,6 +231,7 @@ class _Texts extends StatelessWidget {
           runSpacing: tokens.spacing.xxs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            if (document.pinnedAt != null) const _PinMark(),
             Text(l10n.libraryChanged(document.changedAt), style: meta),
             BrickBadge(label: l10n.libraryPages(document.pageCount)),
             if (folder != null)
@@ -235,4 +242,16 @@ class _Texts extends StatelessWidget {
       ],
     );
   }
+}
+
+class _PinMark extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: BrickBadge(
+      label: AppLocalizations.of(context).libraryPinnedMark,
+      icon: Icons.push_pin_outlined,
+    ),
+  );
 }

@@ -13,7 +13,10 @@ class MemoryLibraryRepository implements LibraryRepository {
     required this.trash,
     this.folders = const {},
     this.failure,
-  });
+    DateTime Function()? clock,
+  }) : clock = clock ?? DateTime.now;
+
+  final DateTime Function() clock;
 
   final MemoryDocumentRepository documents;
   final MemoryTrashRepository trash;
@@ -75,6 +78,37 @@ class MemoryLibraryRepository implements LibraryRepository {
       }
     }
     return Ok(restored);
+  }
+
+  @override
+  Future<Result<List<PinState>, LibraryFailure>> pinDocuments(
+    List<String> ids, {
+    required bool pinned,
+  }) {
+    final at = clock();
+    return restorePins([
+      for (final id in ids)
+        (
+          id: id,
+          pinnedAt: pinned ? documents.documentById(id)?.pinnedAt ?? at : null,
+        ),
+    ]);
+  }
+
+  @override
+  Future<Result<List<PinState>, LibraryFailure>> restorePins(
+    List<PinState> states,
+  ) async {
+    final refused = failure;
+    if (refused != null) return Err(refused);
+    final found = [for (final s in states) documents.documentById(s.id)];
+    if (found.contains(null)) return const Err(LibraryDocumentMissing());
+    final previous = <PinState>[];
+    for (final (index, document) in found.nonNulls.indexed) {
+      previous.add((id: document.id, pinnedAt: document.pinnedAt));
+      documents.place(document.copyWith(pinnedAt: states[index].pinnedAt));
+    }
+    return Ok(previous);
   }
 
   @override

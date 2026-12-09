@@ -14,11 +14,13 @@ mod export;
 mod finder;
 mod finishing;
 mod flatten;
+mod folders;
 mod kept_views;
 mod library;
 mod markup;
 mod pages;
 mod pdf_import;
+mod pins;
 mod print;
 mod protect;
 mod redact;
@@ -28,6 +30,7 @@ mod signatures;
 mod stamps;
 mod text;
 mod text_export;
+mod titles;
 mod trash;
 mod upgrade;
 mod watermark;
@@ -67,13 +70,13 @@ fn blank_too_long_and_duplicate_names_are_rejected_and_nothing_is_stored() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
     engine.create_folder("Taxes".into()).unwrap();
-    for name in [
-        "   ".to_owned(),
-        "x".repeat(MAX_FOLDER_NAME_CHARS + 1),
-        "taxes".to_owned(),
-    ] {
+    for name in ["   ".to_owned(), "x".repeat(MAX_FOLDER_NAME_CHARS + 1)] {
         assert_eq!(engine.create_folder(name).unwrap_err().code, "command.invalid_input");
     }
+    assert_eq!(
+        engine.create_folder("taxes".into()).unwrap_err().code,
+        "scan.folder.name_taken"
+    );
     assert_eq!(engine.list_folders().unwrap().len(), 1);
 }
 
@@ -144,14 +147,12 @@ fn renaming_to_a_blank_too_long_or_taken_name_is_rejected_and_changes_nothing() 
     let engine = open(&dir, 1).unwrap();
     engine.create_folder("Taxes".into()).unwrap();
     let folder = engine.create_folder("Receipts".into()).unwrap();
-    for name in [
-        " ".to_owned(),
-        "x".repeat(MAX_FOLDER_NAME_CHARS + 1),
-        "TAXES".to_owned(),
-    ] {
+    for name in [" ".to_owned(), "x".repeat(MAX_FOLDER_NAME_CHARS + 1)] {
         let failure = engine.rename_folder(folder.id.clone(), name).unwrap_err();
         assert_eq!(failure.code, "command.invalid_input");
     }
+    let failure = engine.rename_folder(folder.id.clone(), "TAXES".into()).unwrap_err();
+    assert_eq!(failure.code, "scan.folder.name_taken");
     assert_eq!(names(&engine), ["Receipts", "Taxes"]);
 }
 

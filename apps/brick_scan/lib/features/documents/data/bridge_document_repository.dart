@@ -56,7 +56,7 @@ class BridgeDocumentRepository implements DocumentRepository {
         );
       }
       return documentFromRust(
-        await engine.createDocument(
+        await engine.createDocumentWithDefaultTitle(
           folderId: folderId,
           title: title,
           pages: pages,
@@ -442,6 +442,14 @@ class BridgeDocumentRepository implements DocumentRepository {
           document.createdAt * Duration.millisecondsPerSecond,
           isUtc: true,
         ),
+        pinnedAt: switch (document.pinnedAt) {
+          final at? => DateTime.fromMillisecondsSinceEpoch(
+            at * Duration.millisecondsPerSecond,
+            isUtc: true,
+          ),
+          null => null,
+        },
+        titleIsDefault: document.titleIsDefault,
       );
 
   static ScanPage _page(rust.ScanPage page) => ScanPage(

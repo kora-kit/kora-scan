@@ -35,9 +35,9 @@ pub use commands::{
 };
 pub use commands::{
     CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, Document, DocumentDetail, DocumentKind, Folder,
-    FolderDocuments, GetDocument, ImportImage, ImportedImage, ListDocuments, ListFolders, MAX_FOLDER_NAME_CHARS,
-    MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder,
-    ScanContext, SweepFiles, register,
+    FolderDocuments, FolderLevel, GetDocument, ImportImage, ImportedImage, ListDocuments, ListFolders,
+    MAX_FOLDER_DEPTH, MAX_FOLDER_NAME_CHARS, MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, MoveFolder, MovedFolder,
+    NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder, ScanContext, SweepFiles, register,
 };
 pub use commands::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
 pub use commands::{
@@ -54,4 +54,5 @@ pub use commands::{Flatten, FlattenReport, FlattenTarget, PreviewFlatten};
 pub use commands::{GetErase, MAX_ERASE_COVER, MAX_ERASE_STROKES, MAX_ERASE_WIDTH, PreviewErase, SetErase};
 pub use commands::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use commands::{MergeDocuments, SplitDocument, SplitPart};
+pub use commands::{PinDocuments, PinState, RestorePins, SetPageWords};
 pub use schema::SCAN_SCHEMA;

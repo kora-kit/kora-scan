@@ -23,3 +23,15 @@ final class VaultUnexpected extends VaultFailure {
 final class VaultFolderNotFound extends VaultFailure {
   const new();
 }
+
+final class VaultNameTaken extends VaultFailure {
+  const new();
+}
+
+final class VaultTooDeep extends VaultFailure {
+  const new();
+}
+
+final class VaultIntoItself extends VaultFailure {
+  const new();
+}

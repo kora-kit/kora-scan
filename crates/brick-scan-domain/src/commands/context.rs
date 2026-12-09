@@ -1,5 +1,5 @@
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
 use brick_engine::files::FileStore;
 use brick_engine::{Command, CommandError, SharedStore};
@@ -16,6 +16,7 @@ pub struct ScanContext {
     working: Arc<Mutex<HashSet<(&'static str, String)>>>,
     capture_previews: Arc<Mutex<HashMap<String, Vec<u8>>>>,
     recogniser: Arc<OnceLock<Option<Arc<dyn Recogniser>>>>,
+    page_words: Arc<RwLock<Vec<String>>>,
 }
 
 impl ScanContext {
@@ -28,7 +29,24 @@ impl ScanContext {
             working: Arc::default(),
             capture_previews: Arc::default(),
             recogniser: Arc::default(),
+            page_words: Arc::default(),
         }
+    }
+
+    pub(super) fn set_page_words<C: Command>(&self, words: Vec<String>) -> Result<(), CommandError> {
+        *self
+            .page_words
+            .write()
+            .map_err(|_| CommandError::failed::<C>("the page words are unavailable"))? = words;
+        Ok(())
+    }
+
+    pub(super) fn page_words<C: Command>(&self) -> Result<Vec<String>, CommandError> {
+        Ok(self
+            .page_words
+            .read()
+            .map_err(|_| CommandError::failed::<C>("the page words are unavailable"))?
+            .clone())
     }
 
     pub(super) fn recogniser<C: Command>(&self) -> Result<Arc<dyn Recogniser>, CommandError> {

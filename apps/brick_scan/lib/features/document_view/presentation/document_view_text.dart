@@ -19,6 +19,8 @@ extension DocumentViewText on AppLocalizations {
     DocumentTool.watermark => documentToolWatermark,
     DocumentTool.print => documentToolPrint,
     DocumentTool.rename => documentToolRename,
+    DocumentTool.pin => documentToolPin,
+    DocumentTool.unpin => documentToolUnpin,
     DocumentTool.move => documentToolMove,
     DocumentTool.delete => documentToolDelete,
     DocumentTool.info => documentToolInfo,

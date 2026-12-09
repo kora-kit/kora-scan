@@ -50,6 +50,7 @@ class DocumentScreen extends ConsumerWidget {
         context,
         title: document.title,
         shape: shape,
+        pinned: document.pinnedAt != null,
       );
       if (tool != null && context.mounted) run(tool);
     }

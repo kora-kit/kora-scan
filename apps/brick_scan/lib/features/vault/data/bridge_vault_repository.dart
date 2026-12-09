@@ -20,9 +20,31 @@ class BridgeVaultRepository implements VaultRepository {
   }
 
   @override
-  Future<Result<ScanFolder, VaultFailure>> createFolder(String name) {
+  Future<Result<ScanFolder, VaultFailure>> createFolder(
+    String name, {
+    String? parentId,
+  }) {
     return _guard(() async {
-      return _toDomain(await (await _engine()).createFolder(name: name));
+      return _toDomain(
+        await (await _engine()).createFolderIn(name: name, parentId: parentId),
+      );
+    });
+  }
+
+  @override
+  Future<Result<MovedFolder, VaultFailure>> moveFolder(
+    String id,
+    String? parentId,
+  ) {
+    return _guard(() async {
+      final moved = await (await _engine()).moveFolder(
+        id: id,
+        parentId: parentId,
+      );
+      return (
+        folder: _toDomain(moved.folder),
+        previousParentId: moved.previousParentId,
+      );
     });
   }
 
@@ -69,11 +91,17 @@ class BridgeVaultRepository implements VaultRepository {
       folder.createdAt * Duration.millisecondsPerSecond,
       isUtc: true,
     ),
+    parentId: folder.parentId,
+    depth: folder.depth,
+    documentCount: folder.documentCount,
   );
 
   static VaultFailure _toFailure(String code) => switch (code) {
     'command.invalid_input' => const VaultInvalidName(),
     'scan.folder.not_found' => const VaultFolderNotFound(),
+    'scan.folder.name_taken' => const VaultNameTaken(),
+    'scan.folder.too_deep' => const VaultTooDeep(),
+    'scan.folder.into_itself' => const VaultIntoItself(),
     'storage.wrong_key' || 'storage.invalid_key' => const VaultLocked(),
     'storage.database_newer' => const VaultNewerData(),
     _ => VaultUnexpected(code),

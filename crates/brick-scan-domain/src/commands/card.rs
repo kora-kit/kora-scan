@@ -43,6 +43,7 @@ pub struct CardSide {
 pub struct CreateCardDocument {
     pub folder_id: Option<String>,
     pub title: String,
+    pub title_is_default: bool,
     pub paper: PageSize,
     pub front: CardSide,
     pub back: Option<CardSide>,
@@ -216,6 +217,8 @@ pub(super) fn create_card_document(
         page_count: 1,
         created_at: time,
         changed_at: time,
+        pinned_at: None,
+        title_is_default: command.title_is_default,
     };
     let page = NewPage {
         file_id: command.front.file_id.clone(),

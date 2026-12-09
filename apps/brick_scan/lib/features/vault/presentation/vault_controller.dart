@@ -4,6 +4,7 @@ import 'package:brick_scan/features/vault/data/vault_providers.dart';
 import 'package:brick_scan/features/vault/domain/folder_documents.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
+import 'package:brick_scan/features/vault/domain/vault_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'vault_controller.g.dart';
@@ -15,8 +16,20 @@ class VaultController extends _$VaultController {
     return ref.watch(vaultRepositoryProvider).listFolders();
   }
 
-  Future<Result<ScanFolder, VaultFailure>> createFolder(String name) {
-    return _apply(ref.read(vaultRepositoryProvider).createFolder(name));
+  Future<Result<ScanFolder, VaultFailure>> createFolder(
+    String name, {
+    String? parentId,
+  }) {
+    return _apply(
+      ref.read(vaultRepositoryProvider).createFolder(name, parentId: parentId),
+    );
+  }
+
+  Future<Result<MovedFolder, VaultFailure>> moveFolder(
+    String id,
+    String? parentId,
+  ) {
+    return _apply(ref.read(vaultRepositoryProvider).moveFolder(id, parentId));
   }
 
   Future<Result<ScanFolder, VaultFailure>> renameFolder(

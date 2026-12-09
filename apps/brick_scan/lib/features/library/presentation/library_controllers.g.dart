@@ -209,6 +209,47 @@ final class LibraryEntriesFamily extends $Family
   String toString() => r'libraryEntriesProvider';
 }
 
+@ProviderFor(folderTree)
+final folderTreeProvider = FolderTreeProvider._();
+
+final class FolderTreeProvider
+    extends $FunctionalProvider<FolderTree, FolderTree, FolderTree>
+    with $Provider<FolderTree> {
+  FolderTreeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'folderTreeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$folderTreeHash();
+
+  @$internal
+  @override
+  $ProviderElement<FolderTree> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FolderTree create(Ref ref) {
+    return folderTree(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FolderTree value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FolderTree>(value),
+    );
+  }
+}
+
+String _$folderTreeHash() => r'30bf87b9f4043bd30e5f95bd48561da48abb0a2b';
+
 @ProviderFor(folderCounts)
 final folderCountsProvider = FolderCountsProvider._();
 
@@ -254,7 +295,7 @@ final class FolderCountsProvider
   }
 }
 
-String _$folderCountsHash() => r'd9fae589982cc0bbf62e6498c71c9831f01e4cd0';
+String _$folderCountsHash() => r'347ddd79eb68acf785e2ac51e532d9b7395dce78';
 
 @ProviderFor(libraryThumbnail)
 final libraryThumbnailProvider = LibraryThumbnailFamily._();

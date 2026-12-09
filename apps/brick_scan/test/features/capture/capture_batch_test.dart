@@ -32,7 +32,11 @@ void main() {
     await _shoot(tester, 2);
     expect(world.captures.finished.map((d) => d.fileIds.length), [1, 1]);
     expect(world.captures.finished.map((d) => d.title).toSet(), {
-      l10n.documentDefaultTitle(firstShot.toLocal(), firstShot.toLocal(), 1),
+      l10n.documentDefaultTitle(
+        firstShot.toLocal(),
+        firstShot.toLocal(),
+        l10n.documentsPageCount(1),
+      ),
     });
     expect(world.captures.held, isEmpty);
     expect(control(l10n.captureDoneDocuments(2)), findsOneWidget);

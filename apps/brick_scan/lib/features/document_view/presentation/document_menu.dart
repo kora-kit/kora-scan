@@ -9,6 +9,7 @@ Future<DocumentTool?> showDocumentMenu(
   BuildContext context, {
   required String title,
   required DocumentShape shape,
+  bool pinned = false,
 }) {
   final l10n = AppLocalizations.of(context);
   ToolGroup<DocumentTool> group(String name, List<DocumentTool> tools) =>
@@ -32,8 +33,9 @@ Future<DocumentTool?> showDocumentMenu(
     context: context,
     title: title,
     groups: [
-      group(l10n.documentGroupDocument, const [
+      group(l10n.documentGroupDocument, [
         DocumentTool.rename,
+        if (pinned) DocumentTool.unpin else DocumentTool.pin,
         DocumentTool.info,
         DocumentTool.move,
         DocumentTool.share,

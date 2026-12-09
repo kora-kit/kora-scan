@@ -10,6 +10,11 @@ import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/page_trim.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/documents/presentation/default_title.dart';
+import 'package:brick_scan/features/library/data/bridge_library_repository.dart';
+import 'package:brick_scan/features/library/domain/library_failure.dart';
+import 'package:brick_scan/features/library/domain/library_repository.dart';
+import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
 import 'package:brick_scan/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -80,6 +85,7 @@ Uint8List _greyPage(int width, int height) {
 void main() {
   late Directory directory;
   late BridgeDocumentRepository repository;
+  late Future<ScanEngine> opened;
 
   setUpAll(() async {
     await RustLib.init(externalLibrary: ExternalLibrary.open(_libraryPath()));
@@ -91,6 +97,7 @@ void main() {
       databasePath: '${directory.path}/scan.db',
       key: List.filled(32, 7),
     );
+    opened = engine;
     repository = BridgeDocumentRepository(() => engine);
   });
 
@@ -246,5 +253,28 @@ void main() {
       TrimProblem.outsidePage,
     );
     expect(_ok(await repository.setTrim(page.id, null)).trim, isNull);
+  });
+
+  test('a default title follows removed pages and pins stay put', () async {
+    final l10n = AppLocalizationsEn();
+    await (await opened).setPageWords(words: l10n.pageWords());
+    final scan = _ok<ScanDocument>(
+      await repository.createFromImages(
+        folderId: null,
+        title: 'Scan 9 Dec, ${l10n.documentsPageCount(2)}',
+        imagePaths: [image('a'), image('b')],
+      ),
+    );
+    expect(scan.titleIsDefault, isTrue);
+    final pages = _ok<DocumentDetail>(await repository.getDocument(scan.id))
+        .pages;
+    _ok(await repository.deletePage(scan.id, pages.first.id));
+    final after = _ok<DocumentDetail>(await repository.getDocument(scan.id));
+    expect(after.document.title, 'Scan 9 Dec, ${l10n.documentsPageCount(1)}');
+    final library = BridgeLibraryRepository(() => opened);
+    final previous = await library.pinDocuments([scan.id], pinned: true);
+    expect(previous, isA<Ok<List<PinState>, LibraryFailure>>());
+    final pinned = _ok<DocumentDetail>(await repository.getDocument(scan.id));
+    expect(pinned.document.pinnedAt, isNotNull);
   });
 }

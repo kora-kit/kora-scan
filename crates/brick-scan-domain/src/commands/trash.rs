@@ -68,7 +68,7 @@ pub(super) fn list_deleted(context: &ScanContext, command: &ListDeleted) -> Resu
         ))?;
         let listed = statement
             .query_map([], |row| {
-                let deleted_at: i64 = row.get(7)?;
+                let deleted_at: i64 = row.get(9)?;
                 Ok(DeletedDocument {
                     document: document_from(row)?,
                     deleted_at,

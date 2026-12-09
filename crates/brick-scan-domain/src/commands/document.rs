@@ -32,6 +32,8 @@ pub struct Document {
     pub page_count: u32,
     pub created_at: i64,
     pub changed_at: i64,
+    pub pinned_at: Option<i64>,
+    pub title_is_default: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,6 +74,7 @@ pub struct NewPage {
 pub struct CreateDocument {
     pub folder_id: Option<String>,
     pub title: String,
+    pub title_is_default: bool,
     pub pages: Vec<NewPage>,
 }
 
@@ -127,7 +130,8 @@ impl Command for DeleteDocument {
     type Output = Outcome<()>;
 }
 
-pub(super) const DOCUMENT_COLUMNS: &str = "id, folder_id, title, kind, page_count, created_at, changed_at";
+pub(super) const DOCUMENT_COLUMNS: &str =
+    "id, folder_id, title, kind, page_count, created_at, changed_at, pinned_at, title_is_default";
 
 pub(super) fn document_from(row: &Row<'_>) -> Result<Document, brick_engine::sql::Error> {
     let kind: String = row.get(3)?;
@@ -143,6 +147,8 @@ pub(super) fn document_from(row: &Row<'_>) -> Result<Document, brick_engine::sql
         page_count: row.get(4)?,
         created_at: row.get(5)?,
         changed_at: row.get(6)?,
+        pinned_at: row.get(7)?,
+        title_is_default: row.get(8)?,
     })
 }
 
@@ -246,6 +252,8 @@ pub(super) fn create_document(
         page_count: u32::try_from(command.pages.len()).unwrap_or(u32::MAX),
         created_at: time,
         changed_at: time,
+        pinned_at: None,
+        title_is_default: command.title_is_default,
     };
     let created = context.store.command::<CreateDocument, _>(|store| {
         store.transaction(|tx| {
@@ -272,15 +280,17 @@ pub(super) fn create_document(
 
 pub(super) fn insert_document(connection: &Connection, document: &Document) -> Result<(), StorageError> {
     connection.execute(
-        "INSERT INTO scan_documents (id, folder_id, title, kind, page_count, created_at, changed_at) \
-         VALUES (?1, ?2, ?3, 'scanned', ?4, ?5, ?6);",
+        "INSERT INTO scan_documents (id, folder_id, title, kind, page_count, created_at, changed_at, pinned_at, \
+         title_is_default) VALUES (?1, ?2, ?3, 'scanned', ?4, ?5, ?6, ?7, ?8);",
         params![
             document.id,
             document.folder_id,
             document.title,
             document.page_count,
             document.created_at,
-            document.changed_at
+            document.changed_at,
+            document.pinned_at,
+            document.title_is_default
         ],
     )?;
     Ok(())
@@ -377,7 +387,7 @@ pub(super) fn rename_document(
     context.store.command::<RenameDocument, _>(|store| {
         let connection = store.connection();
         let changed = connection.execute(
-            "UPDATE scan_documents SET title = ?2, changed_at = ?3 WHERE id = ?1;",
+            "UPDATE scan_documents SET title = ?2, title_is_default = 0, changed_at = ?3 WHERE id = ?1;",
             params![command.id, title, now()],
         )?;
         if changed == 0 {

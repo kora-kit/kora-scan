@@ -5,6 +5,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/library/presentation/delete_documents.dart';
+import 'package:brick_scan/features/library/presentation/library_actions.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/move_documents_sheet.dart';
 import 'package:brick_scan/features/print/presentation/print_sheet.dart';
@@ -22,6 +23,7 @@ enum LibraryTool {
   stamps,
   watermark,
   print,
+  pin,
   rename,
   move,
   select,
@@ -56,6 +58,10 @@ Future<void> runLibraryTool(
       await context.push(AppRoutes.redactPath(document.id));
     case LibraryTool.print:
       await PrintSheet.show(context, document);
+    case LibraryTool.pin:
+      await ref.read(libraryActionsProvider.notifier).pin([
+        document,
+      ], pinned: document.pinnedAt == null);
     case LibraryTool.rename:
       await DocumentTitleSheet.show(context, document);
     case LibraryTool.move:

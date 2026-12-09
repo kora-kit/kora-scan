@@ -15,6 +15,8 @@ enum DocumentTool {
   watermark,
   print,
   rename,
+  pin,
+  unpin,
   move,
   delete,
   info,

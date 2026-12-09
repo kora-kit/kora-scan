@@ -21,6 +21,7 @@ use super::refusal::{Outcome, Refusal};
 use super::render_cache::{Lookup, kept_side, lookup, remember, shrink};
 use super::rows::{corner_values, corners_at, finish_at, look_from_name, look_name, size_from_name, size_name};
 use super::text::{forget_lost_text, forget_page_text};
+use super::titles::page_count_follower;
 
 pub const MAX_PREVIEW_SIDE: u32 = 4096;
 const PREVIEW_QUALITY: u8 = 85;
@@ -383,12 +384,14 @@ pub(super) fn reorder_pages(context: &ScanContext, command: ReorderPages) -> Res
 }
 
 pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<Outcome<Vec<Page>>, CommandError> {
+    let follower = page_count_follower::<DeletePage>(context)?;
     let outcome = context.store.command::<DeletePage, _>(|store| {
         store.transaction(|tx| {
             if !document_known(tx, &command.document_id)? {
                 return Ok(Err(Refusal::DocumentNotFound));
             }
             let pages = read_pages(tx, &command.document_id)?;
+            let before = pages.len();
             if !pages.iter().any(|p| p.id == command.page_id) {
                 return Ok(Err(Refusal::PageNotFound));
             }
@@ -420,6 +423,7 @@ pub(super) fn delete_page(context: &ScanContext, command: DeletePage) -> Result<
                 "UPDATE scan_documents SET page_count = ?2 WHERE id = ?1;",
                 params![command.document_id, i64::try_from(order.len()).unwrap_or(i64::MAX)],
             )?;
+            follower.follow(tx, &command.document_id, before, order.len())?;
             Ok(Ok((files, read_pages(tx, &command.document_id)?)))
         })
     })?;
@@ -561,6 +565,7 @@ pub(super) fn split_facing_pages(
     if !command.split_at.is_finite() || !(MIN_SPLIT_AT..=1.0 - MIN_SPLIT_AT).contains(&command.split_at) {
         return Ok(Err(Refusal::InvalidCorners));
     }
+    let follower = page_count_follower::<SplitFacingPages>(context)?;
     context.store.command::<SplitFacingPages, _>(|store| {
         store.transaction(|tx| {
             let Some(stored) = read_page(tx, &command.page_id)? else {
@@ -630,6 +635,7 @@ pub(super) fn split_facing_pages(
                 "UPDATE scan_documents SET page_count = ?2 WHERE id = ?1;",
                 params![stored.document_id, i64::try_from(order.len()).unwrap_or(i64::MAX)],
             )?;
+            follower.follow(tx, &stored.document_id, pages.len(), order.len())?;
             Ok(Ok(read_pages(tx, &stored.document_id)?))
         })
     })

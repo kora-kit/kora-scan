@@ -17,6 +17,9 @@ class StorageProblemView extends ConsumerWidget {
       VaultLocked() => (l10n.libraryCannotOpenKey, true),
       VaultNewerData() => (l10n.libraryCannotOpenNewer, false),
       VaultInvalidName() ||
+      VaultNameTaken() ||
+      VaultTooDeep() ||
+      VaultIntoItself() ||
       VaultFolderNotFound() ||
       VaultUnexpected() => (l10n.libraryCannotOpenDamaged, true),
     };

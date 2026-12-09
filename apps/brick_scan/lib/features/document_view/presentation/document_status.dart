@@ -87,12 +87,14 @@ class TitleSuggestions extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final spacing = context.brick.spacing;
     final hidden = ref.watch(hiddenSuggestionsProvider).value;
-    if (hidden == null || hidden.contains(document.id)) {
+    if (!document.titleIsDefault ||
+        hidden == null ||
+        hidden.contains(document.id)) {
       return const SizedBox.shrink();
     }
     final ideas = ref.watch(titleIdeasProvider(document.id)).value;
     final titles = ideas == null ? const <String>[] : titleChoices(l10n, ideas);
-    if (titles.isEmpty || titles.contains(document.title)) {
+    if (titles.isEmpty) {
       return const SizedBox.shrink();
     }
     return BrickCard(

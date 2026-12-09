@@ -9,7 +9,7 @@ import 'finish.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `is_web_address`, `look_code`, `look_from_code`, `marking_kind_from_code`, `points_from_flat`, `size_code`, `size_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanArchiveInfo {
   final int version;
@@ -290,6 +290,8 @@ class ScanDocument {
   final int pageCount;
   final PlatformInt64 createdAt;
   final PlatformInt64 changedAt;
+  final PlatformInt64? pinnedAt;
+  final bool titleIsDefault;
 
   const ScanDocument({
     required this.id,
@@ -299,6 +301,8 @@ class ScanDocument {
     required this.pageCount,
     required this.createdAt,
     required this.changedAt,
+    this.pinnedAt,
+    required this.titleIsDefault,
   });
 
   @override
@@ -309,7 +313,9 @@ class ScanDocument {
       importedPdf.hashCode ^
       pageCount.hashCode ^
       createdAt.hashCode ^
-      changedAt.hashCode;
+      changedAt.hashCode ^
+      pinnedAt.hashCode ^
+      titleIsDefault.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -322,7 +328,9 @@ class ScanDocument {
           importedPdf == other.importedPdf &&
           pageCount == other.pageCount &&
           createdAt == other.createdAt &&
-          changedAt == other.changedAt;
+          changedAt == other.changedAt &&
+          pinnedAt == other.pinnedAt &&
+          titleIsDefault == other.titleIsDefault;
 }
 
 class ScanDocumentDetail {
@@ -463,15 +471,27 @@ class ScanFolder {
   final String id;
   final String name;
   final PlatformInt64 createdAt;
+  final String? parentId;
+  final int depth;
+  final int documentCount;
 
   const ScanFolder({
     required this.id,
     required this.name,
     required this.createdAt,
+    this.parentId,
+    required this.depth,
+    required this.documentCount,
   });
 
   @override
-  int get hashCode => id.hashCode ^ name.hashCode ^ createdAt.hashCode;
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      createdAt.hashCode ^
+      parentId.hashCode ^
+      depth.hashCode ^
+      documentCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -480,7 +500,10 @@ class ScanFolder {
           runtimeType == other.runtimeType &&
           id == other.id &&
           name == other.name &&
-          createdAt == other.createdAt;
+          createdAt == other.createdAt &&
+          parentId == other.parentId &&
+          depth == other.depth &&
+          documentCount == other.documentCount;
 }
 
 class ScanFoundDate {
@@ -777,6 +800,24 @@ class ScanMovedDocument {
           previousFolderId == other.previousFolderId;
 }
 
+class ScanMovedFolder {
+  final ScanFolder folder;
+  final String? previousParentId;
+
+  const ScanMovedFolder({required this.folder, this.previousParentId});
+
+  @override
+  int get hashCode => folder.hashCode ^ previousParentId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanMovedFolder &&
+          runtimeType == other.runtimeType &&
+          folder == other.folder &&
+          previousParentId == other.previousParentId;
+}
+
 class ScanNewPage {
   final String fileId;
   final ScanCorners? corners;
@@ -1023,6 +1064,24 @@ class ScanPhotoCheck {
           width == other.width &&
           height == other.height &&
           document == other.document;
+}
+
+class ScanPinState {
+  final String id;
+  final PlatformInt64? pinnedAt;
+
+  const ScanPinState({required this.id, this.pinnedAt});
+
+  @override
+  int get hashCode => id.hashCode ^ pinnedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanPinState &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          pinnedAt == other.pinnedAt;
 }
 
 class ScanPlacement {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/presentation/folder_actions.dart';
 import 'package:brick_scan/features/library/presentation/folder_name_sheet.dart';
+import 'package:brick_scan/features/library/presentation/folder_path.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -85,6 +86,7 @@ class FolderHeader extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  FolderPath(folder: folder),
                   Text(
                     folder.name,
                     style: tokens.typography.title3.copyWith(

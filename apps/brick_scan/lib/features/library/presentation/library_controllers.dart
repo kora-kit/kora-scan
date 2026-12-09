@@ -9,6 +9,8 @@ import 'package:brick_scan/features/library/domain/library_entries.dart';
 import 'package:brick_scan/features/library/domain/library_failure.dart';
 import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/domain/library_view.dart';
+import 'package:brick_scan/features/vault/domain/folder_tree.dart';
+import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/presentation/vault_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -86,15 +88,25 @@ Future<Result<List<LibraryEntry>, DocumentFailure>> libraryEntries(
 }
 
 @riverpod
+FolderTree folderTree(Ref ref) =>
+    FolderTree(switch (ref.watch(vaultControllerProvider)) {
+      AsyncData(value: Ok(:final value)) => value,
+      _ => const <ScanFolder>[],
+    });
+
+@riverpod
 Map<String?, int> folderCounts(Ref ref) {
-  final counts = <String?, int>{};
+  final own = <String?, int>{};
   final documents = ref.watch(libraryDocumentsProvider(const EveryDocument()));
   if (documents case AsyncData(value: Ok(:final value))) {
     for (final document in value) {
-      counts.update(document.folderId, (n) => n + 1, ifAbsent: () => 1);
+      own.update(document.folderId, (n) => n + 1, ifAbsent: () => 1);
     }
   }
-  return counts;
+  return {
+    null: own[null] ?? 0,
+    ...ref.watch(folderTreeProvider).countsWithin(own),
+  };
 }
 
 @riverpod

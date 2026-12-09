@@ -4,6 +4,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/presentation/delete_documents.dart';
+import 'package:brick_scan/features/library/presentation/library_actions.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/move_documents_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -39,7 +40,10 @@ class SelectionBar extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final count = selection.length;
     final spacing = context.brick.spacing;
+    ref.watch(libraryDocumentsProvider(const LibraryScope.every()));
     List<ScanDocument> chosen() => selectedDocuments(ref, selection);
+    final unpin =
+        count > 0 && chosen().every((document) => document.pinnedAt != null);
     return Wrap(
       alignment: WrapAlignment.spaceEvenly,
       spacing: spacing.xs,
@@ -70,6 +74,18 @@ class SelectionBar extends ConsumerWidget {
           onPressed: count == 0
               ? null
               : () => ExportSheet.showMany(context, chosen()),
+        ),
+        _Action(
+          icon: unpin ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+          label: unpin ? l10n.libraryUnpin : l10n.libraryPin,
+          semantic: unpin
+              ? l10n.libraryUnpinCount(count)
+              : l10n.libraryPinCount(count),
+          onPressed: count == 0
+              ? null
+              : () => ref
+                    .read(libraryActionsProvider.notifier)
+                    .pin(chosen(), pinned: !unpin),
         ),
         _Action(
           icon: Icons.delete_outline_rounded,

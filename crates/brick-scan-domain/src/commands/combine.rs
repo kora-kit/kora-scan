@@ -195,6 +195,8 @@ fn copy_all<C: Command>(
                 page_count: u32::try_from(pages.len()).unwrap_or(u32::MAX),
                 created_at: time,
                 changed_at: time,
+                pinned_at: None,
+                title_is_default: false,
             },
             pages,
             from: planned.pages,

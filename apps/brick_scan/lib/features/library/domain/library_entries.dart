@@ -12,6 +12,10 @@ final class MonthEntry extends LibraryEntry {
   final DateTime month;
 }
 
+final class PinnedEntry extends LibraryEntry {
+  const new();
+}
+
 final class DocumentEntry extends LibraryEntry {
   const new(this.document);
 
@@ -50,9 +54,21 @@ List<LibraryEntry> arrangeDocuments(
   Iterable<ScanDocument> documents,
   LibraryView view,
 ) {
-  final ordered = orderDocuments(documents, view);
-  if (!view.showsMonths) return [for (final d in ordered) DocumentEntry(d)];
-  final entries = <LibraryEntry>[];
+  final pinned = [
+    for (final d in documents)
+      if (d.pinnedAt != null) d,
+  ]..sort((a, b) => b.pinnedAt!.compareTo(a.pinnedAt!));
+  final ordered = orderDocuments(
+    documents.where((d) => d.pinnedAt == null),
+    view,
+  );
+  final entries = <LibraryEntry>[
+    if (pinned.isNotEmpty) const PinnedEntry(),
+    for (final d in pinned) DocumentEntry(d),
+  ];
+  if (!view.showsMonths) {
+    return entries..addAll([for (final d in ordered) DocumentEntry(d)]);
+  }
   DateTime? current;
   for (final document in ordered) {
     final date = _dateOf(document, view.order).toLocal();

@@ -48,6 +48,49 @@ class BridgeLibraryRepository implements LibraryRepository {
   });
 
   @override
+  Future<Result<List<PinState>, LibraryFailure>> pinDocuments(
+    List<String> ids, {
+    required bool pinned,
+  }) => _guard(() async {
+    final states = await (await _engine()).pinDocuments(
+      ids: ids,
+      pinned: pinned,
+    );
+    return states.map(_pinFromRust).toList(growable: false);
+  });
+
+  @override
+  Future<Result<List<PinState>, LibraryFailure>> restorePins(
+    List<PinState> states,
+  ) => _guard(() async {
+    final restored = await (await _engine()).restorePins(
+      states: [
+        for (final state in states)
+          rust.ScanPinState(
+            id: state.id,
+            pinnedAt: switch (state.pinnedAt) {
+              final at? =>
+                at.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond,
+              null => null,
+            },
+          ),
+      ],
+    );
+    return restored.map(_pinFromRust).toList(growable: false);
+  });
+
+  static PinState _pinFromRust(rust.ScanPinState state) => (
+    id: state.id,
+    pinnedAt: switch (state.pinnedAt) {
+      final at? => DateTime.fromMillisecondsSinceEpoch(
+        at * Duration.millisecondsPerSecond,
+        isUtc: true,
+      ),
+      null => null,
+    },
+  );
+
+  @override
   Future<Result<Uint8List, LibraryFailure>> thumbnail(String documentId) =>
       _guard(() async {
         final engine = await _engine();

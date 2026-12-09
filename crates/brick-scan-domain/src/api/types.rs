@@ -5,7 +5,9 @@ use brick_scan_imaging::{EraseStroke, Finish, FoundCode, InkPoint, Look, PageSiz
 use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
 use crate::commands::MovedDocument;
+use crate::commands::MovedFolder;
 use crate::commands::PhotoCheck;
+use crate::commands::PinState;
 use crate::commands::PreviewReading;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
@@ -47,6 +49,9 @@ pub struct ScanFolder {
     pub id: String,
     pub name: String,
     pub created_at: i64,
+    pub parent_id: Option<String>,
+    pub depth: u32,
+    pub document_count: u32,
 }
 
 impl From<Folder> for ScanFolder {
@@ -55,6 +60,24 @@ impl From<Folder> for ScanFolder {
             id: folder.id,
             name: folder.name,
             created_at: folder.created_at,
+            parent_id: folder.parent_id,
+            depth: folder.depth,
+            document_count: folder.document_count,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanMovedFolder {
+    pub folder: ScanFolder,
+    pub previous_parent_id: Option<String>,
+}
+
+impl From<MovedFolder> for ScanMovedFolder {
+    fn from(moved: MovedFolder) -> Self {
+        Self {
+            folder: moved.folder.into(),
+            previous_parent_id: moved.previous_parent_id,
         }
     }
 }
@@ -240,6 +263,8 @@ pub struct ScanDocument {
     pub page_count: u32,
     pub created_at: i64,
     pub changed_at: i64,
+    pub pinned_at: Option<i64>,
+    pub title_is_default: bool,
 }
 
 impl From<Document> for ScanDocument {
@@ -252,6 +277,8 @@ impl From<Document> for ScanDocument {
             page_count: document.page_count,
             created_at: document.created_at,
             changed_at: document.changed_at,
+            pinned_at: document.pinned_at,
+            title_is_default: document.title_is_default,
         }
     }
 }
@@ -976,6 +1003,30 @@ impl From<PhotoCheck> for ScanPhotoCheck {
             width: check.width,
             height: check.height,
             document: check.document,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanPinState {
+    pub id: String,
+    pub pinned_at: Option<i64>,
+}
+
+impl From<PinState> for ScanPinState {
+    fn from(state: PinState) -> Self {
+        Self {
+            id: state.id,
+            pinned_at: state.pinned_at,
+        }
+    }
+}
+
+impl From<ScanPinState> for PinState {
+    fn from(state: ScanPinState) -> Self {
+        Self {
+            id: state.id,
+            pinned_at: state.pinned_at,
         }
     }
 }

@@ -831,19 +831,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsImport => 'Import';
 
   @override
-  String documentDefaultTitle(DateTime date, DateTime time, int count) {
+  String documentDefaultTitle(DateTime date, DateTime time, String pages) {
     final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
     final String dateString = dateDateFormat.format(date);
     final intl.DateFormat timeDateFormat = intl.DateFormat.jm(localeName);
     final String timeString = timeDateFormat.format(time);
 
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pages',
-      one: '1 page',
-    );
-    return 'Scan $dateString $timeString, $_temp0';
+    return 'Scan $dateString $timeString, $pages';
   }
 
   @override
@@ -4946,4 +4940,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureImportFiles => 'PDF files';
+
+  @override
+  String get vaultFailureNameTaken =>
+      'A folder with this name is already there.';
+
+  @override
+  String vaultFailureTooDeep(int depth) {
+    return 'Folders can go only $depth levels deep.';
+  }
+
+  @override
+  String get vaultFailureIntoItself =>
+      'A folder cannot go inside itself or inside a folder it holds.';
+
+  @override
+  String libraryNewFolderInside(String name) {
+    return 'New folder inside $name';
+  }
+
+  @override
+  String get libraryMoveFolder => 'Move folder';
+
+  @override
+  String libraryMoveFolderTitle(String name) {
+    return 'Move $name';
+  }
+
+  @override
+  String get libraryTopLevel => 'Top level';
+
+  @override
+  String get libraryMoveHere => 'Move here';
+
+  @override
+  String libraryShowInside(String name) {
+    return 'Show folders inside $name';
+  }
+
+  @override
+  String libraryFolderMoved(String name, String folder) {
+    return 'Moved $name to $folder';
+  }
+
+  @override
+  String libraryOpenFolder(String name) {
+    return 'Open $name';
+  }
+
+  @override
+  String get libraryFolderPath => 'Folder path';
+
+  @override
+  String librarySubfolderLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'no documents',
+    );
+    return 'Folder $name, $_temp0';
+  }
+
+  @override
+  String libraryFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleteFolderHoldsAll(
+    String name,
+    String documents,
+    String folders,
+  ) {
+    return 'The folder $name holds $documents and $folders.';
+  }
+
+  @override
+  String libraryDeleteFolderMoveUp(String parent) {
+    return 'Move everything to $parent';
+  }
+
+  @override
+  String get libraryDeleteFolderWithEverything =>
+      'Delete with everything inside';
+
+  @override
+  String libraryCannotHoldFolder(int depth) {
+    return 'Folders can go only $depth levels deep';
+  }
+
+  @override
+  String get libraryCannotGoInside => 'A folder cannot go inside itself';
+
+  @override
+  String get libraryPinned => 'Pinned';
+
+  @override
+  String get libraryPinnedMark => 'Pinned';
+
+  @override
+  String libraryPinnedLabel(String label) {
+    return '$label, pinned';
+  }
+
+  @override
+  String get libraryPin => 'Pin to top';
+
+  @override
+  String get libraryUnpin => 'Unpin';
+
+  @override
+  String libraryPinCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Pin $_temp0 to top';
+  }
+
+  @override
+  String libraryUnpinCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Unpin $_temp0';
+  }
+
+  @override
+  String libraryPinnedNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents pinned to top',
+      one: 'Pinned to top',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUnpinnedNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents unpinned',
+      one: 'Unpinned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentToolPin => 'Pin to top';
+
+  @override
+  String get documentToolUnpin => 'Unpin';
 }

@@ -540,7 +540,7 @@
   "documentsEmptyTitle": "No scans here yet",
   "documentsEmptyMessage": "Import photos of documents to keep them encrypted on this device.",
   "documentsImport": "Import",
-  "documentDefaultTitle": "Scan {date} {time}, {count, plural, =1{1 page} other{{count} pages}}",
+  "documentDefaultTitle": "Scan {date} {time}, {pages}",
   "@documentDefaultTitle": {
     "placeholders": {
       "date": {
@@ -551,8 +551,8 @@
         "type": "DateTime",
         "format": "jm"
       },
-      "count": {
-        "type": "int"
+      "pages": {
+        "type": "String"
       }
     }
   },
@@ -3021,5 +3021,159 @@
   "captureImportIntoScan": "Pictures are added to this scan. PDFs become their own documents.",
   "captureImportCancel": "Cancel",
   "captureImportPhotos": "From photos",
-  "captureImportFiles": "PDF files"
+  "captureImportFiles": "PDF files",
+  "vaultFailureNameTaken": "A folder with this name is already there.",
+  "vaultFailureTooDeep": "Folders can go only {depth} levels deep.",
+  "@vaultFailureTooDeep": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultFailureIntoItself": "A folder cannot go inside itself or inside a folder it holds.",
+  "libraryNewFolderInside": "New folder inside {name}",
+  "@libraryNewFolderInside": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoveFolder": "Move folder",
+  "libraryMoveFolderTitle": "Move {name}",
+  "@libraryMoveFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryTopLevel": "Top level",
+  "libraryMoveHere": "Move here",
+  "libraryShowInside": "Show folders inside {name}",
+  "@libraryShowInside": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFolderMoved": "Moved {name} to {folder}",
+  "@libraryFolderMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryOpenFolder": "Open {name}",
+  "@libraryOpenFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFolderPath": "Folder path",
+  "librarySubfolderLabel": "Folder {name}, {count, plural, =0{no documents} =1{1 document} other{{count} documents}}",
+  "@librarySubfolderLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@libraryFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteFolderHoldsAll": "The folder {name} holds {documents} and {folders}.",
+  "@libraryDeleteFolderHoldsAll": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "documents": {
+        "type": "String"
+      },
+      "folders": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderMoveUp": "Move everything to {parent}",
+  "@libraryDeleteFolderMoveUp": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteFolderWithEverything": "Delete with everything inside",
+  "libraryCannotHoldFolder": "Folders can go only {depth} levels deep",
+  "@libraryCannotHoldFolder": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryCannotGoInside": "A folder cannot go inside itself",
+  "libraryPinned": "Pinned",
+  "libraryPinnedMark": "Pinned",
+  "libraryPinnedLabel": "{label}, pinned",
+  "@libraryPinnedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPin": "Pin to top",
+  "libraryUnpin": "Unpin",
+  "libraryPinCount": "Pin {count, plural, =1{1 document} other{{count} documents}} to top",
+  "@libraryPinCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnpinCount": "Unpin {count, plural, =1{1 document} other{{count} documents}}",
+  "@libraryUnpinCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryPinnedNotice": "{count, plural, =1{Pinned to top} other{{count} documents pinned to top}}",
+  "@libraryPinnedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnpinnedNotice": "{count, plural, =1{Unpinned} other{{count} documents unpinned}}",
+  "@libraryUnpinnedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentToolPin": "Pin to top",
+  "documentToolUnpin": "Unpin"
 }

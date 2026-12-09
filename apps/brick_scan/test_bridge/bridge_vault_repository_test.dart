@@ -5,6 +5,7 @@ import 'package:brick_scan/features/vault/data/bridge_vault_repository.dart';
 import 'package:brick_scan/features/vault/domain/folder_documents.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/features/vault/domain/vault_failure.dart';
+import 'package:brick_scan/features/vault/domain/vault_repository.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
 import 'package:brick_scan/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -55,7 +56,7 @@ void main() {
     final duplicate = await repository(1).createFolder('receipts');
     expect(
       (duplicate as Err<ScanFolder, VaultFailure>).failure,
-      isA<VaultInvalidName>(),
+      isA<VaultNameTaken>(),
     );
     final wrongKey = await repository(2).listFolders();
     expect(
@@ -93,5 +94,26 @@ void main() {
       (deleted as Err<void, VaultFailure>).failure,
       isA<VaultFolderNotFound>(),
     );
+  });
+
+  test('a folder made inside another can move and keeps its parent', () async {
+    final repo = repository(1);
+    final home =
+        (await repo.createFolder('Home') as Ok<ScanFolder, VaultFailure>).value;
+    final bills = (await repo.createFolder(
+      'Bills',
+      parentId: home.id,
+    ) as Ok<ScanFolder, VaultFailure>).value;
+    expect(bills.parentId, home.id);
+    expect(bills.depth, 2);
+    final into = await repo.moveFolder(home.id, bills.id);
+    expect(
+      (into as Err<MovedFolder, VaultFailure>).failure,
+      isA<VaultIntoItself>(),
+    );
+    final moved = await repo.moveFolder(bills.id, null);
+    final value = (moved as Ok<MovedFolder, VaultFailure>).value;
+    expect(value.previousParentId, home.id);
+    expect(value.folder.parentId, isNull);
   });
 }

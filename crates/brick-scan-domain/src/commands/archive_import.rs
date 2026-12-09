@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Seek};
 
@@ -13,7 +13,8 @@ use uuid::Uuid;
 use zip::ZipArchive;
 
 use super::archive::{
-    ARCHIVE_FORMAT, ARCHIVE_VERSION, CardEntry, DocumentEntry, Manifest, MarkingEntry, PageEntry, SOURCE_PDF,
+    ARCHIVE_FORMAT, ARCHIVE_VERSION, CardEntry, DocumentEntry, FolderEntry, Manifest, MarkingEntry, PageEntry,
+    SOURCE_PDF,
 };
 use super::card::{Card, CardBack};
 use super::carry::{keep_all, place_on_document};
@@ -22,7 +23,7 @@ use super::context::ScanContext;
 use super::document::{Document, DocumentKind, MAX_PAGES, NewPage, document_title};
 use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
 use super::flatten::FLATTEN_ENGINE;
-use super::folder::MAX_FOLDER_NAME_CHARS;
+use super::folder::{MAX_FOLDER_DEPTH, MAX_FOLDER_NAME_CHARS};
 use super::markup::{AddMarking, MAX_MARKINGS, Marking, MarkingKind, checked};
 use super::now;
 use super::pdf_import::{MAX_PDF_BYTES, MAX_PDF_PAGES, refusal_for, store_pdfs};
@@ -239,38 +240,67 @@ fn map_folders(
     manifest: &Manifest,
     report: &mut ImportReport,
 ) -> Result<HashMap<String, String>, CommandError> {
-    let mut mapped = HashMap::new();
+    let mut mapped: HashMap<String, (String, u32)> = HashMap::new();
+    let known: HashSet<&str> = manifest.folders.iter().map(|f| f.id.as_str()).collect();
+    let mut pending: Vec<&FolderEntry> = Vec::new();
     for folder in &manifest.folders {
         let name = folder.name.trim();
         if name.is_empty() || name.chars().count() > MAX_FOLDER_NAME_CHARS {
             report
                 .refused
                 .push(refused(&format!("folders/{}", folder.id), Refusal::InvalidTitle));
-            continue;
+        } else {
+            pending.push(folder);
         }
-        let (id, created) = context.store.command::<ImportArchive, _>(|store| {
-            let connection = store.connection();
-            let existing: Option<String> = connection
-                .query_row(
-                    "SELECT id FROM scan_folders WHERE name = ?1 COLLATE NOCASE;",
-                    params![name],
-                    |row| row.get(0),
-                )
-                .optional()?;
-            if let Some(id) = existing {
-                return Ok((id, false));
-            }
-            let id = Uuid::now_v7().to_string();
-            connection.execute(
-                "INSERT INTO scan_folders (id, name, created_at) VALUES (?1, ?2, ?3);",
-                params![id, name, now()],
-            )?;
-            Ok((id, true))
-        })?;
-        report.folders_created += u32::from(created);
-        mapped.insert(folder.id.clone(), id);
     }
-    Ok(mapped)
+    let mut stuck = false;
+    while !pending.is_empty() {
+        let (ready, waiting): (Vec<&FolderEntry>, Vec<&FolderEntry>) = pending.into_iter().partition(|f| {
+            stuck
+                || f.parent_id
+                    .as_deref()
+                    .is_none_or(|p| !known.contains(p) || mapped.contains_key(p))
+        });
+        stuck = ready.is_empty();
+        pending = waiting;
+        for folder in ready {
+            let parent = folder
+                .parent_id
+                .as_ref()
+                .and_then(|p| mapped.get(p).cloned())
+                .filter(|(_, depth)| *depth < MAX_FOLDER_DEPTH);
+            let (parent_id, depth) = match parent {
+                Some((id, depth)) => (Some(id), depth.saturating_add(1)),
+                None => (None, 1),
+            };
+            let (id, created) = place_folder(context, folder.name.trim(), parent_id.as_deref())?;
+            report.folders_created += u32::from(created);
+            mapped.insert(folder.id.clone(), (id, depth));
+        }
+    }
+    Ok(mapped.into_iter().map(|(from, (to, _))| (from, to)).collect())
+}
+
+fn place_folder(context: &ScanContext, name: &str, parent_id: Option<&str>) -> Result<(String, bool), CommandError> {
+    context.store.command::<ImportArchive, _>(|store| {
+        let connection = store.connection();
+        let existing: Option<String> = connection
+            .query_row(
+                "SELECT id FROM scan_folders WHERE ifnull(parent_id, '') = ifnull(?2, '') AND name = ?1 COLLATE NOCASE;",
+                params![name, parent_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(id) = existing {
+            return Ok((id, false));
+        }
+        let id = Uuid::now_v7().to_string();
+        connection.execute(
+            "INSERT INTO scan_folders (id, name, created_at, parent_id) VALUES (?1, ?2, ?3, ?4);",
+            params![id, name, now(), parent_id],
+        )?;
+        Ok((id, true))
+    })
 }
 
 fn import_document(
@@ -327,6 +357,8 @@ fn import_document(
             page_count: count,
             created_at: created,
             changed_at: time,
+            pinned_at: entry.pinned.map(|at| at / MILLIS),
+            title_is_default: entry.default_title,
         },
         pages,
         from: Vec::new(),
@@ -584,9 +616,20 @@ fn import_pdf_document(
     if let Ok(documents) = &stored {
         for document in documents {
             place_on_document::<ImportArchive>(context, &document.id, &markings)?;
+            keep_marks(context, &document.id, entry)?;
         }
     }
     Ok(stored.map(|_| count))
+}
+
+fn keep_marks(context: &ScanContext, document_id: &str, entry: &DocumentEntry) -> Result<(), CommandError> {
+    context.store.command::<ImportArchive, _>(|store| {
+        store.connection().execute(
+            "UPDATE scan_documents SET pinned_at = ?2, title_is_default = ?3 WHERE id = ?1;",
+            params![document_id, entry.pinned.map(|at| at / MILLIS), entry.default_title],
+        )?;
+        Ok(())
+    })
 }
 
 fn page_markings(pages: &[PageEntry]) -> Option<Vec<Vec<Marking>>> {

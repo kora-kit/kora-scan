@@ -62,6 +62,9 @@ pub enum Refusal {
     InvalidTrim,
     TrimTooSmall,
     InvalidAdjustment,
+    FolderNameTaken,
+    FolderTooDeep,
+    FolderIntoItself,
 }
 
 impl Refusal {
@@ -128,6 +131,9 @@ impl Refusal {
             Self::InvalidTrim => "scan.page.invalid_trim",
             Self::TrimTooSmall => "scan.page.trim_too_small",
             Self::InvalidAdjustment => "scan.page.invalid_adjustment",
+            Self::FolderNameTaken => "scan.folder.name_taken",
+            Self::FolderTooDeep => "scan.folder.too_deep",
+            Self::FolderIntoItself => "scan.folder.into_itself",
         }
     }
 }
