@@ -31,7 +31,9 @@ use crate::commands::{
     SetLook, SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
-use crate::commands::{AddToDocument, FinaliseRemovedCaptures, RemoveCapture, ReorderCaptures, RestoreCapture};
+use crate::commands::{
+    AddToDocument, FinaliseRemovedCaptures, ReadCaptureCodes, RemoveCapture, ReorderCaptures, RestoreCapture,
+};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -339,6 +341,14 @@ impl ScanEngine {
 
     pub fn restore_capture(&self, file_id: String) -> Result<(), ScanFailure> {
         self.outcome(RestoreCapture { file_id })
+    }
+
+    pub fn read_capture_codes(&self, file_id: String) -> Result<Vec<ScanCode>, ScanFailure> {
+        Ok(self
+            .outcome(ReadCaptureCodes { file_id })?
+            .into_iter()
+            .map(ScanCode::from)
+            .collect())
     }
 
     pub fn finalise_removed_captures(&self) -> Result<(), ScanFailure> {

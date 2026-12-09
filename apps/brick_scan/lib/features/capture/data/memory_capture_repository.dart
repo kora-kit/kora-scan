@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
+import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
@@ -101,6 +102,15 @@ class MemoryCaptureRepository implements CaptureRepository {
     _removed = null;
     return const Ok(null);
   }
+
+  final Map<String, List<PageCode>> codes = {};
+
+  @override
+  Future<Result<List<PageCode>, CaptureFailure>> readCodes(
+    String fileId,
+  ) async => held.contains(fileId)
+      ? Ok(codes[fileId] ?? const [])
+      : const Err(CaptureNotFound());
 
   final Set<String> movedToRecentlyDeleted = {};
 

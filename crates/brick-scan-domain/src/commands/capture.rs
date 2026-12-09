@@ -1,7 +1,7 @@
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
-use brick_scan_imaging::{FrameHints, Quad, assess_frame, decode, find_outline};
+use brick_scan_imaging::{FoundCode, FrameHints, Quad, RgbImage, assess_frame, decode, find_codes, find_outline};
 
 use super::context::ScanContext;
 use super::document::{Document, MAX_PAGES, NewPage, folder_exists, insert_page, read_document};
@@ -174,17 +174,40 @@ pub(super) fn pending_captures(context: &ScanContext) -> Result<Vec<PendingCaptu
     })
 }
 
+pub struct ReadCaptureCodes {
+    pub file_id: String,
+}
+
+impl Command for ReadCaptureCodes {
+    const NAME: &'static str = "scan.capture.read_codes";
+    type Output = Outcome<Vec<FoundCode>>;
+}
+
 pub(super) fn preview_capture(
     context: &ScanContext,
     command: PreviewCapture,
 ) -> Result<Outcome<Vec<u8>>, CommandError> {
-    let key = context.store.command::<PreviewCapture, _>(|store| {
+    match load_capture::<PreviewCapture>(context, &command.file_id)? {
+        Ok(image) => Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?)),
+        Err(refusal) => Ok(Err(refusal)),
+    }
+}
+
+pub(super) fn read_capture_codes(
+    context: &ScanContext,
+    command: &ReadCaptureCodes,
+) -> Result<Outcome<Vec<FoundCode>>, CommandError> {
+    Ok(load_capture::<ReadCaptureCodes>(context, &command.file_id)?.map(|image| find_codes(&image)))
+}
+
+fn load_capture<C: Command>(context: &ScanContext, file_id: &str) -> Result<Outcome<RgbImage>, CommandError> {
+    let key = context.store.command::<C, _>(|store| {
         Ok(store
             .connection()
             .query_row(
                 "SELECT f.file_key FROM scan_pending_captures p JOIN scan_files f ON f.id = p.file_id \
                  WHERE p.file_id = ?1 AND p.state = 'live';",
-                params![command.file_id],
+                params![file_id],
                 |row| row.get::<_, Vec<u8>>(0),
             )
             .optional()?)
@@ -192,14 +215,14 @@ pub(super) fn preview_capture(
     let Some(key) = key else {
         return Ok(Err(Refusal::ImageNotFound));
     };
-    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<PreviewCapture>(error.to_string()))?;
-    let Ok(bytes) = context.files.read_to_vec(&command.file_id, &key) else {
+    let key = FileKey::from_bytes(&key).map_err(|error| CommandError::failed::<C>(error.to_string()))?;
+    let Ok(bytes) = context.files.read_to_vec(file_id, &key) else {
         return Ok(Err(Refusal::DamagedImage));
     };
     let Ok(image) = decode(&bytes) else {
         return Ok(Err(Refusal::DamagedImage));
     };
-    Ok(Ok(preview::<PreviewCapture>(&image, command.max_side)?))
+    Ok(Ok(image))
 }
 
 pub(super) fn discard_captures(context: &ScanContext, command: DiscardCaptures) -> Result<Outcome<()>, CommandError> {

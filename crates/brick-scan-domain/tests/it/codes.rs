@@ -62,3 +62,31 @@ fn codes_on_a_page_are_read_and_web_addresses_are_marked() {
     );
     assert_eq!(failure_code(engine.read_codes("missing".into())), "scan.page.not_found");
 }
+
+#[test]
+fn codes_in_a_pending_capture_are_read_until_it_is_removed() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let with_code = dir.path().join("menu.png");
+    code_page(&["https://example.org/menu"]).save(&with_code).unwrap();
+    let blank = dir.path().join("blank.png");
+    code_page(&[]).save(&blank).unwrap();
+    let menu = engine
+        .add_capture(with_code.to_string_lossy().into_owned(), None, None)
+        .unwrap()
+        .file_id;
+    let plain = engine
+        .add_capture(blank.to_string_lossy().into_owned(), None, None)
+        .unwrap()
+        .file_id;
+    let codes: Vec<(Option<String>, bool)> = engine
+        .read_capture_codes(menu.clone())
+        .unwrap()
+        .into_iter()
+        .map(|c| (c.text, c.web_address))
+        .collect();
+    assert_eq!(codes, [(Some("https://example.org/menu".to_owned()), true)]);
+    assert!(engine.read_capture_codes(plain).unwrap().is_empty());
+    engine.remove_capture(menu.clone()).unwrap();
+    assert_eq!(failure_code(engine.read_capture_codes(menu)), "scan.image.not_found");
+}

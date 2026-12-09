@@ -8,6 +8,8 @@ import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
+import 'package:brick_scan/features/codes/data/code_providers.dart';
+import 'package:brick_scan/features/codes/data/memory_code_actions.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -119,6 +121,7 @@ class CaptureWorld {
   );
   final documents = MemoryDocumentRepository();
   final source = FakeImageSource();
+  final codeActions = MemoryCodeActions();
 
   List<Override> get overrides => [
     pageCameraProvider.overrideWithValue(camera),
@@ -127,6 +130,7 @@ class CaptureWorld {
     captureRepositoryProvider.overrideWithValue(captures),
     documentRepositoryProvider.overrideWithValue(documents),
     pageImageSourceProvider.overrideWithValue(source),
+    codeActionsProvider.overrideWithValue(codeActions),
   ];
 }
 

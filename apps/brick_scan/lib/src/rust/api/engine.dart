@@ -289,6 +289,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<int> purgeDeleted({String? id});
 
+  Future<List<ScanCode>> readCaptureCodes({required String fileId});
+
   Future<List<ScanCode>> readCodes({required String pageId});
 
   Future<List<ScanPageTextState>> recogniseText({

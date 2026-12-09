@@ -493,6 +493,7 @@ Proposed, new in book:
 | `scan.capture.remove` (new) | live pending page | the page leaves the session and is held for undo; any earlier held page becomes final | not found |
 | `scan.capture.restore` (new) | pending page held for undo | the page is back in the session at its position | not found, too many pages |
 | `scan.capture.finalise_removed` (new) | none | every page held for undo is removed with its file, as `scan.capture.discard`; also run when the app opens | — |
+| `scan.capture.read_codes` (new) | live pending page | codes found in its picture, each with its text or unreadable (feeds C7.1 while the page is still pending) | not found, damaged |
 
 The hints extend the existing `scan.capture.detect_preview` rather than adding a command (decision 9). Steadiness across frames, focus, zoom, torch, volume keys and haptics are platform work in the app and need no command.
 

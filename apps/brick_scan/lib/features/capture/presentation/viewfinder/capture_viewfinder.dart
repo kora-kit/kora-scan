@@ -173,6 +173,17 @@ class _Overlays extends ConsumerWidget {
               onPressed: controller.cancelRetake,
             ),
           ],
+          if (capture.codes.isNotEmpty) ...[
+            SizedBox(height: spacing.xs),
+            BrickButton(
+              label: AppLocalizations.of(context)
+                  .captureCodesFound(capture.codes.length),
+              icon: Icons.qr_code_2,
+              variant: BrickButtonVariant.secondary,
+              size: BrickButtonSize.small,
+              onPressed: () => unawaited(flows.openCodes()),
+            ),
+          ],
           SizedBox(height: spacing.xs),
           CaptureGuideExtras(
             capture: capture,

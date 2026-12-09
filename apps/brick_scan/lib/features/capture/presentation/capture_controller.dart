@@ -140,7 +140,13 @@ class CaptureController extends _$CaptureController
       return;
     }
     await commitRemoval();
-    state = state.copyWith(storing: true, failure: null, note: null);
+    _codesFor = null;
+    state = state.copyWith(
+      storing: true,
+      failure: null,
+      note: null,
+      codes: const [],
+    );
     final shot = await _camera.takePicture();
     switch (shot) {
       case ShotFailed():
@@ -192,6 +198,18 @@ class CaptureController extends _$CaptureController
       }
       state = state.copyWith(items: items, storing: false, retaking: null);
       ref.invalidate(pendingCaptureCountProvider);
+      unawaited(_lookForCodes(page.fileId));
+    }
+  }
+
+  String? _codesFor;
+
+  Future<void> _lookForCodes(String fileId) async {
+    _codesFor = fileId;
+    final found = await ref.read(captureRepositoryProvider).readCodes(fileId);
+    if (_codesFor != fileId) return;
+    if (found case Ok(value: final codes) when codes.isNotEmpty) {
+      state = state.copyWith(codes: codes);
     }
   }
 }

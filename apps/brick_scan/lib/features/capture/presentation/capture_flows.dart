@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/presentation/capture_controller.dart
 import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_sheet.dart';
 import 'package:brick_scan/features/capture/presentation/capture_tray_sheet.dart';
+import 'package:brick_scan/features/codes/presentation/codes_sheet.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
@@ -81,6 +82,9 @@ final class CaptureFlows {
     await _covered(() => showCaptureTray(context, target));
     if (_state.items.isNotEmpty) await _controller.commitRemoval();
   }
+
+  Future<void> openCodes() =>
+      _covered(() => showCodeList(context, _state.codes));
 
   Future<void> importIntoScan() async {
     final source = await _covered(
