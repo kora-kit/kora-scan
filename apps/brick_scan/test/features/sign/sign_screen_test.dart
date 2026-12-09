@@ -7,8 +7,6 @@ import 'package:brick_scan/features/sign/data/memory_sign_repository.dart';
 import 'package:brick_scan/features/sign/data/sign_providers.dart';
 import 'package:brick_scan/features/sign/domain/sign_failure.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
-import 'package:brick_scan/features/unlock/data/store_unavailable_unlock_store.dart';
-import 'package:brick_scan/features/unlock/data/unlock_providers.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -30,7 +28,6 @@ Future<ScanDocument> _lease(MemoryDocumentRepository documents) async {
 
 Future<List<String>> _open(
   WidgetTester tester, {
-  required LifetimeUnlockStore store,
   required MemorySignRepository sign,
   bool stressed = false,
 }) async {
@@ -56,7 +53,6 @@ Future<List<String>> _open(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        lifetimeUnlockStoreProvider.overrideWithValue(store),
         signRepositoryProvider.overrideWithValue(sign),
         documentRepositoryProvider.overrideWithValue(documents),
       ],
@@ -97,25 +93,11 @@ Future<void> _draw(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('signing while locked offers the unlock', (tester) async {
-    await _open(
-      tester,
-      store: const StoreUnavailableUnlockStore(),
-      sign: MemorySignRepository(),
-    );
-    expect(find.text(_l10n.unlockBuy), findsOneWidget);
-    expect(find.text(_l10n.signAdd), findsNothing);
-  });
-
   testWidgets('a drawn signature is saved, placed and signed into a copy', (
     tester,
   ) async {
     final sign = MemorySignRepository();
-    await _open(
-      tester,
-      store: MemoryLifetimeUnlockStore(unlocked: true),
-      sign: sign,
-    );
+    await _open(tester, sign: sign);
     expect(find.text(_l10n.signDrawnNotice), findsOneWidget);
     expect(find.text(_l10n.signSave), findsOneWidget);
     await tester.tap(find.text(_l10n.signAdd));
@@ -142,11 +124,7 @@ void main() {
     await sign.save([
       [(x: 1, y: 1, pressure: 0.5)],
     ]);
-    await _open(
-      tester,
-      store: MemoryLifetimeUnlockStore(unlocked: true),
-      sign: sign,
-    );
+    await _open(tester, sign: sign);
     await tester.tap(find.text(_l10n.signAdd));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BrickMediaTile));
@@ -164,11 +142,7 @@ void main() {
     await sign.save([
       [(x: 1, y: 1, pressure: 0.5)],
     ]);
-    final pages = await _open(
-      tester,
-      store: MemoryLifetimeUnlockStore(unlocked: true),
-      sign: sign,
-    );
+    final pages = await _open(tester, sign: sign);
     await tester.tap(find.text(_l10n.signNextPage));
     await tester.pumpAndSettle();
     expect(find.text(_l10n.signPageOf(2, 2)), findsOneWidget);
@@ -188,12 +162,7 @@ void main() {
     await sign.save([
       [(x: 1, y: 1, pressure: 0.5)],
     ]);
-    await _open(
-      tester,
-      store: MemoryLifetimeUnlockStore(unlocked: true),
-      sign: sign,
-      stressed: true,
-    );
+    await _open(tester, sign: sign, stressed: true);
     await tester.tap(find.text(_l10n.signAdd));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BrickMediaTile));

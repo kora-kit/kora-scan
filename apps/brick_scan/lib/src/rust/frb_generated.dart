@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -694223180;
+  int get rustContentHash => 262014866;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -311,11 +311,6 @@ abstract class RustLibApi extends BaseApi {
     required ScanEngine that,
     required String pageId,
     required String look,
-  });
-
-  Future<void> crateApiEngineScanEngineSetUnlocked({
-    required ScanEngine that,
-    required bool granted,
   });
 
   Future<List<ScanDocument>> crateApiEngineScanEngineSplitDocument({
@@ -1952,44 +1947,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<void> crateApiEngineScanEngineSetUnlocked({
-    required ScanEngine that,
-    required bool granted,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScanEngine(
-            that,
-            serializer,
-          );
-          sse_encode_bool(granted, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 42,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_scan_failure,
-        ),
-        constMeta: kCrateApiEngineScanEngineSetUnlockedConstMeta,
-        argValues: [that, granted],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiEngineScanEngineSetUnlockedConstMeta =>
-      const TaskConstMeta(
-        debugName: "ScanEngine_set_unlocked",
-        argNames: ["that", "granted"],
-      );
-
-  @override
   Future<List<ScanDocument>> crateApiEngineScanEngineSplitDocument({
     required ScanEngine that,
     required BigInt ticket,
@@ -2010,7 +1967,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 42,
             port: port_,
           );
         },
@@ -2045,7 +2002,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_64(ticket, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_scan_job_progress,
@@ -4086,9 +4043,6 @@ class ScanEngineImpl extends RustOpaque implements ScanEngine {
         pageId: pageId,
         look: look,
       );
-
-  Future<void> setUnlocked({required bool granted}) => RustLib.instance.api
-      .crateApiEngineScanEngineSetUnlocked(that: this, granted: granted);
 
   Future<List<ScanDocument>> splitDocument({
     required BigInt ticket,

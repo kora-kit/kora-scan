@@ -13,15 +13,6 @@ use super::now;
 use super::refusal::{Outcome, Refusal};
 use crate::ranges::PageRange;
 
-pub struct SetUnlock {
-    pub granted: bool,
-}
-
-impl Command for SetUnlock {
-    const NAME: &'static str = "scan.unlock.set";
-    type Output = ();
-}
-
 pub struct MergeDocuments {
     pub document_ids: Vec<String>,
     pub folder_id: Option<String>,
@@ -62,18 +53,10 @@ pub(super) struct Built {
     pub(super) pages: Vec<(NewPage, (u32, u32))>,
 }
 
-pub(super) fn set_unlock(context: &ScanContext, command: SetUnlock) -> Result<(), CommandError> {
-    context.set_unlocked(command.granted);
-    Ok(())
-}
-
 pub(super) fn merge_documents(
     context: &ScanContext,
     command: MergeDocuments,
 ) -> Result<Outcome<Document>, CommandError> {
-    if !context.is_unlocked() {
-        return Ok(Err(Refusal::NeedsUnlock));
-    }
     if command.document_ids.len() < 2 {
         return Ok(Err(Refusal::TooFewDocuments));
     }
@@ -115,9 +98,6 @@ pub(super) fn split_document(
     context: &ScanContext,
     command: SplitDocument,
 ) -> Result<Outcome<Vec<Document>>, CommandError> {
-    if !context.is_unlocked() {
-        return Ok(Err(Refusal::NeedsUnlock));
-    }
     if command.parts.is_empty() {
         return Ok(Err(Refusal::InvalidRange));
     }

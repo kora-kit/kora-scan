@@ -534,10 +534,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get combineWorking => 'Copying pages';
 
   @override
-  String get combineNeedsUnlock =>
-      'Merging and splitting come with the lifetime unlock.';
-
-  @override
   String get combineCancelled => 'Stopped. Nothing was created.';
 
   @override
@@ -692,9 +688,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signaturePadSave => 'Save and use';
-
-  @override
-  String get signNeedsUnlock => 'Signing comes with the lifetime unlock.';
 
   @override
   String get signCancelled => 'Stopped. Nothing was created.';

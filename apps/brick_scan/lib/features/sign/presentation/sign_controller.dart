@@ -6,7 +6,6 @@ import 'package:brick_scan/features/sign/data/sign_providers.dart';
 import 'package:brick_scan/features/sign/domain/saved_signature.dart';
 import 'package:brick_scan/features/sign/domain/sign_failure.dart';
 import 'package:brick_scan/features/sign/domain/sign_placement.dart';
-import 'package:brick_scan/features/unlock/data/unlock_providers.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -68,8 +67,6 @@ class SignController extends _$SignController {
   Future<void> save(String title) async {
     if (state.phase != SignPhase.editing || state.placements.isEmpty) return;
     final repository = ref.read(signRepositoryProvider);
-    final unlock = ref.read(lifetimeUnlockStoreProvider).current;
-    await repository.setUnlocked(unlocked: unlock.isUnlocked);
     final ticket = await repository.newTicket();
     state = state.copyWith(
       phase: SignPhase.running,

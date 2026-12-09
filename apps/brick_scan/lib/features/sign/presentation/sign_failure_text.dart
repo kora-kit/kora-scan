@@ -3,7 +3,6 @@ import 'package:brick_scan/l10n/app_localizations.dart';
 
 extension SignFailureText on AppLocalizations {
   String signFailure(SignFailure failure) => switch (failure) {
-    SignNeedsUnlock() => signNeedsUnlock,
     SignCancelled() => signCancelled,
     SignEmptyDrawing() => signEmptyDrawing,
     SignSignatureMissing() => signSignatureMissing,

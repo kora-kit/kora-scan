@@ -32,5 +32,5 @@ pub use commands::{
     DeleteSignature, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures, Placement, RenderSignature,
     SaveSignature, Signature,
 };
-pub use commands::{MergeDocuments, SetUnlock, SplitDocument, SplitPart};
+pub use commands::{MergeDocuments, SplitDocument, SplitPart};
 pub use schema::SCAN_SCHEMA;

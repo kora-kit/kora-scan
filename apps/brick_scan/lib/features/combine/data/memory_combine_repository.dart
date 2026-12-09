@@ -11,7 +11,6 @@ class MemoryCombineRepository implements CombineRepository {
 
   CombineFailure? failure;
   Completer<void>? gate;
-  bool unlocked = false;
   final merges = <({List<String> documentIds, String title})>[];
   final splits = <({String documentId, List<SplitPart> parts})>[];
   final cancelled = <int>{};
@@ -19,10 +18,6 @@ class MemoryCombineRepository implements CombineRepository {
   int _tickets = 0;
 
   void report(int done, int total) => _progress.add((done: done, total: total));
-
-  @override
-  Future<void> setUnlocked({required bool unlocked}) async =>
-      this.unlocked = unlocked;
 
   @override
   Future<int> newTicket() async => ++_tickets;
@@ -86,7 +81,6 @@ class MemoryCombineRepository implements CombineRepository {
 
   Future<CombineFailure?> _refusal(int ticket) async {
     await gate?.future;
-    if (!unlocked) return const CombineNeedsUnlock();
     if (cancelled.contains(ticket)) return const CombineCancelled();
     return failure;
   }

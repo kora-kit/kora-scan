@@ -194,9 +194,6 @@ pub(super) fn place_signatures(
     context: &ScanContext,
     command: PlaceSignatures,
 ) -> Result<Outcome<Document>, CommandError> {
-    if !context.is_unlocked() {
-        return Ok(Err(Refusal::NeedsUnlock));
-    }
     if command.placements.is_empty() || command.placements.len() > MAX_PLACEMENTS {
         return Ok(Err(Refusal::NoPlacements));
     }

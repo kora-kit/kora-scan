@@ -15,8 +15,8 @@ use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
     MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder,
-    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetUnlock, SplitDocument,
-    SweepFiles, register,
+    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SplitDocument, SweepFiles,
+    register,
 };
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, InspectArchive};
 use crate::commands::{DeleteSignature, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
@@ -259,10 +259,6 @@ impl ScanEngine {
         };
         self.tickets.close(ticket);
         result
-    }
-
-    pub fn set_unlocked(&self, granted: bool) -> Result<(), ScanFailure> {
-        Ok(self.engine.dispatch(SetUnlock { granted })?)
     }
 
     #[frb(sync)]

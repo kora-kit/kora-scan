@@ -3,7 +3,6 @@ import 'package:brick_scan/l10n/app_localizations.dart';
 
 extension CombineFailureText on AppLocalizations {
   String combineFailure(CombineFailure failure) => switch (failure) {
-    CombineNeedsUnlock() => combineNeedsUnlock,
     CombineCancelled() => combineCancelled,
     CombineDocumentMissing() => combineDocumentMissing,
     CombinePageUnreadable() => combinePageUnreadable,

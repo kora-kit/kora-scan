@@ -20,7 +20,7 @@ use brick_engine::{CommandBus, CommandError};
 pub use archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, ArchiveScope, ArchiveSummary, ExportArchive};
 pub use archive_import::{ArchiveInfo, ImportArchive, ImportReport, InspectArchive, MAX_ARCHIVE_ENTRIES, RefusedItem};
 pub use capture::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
-pub use combine::{MergeDocuments, SetUnlock, SplitDocument, SplitPart};
+pub use combine::{MergeDocuments, SplitDocument, SplitPart};
 pub use context::ScanContext;
 pub use document::{
     CreateDocument, DeleteDocument, Document, DocumentDetail, DocumentKind, GetDocument, ListDocuments, MAX_PAGES,
@@ -81,8 +81,6 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderOriginal| page::render_original(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DetectEdges| page::detect_edges(&c, command))?;
-    let c = context.clone();
-    bus.register(move |command: SetUnlock| combine::set_unlock(&c, command))?;
     let c = context.clone();
     bus.register(move |command: MergeDocuments| combine::merge_documents(&c, command))?;
     let c = context.clone();

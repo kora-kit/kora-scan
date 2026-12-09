@@ -1,5 +1,4 @@
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use brick_engine::files::FileStore;
@@ -11,7 +10,6 @@ pub struct ScanContext {
     pub files: FileStore,
     unclaimed: Arc<Mutex<HashMap<String, (u32, u32)>>>,
     working: Arc<Mutex<HashSet<(&'static str, String)>>>,
-    unlocked: Arc<AtomicBool>,
 }
 
 impl ScanContext {
@@ -21,7 +19,6 @@ impl ScanContext {
             files,
             unclaimed: Arc::default(),
             working: Arc::default(),
-            unlocked: Arc::default(),
         }
     }
 
@@ -51,14 +48,6 @@ impl ScanContext {
             unclaimed.remove(id);
         }
         Ok(())
-    }
-
-    pub(super) fn set_unlocked(&self, granted: bool) {
-        self.unlocked.store(granted, Ordering::Release);
-    }
-
-    pub(super) fn is_unlocked(&self) -> bool {
-        self.unlocked.load(Ordering::Acquire)
     }
 
     pub(super) fn begin_work<C: Command>(&self, target: &str) -> Result<Option<Work>, CommandError> {

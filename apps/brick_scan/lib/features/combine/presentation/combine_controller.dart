@@ -5,7 +5,6 @@ import 'package:brick_scan/features/combine/data/combine_providers.dart';
 import 'package:brick_scan/features/combine/domain/combine_failure.dart';
 import 'package:brick_scan/features/combine/domain/split_plan.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
-import 'package:brick_scan/features/unlock/data/unlock_providers.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -92,8 +91,6 @@ class CombineController extends _$CombineController {
   ) async {
     if (_busy) return;
     final repository = ref.read(combineRepositoryProvider);
-    final unlock = ref.read(lifetimeUnlockStoreProvider).current;
-    await repository.setUnlocked(unlocked: unlock.isUnlocked);
     final ticket = await repository.newTicket();
     state = CombineState(phase: CombinePhase.running, ticket: ticket);
     final watching = repository.watch(ticket).listen((step) {

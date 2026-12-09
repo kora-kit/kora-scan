@@ -75,11 +75,6 @@ class BridgeSignRepository implements SignRepository {
   });
 
   @override
-  Future<void> setUnlocked({required bool unlocked}) async {
-    await (await _engine()).setUnlocked(granted: unlocked);
-  }
-
-  @override
   Future<int> newTicket() async => (await _engine()).newTicket().toInt();
 
   @override
@@ -137,7 +132,6 @@ class BridgeSignRepository implements SignRepository {
       return Ok(await call());
     } on rust.ScanFailure catch (failure) {
       return Err(switch (failure.code) {
-        'scan.unlock.needed' => const SignNeedsUnlock(),
         'command.cancelled' => const SignCancelled(),
         'scan.signature.empty' => const SignEmptyDrawing(),
         'scan.signature.not_found' => const SignSignatureMissing(),

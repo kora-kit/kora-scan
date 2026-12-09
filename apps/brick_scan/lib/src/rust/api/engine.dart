@@ -180,8 +180,6 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanPage> setLook({required String pageId, required String look});
 
-  Future<void> setUnlocked({required bool granted});
-
   Future<List<ScanDocument>> splitDocument({
     required BigInt ticket,
     required String documentId,

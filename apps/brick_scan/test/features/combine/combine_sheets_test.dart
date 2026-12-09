@@ -6,8 +6,6 @@ import 'package:brick_scan/features/combine/presentation/split_sheet.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
-import 'package:brick_scan/features/unlock/data/store_unavailable_unlock_store.dart';
-import 'package:brick_scan/features/unlock/data/unlock_providers.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -31,7 +29,6 @@ Future<ScanDocument> _add(
 
 Future<void> _open(
   WidgetTester tester, {
-  required LifetimeUnlockStore store,
   required MemoryCombineRepository combine,
   required MemoryDocumentRepository documents,
   required Future<void> Function(BuildContext context) show,
@@ -39,7 +36,6 @@ Future<void> _open(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        lifetimeUnlockStoreProvider.overrideWithValue(store),
         combineRepositoryProvider.overrideWithValue(combine),
         documentRepositoryProvider.overrideWithValue(documents),
       ],
@@ -60,41 +56,6 @@ Future<void> _open(
 }
 
 void main() {
-  testWidgets('a locked merge offers the unlock and merges nothing', (
-    tester,
-  ) async {
-    final documents = MemoryDocumentRepository();
-    final lease = await _add(documents, 'Lease');
-    final combine = MemoryCombineRepository();
-    await _open(
-      tester,
-      store: const StoreUnavailableUnlockStore(),
-      combine: combine,
-      documents: documents,
-      show: (context) => MergeSheet.show(context, lease),
-    );
-    expect(find.text(_l10n.mergeAction), findsNothing);
-    await tester.tap(find.text(_l10n.unlockBuy));
-    await tester.pumpAndSettle();
-    expect(find.text(_l10n.unlockStoreUnavailable), findsOneWidget);
-    expect(combine.merges, isEmpty);
-  });
-
-  testWidgets('buying the unlock opens the merge in place', (tester) async {
-    final documents = MemoryDocumentRepository();
-    final lease = await _add(documents, 'Lease');
-    await _open(
-      tester,
-      store: MemoryLifetimeUnlockStore(),
-      combine: MemoryCombineRepository(),
-      documents: documents,
-      show: (context) => MergeSheet.show(context, lease),
-    );
-    await tester.tap(find.text(_l10n.unlockBuy));
-    await tester.pumpAndSettle();
-    expect(find.text(_l10n.mergeAction), findsOneWidget);
-  });
-
   testWidgets('scans merge after this one in the order they were picked', (
     tester,
   ) async {
@@ -105,7 +66,6 @@ void main() {
     final combine = MemoryCombineRepository();
     await _open(
       tester,
-      store: MemoryLifetimeUnlockStore(unlocked: true),
       combine: combine,
       documents: documents,
       show: (context) => MergeSheet.show(context, lease),
@@ -129,7 +89,6 @@ void main() {
     final combine = MemoryCombineRepository();
     await _open(
       tester,
-      store: MemoryLifetimeUnlockStore(unlocked: true),
       combine: combine,
       documents: documents,
       show: (context) => SplitSheet.show(context, lease),

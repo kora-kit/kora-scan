@@ -6,8 +6,6 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 typedef CombineProgress = ({int done, int total});
 
 abstract interface class CombineRepository {
-  Future<void> setUnlocked({required bool unlocked});
-
   Future<int> newTicket();
 
   Stream<CombineProgress> watch(int ticket);

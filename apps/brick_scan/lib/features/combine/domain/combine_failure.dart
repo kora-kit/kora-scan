@@ -2,10 +2,6 @@ sealed class CombineFailure {
   const new();
 }
 
-final class CombineNeedsUnlock extends CombineFailure {
-  const new();
-}
-
 final class CombineCancelled extends CombineFailure {
   const new();
 }

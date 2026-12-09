@@ -301,7 +301,6 @@
     }
   },
   "combineWorking": "Copying pages",
-  "combineNeedsUnlock": "Merging and splitting come with the lifetime unlock.",
   "combineCancelled": "Stopped. Nothing was created.",
   "combineDocumentMissing": "One of these scans no longer exists.",
   "combinePageUnreadable": "A page could not be read, so nothing was created.",
@@ -373,7 +372,6 @@
   "signaturePadLabel": "Signature drawing area",
   "signaturePadClear": "Clear",
   "signaturePadSave": "Save and use",
-  "signNeedsUnlock": "Signing comes with the lifetime unlock.",
   "signCancelled": "Stopped. Nothing was created.",
   "signEmptyDrawing": "Draw your signature first.",
   "signSignatureMissing": "That signature was deleted. Choose another.",

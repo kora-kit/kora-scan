@@ -7,7 +7,6 @@ import 'package:brick_scan/features/sign/presentation/sign_controller.dart';
 import 'package:brick_scan/features/sign/presentation/sign_failure_text.dart';
 import 'package:brick_scan/features/sign/presentation/sign_toolbar.dart';
 import 'package:brick_scan/features/sign/presentation/signature_library.dart';
-import 'package:brick_scan/features/unlock/presentation/unlock_offer.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,11 +30,9 @@ class SignScreen extends ConsumerWidget {
     };
     return BrickScaffold(
       title: l10n.signTitle,
-      body: UnlockGate(
-        child: detail == null
-            ? Center(child: BrickProgress(label: l10n.signLoading))
-            : _SignBody(detail: detail),
-      ),
+      body: detail == null
+          ? Center(child: BrickProgress(label: l10n.signLoading))
+          : _SignBody(detail: detail),
     );
   }
 }

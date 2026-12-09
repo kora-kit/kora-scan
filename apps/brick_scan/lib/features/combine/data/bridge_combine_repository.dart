@@ -15,11 +15,6 @@ class BridgeCombineRepository implements CombineRepository {
   final Future<rust.ScanEngine> Function() _engine;
 
   @override
-  Future<void> setUnlocked({required bool unlocked}) async {
-    await (await _engine()).setUnlocked(granted: unlocked);
-  }
-
-  @override
   Future<int> newTicket() async => (await _engine()).newTicket().toInt();
 
   @override
@@ -96,7 +91,6 @@ class BridgeCombineRepository implements CombineRepository {
       return Ok(await call());
     } on rust.ScanFailure catch (failure) {
       return Err(switch (failure.code) {
-        'scan.unlock.needed' => const CombineNeedsUnlock(),
         'command.cancelled' => const CombineCancelled(),
         'scan.document.not_found' ||
         'scan.pdf.too_few_documents' => const CombineDocumentMissing(),

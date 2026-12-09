@@ -976,12 +976,6 @@ abstract class AppLocalizations {
   /// **'Copying pages'**
   String get combineWorking;
 
-  /// No description provided for @combineNeedsUnlock.
-  ///
-  /// In en, this message translates to:
-  /// **'Merging and splitting come with the lifetime unlock.'**
-  String get combineNeedsUnlock;
-
   /// No description provided for @combineCancelled.
   ///
   /// In en, this message translates to:
@@ -1263,12 +1257,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save and use'**
   String get signaturePadSave;
-
-  /// No description provided for @signNeedsUnlock.
-  ///
-  /// In en, this message translates to:
-  /// **'Signing comes with the lifetime unlock.'**
-  String get signNeedsUnlock;
 
   /// No description provided for @signCancelled.
   ///

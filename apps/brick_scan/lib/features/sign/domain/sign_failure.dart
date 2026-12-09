@@ -2,10 +2,6 @@ sealed class SignFailure {
   const new();
 }
 
-final class SignNeedsUnlock extends SignFailure {
-  const new();
-}
-
 final class SignCancelled extends SignFailure {
   const new();
 }

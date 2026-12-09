@@ -4,7 +4,6 @@ import 'package:brick_scan/features/combine/presentation/combine_failure_text.da
 import 'package:brick_scan/features/combine/presentation/combine_working.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
-import 'package:brick_scan/features/unlock/presentation/unlock_offer.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,8 +22,7 @@ class MergeSheet extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) =>
-      UnlockGate(child: _MergeForm(document: document));
+  Widget build(BuildContext context) => _MergeForm(document: document);
 }
 
 class _MergeForm extends ConsumerStatefulWidget {

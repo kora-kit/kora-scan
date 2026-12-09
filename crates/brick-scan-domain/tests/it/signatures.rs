@@ -140,23 +140,9 @@ fn signatures_list_newest_first_and_can_be_deleted() {
 }
 
 #[test]
-fn signing_needs_the_unlock() {
-    let dir = tempfile::tempdir().unwrap();
-    let engine = open(&dir, 1).unwrap();
-    let document = document(&engine, dir.path(), &[10]);
-    let page = page_ids(&engine, &document).remove(0);
-    let signature = engine.save_signature(scribble(), 6.0).unwrap().id;
-    assert_eq!(
-        place(&engine, &document, &page, &signature, (0.1, 0.1, 0.5)),
-        Err("scan.unlock.needed".into())
-    );
-}
-
-#[test]
 fn signing_page_two_changes_only_page_two_and_keeps_the_source() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    engine.set_unlocked(true).unwrap();
     let source = document(&engine, dir.path(), &[10, 20, 30]);
     let before = renders(&engine, &source);
     let second = page_ids(&engine, &source).remove(1);
@@ -176,7 +162,6 @@ fn signing_page_two_changes_only_page_two_and_keeps_the_source() {
 fn a_signature_past_the_page_edge_or_too_small_creates_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    engine.set_unlocked(true).unwrap();
     let source = document(&engine, dir.path(), &[10]);
     let page = page_ids(&engine, &source).remove(0);
     let signature = engine.save_signature(scribble(), 6.0).unwrap().id;

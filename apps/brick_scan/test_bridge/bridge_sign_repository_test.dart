@@ -62,7 +62,6 @@ void main() {
     final signature = (saved as Ok<SavedSignature, SignFailure>).value;
     final listed = await sign.list();
     expect((listed as Ok).value, hasLength(1));
-    await sign.setUnlocked(unlocked: true);
     final placed = await sign.place(
       ticket: await sign.newTicket(),
       documentId: lease.id,

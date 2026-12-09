@@ -14,7 +14,6 @@ class MemorySignRepository implements SignRepository {
 
   SignFailure? failure;
   Completer<void>? gate;
-  bool unlocked = false;
   final signatures = <SavedSignature>[];
   final saved = <List<InkStroke>>[];
   final placed = <({String documentId, List<SignPlacement> placements})>[];
@@ -66,10 +65,6 @@ class MemorySignRepository implements SignRepository {
   );
 
   @override
-  Future<void> setUnlocked({required bool unlocked}) async =>
-      this.unlocked = unlocked;
-
-  @override
   Future<int> newTicket() async => ++_ids;
 
   @override
@@ -86,7 +81,6 @@ class MemorySignRepository implements SignRepository {
     required String title,
   }) async {
     await gate?.future;
-    if (!unlocked) return const Err(SignNeedsUnlock());
     if (cancelled.contains(ticket)) return const Err(SignCancelled());
     final refused = failure;
     if (refused != null) return Err(refused);

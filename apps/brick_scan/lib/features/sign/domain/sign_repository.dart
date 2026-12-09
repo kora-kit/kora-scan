@@ -19,8 +19,6 @@ abstract interface class SignRepository {
 
   Future<Result<SignPage, SignFailure>> page(String pageId);
 
-  Future<void> setUnlocked({required bool unlocked});
-
   Future<int> newTicket();
 
   Stream<SignProgress> watch(int ticket);

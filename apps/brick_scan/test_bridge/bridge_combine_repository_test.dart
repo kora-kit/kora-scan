@@ -60,32 +60,20 @@ void main() {
     };
   }
 
-  test('merging is refused until the unlock is reported', () async {
+  test('two scans merge into one holding every page', () async {
     final ids = [await scan('A', 1), await scan('B', 2)];
-    Future<Result<ScanDocument, CombineFailure>> merge() async =>
-        await combine.merge(
-          ticket: await combine.newTicket(),
-          documentIds: ids,
-          folderId: null,
-          title: 'Both',
-        );
-    expect(
-      await merge(),
-      isA<Err<ScanDocument, CombineFailure>>().having(
-        (e) => e.failure,
-        'failure',
-        isA<CombineNeedsUnlock>(),
-      ),
+    final merged = await combine.merge(
+      ticket: await combine.newTicket(),
+      documentIds: ids,
+      folderId: null,
+      title: 'Both',
     );
-    await combine.setUnlocked(unlocked: true);
-    final merged = await merge();
     expect((merged as Ok<ScanDocument, CombineFailure>).value.pageCount, 3);
   });
 
   test(
     'ranges are parsed by the engine and split one scan per range',
     () async {
-      await combine.setUnlocked(unlocked: true);
       final id = await scan('Lease', 3);
       final ranges = await combine.parseRanges('1-2, 3', 3);
       final parsed = (ranges as Ok).value as List<({int first, int last})>;

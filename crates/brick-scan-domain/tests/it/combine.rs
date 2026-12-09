@@ -49,22 +49,9 @@ fn part(first: u32, last: u32, title: &str) -> ScanSplitPart {
 }
 
 #[test]
-fn merging_and_splitting_are_refused_until_unlocked() {
-    let dir = tempfile::tempdir().unwrap();
-    let engine = open(&dir, 1).unwrap();
-    let a = document(&engine, dir.path(), "a", &[10, 20]);
-    let b = document(&engine, dir.path(), "b", &[30]);
-    assert_eq!(merge(&engine, vec![a.clone(), b]), Err("scan.unlock.needed".into()));
-    let split = engine.split_document(engine.new_ticket(), a, vec![part(1, 1, "One")]);
-    assert_eq!(split.unwrap_err().code, "scan.unlock.needed");
-    assert_eq!(engine.list_documents(None).unwrap().len(), 2);
-}
-
-#[test]
 fn a_merge_holds_every_page_in_order_and_outlives_its_sources() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    engine.set_unlocked(true).unwrap();
     let a = document(&engine, dir.path(), "a", &[10, 20, 30]);
     let b = document(&engine, dir.path(), "b", &[40, 50]);
     let expected: Vec<Vec<u8>> = renders(&engine, &b).into_iter().chain(renders(&engine, &a)).collect();
@@ -79,7 +66,6 @@ fn a_merge_holds_every_page_in_order_and_outlives_its_sources() {
 fn a_merge_needs_two_documents_that_exist() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    engine.set_unlocked(true).unwrap();
     let a = document(&engine, dir.path(), "a", &[10]);
     assert_eq!(
         merge(&engine, vec![a.clone()]),
@@ -96,7 +82,6 @@ fn a_merge_needs_two_documents_that_exist() {
 fn a_split_gives_one_document_per_range_and_keeps_the_source() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    engine.set_unlocked(true).unwrap();
     let source = document(&engine, dir.path(), "s", &[10, 20, 30, 40]);
     let pages = renders(&engine, &source);
     let parts = engine
@@ -119,7 +104,6 @@ fn a_split_gives_one_document_per_range_and_keeps_the_source() {
 fn a_split_with_any_bad_range_or_title_creates_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    engine.set_unlocked(true).unwrap();
     let source = document(&engine, dir.path(), "s", &[10, 20]);
     for parts in [
         vec![part(1, 1, "Ok"), part(2, 3, "Past the end")],
@@ -141,7 +125,6 @@ fn a_split_with_any_bad_range_or_title_creates_nothing() {
 fn a_cancelled_merge_creates_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let engine = open(&dir, 1).unwrap();
-    engine.set_unlocked(true).unwrap();
     let a = document(&engine, dir.path(), "a", &[10]);
     let b = document(&engine, dir.path(), "b", &[20]);
     let ticket = engine.new_ticket();
