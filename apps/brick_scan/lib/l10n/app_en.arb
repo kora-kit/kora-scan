@@ -144,22 +144,6 @@
     }
   },
   "libraryNewMark": "New",
-  "libraryQuickShare": "Share {title}",
-  "@libraryQuickShare": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "libraryQuickSign": "Sign {title}",
-  "@libraryQuickSign": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "libraryMoreFor": "More actions for {title}",
   "@libraryMoreFor": {
     "placeholders": {

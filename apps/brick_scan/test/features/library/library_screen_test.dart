@@ -102,13 +102,16 @@ void main() {
     expect(find.text('document-${made.id}'), findsOneWidget);
   });
 
-  testWidgets('quick sign on a card opens signing for that document', (
+  testWidgets('holding a card offers signing for that document', (
     tester,
   ) async {
     final world = LibraryWorld();
     final made = await world.add('Lease');
     await pumpLibrary(tester, world);
-    await tester.tap(find.bySemanticsLabel(l10n.libraryQuickSign('Lease')));
+    expect(find.bySemanticsLabel(l10n.libraryMoreFor('Lease')), findsNothing);
+    await tester.longPress(find.text('Lease'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.librarySign));
     await tester.pumpAndSettle();
     expect(find.text('sign-${made.id}'), findsOneWidget);
   });

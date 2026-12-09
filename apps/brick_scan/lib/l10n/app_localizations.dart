@@ -400,18 +400,6 @@ abstract class AppLocalizations {
   /// **'New'**
   String get libraryNewMark;
 
-  /// No description provided for @libraryQuickShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Share {title}'**
-  String libraryQuickShare(String title);
-
-  /// No description provided for @libraryQuickSign.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign {title}'**
-  String libraryQuickSign(String title);
-
   /// No description provided for @libraryMoreFor.
   ///
   /// In en, this message translates to:

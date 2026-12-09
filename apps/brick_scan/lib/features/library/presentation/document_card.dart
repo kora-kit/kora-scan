@@ -1,6 +1,5 @@
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/library/presentation/document_menu.dart';
-import 'package:brick_scan/features/library/presentation/document_quick_tools.dart';
 import 'package:brick_scan/features/library/presentation/document_thumbnail.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/library_tools.dart';
@@ -127,11 +126,7 @@ class _Row extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Texts(document: document, folder: folder),
-              if (!selecting)
-                DocumentQuickTools(document: document, folderName: folderName),
-            ],
+            children: [_Texts(document: document, folder: folder)],
           ),
         ),
         SizedBox(width: spacing.xs),
@@ -189,12 +184,6 @@ class _Tile extends StatelessWidget {
                 ),
               ),
             ),
-            if (!selecting)
-              DocumentQuickTools(
-                document: document,
-                folderName: folderName,
-                compact: true,
-              ),
           ],
         ),
       ],

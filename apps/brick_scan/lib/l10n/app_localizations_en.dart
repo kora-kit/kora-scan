@@ -220,16 +220,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryNewMark => 'New';
 
   @override
-  String libraryQuickShare(String title) {
-    return 'Share $title';
-  }
-
-  @override
-  String libraryQuickSign(String title) {
-    return 'Sign $title';
-  }
-
-  @override
   String libraryMoreFor(String title) {
     return 'More actions for $title';
   }
