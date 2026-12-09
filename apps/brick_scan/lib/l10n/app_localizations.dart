@@ -3412,6 +3412,30 @@ abstract class AppLocalizations {
   /// **'Something went wrong ({code}).'**
   String pdfImportUnexpected(String code);
 
+  /// No description provided for @incomingUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan can only take in pictures and PDF files, so nothing was added.'**
+  String get incomingUnsupported;
+
+  /// No description provided for @incomingTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too big, so nothing was added. A picture can be up to 50 MB and a PDF up to 200 MB.'**
+  String get incomingTooLarge;
+
+  /// No description provided for @incomingTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'One document holds up to {count} pages, so nothing was added. Send fewer pictures at a time.'**
+  String incomingTooMany(int count);
+
+  /// No description provided for @incomingUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The other app did not hand the file over, so nothing was added. Try sending it again.'**
+  String get incomingUnreadable;
+
   /// No description provided for @capturePagesSoFar.
   ///
   /// In en, this message translates to:
