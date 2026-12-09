@@ -6,6 +6,29 @@ typedef InkSample = ({double x, double y, double pressure});
 
 typedef InkStroke = List<InkSample>;
 
+enum InkColour { black, blue }
+
+enum PenWeight {
+  fine(2.5),
+  medium(signatureStrokeWidth),
+  bold(6.5);
+
+  new(this.width);
+
+  final double width;
+}
+
+@immutable
+class InkStyle {
+  const new({
+    this.strokeWidth = signatureStrokeWidth,
+    this.ink = InkColour.black,
+  });
+
+  final double strokeWidth;
+  final InkColour ink;
+}
+
 @immutable
 class SavedSignature {
   const new({
@@ -30,12 +53,14 @@ class DrawnSignature {
     required this.ink,
     required this.width,
     required this.height,
+    this.style = const InkStyle(),
   });
 
   final List<InkStroke> strokes;
   final Uint8List ink;
   final int width;
   final int height;
+  final InkStyle style;
 
   double get aspect => height / width;
 }

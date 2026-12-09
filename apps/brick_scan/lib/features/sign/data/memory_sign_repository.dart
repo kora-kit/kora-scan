@@ -8,6 +8,7 @@ import 'package:brick_scan/features/sign/domain/saved_signature.dart';
 import 'package:brick_scan/features/sign/domain/sign_failure.dart';
 import 'package:brick_scan/features/sign/domain/sign_placement.dart';
 import 'package:brick_scan/features/sign/domain/sign_repository.dart';
+import 'package:brick_scan/features/sign/domain/signature_photo.dart';
 
 class MemorySignRepository implements SignRepository {
   new({this.failure, this.gate});
@@ -17,12 +18,18 @@ class MemorySignRepository implements SignRepository {
   Completer<void>? gate;
   final signatures = <SavedSignature>[];
   final saved = <List<InkStroke>>[];
+  final styles = <InkStyle>[];
+  final lifts = <PhotoLift>[];
+  final imported = <PhotoLift>[];
+  SignFailure? Function(PhotoLift lift)? liftFailure;
+  Future<void> Function(PhotoLift lift)? liftWait;
   final placed =
       <
         ({
           String documentId,
           List<SignPlacement> placements,
           List<InkStroke>? drawing,
+          InkStyle style,
         })
       >[];
   final cancelled = <int>{};
@@ -34,12 +41,22 @@ class MemorySignRepository implements SignRepository {
 
   @override
   Future<Result<SavedSignature, SignFailure>> save(
-    List<InkStroke> strokes,
-  ) async {
+    List<InkStroke> strokes, {
+    InkStyle style = const InkStyle(),
+  }) async {
     if (strokes.every((stroke) => stroke.isEmpty)) {
       return const Err(SignEmptyDrawing());
     }
+    final refused = saveFailure;
+    if (refused != null) return Err(refused);
     saved.add(strokes);
+    styles.add(style);
+    return Ok(_keep());
+  }
+
+  SignFailure? saveFailure;
+
+  SavedSignature _keep() {
     final signature = SavedSignature(
       id: 'sig${++_ids}',
       width: 300,
@@ -47,13 +64,42 @@ class MemorySignRepository implements SignRepository {
       createdAt: DateTime.utc(2026),
     );
     signatures.add(signature);
-    return Ok(signature);
+    return signature;
+  }
+
+  @override
+  Future<Result<LiftedSignature, SignFailure>> lift(PhotoLift lift) async {
+    lifts.add(lift);
+    await liftWait?.call(lift);
+    final refused = liftFailure?.call(lift);
+    if (refused != null) return Err(refused);
+    return Ok(
+      LiftedSignature(
+        ink: MemoryDocumentRepository.blankPage,
+        width: 300,
+        height: 100,
+        region:
+            lift.region ??
+            const InkRegion(left: 0.2, top: 0.3, right: 0.8, bottom: 0.6),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<SavedSignature, SignFailure>> importPhoto(
+    PhotoLift lift,
+  ) async {
+    final refused = liftFailure?.call(lift);
+    if (refused != null) return Err(refused);
+    imported.add(lift);
+    return Ok(_keep());
   }
 
   @override
   Future<Result<DrawnSignature, SignFailure>> preview(
-    List<InkStroke> strokes,
-  ) async {
+    List<InkStroke> strokes, {
+    InkStyle style = const InkStyle(),
+  }) async {
     if (strokes.every((stroke) => stroke.isEmpty)) {
       return const Err(SignEmptyDrawing());
     }
@@ -63,6 +109,7 @@ class MemorySignRepository implements SignRepository {
         ink: MemoryDocumentRepository.blankPage,
         width: 300,
         height: 100,
+        style: style,
       ),
     );
   }
@@ -119,6 +166,7 @@ class MemorySignRepository implements SignRepository {
     required List<SignPlacement> placements,
     required List<InkStroke>? drawing,
     required String title,
+    InkStyle style = const InkStyle(),
   }) async {
     await gate?.future;
     if (cancelled.contains(ticket)) return const Err(SignCancelled());
@@ -128,6 +176,7 @@ class MemorySignRepository implements SignRepository {
       documentId: documentId,
       placements: placements,
       drawing: drawing,
+      style: style,
     ));
     return Ok(
       ScanDocument(

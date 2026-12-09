@@ -20,7 +20,10 @@ import 'package:brick_scan/features/library/presentation/privacy_screen.dart';
 import 'package:brick_scan/features/markup/presentation/markup_screen.dart';
 import 'package:brick_scan/features/redact/presentation/redact_screen.dart';
 import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
+import 'package:brick_scan/features/sign/domain/signature_photo.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
+import 'package:brick_scan/features/sign/presentation/signature_pad_screen.dart';
+import 'package:brick_scan/features/sign/presentation/signature_photo_screen.dart';
 import 'package:brick_scan/features/text/presentation/found_screen.dart';
 import 'package:brick_scan/features/text/presentation/search_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
@@ -52,6 +55,9 @@ abstract final class AppRoutes {
   static const pages = '$document/pages';
   static const freshParameter = 'fresh';
   static const sign = '$document/sign';
+  static const signaturePad = '/signature/draw';
+  static const signaturePhoto = '/signature/photo';
+  static const sourceParameter = 'from';
   static const redact = '$document/redact';
   static const found = '$document/found';
   static const merge = '/merge';
@@ -119,6 +125,11 @@ abstract final class AppRoutes {
 
   static String signPath(String documentId) =>
       '${documentPath(documentId)}/sign';
+
+  static String signaturePhotoLocation(String source) => Uri(
+    path: signaturePhoto,
+    queryParameters: {sourceParameter: source},
+  ).toString();
 
   static String mergeLocation(List<String> documentIds) => Uri(
     path: merge,
@@ -238,6 +249,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
         stamp: state.uri.queryParameters.containsKey(AppRoutes.stampParameter),
       ),
     ),
+    ...signatureRoutes,
     GoRoute(
       path: AppRoutes.merge,
       builder: (context, state) => MergeScreen(
@@ -357,3 +369,20 @@ GoRouter appRouter(Ref ref) => GoRouter(
     ),
   ],
 );
+
+final signatureRoutes = [
+  GoRoute(
+    path: AppRoutes.signaturePad,
+    builder: (context, state) => const SignaturePadScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.signaturePhoto,
+    builder: (context, state) => SignaturePhotoScreen(
+      source:
+          state.uri.queryParameters[AppRoutes.sourceParameter] ==
+              PhotoSource.camera.name
+          ? PhotoSource.camera
+          : PhotoSource.image,
+    ),
+  ),
+];

@@ -34,6 +34,18 @@ final class SignPageUnreadable extends SignFailure {
   const new();
 }
 
+final class SignNoInk extends SignFailure {
+  const new();
+}
+
+final class SignPhotoUnreadable extends SignFailure {
+  const new();
+}
+
+final class SignPhotoTooLarge extends SignFailure {
+  const new();
+}
+
 final class SignUnexpected extends SignFailure {
   const new(this.code);
 

@@ -7,6 +7,7 @@ use flutter_rust_bridge::frb;
 
 use crate::api::document_info::ScanDocumentInfo;
 use crate::api::finish::{ScanLookPreview, ScanTrim, adjustments_from, trim_problem_code};
+use crate::api::signing::{ScanDrawing, ScanInkRegion, ScanLiftedInk, ink_from_code, photo_lift, strokes_from};
 use crate::api::types::ScanFoundLine;
 use crate::api::types::ScanMovedDocument;
 use crate::api::types::ScanMovedFolder;
@@ -47,6 +48,7 @@ use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{Flatten, FlattenTarget, GetErase, PreviewErase, PreviewFlatten, SetErase};
 use crate::commands::{FolderLevel, MoveFolder};
 use crate::commands::{GetDocumentInfo, RerecogniseText};
+use crate::commands::{ImportSignature, LiftSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
@@ -639,11 +641,21 @@ impl ScanEngine {
         strokes: Vec<Vec<ScanInkPoint>>,
         stroke_width: f32,
     ) -> Result<ScanSignature, ScanFailure> {
-        let strokes = strokes
-            .into_iter()
-            .map(|stroke| stroke.into_iter().map(Into::into).collect())
-            .collect();
-        Ok(self.outcome(SaveSignature { strokes, stroke_width })?.into())
+        self.save_signature_in(strokes, stroke_width, "black".to_owned())
+    }
+
+    pub fn save_signature_in(
+        &self,
+        strokes: Vec<Vec<ScanInkPoint>>,
+        stroke_width: f32,
+        ink: String,
+    ) -> Result<ScanSignature, ScanFailure> {
+        let command = SaveSignature {
+            strokes: strokes_from(strokes),
+            stroke_width,
+            ink: ink_from_code(&ink)?,
+        };
+        Ok(self.outcome(command)?.into())
     }
 
     pub fn preview_drawing(
@@ -651,11 +663,43 @@ impl ScanEngine {
         strokes: Vec<Vec<ScanInkPoint>>,
         stroke_width: f32,
     ) -> Result<ScanDrawnInk, ScanFailure> {
-        let strokes = strokes
-            .into_iter()
-            .map(|stroke| stroke.into_iter().map(Into::into).collect())
-            .collect();
-        self.outcome(Drawing { strokes, stroke_width }).map(ScanDrawnInk::from)
+        self.preview_drawing_in(strokes, stroke_width, "black".to_owned())
+    }
+
+    pub fn preview_drawing_in(
+        &self,
+        strokes: Vec<Vec<ScanInkPoint>>,
+        stroke_width: f32,
+        ink: String,
+    ) -> Result<ScanDrawnInk, ScanFailure> {
+        let command = Drawing {
+            strokes: strokes_from(strokes),
+            stroke_width,
+            ink: ink_from_code(&ink)?,
+        };
+        self.outcome(command).map(ScanDrawnInk::from)
+    }
+
+    pub fn lift_signature(
+        &self,
+        path: String,
+        strength: f32,
+        ink: String,
+        region: Option<ScanInkRegion>,
+    ) -> Result<ScanLiftedInk, ScanFailure> {
+        let lift = photo_lift(path, strength, &ink, region)?;
+        self.outcome(LiftSignature { lift }).map(ScanLiftedInk::from)
+    }
+
+    pub fn import_signature(
+        &self,
+        path: String,
+        strength: f32,
+        ink: String,
+        region: Option<ScanInkRegion>,
+    ) -> Result<ScanSignature, ScanFailure> {
+        let lift = photo_lift(path, strength, &ink, region)?;
+        Ok(self.outcome(ImportSignature { lift })?.into())
     }
 
     pub fn preview_stamp(&self, text: String) -> Result<ScanDrawnInk, ScanFailure> {
@@ -687,13 +731,30 @@ impl ScanEngine {
         stroke_width: f32,
         title: String,
     ) -> Result<ScanDocument, ScanFailure> {
-        let drawing = drawing.map(|strokes| Drawing {
-            strokes: strokes
-                .into_iter()
-                .map(|stroke| stroke.into_iter().map(Into::into).collect())
-                .collect(),
+        let drawing = drawing.map(|strokes| ScanDrawing {
+            strokes,
             stroke_width,
+            ink: "black".to_owned(),
         });
+        self.place_signatures_in(ticket, document_id, placements, drawing, title)
+    }
+
+    pub fn place_signatures_in(
+        &self,
+        ticket: u64,
+        document_id: String,
+        placements: Vec<ScanPlacement>,
+        drawing: Option<ScanDrawing>,
+        title: String,
+    ) -> Result<ScanDocument, ScanFailure> {
+        let drawing = match drawing {
+            Some(drawing) => Some(Drawing {
+                strokes: strokes_from(drawing.strokes),
+                stroke_width: drawing.stroke_width,
+                ink: ink_from_code(&drawing.ink)?,
+            }),
+            None => None,
+        };
         self.with_ticket(ticket, |job| {
             self.outcome(PlaceSignatures {
                 document_id,

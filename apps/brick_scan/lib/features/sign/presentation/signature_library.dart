@@ -15,10 +15,13 @@ class SignatureLibrary extends _$SignatureLibrary {
       ref.watch(signRepositoryProvider).list();
 
   Future<Result<SavedSignature, SignFailure>> save(
-    List<InkStroke> strokes,
-  ) async {
-    final saved = await ref.read(signRepositoryProvider).save(strokes);
-    if (saved is Ok) ref.invalidateSelf();
+    List<InkStroke> strokes, {
+    InkStyle style = const InkStyle(),
+  }) async {
+    final saved = await ref
+        .read(signRepositoryProvider)
+        .save(strokes, style: style);
+    if (saved is Ok && ref.mounted) ref.invalidateSelf();
     return saved;
   }
 

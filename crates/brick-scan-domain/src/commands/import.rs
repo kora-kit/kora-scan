@@ -89,7 +89,7 @@ pub(super) fn import_image(
     }))
 }
 
-fn read_bounded(path: &str) -> Result<Vec<u8>, Refusal> {
+pub(super) fn read_bounded(path: &str) -> Result<Vec<u8>, Refusal> {
     let file = File::open(path).map_err(|_| Refusal::ImageNotFound)?;
     let metadata = file.metadata().map_err(|_| Refusal::ImageNotFound)?;
     if !metadata.is_file() {
@@ -108,7 +108,7 @@ fn read_bounded(path: &str) -> Result<Vec<u8>, Refusal> {
     Ok(bytes)
 }
 
-fn refusal_for(error: ImagingError) -> Refusal {
+pub(super) fn refusal_for(error: ImagingError) -> Refusal {
     match error {
         ImagingError::FileTooLarge { .. } => Refusal::FileTooLarge,
         ImagingError::TooManyPixels { .. } => Refusal::TooManyPixels,

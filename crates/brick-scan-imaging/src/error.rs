@@ -23,6 +23,10 @@ pub enum ImagingError {
     EmptyDrawing,
     #[error("the drawing has too many points or a value that is not finite")]
     InvalidDrawing,
+    #[error("no pen strokes were found in the photo")]
+    NoInk,
+    #[error("the strength or the region for lifting ink is out of range")]
+    InvalidLift,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]

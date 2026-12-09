@@ -8,7 +8,9 @@ import 'package:brick_scan/features/sign/domain/saved_signature.dart';
 import 'package:brick_scan/features/sign/domain/sign_failure.dart';
 import 'package:brick_scan/features/sign/domain/sign_placement.dart';
 import 'package:brick_scan/features/sign/domain/sign_repository.dart';
+import 'package:brick_scan/features/sign/domain/signature_photo.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
+import 'package:brick_scan/src/rust/api/signing.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
 const _pollEvery = Duration(milliseconds: 150);
@@ -28,30 +30,79 @@ class BridgeSignRepository implements SignRepository {
   );
 
   @override
-  Future<Result<SavedSignature, SignFailure>> save(List<InkStroke> strokes) =>
-      _guard(() async {
-        final saved = await (await _engine()).saveSignature(
-          strokes: _points(strokes),
-          strokeWidth: signatureStrokeWidth,
-        );
-        return _signature(saved);
-      });
+  Future<Result<SavedSignature, SignFailure>> save(
+    List<InkStroke> strokes, {
+    InkStyle style = const InkStyle(),
+  }) => _guard(() async {
+    final saved = await (await _engine()).saveSignatureIn(
+      strokes: _points(strokes),
+      strokeWidth: style.strokeWidth,
+      ink: style.ink.name,
+    );
+    return _signature(saved);
+  });
 
   @override
   Future<Result<DrawnSignature, SignFailure>> preview(
-    List<InkStroke> strokes,
-  ) => _guard(() async {
-    final drawn = await (await _engine()).previewDrawing(
+    List<InkStroke> strokes, {
+    InkStyle style = const InkStyle(),
+  }) => _guard(() async {
+    final drawn = await (await _engine()).previewDrawingIn(
       strokes: _points(strokes),
-      strokeWidth: signatureStrokeWidth,
+      strokeWidth: style.strokeWidth,
+      ink: style.ink.name,
     );
     return DrawnSignature(
       strokes: strokes,
       ink: drawn.png,
       width: drawn.width,
       height: drawn.height,
+      style: style,
     );
   });
+
+  @override
+  Future<Result<LiftedSignature, SignFailure>> lift(PhotoLift lift) =>
+      _guard(photo: true, () async {
+        final lifted = await (await _engine()).liftSignature(
+          path: lift.path,
+          strength: lift.strength,
+          ink: lift.ink.name,
+          region: _region(lift.region),
+        );
+        return LiftedSignature(
+          ink: lifted.png,
+          width: lifted.width,
+          height: lifted.height,
+          region: InkRegion(
+            left: lifted.region.left,
+            top: lifted.region.top,
+            right: lifted.region.right,
+            bottom: lifted.region.bottom,
+          ),
+        );
+      });
+
+  @override
+  Future<Result<SavedSignature, SignFailure>> importPhoto(PhotoLift lift) =>
+      _guard(photo: true, () async {
+        final saved = await (await _engine()).importSignature(
+          path: lift.path,
+          strength: lift.strength,
+          ink: lift.ink.name,
+          region: _region(lift.region),
+        );
+        return _signature(saved);
+      });
+
+  static rust.ScanInkRegion? _region(InkRegion? region) => region == null
+      ? null
+      : rust.ScanInkRegion(
+          left: region.left,
+          top: region.top,
+          right: region.right,
+          bottom: region.bottom,
+        );
 
   @override
   Future<Result<TextStamp, SignFailure>> stamp(String text) => _guard(() async {
@@ -128,8 +179,9 @@ class BridgeSignRepository implements SignRepository {
     required List<SignPlacement> placements,
     required List<InkStroke>? drawing,
     required String title,
+    InkStyle style = const InkStyle(),
   }) => _guard(() async {
-    final signed = await (await _engine()).placeSignatures(
+    final signed = await (await _engine()).placeSignaturesIn(
       ticket: BigInt.from(ticket),
       documentId: documentId,
       placements: [
@@ -144,8 +196,13 @@ class BridgeSignRepository implements SignRepository {
             turn: placement.turn,
           ),
       ],
-      drawing: drawing == null ? null : _points(drawing),
-      strokeWidth: signatureStrokeWidth,
+      drawing: drawing == null
+          ? null
+          : rust.ScanDrawing(
+              strokes: _points(drawing),
+              strokeWidth: style.strokeWidth,
+              ink: style.ink.name,
+            ),
       title: title,
     );
     return BridgeDocumentRepository.documentFromRust(signed);
@@ -161,11 +218,20 @@ class BridgeSignRepository implements SignRepository {
     ),
   );
 
-  Future<Result<T, SignFailure>> _guard<T>(Future<T> Function() call) async {
+  Future<Result<T, SignFailure>> _guard<T>(
+    Future<T> Function() call, {
+    bool photo = false,
+  }) async {
     try {
       return Ok(await call());
     } on rust.ScanFailure catch (failure) {
       return Err(switch (failure.code) {
+        'scan.signature.no_ink' => const SignNoInk(),
+        'scan.image.file_too_large' ||
+        'scan.image.too_many_pixels' => const SignPhotoTooLarge(),
+        'scan.image.unsupported' => const SignPhotoUnreadable(),
+        'scan.image.not_found' ||
+        'scan.image.damaged' when photo => const SignPhotoUnreadable(),
         'command.cancelled' => const SignCancelled(),
         'scan.signature.empty' => const SignEmptyDrawing(),
         'scan.signature.not_found' => const SignSignatureMissing(),

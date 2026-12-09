@@ -31,6 +31,7 @@ mod rework;
 mod rows;
 mod search;
 mod signature;
+mod signature_photo;
 mod text;
 mod text_again;
 mod text_export;
@@ -90,6 +91,7 @@ pub use signature::{
     DeleteSignature, Drawing, DrawnInk, ListSignatures, MAX_PLACEMENTS, MIN_SIGNATURE_WIDTH, PlaceSignatures,
     Placement, RenderSignature, SaveSignature, Signature, StampText,
 };
+pub use signature_photo::{ImportSignature, LiftSignature, LiftedSignature, PhotoLift};
 pub use text::{
     CancelText, PageText, PageTextState, PendingText, RecogniseText, RecognisedLine, ResumeText, RetryPageText,
     TextState, TextStatus,
@@ -182,6 +184,9 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     let c = context.clone();
     bus.register(move |command: PlaceSignatures| signature::place_signatures(&c, command))?;
     bus.register(|command: StampText| signature::preview_stamp(&command))?;
+    bus.register(|command: LiftSignature| signature_photo::lift_signature(&command))?;
+    let c = context.clone();
+    bus.register(move |command: ImportSignature| signature_photo::import_signature(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: RedactDocument| redact::redact_document(&c, command))?;
     let c = context.clone();

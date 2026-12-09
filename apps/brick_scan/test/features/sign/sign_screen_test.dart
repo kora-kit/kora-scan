@@ -1,9 +1,12 @@
 import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
+import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/sign/data/memory_screen_posture.dart';
 import 'package:brick_scan/features/sign/data/memory_sign_repository.dart';
 import 'package:brick_scan/features/sign/data/sign_providers.dart';
 import 'package:brick_scan/features/sign/domain/sign_failure.dart';
@@ -18,6 +21,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../documents/harness.dart';
 
 final _l10n = AppLocalizationsEn();
 
@@ -36,6 +41,7 @@ Future<List<String>> _open(
   bool stressed = false,
   bool onSecondPage = false,
   bool stamp = false,
+  FakeImageSource? images,
 }) async {
   final documents = MemoryDocumentRepository();
   final lease = await _lease(documents);
@@ -60,12 +66,15 @@ Future<List<String>> _open(
           stamp: stamp,
         ),
       ),
+      ...signatureRoutes,
     ],
   );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         signRepositoryProvider.overrideWithValue(sign),
+        screenPostureProvider.overrideWithValue(MemoryScreenPosture()),
+        pageImageSourceProvider.overrideWithValue(images ?? FakeImageSource()),
         documentRepositoryProvider.overrideWithValue(documents),
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 9)),
       ],
@@ -118,7 +127,7 @@ void main() {
     await tester.tap(find.text(_l10n.signatureDraw));
     await tester.pumpAndSettle();
     await _draw(tester);
-    await tester.tap(find.text(_l10n.signaturePadSave));
+    await tester.tap(find.text(_l10n.signaturePadKeep));
     await tester.pumpAndSettle();
     expect(sign.saved.single.single.length, greaterThan(1));
     expect(find.bySemanticsLabel(_l10n.signPlacementLabel), findsOneWidget);
@@ -128,6 +137,32 @@ void main() {
     expect(placed.signatureId, sign.signatures.single.id);
     expect(placed.left + placed.width, lessThanOrEqualTo(1));
     expect(find.text(_l10n.signTitle), findsNothing);
+  });
+
+  testWidgets('a signature from a photo is kept and placed like a drawn one', (
+    tester,
+  ) async {
+    final sign = MemorySignRepository();
+    final images = FakeImageSource()
+      ..picks.add(const ImagesChosen(['/in/signature.jpg']));
+    await _open(tester, sign: sign, images: images);
+    await tester.tap(find.text(_l10n.signAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signatureFromPhoto));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signaturePhotoChoose));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signaturePhotoSave));
+    await tester.pumpAndSettle();
+    expect(sign.imported.single.path, '/in/signature.jpg');
+    expect(find.bySemanticsLabel(_l10n.signPlacementLabel), findsOneWidget);
+    await tester.tap(find.text(_l10n.signSave));
+    await tester.pumpAndSettle();
+    expect(
+      sign.placed.single.placements.single.signatureId,
+      sign.signatures.single.id,
+    );
+    expect(sign.placed.single.drawing, isNull);
   });
 
   testWidgets('a refused signing is explained and the placements stay', (
@@ -192,7 +227,9 @@ void main() {
     await tester.tap(find.text(_l10n.signatureDraw));
     await tester.pumpAndSettle();
     await _draw(tester);
-    await tester.tap(find.text(_l10n.signaturePadUseOnce));
+    await tester.ensureVisible(find.text(_l10n.signaturePadOnce));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signaturePadOnce));
     await tester.pumpAndSettle();
     expect(sign.signatures, isEmpty);
     expect(find.bySemanticsLabel(_l10n.signPlacementLabel), findsOneWidget);
@@ -369,7 +406,9 @@ void main() {
     await tester.tap(find.text(_l10n.signatureDraw));
     await tester.pumpAndSettle();
     await _draw(tester);
-    await tester.tap(find.text(_l10n.signaturePadUseOnce));
+    await tester.ensureVisible(find.text(_l10n.signaturePadOnce));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.signaturePadOnce));
     await tester.pumpAndSettle();
     await tester.tapAt(page.topLeft + const Offset(4, 4));
     await tester.pumpAndSettle();

@@ -1,10 +1,12 @@
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/sign/domain/saved_signature.dart';
+import 'package:brick_scan/features/sign/domain/signature_photo.dart';
 import 'package:brick_scan/features/sign/presentation/signature_library.dart';
-import 'package:brick_scan/features/sign/presentation/signature_pad_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _tileAspect = 3;
@@ -20,8 +22,35 @@ class SignaturePickerSheet extends ConsumerWidget {
       );
 
   Future<void> _draw(BuildContext context) async {
-    final drawn = await SignaturePadSheet.show(context);
+    final drawn = await context.push<PickedSignature>(AppRoutes.signaturePad);
     if (drawn != null && context.mounted) Navigator.of(context).pop(drawn);
+  }
+
+  Future<void> _fromPhoto(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final source = await BrickActionSheet.show<PhotoSource>(
+      context: context,
+      title: l10n.signaturePhotoSourceTitle,
+      message: l10n.signaturePhotoSourceMessage,
+      cancelLabel: l10n.signaturePadCancel,
+      actions: [
+        BrickSheetAction(
+          value: PhotoSource.camera,
+          label: l10n.signaturePhotoTake,
+          icon: Icons.photo_camera_outlined,
+        ),
+        BrickSheetAction(
+          value: PhotoSource.image,
+          label: l10n.signaturePhotoChoose,
+          icon: Icons.image_outlined,
+        ),
+      ],
+    );
+    if (source == null || !context.mounted) return;
+    final lifted = await context.push<PickedSignature>(
+      AppRoutes.signaturePhotoLocation(source.name),
+    );
+    if (lifted != null && context.mounted) Navigator.of(context).pop(lifted);
   }
 
   Future<void> _delete(
@@ -79,6 +108,14 @@ class SignaturePickerSheet extends ConsumerWidget {
               : BrickButtonVariant.secondary,
           expand: true,
           onPressed: () => _draw(context),
+        ),
+        SizedBox(height: context.brick.spacing.sm),
+        BrickButton(
+          label: l10n.signatureFromPhoto,
+          icon: Icons.add_a_photo_outlined,
+          variant: BrickButtonVariant.secondary,
+          expand: true,
+          onPressed: () => _fromPhoto(context),
         ),
       ],
     );

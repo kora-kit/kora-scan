@@ -37,7 +37,7 @@ final class SignatureLibraryProvider
   SignatureLibrary create() => SignatureLibrary();
 }
 
-String _$signatureLibraryHash() => r'e2d347c73b7a11688bc603e7750fcc2b342fe5e2';
+String _$signatureLibraryHash() => r'c34674c8c3fde013eea85102614f0293240840aa';
 
 abstract class _$SignatureLibrary
     extends $AsyncNotifier<Result<List<SavedSignature>, SignFailure>> {

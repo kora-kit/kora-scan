@@ -11,6 +11,9 @@ extension SignFailureText on AppLocalizations {
     SignTextUnsupported() => signTextUnsupported,
     SignDocumentMissing() => signDocumentMissing,
     SignPageUnreadable() => signPageUnreadable,
+    SignNoInk() => signNoInk,
+    SignPhotoUnreadable() => signPhotoUnreadable,
+    SignPhotoTooLarge() => signPhotoTooLarge,
     SignUnexpected(:final code) => signUnexpected(code),
   };
 }

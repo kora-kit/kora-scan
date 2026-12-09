@@ -27,6 +27,7 @@ mod protect;
 mod redact;
 mod retouch;
 mod search;
+mod signature_photos;
 mod signatures;
 mod stamps;
 mod text;
