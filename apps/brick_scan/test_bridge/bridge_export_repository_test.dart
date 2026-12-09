@@ -56,6 +56,35 @@ void main() {
 
   tearDown(() => directory.deleteSync(recursive: true));
 
+  test('text and Word files are written and count unread pages', () async {
+    final plain = '${directory.path}/lease.txt';
+    final text = await exports.exportText(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      kind: TextFileKind.plain,
+      destination: plain,
+      pageMarker: 'Page {page}',
+      withImages: false,
+    );
+    expect((text as Ok<MadeText, ExportFailure>).value, (
+      pageCount: 2,
+      unreadPages: 2,
+    ));
+    expect(File(plain).readAsStringSync(), 'Page 1\n\nPage 2\n');
+
+    final word = '${directory.path}/lease.docx';
+    final made = await exports.exportText(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      kind: TextFileKind.word,
+      destination: word,
+      pageMarker: '',
+      withImages: true,
+    );
+    expect(made, isA<Ok<MadeText, ExportFailure>>());
+    expect(File(word).readAsBytesSync().sublist(0, 2), [0x50, 0x4B]);
+  });
+
   test('an exported PDF is written with one page per page', () async {
     final out = '${directory.path}/lease.pdf';
     final result = await exports.exportPdf(

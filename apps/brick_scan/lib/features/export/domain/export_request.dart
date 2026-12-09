@@ -10,6 +10,19 @@ enum ImageFileFormat {
   final String mimeType;
 }
 
+enum TextFileKind {
+  plain('txt', 'text/plain'),
+  word(
+    'docx',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  );
+
+  new(this.extension, this.mimeType);
+
+  final String extension;
+  final String mimeType;
+}
+
 sealed class ExportRequest {
   const new();
 }
@@ -29,4 +42,12 @@ final class ImagesExport extends ExportRequest {
   const new(this.format);
 
   final ImageFileFormat format;
+}
+
+final class TextExport extends ExportRequest {
+  const new(this.kind, {required this.pageMarker, this.withImages = false});
+
+  final TextFileKind kind;
+  final String pageMarker;
+  final bool withImages;
 }

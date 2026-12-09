@@ -25,6 +25,10 @@ class MemoryExportRepository implements ExportRepository {
   exports = [];
   final List<({String documentId, ImageFileFormat format, String folder})>
   imageExports = [];
+  final List<
+    ({TextFileKind kind, String destination, String marker, bool withImages})
+  >
+  textExports = [];
   final Set<int> cancelled = {};
   Completer<void>? gate;
   final _progress = StreamController<ExportProgress>.broadcast();
@@ -92,5 +96,27 @@ class MemoryExportRepository implements ExportRepository {
       for (var page = 1; page <= pageCount; page++)
         '$folder/$baseName $page.${format.code}',
     ]);
+  }
+
+  @override
+  Future<Result<MadeText, ExportFailure>> exportText({
+    required int ticket,
+    required String documentId,
+    required TextFileKind kind,
+    required String destination,
+    required String pageMarker,
+    required bool withImages,
+  }) async {
+    await gate?.future;
+    if (cancelled.contains(ticket)) return const Err(ExportCancelled());
+    final refused = failure;
+    if (refused != null) return Err(refused);
+    textExports.add((
+      kind: kind,
+      destination: destination,
+      marker: pageMarker,
+      withImages: withImages,
+    ));
+    return Ok((pageCount: pageCount, unreadPages: 0));
   }
 }

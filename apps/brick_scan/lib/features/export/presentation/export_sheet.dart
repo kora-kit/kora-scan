@@ -9,6 +9,7 @@ import 'package:brick_scan/features/export/presentation/export_choices.dart';
 import 'package:brick_scan/features/export/presentation/export_controller.dart';
 import 'package:brick_scan/features/export/presentation/export_failure_text.dart';
 import 'package:brick_scan/features/export/presentation/password_choice.dart';
+import 'package:brick_scan/features/export/presentation/text_export_choices.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,8 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   ImageFileFormat _format = ImageFileFormat.jpeg;
   SizeLimit _limit = const NoSizeLimit();
   String _watermark = '';
+  TextFileKind _textKind = TextFileKind.plain;
+  bool _withImages = false;
   bool _protect = false;
   String _password = '';
   String _repeat = '';
@@ -69,6 +72,11 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       watermark: _watermark.trim().isEmpty ? null : _watermark.trim(),
     ),
     ExportKind.images => ImagesExport(_format),
+    ExportKind.text => TextExport(
+      _textKind,
+      pageMarker: AppLocalizations.of(context).exportTextPageMarker('{page}'),
+      withImages: _withImages,
+    ),
   };
 
   Future<void> _offerSmallest(ExportState export) async {
@@ -132,6 +140,13 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
             onFormat: (format) => setState(() => _format = format),
             onLimit: (text) => setState(() => _limit = SizeLimit.parse(text)),
             onWatermark: (text) => setState(() => _watermark = text),
+            textChoices: TextExportChoices(
+              documentId: widget.document.id,
+              kind: _textKind,
+              withImages: _withImages,
+              onKind: (kind) => setState(() => _textKind = kind),
+              onWithImages: (on) => setState(() => _withImages = on),
+            ),
             watermarkError: _watermarkTooLong
                 ? l10n.exportWatermarkTooLong
                 : null,

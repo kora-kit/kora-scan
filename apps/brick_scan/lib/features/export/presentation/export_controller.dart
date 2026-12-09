@@ -67,7 +67,7 @@ class ExportController extends _$ExportController {
             smallestBytes: smallest,
             targetBytes: switch (request) {
               PdfExport(:final targetBytes) => targetBytes,
-              ImagesExport() => null,
+              ImagesExport() || TextExport() => null,
             },
           );
         case Ok(value: (final paths, final mimeType, null)):
@@ -149,6 +149,20 @@ class ExportController extends _$ExportController {
         );
         return switch (result) {
           Ok(value: final paths) => Ok((paths, format.mimeType, null)),
+          Err(:final failure) => Err(failure),
+        };
+      case TextExport(:final kind, :final pageMarker, :final withImages):
+        final path = '$folder/${exportFileName(title, kind.extension)}';
+        final result = await repository.exportText(
+          ticket: ticket,
+          documentId: documentId,
+          kind: kind,
+          destination: path,
+          pageMarker: pageMarker,
+          withImages: withImages,
+        );
+        return switch (result) {
+          Ok() => Ok(([path], kind.mimeType, null)),
           Err(:final failure) => Err(failure),
         };
     }

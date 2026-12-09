@@ -2475,6 +2475,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some documents are still being read. Until then they are found by title only.'**
   String get searchNothingStillReading;
+
+  /// No description provided for @exportKindText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get exportKindText;
+
+  /// No description provided for @exportTextPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text'**
+  String get exportTextPlain;
+
+  /// No description provided for @exportTextWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word'**
+  String get exportTextWord;
+
+  /// No description provided for @exportTextWithImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Put each page image above its text'**
+  String get exportTextWithImages;
+
+  /// No description provided for @exportTextPageMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String exportTextPageMarker(String page);
+
+  /// No description provided for @exportTextUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page has not been read yet and will be empty in the file.} other{{count} pages have not been read yet and will be empty in the file.}}'**
+  String exportTextUnread(int count);
 }
 
 class _AppLocalizationsDelegate

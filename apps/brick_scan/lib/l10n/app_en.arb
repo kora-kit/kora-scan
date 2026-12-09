@@ -785,5 +785,21 @@
   "searchStartTitle": "Find a document",
   "searchStartMessage": "Type words from a title or from the pages. Capital letters and accents do not matter.",
   "searchNothingTitle": "Nothing found",
-  "searchNothingStillReading": "Some documents are still being read. Until then they are found by title only."
+  "searchNothingStillReading": "Some documents are still being read. Until then they are found by title only.",
+  "exportKindText": "Text",
+  "exportTextPlain": "Plain text",
+  "exportTextWord": "Word",
+  "exportTextWithImages": "Put each page image above its text",
+  "exportTextPageMarker": "Page {page}",
+  "@exportTextPageMarker": {
+    "placeholders": {
+      "page": {"type": "String"}
+    }
+  },
+  "exportTextUnread": "{count, plural, =1{1 page has not been read yet and will be empty in the file.} other{{count} pages have not been read yet and will be empty in the file.}}",
+  "@exportTextUnread": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

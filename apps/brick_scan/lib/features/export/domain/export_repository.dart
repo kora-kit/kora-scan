@@ -5,6 +5,8 @@ import 'package:brick_scan/features/export/domain/export_request.dart';
 
 typedef ExportProgress = ({int done, int total});
 
+typedef MadeText = ({int pageCount, int unreadPages});
+
 typedef MadePdf = ({int pageCount, int byteSize, bool overTarget});
 
 abstract interface class ExportRepository {
@@ -30,5 +32,14 @@ abstract interface class ExportRepository {
     required ImageFileFormat format,
     required String folder,
     required String baseName,
+  });
+
+  Future<Result<MadeText, ExportFailure>> exportText({
+    required int ticket,
+    required String documentId,
+    required TextFileKind kind,
+    required String destination,
+    required String pageMarker,
+    required bool withImages,
   });
 }

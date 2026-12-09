@@ -81,6 +81,35 @@ class BridgeExportRepository implements ExportRepository {
     );
   }
 
+  @override
+  Future<Result<MadeText, ExportFailure>> exportText({
+    required int ticket,
+    required String documentId,
+    required TextFileKind kind,
+    required String destination,
+    required String pageMarker,
+    required bool withImages,
+  }) {
+    return _guard(() async {
+      final engine = await _engine();
+      final file = switch (kind) {
+        TextFileKind.plain => await engine.exportPlainText(
+          ticket: BigInt.from(ticket),
+          documentId: documentId,
+          destination: destination,
+          pageMarker: pageMarker,
+        ),
+        TextFileKind.word => await engine.exportWord(
+          ticket: BigInt.from(ticket),
+          documentId: documentId,
+          destination: destination,
+          withImages: withImages,
+        ),
+      };
+      return (pageCount: file.pageCount, unreadPages: file.unreadPages);
+    });
+  }
+
   Future<Result<T, ExportFailure>> _guard<T>(Future<T> Function() call) async {
     try {
       return Ok(await call());

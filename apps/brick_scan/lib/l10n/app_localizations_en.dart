@@ -1490,4 +1490,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get searchNothingStillReading =>
       'Some documents are still being read. Until then they are found by title only.';
+
+  @override
+  String get exportKindText => 'Text';
+
+  @override
+  String get exportTextPlain => 'Plain text';
+
+  @override
+  String get exportTextWord => 'Word';
+
+  @override
+  String get exportTextWithImages => 'Put each page image above its text';
+
+  @override
+  String exportTextPageMarker(String page) {
+    return 'Page $page';
+  }
+
+  @override
+  String exportTextUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count pages have not been read yet and will be empty in the file.',
+      one: '1 page has not been read yet and will be empty in the file.',
+    );
+    return '$_temp0';
+  }
 }

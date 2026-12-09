@@ -4,7 +4,7 @@ import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum ExportKind { pdf, images }
+enum ExportKind { pdf, images, text }
 
 class ExportChoices extends StatelessWidget {
   const new({
@@ -18,6 +18,7 @@ class ExportChoices extends StatelessWidget {
     required this.onWatermark,
     this.limitError,
     this.watermarkError,
+    this.textChoices,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class ExportChoices extends StatelessWidget {
   final ValueChanged<String> onWatermark;
   final String? limitError;
   final String? watermarkError;
+  final Widget? textChoices;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,11 @@ class ExportChoices extends StatelessWidget {
               value: ExportKind.images,
               label: l10n.exportKindImages,
               icon: Icons.image_outlined,
+            ),
+            BrickSegment(
+              value: ExportKind.text,
+              label: l10n.exportKindText,
+              icon: Icons.notes,
             ),
           ],
           selected: kind,
@@ -79,6 +86,7 @@ class ExportChoices extends StatelessWidget {
             selected: format,
             onChanged: onFormat,
           ),
+          ExportKind.text => textChoices ?? const SizedBox.shrink(),
         },
       ],
     );
