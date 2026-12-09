@@ -3069,6 +3069,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marking up failed ({code}).'**
   String markupUnexpected(String code);
+
+  /// No description provided for @exportMarkings.
+  ///
+  /// In en, this message translates to:
+  /// **'Include markings'**
+  String get exportMarkings;
+
+  /// No description provided for @exportMarkingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen and highlighter are drawn on the pages. Notes become PDF notes.'**
+  String get exportMarkingsHint;
+
+  /// No description provided for @exportImagesMarkingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
+  String get exportImagesMarkingsNote;
 }
 
 class _AppLocalizationsDelegate

@@ -120,6 +120,7 @@ class ExportController extends _$ExportController {
         :final targetBytes,
         :final password,
         :final watermark,
+        :final markings,
       ):
         final path = '$folder/${exportFileName(title, 'pdf')}';
         final result = await repository.exportPdf(
@@ -130,6 +131,7 @@ class ExportController extends _$ExportController {
           targetBytes: targetBytes,
           password: password,
           watermark: watermark,
+          markings: markings,
         );
         return switch (result) {
           Ok(:final value) => Ok((

@@ -1848,4 +1848,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String markupUnexpected(String code) {
     return 'Marking up failed ($code).';
   }
+
+  @override
+  String get exportMarkings => 'Include markings';
+
+  @override
+  String get exportMarkingsHint =>
+      'Pen and highlighter are drawn on the pages. Notes become PDF notes.';
+
+  @override
+  String get exportImagesMarkingsNote =>
+      'Pen and highlighter are drawn on the images. Notes are left out.';
 }

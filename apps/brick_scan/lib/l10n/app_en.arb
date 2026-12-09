@@ -941,5 +941,8 @@
   "markupNoteEmpty": "Write something in the note first.",
   "markupInvalid": "That marking could not be saved.",
   "markupUnexpected": "Marking up failed ({code}).",
-  "@markupUnexpected": {"placeholders": {"code": {"type": "String"}}}
+  "@markupUnexpected": {"placeholders": {"code": {"type": "String"}}},
+  "exportMarkings": "Include markings",
+  "exportMarkingsHint": "Pen and highlighter are drawn on the pages. Notes become PDF notes.",
+  "exportImagesMarkingsNote": "Pen and highlighter are drawn on the images. Notes are left out."
 }

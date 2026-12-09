@@ -24,6 +24,7 @@ abstract interface class ExportRepository {
     int? targetBytes,
     String? password,
     String? watermark,
+    bool markings = true,
   });
 
   Future<Result<List<String>, ExportFailure>> exportImages({

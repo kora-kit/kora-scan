@@ -40,6 +40,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   TextFileKind _textKind = TextFileKind.plain;
   bool _withImages = false;
   bool _protect = false;
+  bool _markings = true;
   String _password = '';
   String _repeat = '';
   bool _repeatTouched = false;
@@ -70,6 +71,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       },
       password: _protect ? _password : null,
       watermark: _watermark.trim().isEmpty ? null : _watermark.trim(),
+      markings: _markings,
     ),
     ExportKind.images => ImagesExport(_format),
     ExportKind.text => TextExport(
@@ -156,7 +158,19 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
               NoSizeLimit() || SizeLimitBytes() => null,
             },
           ),
+          if (_kind == ExportKind.images) ...[
+            SizedBox(height: spacing.sm),
+            Text(l10n.exportImagesMarkingsNote),
+          ],
           if (_kind == ExportKind.pdf) ...[
+            SizedBox(height: spacing.md),
+            BrickSwitchItem(
+              title: l10n.exportMarkings,
+              subtitle: l10n.exportMarkingsHint,
+              icon: Icons.border_color_outlined,
+              value: _markings,
+              onChanged: (on) => setState(() => _markings = on),
+            ),
             SizedBox(height: spacing.md),
             PasswordChoice(
               on: _protect,
