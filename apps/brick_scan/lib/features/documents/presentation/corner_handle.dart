@@ -12,6 +12,8 @@ class CornerHandle extends StatefulWidget {
     required this.center,
     required this.position,
     required this.imageSize,
+    required this.selected,
+    required this.onTap,
     required this.onDragStart,
     required this.onDrag,
     required this.onDragEnd,
@@ -23,6 +25,8 @@ class CornerHandle extends StatefulWidget {
   final Offset center;
   final Offset position;
   final Size imageSize;
+  final bool selected;
+  final VoidCallback onTap;
   final VoidCallback onDragStart;
   final ValueChanged<Offset> onDrag;
   final VoidCallback onDragEnd;
@@ -54,7 +58,9 @@ class _CornerHandleState extends State<CornerHandle> {
   Widget build(BuildContext context) {
     final tokens = context.brick;
     final target = tokens.spacing.minTapTarget;
-    final dot = _focused ? tokens.spacing.lg : tokens.spacing.md;
+    final dot = _focused || widget.selected
+        ? tokens.spacing.lg
+        : tokens.spacing.md;
     return Positioned(
       left: widget.center.dx - target / 2,
       top: widget.center.dy - target / 2,
@@ -69,6 +75,7 @@ class _CornerHandleState extends State<CornerHandle> {
             widget: widget,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
               onPanStart: (_) => widget.onDragStart(),
               onPanUpdate: (details) => widget.onDrag(details.delta),
               onPanEnd: (_) => widget.onDragEnd(),
@@ -79,8 +86,12 @@ class _CornerHandleState extends State<CornerHandle> {
                     color: tokens.colors.primary,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: tokens.colors.onPrimary,
-                      width: tokens.spacing.xxs,
+                      color: widget.selected
+                          ? tokens.colors.warning
+                          : tokens.colors.onPrimary,
+                      width: widget.selected
+                          ? tokens.spacing.xs
+                          : tokens.spacing.xxs,
                     ),
                   ),
                   child: SizedBox.square(dimension: dot),
@@ -121,6 +132,8 @@ class _CornerSemantics extends StatelessWidget {
     };
     return Semantics(
       sortKey: OrdinalSortKey(widget.corner.index.toDouble()),
+      selected: widget.selected,
+      onTap: widget.onTap,
       label: switch (widget.corner) {
         Corner.topLeft => l10n.cornerTopLeft,
         Corner.topRight => l10n.cornerTopRight,
