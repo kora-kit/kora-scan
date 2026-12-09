@@ -13,15 +13,38 @@ class AutoCaptureToggle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final tokens = context.brick;
+    final colors = tokens.colors;
     final controller = ref.read(captureControllerProvider(folderId).notifier);
     return Semantics(
+      toggled: on,
       liveRegion: true,
-      child: BrickSwitchItem(
-        title: l10n.autoCapture,
-        subtitle: on ? l10n.autoCaptureWaiting : l10n.autoCaptureOff,
-        icon: Icons.motion_photos_auto_outlined,
-        value: on,
-        onChanged: (value) => controller.setAutoCapture(on: value),
+      button: true,
+      label: l10n.autoCapture,
+      value: on ? l10n.autoCaptureWaiting : l10n.autoCaptureOff,
+      excludeSemantics: true,
+      child: BrickPressable(
+        onTap: () => controller.setAutoCapture(on: !on),
+        haptic: BrickHapticKind.selection,
+        borderRadius: tokens.radius.pill,
+        child: AnimatedContainer(
+          duration: tokens.motion.standard,
+          constraints: BoxConstraints(minHeight: tokens.spacing.minTapTarget),
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: tokens.spacing.md),
+          decoration: BoxDecoration(
+            color: on ? colors.primaryContainer : colors.surfaceContainerHigh,
+            borderRadius: tokens.radius.pill,
+            border: Border.all(color: on ? colors.primary : colors.outline),
+          ),
+          child: Text(
+            (on ? l10n.captureAutoSnapOn : l10n.captureAutoSnapOff)
+                .toUpperCase(),
+            style: tokens.typography.mono.copyWith(
+              color: on ? colors.primary : colors.muted,
+            ),
+          ),
+        ),
       ),
     );
   }

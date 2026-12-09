@@ -144,7 +144,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         accent: scanAccent,
         child: BrickScaffold(
           immersive: true,
-          title: l10n.captureScreenTitle,
+          padded: capture.phase != CapturePhase.live,
+          title: capture.phase == CapturePhase.live
+              ? null
+              : l10n.captureScreenTitle,
           banner: switch ((failure, capture.full, capture.idCard)) {
             (final failure?, _, _) => BrickStatusBanner(
               message: l10n.captureFailure(failure),
@@ -163,22 +166,6 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               ),
             _ => null,
           },
-          primaryAction: capture.phase == CapturePhase.live
-              ? CaptureLiveActions(
-                  capture: capture,
-                  onCapture: () => _controller.capture(
-                    AppLocalizations.of(context).defaultTitle,
-                    paper: _cardPaper,
-                  ),
-                  onSkipBack: () => _controller.finishCard(
-                    AppLocalizations.of(context).defaultTitle,
-                    paper: _cardPaper,
-                  ),
-                  onCancelRetake: _controller.cancelRetake,
-                  onFinish: _finish,
-                  onDone: context.pop,
-                )
-              : null,
           body: switch (capture.phase) {
             CapturePhase.starting || CapturePhase.paused => Center(
               child: BrickProgress(label: l10n.captureOpening),
@@ -208,6 +195,21 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             CapturePhase.live => CaptureLive(
               folderId: widget.folderId,
               capture: capture,
+              controls: CaptureControls(
+                capture: capture,
+                onCapture: () => _controller.capture(
+                  AppLocalizations.of(context).defaultTitle,
+                  paper: _cardPaper,
+                ),
+                onSkipBack: () => _controller.finishCard(
+                  AppLocalizations.of(context).defaultTitle,
+                  paper: _cardPaper,
+                ),
+                onCancelRetake: _controller.cancelRetake,
+                onFinish: _finish,
+                onDone: context.pop,
+                onImport: _importInstead,
+              ),
             ),
           },
         ),

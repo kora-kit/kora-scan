@@ -1270,5 +1270,9 @@
         "format": "yMMMd"
       }
     }
-  }
+  },
+  "captureAutoSnapOn": "Auto-snap: on",
+  "captureAutoSnapOff": "Auto-snap: off",
+  "captureClose": "Close the camera",
+  "captureFromPhotos": "Import from photos"
 }

@@ -2307,4 +2307,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '$dateString';
   }
+
+  @override
+  String get captureAutoSnapOn => 'Auto-snap: on';
+
+  @override
+  String get captureAutoSnapOff => 'Auto-snap: off';
+
+  @override
+  String get captureClose => 'Close the camera';
+
+  @override
+  String get captureFromPhotos => 'Import from photos';
 }

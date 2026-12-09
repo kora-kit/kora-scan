@@ -3735,6 +3735,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date}'**
   String docChanged(DateTime date);
+
+  /// No description provided for @captureAutoSnapOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-snap: on'**
+  String get captureAutoSnapOn;
+
+  /// No description provided for @captureAutoSnapOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-snap: off'**
+  String get captureAutoSnapOff;
+
+  /// No description provided for @captureClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the camera'**
+  String get captureClose;
+
+  /// No description provided for @captureFromPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from photos'**
+  String get captureFromPhotos;
 }
 
 class _AppLocalizationsDelegate

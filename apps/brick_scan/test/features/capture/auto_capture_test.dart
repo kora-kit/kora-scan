@@ -49,7 +49,7 @@ void main() {
   ) async {
     final world = CaptureWorld();
     await pumpCapture(tester, world);
-    expect(find.text(l10n.autoCaptureOff), findsOneWidget);
+    expect(find.text(l10n.captureAutoSnapOff.toUpperCase()), findsOneWidget);
     await _show(tester, world, _page, 12);
     expect(world.camera.paths, isEmpty);
   });
@@ -59,10 +59,10 @@ void main() {
   ) async {
     final world = CaptureWorld();
     await pumpCapture(tester, world);
-    await tester.tap(find.text(l10n.autoCapture));
+    await tester.tap(find.bySemanticsLabel(l10n.autoCapture));
     await tester.pumpAndSettle();
     expect(world.auto.on, isTrue);
-    expect(find.text(l10n.autoCaptureWaiting), findsOneWidget);
+    expect(find.text(l10n.captureAutoSnapOn.toUpperCase()), findsOneWidget);
     await _show(tester, world, _page, 12);
     expect(world.camera.paths, hasLength(1));
     await _show(tester, world, _nudged, 12);
@@ -77,9 +77,9 @@ void main() {
   ) async {
     final world = CaptureWorld()..auto.on = true;
     await pumpCapture(tester, world);
-    expect(find.text(l10n.autoCaptureWaiting), findsOneWidget);
+    expect(find.text(l10n.captureAutoSnapOn.toUpperCase()), findsOneWidget);
     await _show(tester, world, _page, 6);
-    await tester.tap(find.text(l10n.autoCapture));
+    await tester.tap(find.bySemanticsLabel(l10n.autoCapture));
     await tester.pumpAndSettle();
     expect(world.auto.on, isFalse);
     await _show(tester, world, _page, 12);
@@ -89,7 +89,7 @@ void main() {
   testWidgets('a hand capture still works while it is on', (tester) async {
     final world = CaptureWorld()..auto.on = true;
     await pumpCapture(tester, world);
-    await tester.tap(find.text(l10n.captureShutter));
+    await tester.tap(control(l10n.captureShutter));
     await tester.pumpAndSettle();
     expect(world.camera.paths, hasLength(1));
   });

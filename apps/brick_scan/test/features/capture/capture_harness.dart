@@ -158,7 +158,10 @@ Future<void> pumpCapture(
 
 Future<void> shoot(WidgetTester tester, int times) async {
   for (var i = 0; i < times; i++) {
-    await tester.tap(find.text(l10n.captureShutter));
+    await tester.tap(control(l10n.captureShutter));
     await tester.pumpAndSettle();
   }
 }
+
+Finder control(String label) =>
+    find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}'));

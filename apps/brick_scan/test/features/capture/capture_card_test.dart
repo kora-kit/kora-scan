@@ -11,10 +11,10 @@ void main() {
     final world = CaptureWorld()..modes.mode = CaptureMode.idCard;
     await pumpCapture(tester, world);
     expect(find.text(l10n.captureCardHint), findsOneWidget);
-    await tester.tap(find.text(l10n.captureCardFront));
+    await tester.tap(control(l10n.captureCardFront));
     await tester.pumpAndSettle();
     expect(world.captures.cards, isEmpty);
-    await tester.tap(find.text(l10n.captureCardBack));
+    await tester.tap(control(l10n.captureCardBack));
     await tester.pumpAndSettle();
     expect(world.captures.cards, [
       (paper: PageSize.a4, front: 'capture-0', back: 'capture-1'),
@@ -28,7 +28,7 @@ void main() {
     final world = CaptureWorld()..modes.mode = CaptureMode.idCard;
     await pumpCapture(tester, world);
     expect(find.text(l10n.captureCardSkipBack), findsNothing);
-    await tester.tap(find.text(l10n.captureCardFront));
+    await tester.tap(control(l10n.captureCardFront));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.captureCardSkipBack));
     await tester.pumpAndSettle();
@@ -41,15 +41,15 @@ void main() {
   testWidgets('retaking the front before the back replaces it', (tester) async {
     final world = CaptureWorld()..modes.mode = CaptureMode.idCard;
     await pumpCapture(tester, world);
-    await tester.tap(find.text(l10n.captureCardFront));
+    await tester.tap(control(l10n.captureCardFront));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(l10n.pageLabel(1)));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.captureRetake));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.captureRetakeShutter(1)));
+    await tester.tap(control(l10n.captureRetakeShutter(1)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.captureCardBack));
+    await tester.tap(control(l10n.captureCardBack));
     await tester.pumpAndSettle();
     expect(world.captures.cards, [
       (paper: PageSize.a4, front: 'capture-1', back: 'capture-2'),

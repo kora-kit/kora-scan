@@ -1,9 +1,12 @@
+import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
+import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CaptureLiveActions extends StatelessWidget {
+class CaptureControls extends ConsumerWidget {
   const new({
     required this.capture,
     required this.onCapture,
@@ -11,6 +14,7 @@ class CaptureLiveActions extends StatelessWidget {
     required this.onFinish,
     required this.onDone,
     required this.onSkipBack,
+    required this.onImport,
     super.key,
   });
 
@@ -20,73 +24,79 @@ class CaptureLiveActions extends StatelessWidget {
   final VoidCallback onFinish;
   final VoidCallback onDone;
   final VoidCallback onSkipBack;
+  final VoidCallback onImport;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final spacing = context.brick.spacing;
     final retaking = capture.retaking;
     final count = capture.pages.length;
-    final secondary = switch ((retaking, capture.idCard, capture.perCapture)) {
-      (_?, _, _) => (l10n.captureKeepPage, Icons.undo_rounded, onCancelRetake),
-      (null, true, _) when count > 0 => (
+    final idle = !capture.storing;
+    final aside = switch ((retaking, capture.idCard)) {
+      (_?, _) => (l10n.captureKeepPage, Icons.undo_rounded, onCancelRetake),
+      (null, true) when count > 0 => (
         l10n.captureCardSkipBack,
         Icons.skip_next_rounded,
-        capture.storing ? null : onSkipBack,
-      ),
-      (null, false, true) when count > 0 => (
-        l10n.captureMadeDone(count),
-        Icons.check_rounded,
-        capture.storing ? null : onDone,
-      ),
-      (null, false, false) when count > 0 => (
-        l10n.captureFinish(count),
-        Icons.check_rounded,
-        capture.storing ? null : onFinish,
+        idle ? onSkipBack : null,
       ),
       _ => null,
     };
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final last = count == 0 ? null : capture.pages.last.fileId;
+    final preview = last == null
+        ? null
+        : switch (ref.watch(capturePreviewProvider(last))) {
+            AsyncData(value: Ok(:final value)) => MemoryImage(value),
+            _ => null,
+          };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: count == 0
-              ? const SizedBox.shrink()
-              : Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: Padding(
-                    padding: EdgeInsets.only(top: context.brick.spacing.lg),
-                    child: BrickStatusChip(
-                      label: l10n.capturePagesSoFar(count),
-                      icon: Icons.layers_outlined,
-                    ),
-                  ),
-                ),
-        ),
-        BrickShutter(
-          label: switch ((retaking, capture.idCard, count)) {
-            (final index?, _, _) => l10n.captureRetakeShutter(index + 1),
-            (null, true, 0) => l10n.captureCardFront,
-            (null, true, _) => l10n.captureCardBack,
-            (null, false, _) => l10n.captureShutter,
-          },
-          busy: capture.storing,
-          armed: capture.autoCapture,
-          onPressed: capture.full ? null : onCapture,
-        ),
-        Expanded(
-          child: secondary == null
-              ? const SizedBox.shrink()
-              : Align(
-                  alignment: AlignmentDirectional.topEnd,
-                  child: BrickRoundButton(
-                    icon: secondary.$2,
-                    label: secondary.$1,
-                    tone: retaking == null
-                        ? BrickRoundTone.success
-                        : BrickRoundTone.neutral,
-                    onPressed: secondary.$3,
-                  ),
-                ),
+        if (aside != null) ...[
+          BrickButton(
+            label: aside.$1,
+            icon: aside.$2,
+            variant: BrickButtonVariant.tonal,
+            onPressed: aside.$3,
+          ),
+          SizedBox(height: spacing.sm),
+        ],
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            BrickIconButton(
+              icon: Icons.photo_library_outlined,
+              label: l10n.captureFromPhotos,
+              shape: BrickIconButtonShape.square,
+              onPressed: idle ? onImport : null,
+            ),
+            BrickShutter(
+              label: switch ((retaking, capture.idCard, count)) {
+                (final index?, _, _) => l10n.captureRetakeShutter(index + 1),
+                (null, true, 0) => l10n.captureCardFront,
+                (null, true, _) => l10n.captureCardBack,
+                (null, false, _) => l10n.captureShutter,
+              },
+              showLabel: false,
+              busy: capture.storing,
+              armed: capture.autoCapture,
+              onPressed: capture.full ? null : onCapture,
+            ),
+            BrickIconButton(
+              icon: Icons.picture_as_pdf_outlined,
+              label: capture.perCapture
+                  ? l10n.captureMadeDone(count)
+                  : l10n.captureFinish(count),
+              shape: BrickIconButtonShape.square,
+              badge: count == 0 ? null : '$count',
+              image: preview,
+              onPressed: count == 0 || !idle || retaking != null
+                  ? null
+                  : capture.perCapture
+                  ? onDone
+                  : onFinish,
+            ),
+          ],
         ),
       ],
     );

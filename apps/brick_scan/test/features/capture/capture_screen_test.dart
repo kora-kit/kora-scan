@@ -23,7 +23,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(world.camera.opened, 1);
     expect(world.intro.explained, isTrue);
-    expect(find.text(l10n.captureShutter), findsOneWidget);
+    expect(control(l10n.captureShutter), findsOneWidget);
   });
 
   testWidgets('with no camera, import is offered and nothing is explained', (
@@ -60,7 +60,7 @@ void main() {
       final world = CaptureWorld();
       await pumpCapture(tester, world);
       await shoot(tester, 3);
-      await tester.tap(find.text(l10n.captureFinish(3)));
+      await tester.tap(control(l10n.captureFinish(3)));
       await tester.pumpAndSettle();
       final scan = world.captures.finished.single;
       expect(scan.fileIds, ['capture-0', 'capture-1', 'capture-2']);
@@ -86,10 +86,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.captureRetake));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.captureRetakeShutter(2)));
+    await tester.tap(control(l10n.captureRetakeShutter(2)));
     await tester.pumpAndSettle();
     expect(world.captures.held, {'capture-0', 'capture-3', 'capture-2'});
-    await tester.tap(find.text(l10n.captureFinish(3)));
+    await tester.tap(control(l10n.captureFinish(3)));
     await tester.pumpAndSettle();
     expect(world.captures.finished.single.fileIds, [
       'capture-0',
@@ -107,7 +107,7 @@ void main() {
     await tester.tap(find.text(l10n.captureRemove));
     await tester.pumpAndSettle();
     expect(world.captures.held, {'capture-1'});
-    expect(find.text(l10n.captureFinish(1)), findsOneWidget);
+    expect(control(l10n.captureFinish(1)), findsOneWidget);
   });
 
   testWidgets('leaving and discarding leaves nothing stored', (tester) async {
@@ -133,7 +133,7 @@ void main() {
     world.camera.failNext = true;
     await shoot(tester, 1);
     expect(find.text(l10n.captureFailureCameraStopped), findsOneWidget);
-    expect(find.text(l10n.captureFinish(1)), findsOneWidget);
+    expect(control(l10n.captureFinish(1)), findsOneWidget);
   });
 
   testWidgets('an unreadable picture is not added and its file is forgotten', (
@@ -156,7 +156,7 @@ void main() {
     final world = CaptureWorld();
     await pumpCapture(tester, world, stressed: true);
     await shoot(tester, 2);
-    expect(find.text(l10n.captureFinish(2)), findsOneWidget);
+    expect(control(l10n.captureFinish(2)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -169,9 +169,9 @@ void main() {
         await world.captures.store(path, folderId: 'receipts');
       }
       await pumpCapture(tester, world);
-      expect(find.text(l10n.captureFinish(2)), findsOneWidget);
+      expect(control(l10n.captureFinish(2)), findsOneWidget);
       await shoot(tester, 1);
-      await tester.tap(find.text(l10n.captureFinish(3)));
+      await tester.tap(control(l10n.captureFinish(3)));
       await tester.pumpAndSettle();
       final scan = world.captures.finished.single;
       expect(scan.folderId, 'receipts');

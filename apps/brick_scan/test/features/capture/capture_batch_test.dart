@@ -7,7 +7,7 @@ import 'capture_harness.dart';
 
 Future<void> _shoot(WidgetTester tester, int times) async {
   for (var i = 0; i < times; i++) {
-    await tester.tap(find.text(l10n.captureShutter));
+    await tester.tap(control(l10n.captureShutter));
     await tester.pumpAndSettle();
   }
 }
@@ -27,8 +27,8 @@ void main() {
       l10n.documentDefaultTitle(firstShot.toLocal(), firstShot.toLocal(), 1),
     });
     expect(world.captures.held, isEmpty);
-    expect(find.text(l10n.captureMadeDone(2)), findsOneWidget);
-    await tester.tap(find.text(l10n.captureMadeDone(2)));
+    expect(control(l10n.captureMadeDone(2)), findsOneWidget);
+    await tester.tap(control(l10n.captureMadeDone(2)));
     await tester.pumpAndSettle();
     expect(find.byType(CaptureScreen), findsNothing);
   });
@@ -56,7 +56,7 @@ void main() {
     await tester.tap(find.text(l10n.captureMoveToRecentlyDeleted));
     await tester.pumpAndSettle();
     expect(world.captures.movedToRecentlyDeleted, {'document-1'});
-    expect(find.text(l10n.captureMadeDone(1)), findsOneWidget);
+    expect(control(l10n.captureMadeDone(1)), findsOneWidget);
   });
 
   testWidgets('retaking replaces the document in place', (tester) async {
@@ -67,11 +67,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.captureRetake));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.captureRetakeShutter(1)));
+    await tester.tap(control(l10n.captureRetakeShutter(1)));
     await tester.pumpAndSettle();
     expect(world.captures.movedToRecentlyDeleted, {'document-1'});
     expect(world.captures.finished, hasLength(3));
-    expect(find.text(l10n.captureMadeDone(2)), findsOneWidget);
+    expect(control(l10n.captureMadeDone(2)), findsOneWidget);
   });
 
   testWidgets('leaving after making documents asks nothing', (tester) async {
