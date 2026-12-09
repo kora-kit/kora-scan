@@ -22,6 +22,13 @@ final class NoticeDeleted extends LibraryNotice {
   final List<String> ids;
 }
 
+final class NoticePinned extends LibraryNotice {
+  const new(this.previous, {required this.pinned});
+
+  final List<PinState> previous;
+  final bool pinned;
+}
+
 final class NoticeUndone extends LibraryNotice {
   const new();
 }

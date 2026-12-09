@@ -40,6 +40,16 @@ class LibraryActions extends _$LibraryActions {
     return await _settle(result, (_) => NoticeDeleted(ids));
   }
 
+  Future<bool> pin(List<ScanDocument> documents, {required bool pinned}) async {
+    final result = await _repository.pinDocuments([
+      for (final document in documents) document.id,
+    ], pinned: pinned);
+    return await _settle(
+      result,
+      (previous) => NoticePinned(previous, pinned: pinned),
+    );
+  }
+
   Future<bool> moveFolder(
     ScanFolder folder, {
     required String? parentId,
@@ -84,6 +94,10 @@ class LibraryActions extends _$LibraryActions {
           final result = await _repository.moveDocuments(ids, folder);
           if (result case Err(:final failure)) return _fail(failure);
         }
+        _undone();
+      case NoticePinned(:final previous):
+        final result = await _repository.restorePins(previous);
+        if (result case Err(:final failure)) return _fail(failure);
         _undone();
       case NoticeDeleted(:final ids):
         final result = await _repository.restoreDocuments(ids);

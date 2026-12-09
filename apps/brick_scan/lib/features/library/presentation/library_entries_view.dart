@@ -5,7 +5,7 @@ import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef _Group = ({DateTime? month, List<DocumentEntry> documents});
+typedef _Group = ({LibraryEntry? header, List<DocumentEntry> documents});
 
 class LibraryEntriesView extends StatelessWidget {
   const new({
@@ -27,10 +27,10 @@ class LibraryEntriesView extends StatelessWidget {
     final groups = <_Group>[];
     for (final entry in entries) {
       switch (entry) {
-        case MonthEntry(:final month):
-          groups.add((month: month, documents: []));
+        case MonthEntry() || PinnedEntry():
+          groups.add((header: entry, documents: []));
         case DocumentEntry():
-          if (groups.isEmpty) groups.add((month: null, documents: []));
+          if (groups.isEmpty) groups.add((header: null, documents: []));
           groups.last.documents.add(entry);
       }
     }
@@ -47,10 +47,10 @@ class LibraryEntriesView extends StatelessWidget {
       slivers: [
         if (leading case final leading?) SliverToBoxAdapter(child: leading),
         for (final group in _groups) ...[
-          if (group.month case final month?)
+          if (group.header case final header?)
             SliverPadding(
               padding: padding,
-              sliver: SliverToBoxAdapter(child: _MonthHeader(month: month)),
+              sliver: SliverToBoxAdapter(child: _GroupHeader(entry: header)),
             ),
           SliverPadding(
             padding: padding.copyWith(top: spacing.xs, bottom: spacing.sm),
@@ -102,16 +102,22 @@ class _Card extends StatelessWidget {
   }
 }
 
-class _MonthHeader extends StatelessWidget {
-  const new({required this.month});
+class _GroupHeader extends StatelessWidget {
+  const new({required this.entry});
 
-  final DateTime month;
+  final LibraryEntry entry;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: BrickSectionHeader(
-      title: AppLocalizations.of(context).libraryMonth(month),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      header: true,
+      child: BrickSectionHeader(
+        title: switch (entry) {
+          MonthEntry(:final month) => l10n.libraryMonth(month),
+          _ => l10n.libraryPinned,
+        },
+      ),
+    );
+  }
 }

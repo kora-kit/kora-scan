@@ -11,6 +11,7 @@ use super::now;
 use super::page::preview;
 use super::refusal::{Outcome, Refusal};
 use super::rows::{corner_values, corners_at};
+use super::titles::page_count_follower;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PendingCapture {
@@ -387,6 +388,7 @@ pub(super) fn add_to_document(
         }
         sizes.push((width, height));
     }
+    let follower = page_count_follower::<AddToDocument>(context)?;
     let added = context.store.command::<AddToDocument, _>(|store| {
         store.transaction(|tx| {
             let Some(document) = read_document(tx, &command.document_id)? else {
@@ -419,6 +421,12 @@ pub(super) fn add_to_document(
                     i64::try_from(command.pages.len()).unwrap_or(i64::MAX),
                     now()
                 ],
+            )?;
+            follower.follow(
+                tx,
+                &command.document_id,
+                count,
+                count.saturating_add(command.pages.len()),
             )?;
             Ok(read_document(tx, &command.document_id)?.ok_or(Refusal::DocumentNotFound))
         })

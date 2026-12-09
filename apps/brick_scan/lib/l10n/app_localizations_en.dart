@@ -831,19 +831,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsImport => 'Import';
 
   @override
-  String documentDefaultTitle(DateTime date, DateTime time, int count) {
+  String documentDefaultTitle(DateTime date, DateTime time, String pages) {
     final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
     final String dateString = dateDateFormat.format(date);
     final intl.DateFormat timeDateFormat = intl.DateFormat.jm(localeName);
     final String timeString = timeDateFormat.format(time);
 
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pages',
-      one: '1 page',
-    );
-    return 'Scan $dateString $timeString, $_temp0';
+    return 'Scan $dateString $timeString, $pages';
   }
 
   @override
@@ -4924,4 +4918,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryCannotGoInside => 'A folder cannot go inside itself';
+
+  @override
+  String get libraryPinned => 'Pinned';
+
+  @override
+  String get libraryPinnedMark => 'Pinned';
+
+  @override
+  String libraryPinnedLabel(String label) {
+    return '$label, pinned';
+  }
+
+  @override
+  String get libraryPin => 'Pin to top';
+
+  @override
+  String get libraryUnpin => 'Unpin';
+
+  @override
+  String libraryPinCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Pin $_temp0 to top';
+  }
+
+  @override
+  String libraryUnpinCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Unpin $_temp0';
+  }
+
+  @override
+  String libraryPinnedNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents pinned to top',
+      one: 'Pinned to top',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUnpinnedNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents unpinned',
+      one: 'Unpinned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentToolPin => 'Pin to top';
+
+  @override
+  String get documentToolUnpin => 'Unpin';
 }

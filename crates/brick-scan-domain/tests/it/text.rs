@@ -39,7 +39,10 @@ pub fn recognised(engine: &ScanEngine, dir: &Path, title: &str, pages: &[&[&str]
         .enumerate()
         .map(|(n, lines)| text_page(engine, dir, &format!("{title}{n}"), lines))
         .collect();
-    let document = engine.create_document(None, title.into(), new).unwrap().id;
+    let document = engine
+        .create_document_with_default_title(None, title.into(), new)
+        .unwrap()
+        .id;
     let states = engine
         .recognise_text(engine.new_ticket(), document.clone(), vec![])
         .unwrap();

@@ -79,6 +79,28 @@ void main() {
     expect(arrangeDocuments(documents, off).whereType<MonthEntry>(), isEmpty);
   });
 
+  test('pinned documents lead, newest pin first, above month headers', () {
+    final pinned = [
+      ...documents,
+      _doc('4', 'Old pin', _march, _march).copyWith(pinnedAt: _april),
+      _doc('5', 'New pin', _march, _march).copyWith(pinnedAt: _may),
+    ];
+    final entries = arrangeDocuments(pinned, const LibraryView());
+    expect(entries.first, isA<PinnedEntry>());
+    final titles = [
+      for (final e in entries.take(3))
+        if (e is DocumentEntry) e.document.title,
+    ];
+    expect(titles, ['New pin', 'Old pin']);
+    expect(entries[3], isA<MonthEntry>());
+    expect(
+      entries.whereType<DocumentEntry>().where(
+        (e) => e.document.title.endsWith('pin'),
+      ),
+      hasLength(2),
+    );
+  });
+
   test('a folder name is trimmed, bounded and unique ignoring case', () {
     final folders = [folder(taxesId, 'Taxes')];
     expect(folderNameProblem('  ', folders), FolderNameProblem.empty);

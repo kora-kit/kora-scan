@@ -416,3 +416,42 @@ fn the_archive_keeps_the_folder_tree_and_where_each_document_sits_in_it() {
         .unwrap();
     assert_eq!(in_quarter.document_count, 1);
 }
+
+#[test]
+fn the_archive_keeps_pins_and_whether_a_title_is_still_the_default() {
+    let source_dir = tempfile::tempdir().unwrap();
+    let source = open(&source_dir, 1).unwrap();
+    let lib = library(&source, source_dir.path());
+    source.pin_documents(vec![lib.loose.clone()], true).unwrap();
+    let defaulted = source
+        .create_document_with_default_title(
+            None,
+            "Scan 9 Dec, 1 page".into(),
+            vec![crate::documents::import(&source, source_dir.path(), "d")],
+        )
+        .unwrap();
+    let archive = export_all(&source, source_dir.path());
+    let target_dir = tempfile::tempdir().unwrap();
+    let target = open(&target_dir, 2).unwrap();
+    target
+        .import_archive(target.new_ticket(), archive.to_string_lossy().into_owned())
+        .unwrap();
+    let marks = |engine: &ScanEngine| {
+        let mut found: Vec<(String, bool, bool)> = engine
+            .list_documents(None)
+            .unwrap()
+            .into_iter()
+            .chain(
+                engine
+                    .list_documents(Some(engine.list_folders().unwrap()[0].id.clone()))
+                    .unwrap(),
+            )
+            .map(|d| (d.title, d.pinned_at.is_some(), d.title_is_default))
+            .collect();
+        found.sort();
+        found
+    };
+    assert_eq!(marks(&target), marks(&source));
+    assert!(marks(&target).contains(&(defaulted.title, false, true)));
+    assert!(marks(&target).iter().any(|(_, pinned, _)| *pinned));
+}

@@ -540,7 +540,7 @@
   "documentsEmptyTitle": "No scans here yet",
   "documentsEmptyMessage": "Import photos of documents to keep them encrypted on this device.",
   "documentsImport": "Import",
-  "documentDefaultTitle": "Scan {date} {time}, {count, plural, =1{1 page} other{{count} pages}}",
+  "documentDefaultTitle": "Scan {date} {time}, {pages}",
   "@documentDefaultTitle": {
     "placeholders": {
       "date": {
@@ -551,8 +551,8 @@
         "type": "DateTime",
         "format": "jm"
       },
-      "count": {
-        "type": "int"
+      "pages": {
+        "type": "String"
       }
     }
   },
@@ -3085,5 +3085,51 @@
       }
     }
   },
-  "libraryCannotGoInside": "A folder cannot go inside itself"
+  "libraryCannotGoInside": "A folder cannot go inside itself",
+  "libraryPinned": "Pinned",
+  "libraryPinnedMark": "Pinned",
+  "libraryPinnedLabel": "{label}, pinned",
+  "@libraryPinnedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPin": "Pin to top",
+  "libraryUnpin": "Unpin",
+  "libraryPinCount": "Pin {count, plural, =1{1 document} other{{count} documents}} to top",
+  "@libraryPinCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnpinCount": "Unpin {count, plural, =1{1 document} other{{count} documents}}",
+  "@libraryUnpinCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryPinnedNotice": "{count, plural, =1{Pinned to top} other{{count} documents pinned to top}}",
+  "@libraryPinnedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnpinnedNotice": "{count, plural, =1{Unpinned} other{{count} documents unpinned}}",
+  "@libraryUnpinnedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentToolPin": "Pin to top",
+  "documentToolUnpin": "Unpin"
 }

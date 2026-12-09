@@ -1243,8 +1243,8 @@ abstract class AppLocalizations {
   /// No description provided for @documentDefaultTitle.
   ///
   /// In en, this message translates to:
-  /// **'Scan {date} {time}, {count, plural, =1{1 page} other{{count} pages}}'**
-  String documentDefaultTitle(DateTime date, DateTime time, int count);
+  /// **'Scan {date} {time}, {pages}'**
+  String documentDefaultTitle(DateTime date, DateTime time, String pages);
 
   /// No description provided for @documentsPageCount.
   ///
@@ -7573,6 +7573,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A folder cannot go inside itself'**
   String get libraryCannotGoInside;
+
+  /// No description provided for @libraryPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get libraryPinned;
+
+  /// No description provided for @libraryPinnedMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get libraryPinnedMark;
+
+  /// No description provided for @libraryPinnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, pinned'**
+  String libraryPinnedLabel(String label);
+
+  /// No description provided for @libraryPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get libraryPin;
+
+  /// No description provided for @libraryUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get libraryUnpin;
+
+  /// No description provided for @libraryPinCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin {count, plural, =1{1 document} other{{count} documents}} to top'**
+  String libraryPinCount(int count);
+
+  /// No description provided for @libraryUnpinCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin {count, plural, =1{1 document} other{{count} documents}}'**
+  String libraryUnpinCount(int count);
+
+  /// No description provided for @libraryPinnedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pinned to top} other{{count} documents pinned to top}}'**
+  String libraryPinnedNotice(int count);
+
+  /// No description provided for @libraryUnpinnedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Unpinned} other{{count} documents unpinned}}'**
+  String libraryUnpinnedNotice(int count);
+
+  /// No description provided for @documentToolPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get documentToolPin;
+
+  /// No description provided for @documentToolUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get documentToolUnpin;
 }
 
 class _AppLocalizationsDelegate

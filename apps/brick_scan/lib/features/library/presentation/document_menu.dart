@@ -18,6 +18,7 @@ const List<List<LibraryTool>> _groups = [
     LibraryTool.print,
   ],
   [
+    LibraryTool.pin,
     LibraryTool.rename,
     LibraryTool.move,
     LibraryTool.select,
@@ -151,6 +152,11 @@ class _ToolRow extends StatelessWidget {
         Icons.branding_watermark,
       ),
       LibraryTool.print => (l10n.libraryPrint, Icons.print_outlined),
+      LibraryTool.pin when document.pinnedAt == null => (
+        l10n.libraryPin,
+        Icons.push_pin_outlined,
+      ),
+      LibraryTool.pin => (l10n.libraryUnpin, Icons.push_pin_rounded),
       LibraryTool.rename => (l10n.libraryRename, Icons.edit_outlined),
       LibraryTool.move => (l10n.libraryMove, Icons.drive_file_move_outline),
       LibraryTool.select => (l10n.librarySelect, Icons.checklist_rounded),

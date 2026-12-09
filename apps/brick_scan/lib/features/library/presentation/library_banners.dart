@@ -19,6 +19,10 @@ extension LibraryNoticeText on AppLocalizations {
   };
 
   String libraryNotice(LibraryNotice notice) => switch (notice) {
+    NoticePinned(:final previous, :final pinned) =>
+      pinned
+          ? libraryPinnedNotice(previous.length)
+          : libraryUnpinnedNotice(previous.length),
     NoticeMoved(:final moved, :final folderName) => libraryMoved(
       moved.length,
       folderName,
@@ -80,7 +84,10 @@ class _NoticeBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final undoable = switch (notice) {
-      NoticeMoved() || NoticeDeleted() || NoticeFolderMoved() => true,
+      NoticeMoved() ||
+      NoticeDeleted() ||
+      NoticePinned() ||
+      NoticeFolderMoved() => true,
       _ => false,
     };
     final failed = notice is NoticeFailed || notice is NoticeFolderFailed;

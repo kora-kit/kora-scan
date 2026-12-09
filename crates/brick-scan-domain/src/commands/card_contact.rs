@@ -92,6 +92,19 @@ pub(super) fn suggest_titles(
     context: &ScanContext,
     command: &SuggestTitles,
 ) -> Result<Outcome<TitleSuggestions>, CommandError> {
+    let still_default = context.store.command::<SuggestTitles, _>(|store| {
+        Ok(read_document(store.connection(), &command.document_id)?.map(|document| document.title_is_default))
+    })?;
+    match still_default {
+        None => return Ok(Err(Refusal::DocumentNotFound)),
+        Some(false) => {
+            return Ok(Ok(TitleSuggestions {
+                headings: Vec::new(),
+                date: None,
+            }));
+        }
+        Some(true) => {}
+    }
     Ok(
         first_page_lines::<SuggestTitles>(context, &command.document_id, false)?.map(|lines| {
             let titled: Vec<TitleLine<'_>> = lines

@@ -357,6 +357,8 @@ fn import_document(
             page_count: count,
             created_at: created,
             changed_at: time,
+            pinned_at: entry.pinned.map(|at| at / MILLIS),
+            title_is_default: entry.default_title,
         },
         pages,
         from: Vec::new(),
@@ -590,9 +592,20 @@ fn import_pdf_document(
     if let Ok(documents) = &stored {
         for document in documents {
             place_on_document::<ImportArchive>(context, &document.id, &markings)?;
+            keep_marks(context, &document.id, entry)?;
         }
     }
     Ok(stored.map(|_| count))
+}
+
+fn keep_marks(context: &ScanContext, document_id: &str, entry: &DocumentEntry) -> Result<(), CommandError> {
+    context.store.command::<ImportArchive, _>(|store| {
+        store.connection().execute(
+            "UPDATE scan_documents SET pinned_at = ?2, title_is_default = ?3 WHERE id = ?1;",
+            params![document_id, entry.pinned.map(|at| at / MILLIS), entry.default_title],
+        )?;
+        Ok(())
+    })
 }
 
 fn page_markings(pages: &[PageEntry]) -> Option<Vec<Vec<Marking>>> {

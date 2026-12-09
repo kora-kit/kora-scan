@@ -17,10 +17,13 @@ import 'package:brick_scan/features/documents/presentation/document_screen.dart'
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
 import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
+import 'package:brick_scan/features/library/data/library_providers.dart';
+import 'package:brick_scan/features/library/data/memory_library_repository.dart';
 import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
 import 'package:brick_scan/features/pdf_import/data/pdf_import_providers.dart';
 import 'package:brick_scan/features/text/data/memory_text_repository.dart';
 import 'package:brick_scan/features/text/data/text_providers.dart';
+import 'package:brick_scan/features/trash/data/memory_trash_repository.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_scan/l10n/app_localizations_en.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -149,6 +152,13 @@ Future<void> pumpAt(
         ),
         pdfFileSourceProvider.overrideWithValue(
           pdfSource ?? MemoryPdfFileSource(const []),
+        ),
+        libraryRepositoryProvider.overrideWithValue(
+          MemoryLibraryRepository(
+            documents: repository,
+            trash: MemoryTrashRepository(),
+            clock: () => importedAt,
+          ),
         ),
       ],
       child: MaterialApp.router(

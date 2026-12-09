@@ -1,9 +1,12 @@
+import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/combine/presentation/merge_sheet.dart';
 import 'package:brick_scan/features/combine/presentation/split_sheet.dart';
 import 'package:brick_scan/features/document_view/domain/document_tool.dart';
 import 'package:brick_scan/features/document_view/presentation/copy_text.dart';
 import 'package:brick_scan/features/document_view/presentation/document_info_sheet.dart';
+import 'package:brick_scan/features/document_view/presentation/document_pin.dart';
+import 'package:brick_scan/features/document_view/presentation/document_undo.dart';
 import 'package:brick_scan/features/document_view/presentation/page_tool_links.dart';
 import 'package:brick_scan/features/document_view/presentation/recognition_sheet.dart';
 import 'package:brick_scan/features/document_view/presentation/view_settings.dart';
@@ -11,6 +14,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
+import 'package:brick_scan/features/library/presentation/library_banners.dart';
 import 'package:brick_scan/features/library/presentation/move_documents_sheet.dart';
 import 'package:brick_scan/features/print/presentation/print_sheet.dart';
 import 'package:brick_scan/features/text/presentation/contact_sheet.dart';
@@ -55,6 +59,8 @@ Future<void> runDocumentTool(
       await openReview(context, documentId: id);
     case DocumentTool.rename:
       await DocumentTitleSheet.show(context, document);
+    case DocumentTool.pin || DocumentTool.unpin:
+      await _pin(context, ref, document, pinned: tool == DocumentTool.pin);
     case DocumentTool.move:
       await showMoveDocuments(context, [document]);
     case DocumentTool.delete:
@@ -76,6 +82,31 @@ Future<void> runDocumentTool(
         AppRoutes.captureLocation(document.folderId, documentId: id),
       );
       ref.invalidate(documentControllerProvider(id));
+  }
+}
+
+Future<void> _pin(
+  BuildContext context,
+  WidgetRef ref,
+  ScanDocument document, {
+  required bool pinned,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final pins = ref.read(documentPinsProvider.notifier);
+  final result = await pins.pin(document.id, pinned: pinned);
+  if (!context.mounted) return;
+  switch (result) {
+    case Err(:final failure):
+      BrickToast.show(context, message: l10n.libraryFailure(failure));
+    case Ok(:final value):
+      ref
+          .read(documentUndoProvider(document.id).notifier)
+          .offer(
+            pinned
+                ? l10n.libraryPinnedNotice(1)
+                : l10n.libraryUnpinnedNotice(1),
+            () => pins.restore(document.id, value),
+          );
   }
 }
 

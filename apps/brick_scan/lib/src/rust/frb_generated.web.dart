@@ -57,6 +57,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_box_autoadd_f_64(dynamic raw);
 
   @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
+
+  @protected
   ScanCard dco_decode_box_autoadd_scan_card(dynamic raw);
 
   @protected
@@ -162,6 +165,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPendingCapture> dco_decode_list_scan_pending_capture(dynamic raw);
 
   @protected
+  List<ScanPinState> dco_decode_list_scan_pin_state(dynamic raw);
+
+  @protected
   List<ScanPlacement> dco_decode_list_scan_placement(dynamic raw);
 
   @protected
@@ -190,6 +196,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   ScanCard? dco_decode_opt_box_autoadd_scan_card(dynamic raw);
@@ -329,6 +338,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPhotoCheck dco_decode_scan_photo_check(dynamic raw);
 
   @protected
+  ScanPinState dco_decode_scan_pin_state(dynamic raw);
+
+  @protected
   ScanPlacement dco_decode_scan_placement(dynamic raw);
 
   @protected
@@ -405,6 +417,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   ScanCard sse_decode_box_autoadd_scan_card(SseDeserializer deserializer);
@@ -546,6 +561,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScanPinState> sse_decode_list_scan_pin_state(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanPlacement> sse_decode_list_scan_placement(
     SseDeserializer deserializer,
   );
@@ -590,6 +610,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   ScanCard? sse_decode_opt_box_autoadd_scan_card(SseDeserializer deserializer);
@@ -755,6 +778,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPhotoCheck sse_decode_scan_photo_check(SseDeserializer deserializer);
 
   @protected
+  ScanPinState sse_decode_scan_pin_state(SseDeserializer deserializer);
+
+  @protected
   ScanPlacement sse_decode_scan_placement(SseDeserializer deserializer);
 
   @protected
@@ -838,6 +864,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_scan_card(
@@ -1023,6 +1055,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_pin_state(
+    List<ScanPinState> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_placement(
     List<ScanPlacement> self,
     SseSerializer serializer,
@@ -1075,6 +1113,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_scan_card(
@@ -1288,6 +1332,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanPhotoCheck self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_pin_state(ScanPinState self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_placement(ScanPlacement self, SseSerializer serializer);

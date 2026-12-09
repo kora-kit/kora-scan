@@ -165,13 +165,14 @@ class BridgeCaptureRepository implements CaptureRepository {
     required CapturedPage? back,
   }) {
     return _guard(() async {
-      final document = await (await _engine()).createCardDocument(
-        folderId: folderId,
-        title: title,
-        paper: paper == PageSize.letter ? 'letter' : 'a4',
-        front: _side(front),
-        back: back == null ? null : _side(back),
-      );
+      final document = await (await _engine())
+          .createCardDocumentWithDefaultTitle(
+            folderId: folderId,
+            title: title,
+            paper: paper == PageSize.letter ? 'letter' : 'a4',
+            front: _side(front),
+            back: back == null ? null : _side(back),
+          );
       return document.id;
     });
   }
@@ -205,7 +206,7 @@ class BridgeCaptureRepository implements CaptureRepository {
   }) {
     return _guard(() async {
       final engine = await _engine();
-      final document = await engine.createDocument(
+      final document = await engine.createDocumentWithDefaultTitle(
         folderId: folderId,
         title: title,
         pages: _newPages(pages, look),

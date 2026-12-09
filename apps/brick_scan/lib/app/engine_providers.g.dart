@@ -129,4 +129,4 @@ final class ScanEngineProvider
   }
 }
 
-String _$scanEngineHash() => r'023e1ae1a8783257d8db42fdfac84a031f6f8481';
+String _$scanEngineHash() => r'b726b871626ee121e8e32fb661174a3a457e2cd4';

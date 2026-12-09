@@ -19,6 +19,7 @@ mod library;
 mod markup;
 mod page;
 mod pdf_import;
+mod pin;
 mod print;
 mod redact;
 mod refusal;
@@ -30,6 +31,7 @@ mod signature;
 mod text;
 mod text_again;
 mod text_export;
+mod titles;
 mod trash;
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -73,6 +75,7 @@ pub use page::{
     RotatePages, SetCorners, SetLook, SetPageSize, SplitFacingPages,
 };
 pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
+pub use pin::{PinDocuments, PinState, RestorePins};
 pub use print::{PreparePrint, PrintFile, TakePrint};
 pub use redact::{RedactDocument, RedactionBox};
 pub use refusal::{Outcome, Refusal};
@@ -88,6 +91,7 @@ pub use text::{
 };
 pub use text_again::RerecogniseText;
 pub use text_export::{ExportPlainText, ExportWord, TextFile};
+pub use titles::SetPageWords;
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
 };
@@ -267,6 +271,12 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: DeleteDocuments| library::delete_documents(&c, command))?;
     let c = context.clone();
     bus.register(move |command: RestoreDocuments| library::restore_documents(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: PinDocuments| pin::pin_documents(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RestorePins| pin::restore_pins(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetPageWords| titles::set_page_words(&c, command))?;
     Ok(())
 }
 

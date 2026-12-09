@@ -138,6 +138,7 @@ class MemoryDocumentRepository implements DocumentRepository {
       title: trimmed,
       pageCount: imagePaths.length,
       changedAt: DateTime.utc(2026),
+      titleIsDefault: true,
     );
     _documents[document.id] = document;
     _pages[document.id] = [
@@ -175,7 +176,9 @@ class MemoryDocumentRepository implements DocumentRepository {
     if (trimmed.isEmpty || trimmed.length > maxTitleLength) {
       return const Err(DocumentInvalidTitle());
     }
-    return Ok(_documents[id] = document.copyWith(title: trimmed));
+    return Ok(
+      _documents[id] = document.copyWith(title: trimmed, titleIsDefault: false),
+    );
   }
 
   @override

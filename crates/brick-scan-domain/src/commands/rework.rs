@@ -58,6 +58,8 @@ where
                         page_count: u32::try_from(new_pages.len()).unwrap_or(u32::MAX),
                         created_at: time,
                         changed_at: time,
+                        pinned_at: None,
+                        title_is_default: false,
                     },
                     pages: new_pages,
                     from: pages.to_vec(),

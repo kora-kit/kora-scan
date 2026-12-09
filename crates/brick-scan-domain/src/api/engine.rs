@@ -9,6 +9,7 @@ use crate::api::document_info::ScanDocumentInfo;
 use crate::api::types::ScanFoundLine;
 use crate::api::types::ScanMovedDocument;
 use crate::api::types::ScanMovedFolder;
+use crate::api::types::ScanPinState;
 use crate::api::types::ScanPreviewReading;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
@@ -49,6 +50,7 @@ use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
 use crate::{DeleteDocuments, MoveDocuments, RestoreDocuments};
+use crate::{PinDocuments, PinState, RestorePins, SetPageWords};
 
 const FILES_FOLDER: &str = "scan-files";
 
@@ -140,6 +142,25 @@ impl ScanEngine {
         title: String,
         pages: Vec<ScanNewPage>,
     ) -> Result<ScanDocument, ScanFailure> {
+        self.new_document(folder_id, title, false, pages)
+    }
+
+    pub fn create_document_with_default_title(
+        &self,
+        folder_id: Option<String>,
+        title: String,
+        pages: Vec<ScanNewPage>,
+    ) -> Result<ScanDocument, ScanFailure> {
+        self.new_document(folder_id, title, true, pages)
+    }
+
+    fn new_document(
+        &self,
+        folder_id: Option<String>,
+        title: String,
+        title_is_default: bool,
+        pages: Vec<ScanNewPage>,
+    ) -> Result<ScanDocument, ScanFailure> {
         let pages = pages
             .into_iter()
             .map(NewPage::try_from)
@@ -148,6 +169,7 @@ impl ScanEngine {
             .outcome(CreateDocument {
                 folder_id,
                 title,
+                title_is_default,
                 pages,
             })?
             .into())
@@ -195,6 +217,28 @@ impl ScanEngine {
             .outcome(CreateCardDocument {
                 folder_id,
                 title,
+                title_is_default: false,
+                paper,
+                front: front.into(),
+                back: back.map(CardSide::from),
+            })?
+            .into())
+    }
+
+    pub fn create_card_document_with_default_title(
+        &self,
+        folder_id: Option<String>,
+        title: String,
+        paper: String,
+        front: ScanCardSide,
+        back: Option<ScanCardSide>,
+    ) -> Result<ScanDocument, ScanFailure> {
+        let paper = size_from_code(&paper)?;
+        Ok(self
+            .outcome(CreateCardDocument {
+                folder_id,
+                title,
+                title_is_default: true,
                 paper,
                 front: front.into(),
                 back: back.map(CardSide::from),
@@ -972,6 +1016,27 @@ impl ScanEngine {
             .into_iter()
             .map(ScanMovedDocument::from)
             .collect())
+    }
+
+    pub fn pin_documents(&self, ids: Vec<String>, pinned: bool) -> Result<Vec<ScanPinState>, ScanFailure> {
+        Ok(self
+            .outcome(PinDocuments { ids, pinned })?
+            .into_iter()
+            .map(ScanPinState::from)
+            .collect())
+    }
+
+    pub fn restore_pins(&self, states: Vec<ScanPinState>) -> Result<Vec<ScanPinState>, ScanFailure> {
+        let states = states.into_iter().map(PinState::from).collect();
+        Ok(self
+            .outcome(RestorePins { states })?
+            .into_iter()
+            .map(ScanPinState::from)
+            .collect())
+    }
+
+    pub fn set_page_words(&self, words: Vec<String>) -> Result<(), ScanFailure> {
+        Ok(self.engine.dispatch(SetPageWords { words })?)
     }
 
     pub fn delete_documents(&self, ids: Vec<String>) -> Result<u32, ScanFailure> {

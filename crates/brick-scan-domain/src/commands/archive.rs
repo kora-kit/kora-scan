@@ -92,6 +92,10 @@ pub(super) struct DocumentEntry {
     pub(super) kind: String,
     pub(super) created: i64,
     pub(super) changed: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) pinned: Option<i64>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(super) default_title: bool,
     pub(super) pages: Vec<PageEntry>,
 }
 
@@ -481,6 +485,8 @@ fn document_entry(document: &Document, pages: Vec<PageEntry>) -> DocumentEntry {
         .to_owned(),
         created: document.created_at.saturating_mul(MILLIS),
         changed: document.changed_at.saturating_mul(MILLIS),
+        pinned: document.pinned_at.map(|at| at.saturating_mul(MILLIS)),
+        default_title: document.title_is_default,
         pages,
     }
 }

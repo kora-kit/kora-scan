@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'types.dart';
 
-// These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `folders_at`, `outcome`, `with_ticket`
+// These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `folders_at`, `new_document`, `outcome`, `with_ticket`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `list_deleted_at`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
@@ -66,7 +66,21 @@ abstract class ScanEngine implements RustOpaqueInterface {
     ScanCardSide? back,
   });
 
+  Future<ScanDocument> createCardDocumentWithDefaultTitle({
+    String? folderId,
+    required String title,
+    required String paper,
+    required ScanCardSide front,
+    ScanCardSide? back,
+  });
+
   Future<ScanDocument> createDocument({
+    String? folderId,
+    required String title,
+    required List<ScanNewPage> pages,
+  });
+
+  Future<ScanDocument> createDocumentWithDefaultTitle({
     String? folderId,
     required String title,
     required List<ScanNewPage> pages,
@@ -251,6 +265,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<String>> pendingText();
 
+  Future<List<ScanPinState>> pinDocuments({
+    required List<String> ids,
+    required bool pinned,
+  });
+
   Future<ScanDocument> placeSignatures({
     required BigInt ticket,
     required String documentId,
@@ -353,6 +372,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<ScanRestored>> restoreDocuments({required List<String> ids});
 
+  Future<List<ScanPinState>> restorePins({required List<ScanPinState> states});
+
   Future<List<ScanPageTextState>> resumeText({
     required BigInt ticket,
     required String documentId,
@@ -397,6 +418,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanPage> setLook({required String pageId, required String look});
 
   Future<ScanPage> setPageSize({required String pageId, String? size});
+
+  Future<void> setPageWords({required List<String> words});
 
   Future<List<ScanDocument>> splitDocument({
     required BigInt ticket,

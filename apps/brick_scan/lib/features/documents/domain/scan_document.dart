@@ -11,5 +11,7 @@ abstract class ScanDocument with _$ScanDocument {
     required int pageCount,
     required DateTime changedAt,
     DateTime? createdAt,
+    DateTime? pinnedAt,
+    @Default(false) bool titleIsDefault,
   }) = _ScanDocument;
 }

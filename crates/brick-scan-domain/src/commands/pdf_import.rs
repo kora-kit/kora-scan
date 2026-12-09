@@ -62,6 +62,8 @@ pub(super) fn store_pdfs<C: Command>(
             page_count: u32::try_from(outline.pages.len()).unwrap_or(u32::MAX),
             created_at: time,
             changed_at: time,
+            pinned_at: None,
+            title_is_default: false,
         };
         let texts = page_texts(&bytes);
         prepared.push((document, outline.pages, bytes, texts));

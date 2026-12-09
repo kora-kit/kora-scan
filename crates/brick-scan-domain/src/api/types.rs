@@ -6,6 +6,7 @@ use crate::commands::FoundLine;
 use crate::commands::MovedDocument;
 use crate::commands::MovedFolder;
 use crate::commands::PhotoCheck;
+use crate::commands::PinState;
 use crate::commands::PreviewReading;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
@@ -260,6 +261,8 @@ pub struct ScanDocument {
     pub page_count: u32,
     pub created_at: i64,
     pub changed_at: i64,
+    pub pinned_at: Option<i64>,
+    pub title_is_default: bool,
 }
 
 impl From<Document> for ScanDocument {
@@ -272,6 +275,8 @@ impl From<Document> for ScanDocument {
             page_count: document.page_count,
             created_at: document.created_at,
             changed_at: document.changed_at,
+            pinned_at: document.pinned_at,
+            title_is_default: document.title_is_default,
         }
     }
 }
@@ -990,6 +995,30 @@ impl From<PhotoCheck> for ScanPhotoCheck {
             width: check.width,
             height: check.height,
             document: check.document,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanPinState {
+    pub id: String,
+    pub pinned_at: Option<i64>,
+}
+
+impl From<PinState> for ScanPinState {
+    fn from(state: PinState) -> Self {
+        Self {
+            id: state.id,
+            pinned_at: state.pinned_at,
+        }
+    }
+}
+
+impl From<ScanPinState> for PinState {
+    fn from(state: ScanPinState) -> Self {
+        Self {
+            id: state.id,
+            pinned_at: state.pinned_at,
         }
     }
 }

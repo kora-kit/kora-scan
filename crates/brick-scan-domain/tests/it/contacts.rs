@@ -98,7 +98,10 @@ fn only_a_recognised_one_page_document_can_become_a_contact() {
         "scan.contact.more_than_one_page"
     );
     let unread = text_page(&engine, dir.path(), "u", &["Amelia Hartwell"]);
-    let unread = engine.create_document(None, "Unread".into(), vec![unread]).unwrap().id;
+    let unread = engine
+        .create_document_with_default_title(None, "Unread".into(), vec![unread])
+        .unwrap()
+        .id;
     assert_eq!(
         failure_code(engine.propose_contact(unread.clone())),
         "scan.text.not_recognised"
