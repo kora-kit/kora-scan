@@ -21,7 +21,7 @@ fn grainy_photo(dir: &Path, name: &str) -> String {
     path.to_string_lossy().into_owned()
 }
 
-fn photo_document(engine: &ScanEngine, dir: &Path, pages: usize) -> String {
+pub fn photo_document(engine: &ScanEngine, dir: &Path, pages: usize) -> String {
     let pages = (0..pages)
         .map(|n| {
             let imported = engine.import_image(grainy_photo(dir, &format!("photo{n}"))).unwrap();

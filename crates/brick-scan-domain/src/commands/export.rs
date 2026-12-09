@@ -91,6 +91,10 @@ pub(super) fn export_pdf(context: &ScanContext, command: ExportPdf) -> Result<Ou
         },
         None => bytes,
     };
+    let over_target = over_target
+        || command
+            .target_bytes
+            .is_some_and(|target| u64::try_from(bytes.len()).unwrap_or(u64::MAX) > target);
     command.job.advance::<ExportPdf>(total, Some(total))?;
     if write_whole(&destination, &bytes).is_err() {
         return Ok(Err(Refusal::ExportFailed));

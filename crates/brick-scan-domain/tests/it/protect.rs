@@ -52,3 +52,30 @@ fn an_empty_password_is_refused_and_nothing_unprotected_is_written() {
     assert_eq!(failure_code(refused), "scan.export.bad_password");
     assert!(!out.exists());
 }
+
+#[test]
+fn a_size_limit_counts_the_encrypted_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 5).unwrap();
+    let document = crate::compress::photo_document(&engine, dir.path(), 1);
+    let export = |name: &str, target: Option<u64>, password: Option<String>| {
+        engine
+            .export_pdf(
+                engine.new_ticket(),
+                document.clone(),
+                "a4".into(),
+                dir.path().join(name).to_string_lossy().into_owned(),
+                target,
+                password,
+            )
+            .unwrap()
+    };
+    let plain = export("plain.pdf", None, None);
+    let locked = export("locked.pdf", Some(plain.byte_size), Some("tulip-7".into()));
+    assert!(locked.byte_size > plain.byte_size);
+    assert!(locked.over_target);
+    assert_eq!(
+        fs::metadata(dir.path().join("locked.pdf")).unwrap().len(),
+        locked.byte_size
+    );
+}
