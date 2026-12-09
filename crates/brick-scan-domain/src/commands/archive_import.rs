@@ -5,16 +5,18 @@ use std::io::{Read, Seek};
 use brick_engine::sql::{OptionalExtension, params};
 use brick_engine::{Command, CommandError, JobContext};
 use brick_scan_imaging::{MAX_IMAGE_BYTES, Point, Quad, decode, decode_ink};
+use brick_scan_pdf::{PickedPage, assemble, inspect};
 use uuid::Uuid;
 use zip::ZipArchive;
 
-use super::archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, DocumentEntry, Manifest, PageEntry};
+use super::archive::{ARCHIVE_FORMAT, ARCHIVE_VERSION, DocumentEntry, Manifest, PageEntry, SOURCE_PDF};
 use super::combine::{Built, store_all};
 use super::context::ScanContext;
 use super::document::{Document, DocumentKind, MAX_PAGES, NewPage, document_title};
 use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
 use super::folder::MAX_FOLDER_NAME_CHARS;
 use super::now;
+use super::pdf_import::{MAX_PDF_BYTES, MAX_PDF_PAGES, refusal_for, store_pdfs};
 use super::refusal::{Outcome, Refusal};
 use super::rows::look_from_name;
 use super::signature::store_signature;
@@ -275,12 +277,15 @@ fn import_document(
         Ok(entry) => entry,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    if entry.kind != "scanned" {
-        return Ok(Err(Refusal::UnsupportedArchiveItem));
-    }
     let Some(title) = document_title(&entry.title) else {
         return Ok(Err(Refusal::InvalidTitle));
     };
+    let folder_id = entry.folder_id.as_ref().and_then(|f| folders.get(f).cloned());
+    match entry.kind.as_str() {
+        "scanned" => {}
+        "imported_pdf" => return import_pdf_document(context, zip, &base, &entry, folder_id, title, progress),
+        _ => return Ok(Err(Refusal::UnsupportedArchiveItem)),
+    }
     if entry.pages.is_empty() || entry.pages.len() > MAX_PAGES {
         return Ok(Err(Refusal::TooManyPages));
     }
@@ -303,7 +308,7 @@ fn import_document(
     let built = Built {
         document: Document {
             id: Uuid::now_v7().to_string(),
-            folder_id: entry.folder_id.as_ref().and_then(|f| folders.get(f).cloned()),
+            folder_id,
             title,
             kind: DocumentKind::Scanned,
             page_count: count,
@@ -391,4 +396,45 @@ fn import_signature(context: &ScanContext, zip: &mut Zip, id: &str) -> Result<Ou
     };
     store_signature::<ImportArchive>(context, &bytes, ink.width(), ink.height())?;
     Ok(Ok(()))
+}
+
+fn import_pdf_document(
+    context: &ScanContext,
+    zip: &mut Zip,
+    base: &str,
+    entry: &DocumentEntry,
+    folder_id: Option<String>,
+    title: String,
+    progress: &mut Progress<'_>,
+) -> Result<Outcome<u32>, CommandError> {
+    progress.step()?;
+    if entry.pages.is_empty() || entry.pages.len() > MAX_PDF_PAGES {
+        return Ok(Err(Refusal::PdfTooManyPages));
+    }
+    let mut picks = Vec::with_capacity(entry.pages.len());
+    for page in &entry.pages {
+        let Some(index) = page.source_page.filter(|_| page.file == SOURCE_PDF) else {
+            return Ok(Err(Refusal::UnsupportedArchiveItem));
+        };
+        picks.push(PickedPage {
+            source: 0,
+            index: usize::try_from(index).unwrap_or(usize::MAX),
+            quarter_turns: page.quarter_turns % 4,
+        });
+    }
+    let source = match read_entry(zip, &format!("{base}/{SOURCE_PDF}"), MAX_PDF_BYTES) {
+        Ok(source) => source,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    if let Err(error) = inspect(&source, MAX_PDF_PAGES) {
+        return Ok(Err(refusal_for(error)));
+    }
+    let bytes = match assemble(&[&source], &picks) {
+        Ok(bytes) => bytes,
+        Err(error) => return Ok(Err(refusal_for(error))),
+    };
+    let count = u32::try_from(picks.len()).unwrap_or(u32::MAX);
+    let stored = store_pdfs::<ImportArchive>(context, vec![(folder_id, title, bytes)])?;
+    progress.done += u64::from(count);
+    Ok(stored.map(|_| count))
 }

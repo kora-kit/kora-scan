@@ -291,3 +291,32 @@ fn signing_an_imported_pdf_bakes_only_the_signed_page() {
     assert_eq!(images, 1);
     assert_eq!(engine.get_document(imported.id).unwrap().pages.len(), 2);
 }
+
+#[test]
+fn an_imported_pdf_travels_through_the_data_archive_with_its_edits() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let path = write(dir.path(), "in.pdf", &pdf_bytes(3));
+    let imported = engine.import_pdf(path, None, "Lease".into()).unwrap();
+    let pages = engine.get_document(imported.id.clone()).unwrap().pages;
+    engine.delete_page(imported.id, pages[0].id.clone()).unwrap();
+    engine.rotate_page(pages[1].id.clone(), 1).unwrap();
+    let archive = dir.path().join("all.zip");
+    engine
+        .export_archive(engine.new_ticket(), None, true, archive.to_string_lossy().into_owned())
+        .unwrap();
+
+    let other = tempfile::tempdir().unwrap();
+    let target = open(&other, 2).unwrap();
+    let report = target
+        .import_archive(target.new_ticket(), archive.to_string_lossy().into_owned())
+        .unwrap();
+    assert_eq!(report.documents, 1);
+    assert!(report.refused.is_empty());
+    let document = target.list_documents(None).unwrap().remove(0);
+    assert!(document.imported_pdf);
+    let restored = target.get_document(document.id).unwrap().pages;
+    assert_eq!(restored.len(), 2);
+    assert_eq!(restored[0].width, restored[0].height / 2);
+    assert_eq!(restored[1].width, 2 * restored[1].height);
+}

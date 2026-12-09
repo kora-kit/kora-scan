@@ -15,12 +15,14 @@ use super::context::ScanContext;
 use super::document::{Document, DocumentKind, Page, read_document, read_pages};
 use super::export::{PRODUCER, pdf_bytes, writable_destination};
 use super::folder::{Folder, list_folders};
+use super::pdf_import::source_pdf;
 use super::refusal::{Outcome, Refusal};
 use super::rows::look_name;
 use super::signature::{Signature, list_signatures};
 use crate::pdf::Paper;
 
 pub const ARCHIVE_FORMAT: &str = "brick-scan-archive";
+pub(super) const SOURCE_PDF: &str = "source.pdf";
 pub const ARCHIVE_VERSION: u32 = 1;
 const MILLIS: i64 = 1000;
 
@@ -248,8 +250,25 @@ fn write_archive(
     for (document, pages) in &selection.documents {
         let base = format!("documents/{}", document.id);
         let mut entries = Vec::with_capacity(pages.len());
+        let source = if pages.iter().any(|page| page.source_page.is_some()) {
+            let source = match source_pdf::<ExportArchive>(context, &document.id)? {
+                Ok(source) => source,
+                Err(refusal) => return Ok(Err(refusal)),
+            };
+            if put(&mut zip, &format!("{base}/{SOURCE_PDF}"), stored, &source).is_err() {
+                return Ok(Err(Refusal::ExportFailed));
+            }
+            true
+        } else {
+            false
+        };
         for page in pages {
             job.advance::<ExportArchive>(done, Some(total))?;
+            if source && page.source_page.is_some() {
+                entries.push(page_entry(page, SOURCE_PDF.to_owned()));
+                done += 1;
+                continue;
+            }
             let Some(bytes) = original_bytes(context, &page.id)? else {
                 return Ok(Err(Refusal::ImageNotFound));
             };
@@ -313,7 +332,7 @@ fn page_entry(page: &Page, file: String) -> PageEntry {
         corners: page.corners.as_ref().map(corner_array),
         look: look_name(page.look).to_owned(),
         quarter_turns: page.quarter_turns,
-        source_page: None,
+        source_page: page.source_page,
     }
 }
 
