@@ -416,7 +416,7 @@ pub(super) fn export_images(
     result
 }
 
-fn chosen_pages(pages: Vec<Page>, ids: Option<&[String]>) -> Outcome<Vec<Page>> {
+pub(super) fn chosen_pages(pages: Vec<Page>, ids: Option<&[String]>) -> Outcome<Vec<Page>> {
     let Some(ids) = ids else {
         return Ok(pages);
     };
@@ -514,11 +514,11 @@ fn publish(written: &[(PathBuf, PathBuf)]) -> Outcome<Vec<String>> {
         .collect())
 }
 
-fn empty_folder(folder: &Path) -> bool {
+pub(super) fn empty_folder(folder: &Path) -> bool {
     folder.is_absolute() && fs::read_dir(folder).is_ok_and(|mut entries| entries.next().is_none())
 }
 
-fn safe_base_name(name: &str) -> bool {
+pub(super) fn safe_base_name(name: &str) -> bool {
     !name.trim().is_empty()
         && name.chars().count() <= 80
         && !name.starts_with('.')

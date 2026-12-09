@@ -3466,5 +3466,28 @@
         "type": "int"
       }
     }
-  }
+  },
+  "toolLongPicture": "One long picture",
+  "toolLongPictureWords": "stitch tall join pages image chat message screenshot",
+  "longPictureTitle": "One long picture",
+  "longPictureMaking": "Putting the pages together",
+  "longPicturePages": "{chosen} of {total} pages",
+  "@longPicturePages": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "longPictureGap": "Leave a thin gap between pages",
+  "longPictureWidth": "Picture width",
+  "longPictureWidthStandard": "Sharp",
+  "longPictureWidthNarrow": "Smaller",
+  "longPictureShare": "Share long picture",
+  "longPictureTooTall": "These pages make a picture too tall for photo apps to open. Choose fewer pages or the smaller width.",
+  "longPictureBusy": "This document is already being made into a long picture.",
+  "longPictureNotWritten": "The picture could not be written. Free some space and try again."
 }

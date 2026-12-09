@@ -87,6 +87,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanJobProgress dco_decode_box_autoadd_scan_job_progress(dynamic raw);
 
   @protected
+  ScanLongImageOptions dco_decode_box_autoadd_scan_long_image_options(
+    dynamic raw,
+  );
+
+  @protected
   ScanPdfOptions dco_decode_box_autoadd_scan_pdf_options(dynamic raw);
 
   @protected
@@ -338,6 +343,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanLiftedInk dco_decode_scan_lifted_ink(dynamic raw);
 
   @protected
+  ScanLongImage dco_decode_scan_long_image(dynamic raw);
+
+  @protected
+  ScanLongImageOptions dco_decode_scan_long_image_options(dynamic raw);
+
+  @protected
   ScanLookPreview dco_decode_scan_look_preview(dynamic raw);
 
   @protected
@@ -497,6 +508,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanJobProgress sse_decode_box_autoadd_scan_job_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanLongImageOptions sse_decode_box_autoadd_scan_long_image_options(
     SseDeserializer deserializer,
   );
 
@@ -820,6 +836,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanLiftedInk sse_decode_scan_lifted_ink(SseDeserializer deserializer);
 
   @protected
+  ScanLongImage sse_decode_scan_long_image(SseDeserializer deserializer);
+
+  @protected
+  ScanLongImageOptions sse_decode_scan_long_image_options(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScanLookPreview sse_decode_scan_look_preview(SseDeserializer deserializer);
 
   @protected
@@ -1012,6 +1036,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_scan_job_progress(
     ScanJobProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_long_image_options(
+    ScanLongImageOptions self,
     SseSerializer serializer,
   );
 
@@ -1416,6 +1446,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scan_lifted_ink(ScanLiftedInk self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_long_image(ScanLongImage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_long_image_options(
+    ScanLongImageOptions self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_scan_look_preview(

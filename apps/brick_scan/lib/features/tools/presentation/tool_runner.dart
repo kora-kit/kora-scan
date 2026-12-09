@@ -8,6 +8,7 @@ import 'package:brick_scan/features/documents/presentation/document_failure_text
 import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/library/presentation/library_import.dart';
+import 'package:brick_scan/features/long_picture/presentation/long_picture_sheet.dart';
 import 'package:brick_scan/features/print/presentation/print_sheet.dart';
 import 'package:brick_scan/features/tools/domain/scan_tool.dart';
 import 'package:brick_scan/features/tools/presentation/document_picker_sheet.dart';
@@ -68,6 +69,7 @@ Future<void> _open(BuildContext context, WidgetRef ref, ScanTool tool) async {
     case ScanTool.lockApp:
       await context.push(AppRoutes.settings);
     case ScanTool.textFile ||
+        ScanTool.longPicture ||
         ScanTool.sign ||
         ScanTool.erase ||
         ScanTool.blackOut ||
@@ -90,6 +92,8 @@ Future<void> _openWith(
   switch (tool) {
     case ScanTool.textFile:
       await ExportSheet.show(context, document, format: ExportFormat.text);
+    case ScanTool.longPicture:
+      await LongPictureSheet.show(context, document);
     case ScanTool.sign:
       await context.push(AppRoutes.signPath(id));
     case ScanTool.stamps:

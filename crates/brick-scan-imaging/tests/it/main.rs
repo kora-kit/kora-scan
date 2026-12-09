@@ -16,5 +16,6 @@ mod output;
 mod rectifying;
 mod scene;
 mod stability;
+mod stacking;
 mod text;
 mod trimming;

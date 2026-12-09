@@ -18,6 +18,7 @@ mod flatten;
 mod folder;
 mod import;
 mod library;
+mod long_image;
 mod look_preview;
 mod markup;
 mod page;
@@ -74,6 +75,9 @@ pub use folder::{
 };
 pub use import::{ImportImage, ImportedImage};
 pub use library::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
+pub use long_image::{
+    ExportLongImage, LONG_IMAGE_MAX_HEIGHT, LONG_IMAGE_MAX_WIDTH, LONG_IMAGE_MIN_WIDTH, LongImageFile,
+};
 pub use look_preview::{LookPreview, MAX_LOOK_PREVIEW_SIDE, PreviewLook};
 pub use markup::{
     AddMarking, DeleteMarking, HIGHLIGHT_COLOURS, ListMarkings, MAX_MARK_WIDTH, MAX_MARKINGS, MAX_NOTE_CHARS,
@@ -225,6 +229,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(|command: WriteContact| Ok(card_contact::write_contact(&command)))?;
     let c = context.clone();
     bus.register(move |command: SuggestTitles| card_contact::suggest_titles(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: ExportLongImage| long_image::export_long_image(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PreparePrint| print::prepare_print(&c, command))?;
     let c = context.clone();

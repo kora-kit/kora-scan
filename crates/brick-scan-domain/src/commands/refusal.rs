@@ -68,6 +68,7 @@ pub enum Refusal {
     FolderNameTaken,
     FolderTooDeep,
     FolderIntoItself,
+    LongImageTooTall,
 }
 
 impl Refusal {
@@ -140,6 +141,7 @@ impl Refusal {
             Self::FolderNameTaken => "scan.folder.name_taken",
             Self::FolderTooDeep => "scan.folder.too_deep",
             Self::FolderIntoItself => "scan.folder.into_itself",
+            Self::LongImageTooTall => "scan.export.too_tall",
         }
     }
 }

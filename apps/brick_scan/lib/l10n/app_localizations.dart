@@ -8569,6 +8569,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {number}'**
   String toolsPickPageLabel(int number);
+
+  /// No description provided for @toolLongPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'One long picture'**
+  String get toolLongPicture;
+
+  /// No description provided for @toolLongPictureWords.
+  ///
+  /// In en, this message translates to:
+  /// **'stitch tall join pages image chat message screenshot'**
+  String get toolLongPictureWords;
+
+  /// No description provided for @longPictureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One long picture'**
+  String get longPictureTitle;
+
+  /// No description provided for @longPictureMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Putting the pages together'**
+  String get longPictureMaking;
+
+  /// No description provided for @longPicturePages.
+  ///
+  /// In en, this message translates to:
+  /// **'{chosen} of {total} pages'**
+  String longPicturePages(int chosen, int total);
+
+  /// No description provided for @longPictureGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a thin gap between pages'**
+  String get longPictureGap;
+
+  /// No description provided for @longPictureWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture width'**
+  String get longPictureWidth;
+
+  /// No description provided for @longPictureWidthStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharp'**
+  String get longPictureWidthStandard;
+
+  /// No description provided for @longPictureWidthNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller'**
+  String get longPictureWidthNarrow;
+
+  /// No description provided for @longPictureShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share long picture'**
+  String get longPictureShare;
+
+  /// No description provided for @longPictureTooTall.
+  ///
+  /// In en, this message translates to:
+  /// **'These pages make a picture too tall for photo apps to open. Choose fewer pages or the smaller width.'**
+  String get longPictureTooTall;
+
+  /// No description provided for @longPictureBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is already being made into a long picture.'**
+  String get longPictureBusy;
+
+  /// No description provided for @longPictureNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be written. Free some space and try again.'**
+  String get longPictureNotWritten;
 }
 
 class _AppLocalizationsDelegate

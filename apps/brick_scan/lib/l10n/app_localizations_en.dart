@@ -5552,4 +5552,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String toolsPickPageLabel(int number) {
     return 'Page $number';
   }
+
+  @override
+  String get toolLongPicture => 'One long picture';
+
+  @override
+  String get toolLongPictureWords =>
+      'stitch tall join pages image chat message screenshot';
+
+  @override
+  String get longPictureTitle => 'One long picture';
+
+  @override
+  String get longPictureMaking => 'Putting the pages together';
+
+  @override
+  String longPicturePages(int chosen, int total) {
+    return '$chosen of $total pages';
+  }
+
+  @override
+  String get longPictureGap => 'Leave a thin gap between pages';
+
+  @override
+  String get longPictureWidth => 'Picture width';
+
+  @override
+  String get longPictureWidthStandard => 'Sharp';
+
+  @override
+  String get longPictureWidthNarrow => 'Smaller';
+
+  @override
+  String get longPictureShare => 'Share long picture';
+
+  @override
+  String get longPictureTooTall =>
+      'These pages make a picture too tall for photo apps to open. Choose fewer pages or the smaller width.';
+
+  @override
+  String get longPictureBusy =>
+      'This document is already being made into a long picture.';
+
+  @override
+  String get longPictureNotWritten =>
+      'The picture could not be written. Free some space and try again.';
 }

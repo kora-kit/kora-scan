@@ -25,6 +25,7 @@ use crate::api::types::{
 use crate::api::types::{ScanContact, ScanTextFile, ScanTitleSuggestions};
 use crate::api::types::{ScanEraseStroke, ScanPageTextState, ScanSearchHit, ScanTextLine};
 use crate::api::types::{ScanFlattenReport, ScanPhotoCheck};
+use crate::api::types::{ScanLongImage, ScanLongImageOptions};
 use crate::api::types::{ScanMarkColour, ScanMarking, marking_kind_from_code, points_from_flat};
 use crate::commands::FindText;
 use crate::commands::{
@@ -46,13 +47,13 @@ use crate::commands::{CardLayout, SetCardLayout};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
 use crate::commands::{CheckPhoto, ForgetPhotos, KnownPhotos, MarkPhotos, PhotoMark};
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
+use crate::commands::{ExportLongImage, PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{Flatten, FlattenTarget, GetErase, PreviewErase, PreviewFlatten, SetErase};
 use crate::commands::{FolderLevel, MoveFolder};
 use crate::commands::{GetDocumentInfo, RerecogniseText};
 use crate::commands::{ImportSignature, LiftSignature};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
-use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
@@ -817,6 +818,28 @@ impl ScanEngine {
                 job,
             })
             .map(ScanDocument::from)
+        })
+    }
+
+    pub fn export_long_image(
+        &self,
+        ticket: u64,
+        document_id: String,
+        options: ScanLongImageOptions,
+        folder: String,
+        base_name: String,
+    ) -> Result<ScanLongImage, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(ExportLongImage {
+                document_id,
+                page_ids: options.page_ids,
+                gap: options.gap,
+                width: options.width,
+                folder,
+                base_name,
+                job,
+            })
+            .map(ScanLongImage::from)
         })
     }
 

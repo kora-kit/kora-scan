@@ -4,6 +4,7 @@ use brick_scan_imaging::{EraseStroke, Finish, FoundCode, InkPoint, Look, PageSiz
 
 use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
+use crate::commands::LongImageFile;
 use crate::commands::MovedDocument;
 use crate::commands::MovedFolder;
 use crate::commands::PhotoCheck;
@@ -380,6 +381,32 @@ pub struct ScanExportedFile {
     pub page_count: u32,
     pub byte_size: u64,
     pub over_target: bool,
+}
+
+#[derive(Clone)]
+pub struct ScanLongImageOptions {
+    pub page_ids: Option<Vec<String>>,
+    pub gap: bool,
+    pub width: u32,
+}
+
+#[derive(Clone)]
+pub struct ScanLongImage {
+    pub path: String,
+    pub width: u32,
+    pub height: u32,
+    pub page_count: u32,
+}
+
+impl From<LongImageFile> for ScanLongImage {
+    fn from(file: LongImageFile) -> Self {
+        Self {
+            path: file.path,
+            width: file.width,
+            height: file.height,
+            page_count: file.page_count,
+        }
+    }
 }
 
 #[derive(Clone)]
