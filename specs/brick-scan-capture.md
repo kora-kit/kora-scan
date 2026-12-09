@@ -94,7 +94,7 @@ Out of scope: corner adjustment and looks after capture (`brick-scan-page-editin
 
 ### CB6. Automatic capture (M3)
 
-1. Off by default, turned on by the user with a switch on the capture screen; the choice is remembered between sessions. Turning it off takes effect at once.
+1. On by default (owner decision 2026-12-09, recorded in commit 7a1d6d0), turned off by the user with a switch on the capture screen; the choice is remembered between sessions. Turning it off takes effect at once.
 2. Fires only when the outline has been steady (CB2.2) for a settling period and the phone is still. Never fires without an outline.
 3. After it fires, it waits for the outline to be lost and found again before it can fire again, so one page is not captured twice.
 4. The user can always capture by hand while it is on.
@@ -174,7 +174,7 @@ ID card mode (CB8) needs a page that refers to two source captures, each with it
 
 1. Answered 2026-12-09: the default title is built from the date and the page count (MVP B14).
 2. Should a capture sound be played at all, given platform rules differ by country?
-3. Should automatic capture be on or off by default? The review called for it "with an off switch"; this spec keeps it off by default (MVP B1.4) until the owner says otherwise.
+3. Answered 2026-12-09: automatic capture is on by default, with an off switch (CB6.1).
 
 ## 10. Sources
 

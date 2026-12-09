@@ -50,7 +50,7 @@ Also out, by owner decision on 2026-12-08: scripts other than Latin, and passwor
 1. The user starts a scan from a folder or from the home screen.
 2. The first time, the app explains why it needs the camera, then asks for permission. If denied, the app offers import from files and photos instead and stays usable.
 3. The live preview outlines the detected page. With no confident detection, no outline is shown and the user can still capture.
-4. The user captures. The app MAY capture automatically when the outline has been steady, if the user has turned automatic capture on.
+4. The user captures. The app captures automatically when the outline has been steady, unless the user has turned automatic capture off.
 5. The captured page appears with its corners marked. The user MAY drag any corner, then confirm.
 6. The page is straightened and cleaned. The user MAY switch between the look options (original, shadow-free, cleaned colour, greyscale, black and white), rotate in quarter turns, or retake.
 7. The user adds more pages or finishes. Finishing saves one document with all pages into the chosen folder.
@@ -97,7 +97,7 @@ Failures: camera unavailable, storage full, or an image that cannot be decoded e
 1. The app MUST accept input from the camera, the photo library and the file system.
 2. A capture MUST keep the full-resolution original until the page is deleted.
 3. A single image above 100 megapixels or 50 MB MUST be refused with a reason. A document MUST accept at least 200 pages.
-4. Automatic capture MUST be off by default and MUST never fire while the outline is absent.
+4. Automatic capture MUST be on by default, with an off switch the user's choice of which is remembered (owner decision 2026-12-09), and MUST never fire while the outline is absent.
 
 ### B2. Edge detection
 
