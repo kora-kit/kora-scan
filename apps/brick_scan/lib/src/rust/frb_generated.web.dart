@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/document_info.dart';
 import 'api/engine.dart';
 import 'api/types.dart';
 
@@ -251,6 +252,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanDocumentDetail dco_decode_scan_document_detail(dynamic raw);
+
+  @protected
+  ScanDocumentInfo dco_decode_scan_document_info(dynamic raw);
 
   @protected
   ScanDrawnInk dco_decode_scan_drawn_ink(dynamic raw);
@@ -658,6 +662,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanDocumentDetail sse_decode_scan_document_detail(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanDocumentInfo sse_decode_scan_document_info(SseDeserializer deserializer);
 
   @protected
   ScanDrawnInk sse_decode_scan_drawn_ink(SseDeserializer deserializer);
@@ -1145,6 +1152,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_scan_document_detail(
     ScanDocumentDetail self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_document_info(
+    ScanDocumentInfo self,
     SseSerializer serializer,
   );
 

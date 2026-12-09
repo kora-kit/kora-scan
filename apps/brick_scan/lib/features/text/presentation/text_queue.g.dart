@@ -40,7 +40,7 @@ final class TextQueueProvider extends $NotifierProvider<TextQueue, TextRun?> {
   }
 }
 
-String _$textQueueHash() => r'fbfa01877f7d6484b784ee3b7685427ab4d4436f';
+String _$textQueueHash() => r'a69f9ff7e53996a94606b06fb1988a4552c9e025';
 
 abstract class _$TextQueue extends $Notifier<TextRun?> {
   TextRun? build();

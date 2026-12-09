@@ -5223,6 +5223,966 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep'**
   String get editingKeep;
+
+  /// No description provided for @documentBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get documentBack;
+
+  /// No description provided for @documentMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get documentMore;
+
+  /// No description provided for @documentFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in scan'**
+  String get documentFind;
+
+  /// No description provided for @documentShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get documentShare;
+
+  /// No description provided for @documentUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get documentUndo;
+
+  /// No description provided for @documentToolsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan tools'**
+  String get documentToolsLabel;
+
+  /// No description provided for @documentPagesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get documentPagesLabel;
+
+  /// No description provided for @documentTitleRename.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. Rename'**
+  String documentTitleRename(String title);
+
+  /// No description provided for @documentToolBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool}, unavailable: {reason}'**
+  String documentToolBlocked(String tool, String reason);
+
+  /// No description provided for @documentToolShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get documentToolShare;
+
+  /// No description provided for @documentToolSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get documentToolSign;
+
+  /// No description provided for @documentToolAddPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pages'**
+  String get documentToolAddPages;
+
+  /// No description provided for @documentToolText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get documentToolText;
+
+  /// No description provided for @documentToolEditPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pages'**
+  String get documentToolEditPages;
+
+  /// No description provided for @documentToolCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get documentToolCopyText;
+
+  /// No description provided for @documentToolFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get documentToolFind;
+
+  /// No description provided for @documentToolMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get documentToolMerge;
+
+  /// No description provided for @documentToolSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get documentToolSplit;
+
+  /// No description provided for @documentToolRedact.
+  ///
+  /// In en, this message translates to:
+  /// **'Black out'**
+  String get documentToolRedact;
+
+  /// No description provided for @documentToolStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamps'**
+  String get documentToolStamps;
+
+  /// No description provided for @documentToolWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark'**
+  String get documentToolWatermark;
+
+  /// No description provided for @documentToolPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get documentToolPrint;
+
+  /// No description provided for @documentToolRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get documentToolRename;
+
+  /// No description provided for @documentToolMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get documentToolMove;
+
+  /// No description provided for @documentToolDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get documentToolDelete;
+
+  /// No description provided for @documentToolInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get documentToolInfo;
+
+  /// No description provided for @documentToolRecognition.
+  ///
+  /// In en, this message translates to:
+  /// **'Text reading'**
+  String get documentToolRecognition;
+
+  /// No description provided for @documentToolContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a contact'**
+  String get documentToolContact;
+
+  /// No description provided for @documentToolPageGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange pages'**
+  String get documentToolPageGrid;
+
+  /// No description provided for @documentToolLargerPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger pages'**
+  String get documentToolLargerPages;
+
+  /// No description provided for @documentToolSmallerPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller pages'**
+  String get documentToolSmallerPages;
+
+  /// No description provided for @documentBlockOnePage.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan has only one page'**
+  String get documentBlockOnePage;
+
+  /// No description provided for @documentBlockPageLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan has reached 200 pages'**
+  String get documentBlockPageLimit;
+
+  /// No description provided for @documentBlockNotOnePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Works on one-page scans only'**
+  String get documentBlockNotOnePage;
+
+  /// No description provided for @documentBlockNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text has been read yet'**
+  String get documentBlockNoText;
+
+  /// No description provided for @documentBlockLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages are already at their largest'**
+  String get documentBlockLargest;
+
+  /// No description provided for @documentBlockSmallest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages are already at their smallest'**
+  String get documentBlockSmallest;
+
+  /// No description provided for @documentBlockNotBuilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this build yet'**
+  String get documentBlockNotBuilt;
+
+  /// No description provided for @documentBlockNotInVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this version yet'**
+  String get documentBlockNotInVersion;
+
+  /// No description provided for @documentBlockNoImageClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying images is not supported on this device'**
+  String get documentBlockNoImageClipboard;
+
+  /// No description provided for @documentGroupDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get documentGroupDocument;
+
+  /// No description provided for @documentGroupText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get documentGroupText;
+
+  /// No description provided for @documentGroupPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get documentGroupPages;
+
+  /// No description provided for @documentGroupTools.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF tools'**
+  String get documentGroupTools;
+
+  /// No description provided for @documentGroupRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get documentGroupRemove;
+
+  /// No description provided for @documentGroupPage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get documentGroupPage;
+
+  /// No description provided for @documentPageMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page options'**
+  String get documentPageMenuTitle;
+
+  /// No description provided for @documentCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied.'**
+  String get documentCopied;
+
+  /// No description provided for @documentCopiedLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unsure line left out.} other{{count} unsure lines left out.}}'**
+  String documentCopiedLeftOut(int count);
+
+  /// No description provided for @documentCopiedUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page is not read yet.} other{{count} pages are not read yet.}}'**
+  String documentCopiedUnfinished(int count);
+
+  /// No description provided for @documentTextReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading text {done} of {total}'**
+  String documentTextReading(int done, int total);
+
+  /// No description provided for @documentTextWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to read text'**
+  String get documentTextWaiting;
+
+  /// No description provided for @documentTextStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Text reading paused'**
+  String get documentTextStopped;
+
+  /// No description provided for @documentTextFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page could not be read} other{{count} pages could not be read}}'**
+  String documentTextFailed(int count);
+
+  /// No description provided for @documentTextDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Text ready'**
+  String get documentTextDone;
+
+  /// No description provided for @documentTextNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No text read'**
+  String get documentTextNone;
+
+  /// No description provided for @documentSuggestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title ideas from the text'**
+  String get documentSuggestionsTitle;
+
+  /// No description provided for @documentSuggestionsHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide title ideas'**
+  String get documentSuggestionsHide;
+
+  /// No description provided for @documentPageTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} of {count}, {state}. Hold for page tools'**
+  String documentPageTile(int number, int count, String state);
+
+  /// No description provided for @documentPageTextReady.
+  ///
+  /// In en, this message translates to:
+  /// **'text ready'**
+  String get documentPageTextReady;
+
+  /// No description provided for @documentPageTextWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'text not read yet'**
+  String get documentPageTextWaiting;
+
+  /// No description provided for @documentPageTextFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'text could not be read'**
+  String get documentPageTextFailed;
+
+  /// No description provided for @documentPageNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text on this page'**
+  String get documentPageNoText;
+
+  /// No description provided for @documentRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan renamed'**
+  String get documentRenamed;
+
+  /// No description provided for @documentRenameSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get documentRenameSave;
+
+  /// No description provided for @documentRenameCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get documentRenameCancel;
+
+  /// No description provided for @documentTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this scan'**
+  String get documentTitleHint;
+
+  /// No description provided for @documentTitleClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get documentTitleClear;
+
+  /// No description provided for @documentTitleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get documentTitleEmpty;
+
+  /// No description provided for @documentTitleTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 80 characters or fewer'**
+  String get documentTitleTooLong;
+
+  /// No description provided for @documentMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get documentMoveTitle;
+
+  /// No description provided for @documentNoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get documentNoFolder;
+
+  /// No description provided for @documentMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan moved'**
+  String get documentMoved;
+
+  /// No description provided for @documentInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get documentInfoTitle;
+
+  /// No description provided for @documentInfoClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get documentInfoClose;
+
+  /// No description provided for @documentInfoPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get documentInfoPages;
+
+  /// No description provided for @documentInfoSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored size'**
+  String get documentInfoSize;
+
+  /// No description provided for @documentInfoSizeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get documentInfoSizeNote;
+
+  /// No description provided for @documentInfoTitleRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get documentInfoTitleRow;
+
+  /// No description provided for @documentInfoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get documentInfoFolder;
+
+  /// No description provided for @documentInfoKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Made from'**
+  String get documentInfoKind;
+
+  /// No description provided for @documentInfoImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported PDF'**
+  String get documentInfoImported;
+
+  /// No description provided for @documentInfoScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera or photos'**
+  String get documentInfoScanned;
+
+  /// No description provided for @documentInfoCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get documentInfoCreated;
+
+  /// No description provided for @documentInfoChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed'**
+  String get documentInfoChanged;
+
+  /// No description provided for @documentInfoPageSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size'**
+  String get documentInfoPageSizes;
+
+  /// No description provided for @documentInfoMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed sizes'**
+  String get documentInfoMixed;
+
+  /// No description provided for @documentInfoLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks'**
+  String get documentInfoLooks;
+
+  /// No description provided for @documentInfoText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get documentInfoText;
+
+  /// No description provided for @documentInfoLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Text languages'**
+  String get documentInfoLanguages;
+
+  /// No description provided for @documentInfoRecogniser.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader version'**
+  String get documentInfoRecogniser;
+
+  /// No description provided for @documentInfoMarkings.
+  ///
+  /// In en, this message translates to:
+  /// **'Signatures and marks'**
+  String get documentInfoMarkings;
+
+  /// No description provided for @documentInfoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get documentInfoNone;
+
+  /// No description provided for @documentSizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String documentSizeKb(String size);
+
+  /// No description provided for @documentSizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String documentSizeMb(String size);
+
+  /// No description provided for @documentRecognitionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text reading'**
+  String get documentRecognitionTitle;
+
+  /// No description provided for @documentRecognitionReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading text'**
+  String get documentRecognitionReading;
+
+  /// No description provided for @documentRecognitionIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text reading'**
+  String get documentRecognitionIdle;
+
+  /// No description provided for @documentRecognitionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get documentRecognitionStop;
+
+  /// No description provided for @documentRecognitionResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get documentRecognitionResume;
+
+  /// No description provided for @documentRecognitionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Try the failed page again} other{Try {count} failed pages again}}'**
+  String documentRecognitionRetry(int count);
+
+  /// No description provided for @documentRecognitionAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read text again'**
+  String get documentRecognitionAgain;
+
+  /// No description provided for @documentRecognitionAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read all pages again?'**
+  String get documentRecognitionAgainTitle;
+
+  /// No description provided for @documentRecognitionAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The current text stays until the new reading of each page is ready.'**
+  String get documentRecognitionAgainMessage;
+
+  /// No description provided for @documentRecognitionPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get documentRecognitionPages;
+
+  /// No description provided for @documentReadReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get documentReadReady;
+
+  /// No description provided for @documentReadRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get documentReadRunning;
+
+  /// No description provided for @documentReadWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get documentReadWaiting;
+
+  /// No description provided for @documentReadStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get documentReadStopped;
+
+  /// No description provided for @documentReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get documentReadFailed;
+
+  /// No description provided for @documentLanguagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text languages'**
+  String get documentLanguagesTitle;
+
+  /// No description provided for @documentLanguagesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose none to let the reader try every language.'**
+  String get documentLanguagesNote;
+
+  /// No description provided for @documentLanguagesUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these languages'**
+  String get documentLanguagesUse;
+
+  /// No description provided for @documentLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get documentLanguageEn;
+
+  /// No description provided for @documentLanguageFr.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get documentLanguageFr;
+
+  /// No description provided for @documentLanguageDe.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get documentLanguageDe;
+
+  /// No description provided for @documentLanguageEs.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get documentLanguageEs;
+
+  /// No description provided for @documentLanguageIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Italian'**
+  String get documentLanguageIt;
+
+  /// No description provided for @documentLanguagePt.
+  ///
+  /// In en, this message translates to:
+  /// **'Portuguese'**
+  String get documentLanguagePt;
+
+  /// No description provided for @documentLanguageNl.
+  ///
+  /// In en, this message translates to:
+  /// **'Dutch'**
+  String get documentLanguageNl;
+
+  /// No description provided for @documentLanguageSv.
+  ///
+  /// In en, this message translates to:
+  /// **'Swedish'**
+  String get documentLanguageSv;
+
+  /// No description provided for @documentLanguageDa.
+  ///
+  /// In en, this message translates to:
+  /// **'Danish'**
+  String get documentLanguageDa;
+
+  /// No description provided for @documentLanguageNb.
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian'**
+  String get documentLanguageNb;
+
+  /// No description provided for @documentLanguageFi.
+  ///
+  /// In en, this message translates to:
+  /// **'Finnish'**
+  String get documentLanguageFi;
+
+  /// No description provided for @documentLanguagePl.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish'**
+  String get documentLanguagePl;
+
+  /// No description provided for @documentLanguageTr.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish'**
+  String get documentLanguageTr;
+
+  /// No description provided for @documentLanguageRo.
+  ///
+  /// In en, this message translates to:
+  /// **'Romanian'**
+  String get documentLanguageRo;
+
+  /// No description provided for @documentLanguageHu.
+  ///
+  /// In en, this message translates to:
+  /// **'Hungarian'**
+  String get documentLanguageHu;
+
+  /// No description provided for @documentTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get documentTextTitle;
+
+  /// No description provided for @documentTextShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share text'**
+  String get documentTextShare;
+
+  /// No description provided for @documentTextEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No text yet'**
+  String get documentTextEmptyTitle;
+
+  /// No description provided for @documentTextEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Text appears here once the pages have been read.'**
+  String get documentTextEmptyMessage;
+
+  /// No description provided for @documentOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open page'**
+  String get documentOpenPage;
+
+  /// No description provided for @documentPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} of {count}'**
+  String documentPageOf(int number, int count);
+
+  /// No description provided for @documentUnsureLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsure: {text}'**
+  String documentUnsureLine(String text);
+
+  /// No description provided for @documentFindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get documentFindLabel;
+
+  /// No description provided for @documentFindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Word or phrase'**
+  String get documentFindHint;
+
+  /// No description provided for @documentFindNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get documentFindNone;
+
+  /// No description provided for @documentFindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String documentFindCount(int current, int total);
+
+  /// No description provided for @documentFindPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get documentFindPrevious;
+
+  /// No description provided for @documentFindNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get documentFindNext;
+
+  /// No description provided for @documentFindClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close find'**
+  String get documentFindClose;
+
+  /// No description provided for @documentGoToPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page'**
+  String get documentGoToPage;
+
+  /// No description provided for @documentPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get documentPreviousPage;
+
+  /// No description provided for @documentNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get documentNextPage;
+
+  /// No description provided for @documentPageEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get documentPageEdit;
+
+  /// No description provided for @documentPageLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get documentPageLook;
+
+  /// No description provided for @documentPageCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners'**
+  String get documentPageCorners;
+
+  /// No description provided for @documentPageRotateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate left'**
+  String get documentPageRotateLeft;
+
+  /// No description provided for @documentPageRotateRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate right'**
+  String get documentPageRotateRight;
+
+  /// No description provided for @documentPageAllTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Page tools'**
+  String get documentPageAllTools;
+
+  /// No description provided for @documentPageShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get documentPageShare;
+
+  /// No description provided for @documentPageText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get documentPageText;
+
+  /// No description provided for @documentPageSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign this page'**
+  String get documentPageSign;
+
+  /// No description provided for @documentPageCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes on page'**
+  String get documentPageCodes;
+
+  /// No description provided for @documentPageBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get documentPageBrightness;
+
+  /// No description provided for @documentPageTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim edges'**
+  String get documentPageTrim;
+
+  /// No description provided for @documentPageCopyImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy image'**
+  String get documentPageCopyImage;
+
+  /// No description provided for @documentLookChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Look changed'**
+  String get documentLookChanged;
+
+  /// No description provided for @documentPageRotated.
+  ///
+  /// In en, this message translates to:
+  /// **'Page rotated'**
+  String get documentPageRotated;
 }
 
 class _AppLocalizationsDelegate

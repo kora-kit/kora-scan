@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/document_info.dart';
 import 'api/engine.dart';
 import 'api/types.dart';
 
@@ -249,6 +250,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanDocumentDetail dco_decode_scan_document_detail(dynamic raw);
+
+  @protected
+  ScanDocumentInfo dco_decode_scan_document_info(dynamic raw);
 
   @protected
   ScanDrawnInk dco_decode_scan_drawn_ink(dynamic raw);
@@ -656,6 +660,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanDocumentDetail sse_decode_scan_document_detail(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanDocumentInfo sse_decode_scan_document_info(SseDeserializer deserializer);
 
   @protected
   ScanDrawnInk sse_decode_scan_drawn_ink(SseDeserializer deserializer);
@@ -1143,6 +1150,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_scan_document_detail(
     ScanDocumentDetail self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_document_info(
+    ScanDocumentInfo self,
     SseSerializer serializer,
   );
 

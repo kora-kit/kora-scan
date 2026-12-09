@@ -3384,4 +3384,538 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editingKeep => 'Keep';
+
+  @override
+  String get documentBack => 'Back';
+
+  @override
+  String get documentMore => 'More';
+
+  @override
+  String get documentFind => 'Find in scan';
+
+  @override
+  String get documentShare => 'Share';
+
+  @override
+  String get documentUndo => 'Undo';
+
+  @override
+  String get documentToolsLabel => 'Scan tools';
+
+  @override
+  String get documentPagesLabel => 'Pages';
+
+  @override
+  String documentTitleRename(String title) {
+    return '$title. Rename';
+  }
+
+  @override
+  String documentToolBlocked(String tool, String reason) {
+    return '$tool, unavailable: $reason';
+  }
+
+  @override
+  String get documentToolShare => 'Share';
+
+  @override
+  String get documentToolSign => 'Sign';
+
+  @override
+  String get documentToolAddPages => 'Add pages';
+
+  @override
+  String get documentToolText => 'Text';
+
+  @override
+  String get documentToolEditPages => 'Edit pages';
+
+  @override
+  String get documentToolCopyText => 'Copy text';
+
+  @override
+  String get documentToolFind => 'Find';
+
+  @override
+  String get documentToolMerge => 'Merge';
+
+  @override
+  String get documentToolSplit => 'Split';
+
+  @override
+  String get documentToolRedact => 'Black out';
+
+  @override
+  String get documentToolStamps => 'Stamps';
+
+  @override
+  String get documentToolWatermark => 'Watermark';
+
+  @override
+  String get documentToolPrint => 'Print';
+
+  @override
+  String get documentToolRename => 'Rename';
+
+  @override
+  String get documentToolMove => 'Move';
+
+  @override
+  String get documentToolDelete => 'Delete';
+
+  @override
+  String get documentToolInfo => 'Details';
+
+  @override
+  String get documentToolRecognition => 'Text reading';
+
+  @override
+  String get documentToolContact => 'Make a contact';
+
+  @override
+  String get documentToolPageGrid => 'Arrange pages';
+
+  @override
+  String get documentToolLargerPages => 'Larger pages';
+
+  @override
+  String get documentToolSmallerPages => 'Smaller pages';
+
+  @override
+  String get documentBlockOnePage => 'This scan has only one page';
+
+  @override
+  String get documentBlockPageLimit => 'This scan has reached 200 pages';
+
+  @override
+  String get documentBlockNotOnePage => 'Works on one-page scans only';
+
+  @override
+  String get documentBlockNoText => 'No text has been read yet';
+
+  @override
+  String get documentBlockLargest => 'Pages are already at their largest';
+
+  @override
+  String get documentBlockSmallest => 'Pages are already at their smallest';
+
+  @override
+  String get documentBlockNotBuilt => 'Not available in this build yet';
+
+  @override
+  String get documentBlockNotInVersion => 'Not available in this version yet';
+
+  @override
+  String get documentBlockNoImageClipboard =>
+      'Copying images is not supported on this device';
+
+  @override
+  String get documentGroupDocument => 'Scan';
+
+  @override
+  String get documentGroupText => 'Text';
+
+  @override
+  String get documentGroupPages => 'Pages';
+
+  @override
+  String get documentGroupTools => 'PDF tools';
+
+  @override
+  String get documentGroupRemove => 'Remove';
+
+  @override
+  String get documentGroupPage => 'This page';
+
+  @override
+  String get documentPageMenuTitle => 'Page options';
+
+  @override
+  String get documentCopied => 'Text copied.';
+
+  @override
+  String documentCopiedLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unsure lines left out.',
+      one: '1 unsure line left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCopiedUnfinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages are not read yet.',
+      one: '1 page is not read yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentTextReading(int done, int total) {
+    return 'Reading text $done of $total';
+  }
+
+  @override
+  String get documentTextWaiting => 'Waiting to read text';
+
+  @override
+  String get documentTextStopped => 'Text reading paused';
+
+  @override
+  String documentTextFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages could not be read',
+      one: '1 page could not be read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentTextDone => 'Text ready';
+
+  @override
+  String get documentTextNone => 'No text read';
+
+  @override
+  String get documentSuggestionsTitle => 'Title ideas from the text';
+
+  @override
+  String get documentSuggestionsHide => 'Hide title ideas';
+
+  @override
+  String documentPageTile(int number, int count, String state) {
+    return 'Page $number of $count, $state. Hold for page tools';
+  }
+
+  @override
+  String get documentPageTextReady => 'text ready';
+
+  @override
+  String get documentPageTextWaiting => 'text not read yet';
+
+  @override
+  String get documentPageTextFailed => 'text could not be read';
+
+  @override
+  String get documentPageNoText => 'No text on this page';
+
+  @override
+  String get documentRenamed => 'Scan renamed';
+
+  @override
+  String get documentRenameSave => 'Save';
+
+  @override
+  String get documentRenameCancel => 'Cancel';
+
+  @override
+  String get documentTitleHint => 'Name this scan';
+
+  @override
+  String get documentTitleClear => 'Clear';
+
+  @override
+  String get documentTitleEmpty => 'Enter a name';
+
+  @override
+  String get documentTitleTooLong => 'Use 80 characters or fewer';
+
+  @override
+  String get documentMoveTitle => 'Move to';
+
+  @override
+  String get documentNoFolder => 'No folder';
+
+  @override
+  String get documentMoved => 'Scan moved';
+
+  @override
+  String get documentInfoTitle => 'Details';
+
+  @override
+  String get documentInfoClose => 'Close';
+
+  @override
+  String get documentInfoPages => 'Pages';
+
+  @override
+  String get documentInfoSize => 'Stored size';
+
+  @override
+  String get documentInfoSizeNote => 'On this device';
+
+  @override
+  String get documentInfoTitleRow => 'Name';
+
+  @override
+  String get documentInfoFolder => 'Folder';
+
+  @override
+  String get documentInfoKind => 'Made from';
+
+  @override
+  String get documentInfoImported => 'Imported PDF';
+
+  @override
+  String get documentInfoScanned => 'Camera or photos';
+
+  @override
+  String get documentInfoCreated => 'Created';
+
+  @override
+  String get documentInfoChanged => 'Last changed';
+
+  @override
+  String get documentInfoPageSizes => 'Page size';
+
+  @override
+  String get documentInfoMixed => 'Mixed sizes';
+
+  @override
+  String get documentInfoLooks => 'Looks';
+
+  @override
+  String get documentInfoText => 'Text';
+
+  @override
+  String get documentInfoLanguages => 'Text languages';
+
+  @override
+  String get documentInfoRecogniser => 'Reader version';
+
+  @override
+  String get documentInfoMarkings => 'Signatures and marks';
+
+  @override
+  String get documentInfoNone => 'None';
+
+  @override
+  String documentSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String documentSizeMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get documentRecognitionTitle => 'Text reading';
+
+  @override
+  String get documentRecognitionReading => 'Reading text';
+
+  @override
+  String get documentRecognitionIdle => 'Text reading';
+
+  @override
+  String get documentRecognitionStop => 'Pause';
+
+  @override
+  String get documentRecognitionResume => 'Continue reading';
+
+  @override
+  String documentRecognitionRetry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Try $count failed pages again',
+      one: 'Try the failed page again',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentRecognitionAgain => 'Read text again';
+
+  @override
+  String get documentRecognitionAgainTitle => 'Read all pages again?';
+
+  @override
+  String get documentRecognitionAgainMessage =>
+      'The current text stays until the new reading of each page is ready.';
+
+  @override
+  String get documentRecognitionPages => 'Pages';
+
+  @override
+  String get documentReadReady => 'Ready';
+
+  @override
+  String get documentReadRunning => 'Reading';
+
+  @override
+  String get documentReadWaiting => 'Waiting';
+
+  @override
+  String get documentReadStopped => 'Paused';
+
+  @override
+  String get documentReadFailed => 'Failed';
+
+  @override
+  String get documentLanguagesTitle => 'Text languages';
+
+  @override
+  String get documentLanguagesNote =>
+      'Choose none to let the reader try every language.';
+
+  @override
+  String get documentLanguagesUse => 'Use these languages';
+
+  @override
+  String get documentLanguageEn => 'English';
+
+  @override
+  String get documentLanguageFr => 'French';
+
+  @override
+  String get documentLanguageDe => 'German';
+
+  @override
+  String get documentLanguageEs => 'Spanish';
+
+  @override
+  String get documentLanguageIt => 'Italian';
+
+  @override
+  String get documentLanguagePt => 'Portuguese';
+
+  @override
+  String get documentLanguageNl => 'Dutch';
+
+  @override
+  String get documentLanguageSv => 'Swedish';
+
+  @override
+  String get documentLanguageDa => 'Danish';
+
+  @override
+  String get documentLanguageNb => 'Norwegian';
+
+  @override
+  String get documentLanguageFi => 'Finnish';
+
+  @override
+  String get documentLanguagePl => 'Polish';
+
+  @override
+  String get documentLanguageTr => 'Turkish';
+
+  @override
+  String get documentLanguageRo => 'Romanian';
+
+  @override
+  String get documentLanguageHu => 'Hungarian';
+
+  @override
+  String get documentTextTitle => 'Text';
+
+  @override
+  String get documentTextShare => 'Share text';
+
+  @override
+  String get documentTextEmptyTitle => 'No text yet';
+
+  @override
+  String get documentTextEmptyMessage =>
+      'Text appears here once the pages have been read.';
+
+  @override
+  String get documentOpenPage => 'Open page';
+
+  @override
+  String documentPageOf(int number, int count) {
+    return 'Page $number of $count';
+  }
+
+  @override
+  String documentUnsureLine(String text) {
+    return 'Unsure: $text';
+  }
+
+  @override
+  String get documentFindLabel => 'Find';
+
+  @override
+  String get documentFindHint => 'Word or phrase';
+
+  @override
+  String get documentFindNone => 'No matches';
+
+  @override
+  String documentFindCount(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get documentFindPrevious => 'Previous match';
+
+  @override
+  String get documentFindNext => 'Next match';
+
+  @override
+  String get documentFindClose => 'Close find';
+
+  @override
+  String get documentGoToPage => 'Go to page';
+
+  @override
+  String get documentPreviousPage => 'Previous page';
+
+  @override
+  String get documentNextPage => 'Next page';
+
+  @override
+  String get documentPageEdit => 'Edit';
+
+  @override
+  String get documentPageLook => 'Look';
+
+  @override
+  String get documentPageCorners => 'Corners';
+
+  @override
+  String get documentPageRotateLeft => 'Rotate left';
+
+  @override
+  String get documentPageRotateRight => 'Rotate right';
+
+  @override
+  String get documentPageAllTools => 'Page tools';
+
+  @override
+  String get documentPageShare => 'Share';
+
+  @override
+  String get documentPageText => 'Text';
+
+  @override
+  String get documentPageSign => 'Sign this page';
+
+  @override
+  String get documentPageCodes => 'Codes on page';
+
+  @override
+  String get documentPageBrightness => 'Brightness';
+
+  @override
+  String get documentPageTrim => 'Trim edges';
+
+  @override
+  String get documentPageCopyImage => 'Copy image';
+
+  @override
+  String get documentLookChanged => 'Look changed';
+
+  @override
+  String get documentPageRotated => 'Page rotated';
 }

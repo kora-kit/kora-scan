@@ -1,14 +1,26 @@
+import 'dart:async';
+
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/document_view/domain/document_tool.dart';
+import 'package:brick_scan/features/document_view/presentation/document_body.dart';
+import 'package:brick_scan/features/document_view/presentation/document_menu.dart';
+import 'package:brick_scan/features/document_view/presentation/document_shape.dart';
+import 'package:brick_scan/features/document_view/presentation/document_tool_links.dart';
+import 'package:brick_scan/features/document_view/presentation/document_top_row.dart';
+import 'package:brick_scan/features/document_view/presentation/tool_bar.dart';
+import 'package:brick_scan/features/document_view/presentation/undo_bar.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
-import 'package:brick_scan/features/documents/presentation/document_actions.dart';
+import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
 import 'package:brick_scan/features/documents/presentation/document_failure_text.dart';
-import 'package:brick_scan/features/documents/presentation/document_review.dart';
-import 'package:brick_scan/features/export/presentation/export_sheet.dart';
+import 'package:brick_scan/features/documents/presentation/document_title_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DocumentScreen extends ConsumerWidget {
@@ -21,49 +33,96 @@ class DocumentScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(documentControllerProvider(documentId));
     final notice = ref.watch(documentNoticeProvider(documentId));
-    final loaded = switch (detail) {
-      AsyncData(value: Ok(:final value)) => value,
+    final shape = ref.watch(documentShapeProvider(documentId));
+    final document = switch (detail) {
+      AsyncData(value: Ok(:final value)) => value.document,
       _ => null,
     };
-    return BrickScaffold(
-      title: loaded?.document.title ?? l10n.documentTitleFallback,
-      immersive: true,
-      padded: false,
-      actions: [
-        if (loaded != null) ...[
-          BrickButton(
-            label: l10n.documentOptions,
-            variant: BrickButtonVariant.quiet,
-            onPressed: () => showDocumentActions(context, ref, loaded.document),
+    void run(DocumentTool tool) {
+      if (document != null) {
+        unawaited(runDocumentTool(context, ref, tool, document));
+      }
+    }
+
+    Future<void> more() async {
+      if (document == null || shape == null) return;
+      final tool = await showDocumentMenu(
+        context,
+        title: document.title,
+        shape: shape,
+      );
+      if (tool != null && context.mounted) run(tool);
+    }
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
+            run(DocumentTool.find),
+        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () =>
+            run(DocumentTool.find),
+      },
+      child: Focus(
+        autofocus: true,
+        child: BrickScaffold(
+          immersive: true,
+          padded: false,
+          bottomNavigation: shape == null || document == null
+              ? null
+              : ToolBar(shape: shape, onTool: run),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DocumentTopRow(
+                title: document?.title ?? l10n.documentTitleFallback,
+                onRename: document == null
+                    ? null
+                    : () => _rename(context, document),
+                onFind: document == null ? null : () => run(DocumentTool.find),
+                onShare: document == null
+                    ? null
+                    : () => run(DocumentTool.share),
+                onMore: document == null ? null : more,
+              ),
+              if (notice != null)
+                BrickStatusBanner(
+                  message: l10n.documentFailure(notice),
+                  tone: BrickTone.danger,
+                  icon: Icons.error_outline,
+                ),
+              UndoBar(documentId: documentId),
+              Expanded(
+                child: BrickAsyncView<DocumentDetail>(
+                  state: _loadState(detail),
+                  isEmpty: (value) => value.pages.isEmpty,
+                  data: (_, value) => DocumentBody(
+                    detail: value,
+                    onOpen: (page) => context.push(
+                      AppRoutes.pageViewLocation(documentId, pageId: page.id),
+                    ),
+                    onRename: (title) =>
+                        _rename(context, value.document, suggestion: title),
+                  ),
+                  empty: (_) => BrickEmptyState(
+                    icon: Icons.description_outlined,
+                    title: l10n.documentsEmptyTitle,
+                  ),
+                  error: (_, failure) =>
+                      _DocumentError(documentId: documentId, failure: failure),
+                ),
+              ),
+            ],
           ),
-          BrickButton(
-            label: l10n.exportMenu,
-            icon: Icons.ios_share_rounded,
-            onPressed: () => ExportSheet.show(context, loaded.document),
-          ),
-        ],
-      ],
-      banner: notice == null
-          ? null
-          : BrickStatusBanner(
-              message: l10n.documentFailure(notice),
-              tone: BrickTone.danger,
-              icon: Icons.error_outline,
-            ),
-      body: BrickAsyncView<DocumentDetail>(
-        state: _loadState(detail),
-        isEmpty: (value) => value.pages.isEmpty,
-        data: (_, value) => DocumentReview(detail: value),
-        empty: (_) => BrickEmptyState(
-          icon: Icons.description_outlined,
-          title: l10n.documentsEmptyTitle,
         ),
-        error: (_, failure) =>
-            _DocumentError(documentId: documentId, failure: failure),
       ),
     );
   }
 }
+
+Future<void> _rename(
+  BuildContext context,
+  ScanDocument document, {
+  String? suggestion,
+}) => DocumentTitleSheet.show(context, document, suggestion: suggestion);
 
 class _DocumentError extends ConsumerWidget {
   const new({required this.documentId, required this.failure});
@@ -92,11 +151,9 @@ class _DocumentError extends ConsumerWidget {
 
 BrickLoadState<DocumentDetail> _loadState(
   AsyncValue<Result<DocumentDetail, DocumentFailure>> detail,
-) {
-  return switch (detail) {
-    AsyncData(value: Ok(:final value)) => BrickLoaded(value),
-    AsyncData(value: Err(:final failure)) => BrickLoadFailed(failure),
-    AsyncError() => const BrickLoadFailed(DocumentUnexpected('app.unexpected')),
-    AsyncLoading() => const BrickLoading(),
-  };
-}
+) => switch (detail) {
+  AsyncData(value: Ok(:final value)) => BrickLoaded(value),
+  AsyncData(value: Err(:final failure)) => BrickLoadFailed(failure),
+  AsyncError() => const BrickLoadFailed(DocumentUnexpected('app.unexpected')),
+  AsyncLoading() => const BrickLoading(),
+};

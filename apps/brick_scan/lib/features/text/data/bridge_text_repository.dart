@@ -1,6 +1,7 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
 import 'package:brick_scan/features/text/domain/contact_card.dart';
+import 'package:brick_scan/features/text/domain/page_line.dart';
 import 'package:brick_scan/features/text/domain/search_hit.dart';
 import 'package:brick_scan/features/text/domain/text_failure.dart';
 import 'package:brick_scan/features/text/domain/text_repository.dart';
@@ -54,6 +55,37 @@ class BridgeTextRepository implements TextRepository {
           );
     return _summary(pages);
   });
+
+  @override
+  Future<Result<TextSummary, TextFailure>> recogniseAgain({
+    required int ticket,
+    required String documentId,
+    required List<String> languages,
+  }) => _guard(() async {
+    final pages = await (await _engine()).rerecogniseText(
+      ticket: BigInt.from(ticket),
+      documentId: documentId,
+      languages: languages,
+    );
+    return _summary(pages);
+  });
+
+  @override
+  Future<Result<List<PageLine>, TextFailure>> pageText(String pageId) =>
+      _guard(() async {
+        final lines = await (await _engine()).pageText(pageId: pageId);
+        return [
+          for (final line in lines)
+            (
+              text: line.text,
+              unsure: line.lowConfidence,
+              x: line.x,
+              y: line.y,
+              width: line.width,
+              height: line.height,
+            ),
+        ];
+      });
 
   @override
   Future<Result<void, TextFailure>> stop(String documentId) => _guard(() async {

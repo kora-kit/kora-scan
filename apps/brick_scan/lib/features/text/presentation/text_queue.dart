@@ -13,7 +13,8 @@ typedef TextRun = ({String documentId, int done, int total});
 
 @Riverpod(keepAlive: true)
 class TextQueue extends _$TextQueue {
-  final _waiting = <({String documentId, bool stoppedToo})>[];
+  final _waiting =
+      <({String documentId, bool stoppedToo, List<String>? again})>[];
   int? _ticket;
   bool _draining = false;
 
@@ -44,6 +45,13 @@ class TextQueue extends _$TextQueue {
     await _drain();
   }
 
+  Future<void> readAgain(String documentId, List<String> languages) async {
+    _waiting.removeWhere((entry) => entry.documentId == documentId);
+    if (state?.documentId == documentId) return;
+    _waiting.add((documentId: documentId, stoppedToo: true, again: languages));
+    await _drain();
+  }
+
   Future<void> retry(String documentId, List<String> pageIds) async {
     final repository = ref.read(textRepositoryProvider);
     for (final pageId in pageIds) {
@@ -64,7 +72,7 @@ class TextQueue extends _$TextQueue {
 
   void _add(String documentId, {bool stoppedToo = false}) {
     if (state?.documentId == documentId || waits(documentId)) return;
-    _waiting.add((documentId: documentId, stoppedToo: stoppedToo));
+    _waiting.add((documentId: documentId, stoppedToo: stoppedToo, again: null));
   }
 
   Future<void> _drain() async {
@@ -73,7 +81,7 @@ class TextQueue extends _$TextQueue {
     try {
       while (_waiting.isNotEmpty) {
         final next = _waiting.removeAt(0);
-        final result = await _run(next.documentId, next.stoppedToo);
+        final result = await _run(next.documentId, next.stoppedToo, next.again);
         if (result case Err(failure: TextBusy())) {
           _waiting.clear();
         }
@@ -90,6 +98,7 @@ class TextQueue extends _$TextQueue {
   Future<Result<TextSummary, TextFailure>> _run(
     String documentId,
     bool stoppedToo,
+    List<String>? again,
   ) async {
     final repository = ref.read(textRepositoryProvider);
     final ticket = await repository.newTicket();
@@ -99,11 +108,18 @@ class TextQueue extends _$TextQueue {
       state = (documentId: documentId, done: step.done, total: step.total);
     });
     try {
-      return await repository.recognise(
-        ticket: ticket,
-        documentId: documentId,
-        stoppedToo: stoppedToo,
-      );
+      return await switch (again) {
+        final languages? => repository.recogniseAgain(
+          ticket: ticket,
+          documentId: documentId,
+          languages: languages,
+        ),
+        null => repository.recognise(
+          ticket: ticket,
+          documentId: documentId,
+          stoppedToo: stoppedToo,
+        ),
+      };
     } finally {
       unawaited(progress.cancel());
     }

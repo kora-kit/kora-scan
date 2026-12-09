@@ -8,6 +8,7 @@ mod combine;
 mod compress;
 mod context;
 mod document;
+mod document_info;
 mod export;
 mod files;
 mod finder;
@@ -27,6 +28,7 @@ mod rows;
 mod search;
 mod signature;
 mod text;
+mod text_again;
 mod text_export;
 mod trash;
 
@@ -45,6 +47,7 @@ pub use document::{
     CreateDocument, DeleteDocument, Document, DocumentDetail, DocumentKind, GetDocument, ListDocuments, MAX_PAGES,
     MAX_TITLE_CHARS, MoveDocument, NewPage, Page, RenameDocument,
 };
+pub use document_info::{DocumentInfo, GetDocumentInfo};
 pub use export::{ExportImages, ExportPdf, ExportedFile};
 pub use files::SweepFiles;
 pub use finder::{
@@ -79,6 +82,7 @@ pub use text::{
     CancelText, PageText, PageTextState, PendingText, RecogniseText, RecognisedLine, ResumeText, RetryPageText,
     TextState, TextStatus,
 };
+pub use text_again::RerecogniseText;
 pub use text_export::{ExportPlainText, ExportWord, TextFile};
 pub use trash::{
     DeletedDocument, KEEP_DELETED_DAYS, ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, Restored,
@@ -171,6 +175,10 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: TextStatus| text::text_status(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: PageText| text::page_text(&c, &command))?;
+    let c = context.clone();
+    bus.register(move |command: RerecogniseText| text_again::rerecognise_text(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: GetDocumentInfo| document_info::document_info(&c, &command))?;
     let c = context.clone();
     bus.register(move |_: PendingText| text::pending_text(&c))?;
     let c = context.clone();

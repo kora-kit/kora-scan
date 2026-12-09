@@ -2,6 +2,13 @@ import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/codes/data/code_providers.dart';
 import 'package:brick_scan/features/codes/data/memory_code_actions.dart';
+import 'package:brick_scan/features/document_view/data/document_view_providers.dart';
+import 'package:brick_scan/features/document_view/data/memory_document_view_repository.dart';
+import 'package:brick_scan/features/document_view/data/preferences_view_preferences.dart';
+import 'package:brick_scan/features/document_view/data/system_text_outlet.dart';
+import 'package:brick_scan/features/document_view/domain/page_columns.dart';
+import 'package:brick_scan/features/document_view/presentation/page_viewer_screen.dart';
+import 'package:brick_scan/features/document_view/presentation/text_view_screen.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
@@ -9,6 +16,7 @@ import 'package:brick_scan/features/documents/presentation/corner_editor_screen.
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/facing_split_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/editing/presentation/review_studio_screen.dart';
 import 'package:brick_scan/features/pdf_import/data/memory_pdf_import_repository.dart';
 import 'package:brick_scan/features/pdf_import/data/pdf_import_providers.dart';
 import 'package:brick_scan/features/text/data/memory_text_repository.dart';
@@ -47,6 +55,9 @@ Future<void> pumpAt(
   bool stressed = false,
   MemoryCodeActions? codeActions,
   MemoryTextRepository? texts,
+  MemoryViewPreferences? preferences,
+  MemoryDocumentViewRepository? views,
+  MemoryTextOutlet? outlet,
 }) async {
   final router = GoRouter(
     initialLocation: location,
@@ -66,6 +77,28 @@ Future<void> pumpAt(
         path: AppRoutes.document,
         builder: (context, state) => DocumentScreen(
           documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.review,
+        builder: (context, state) => ReviewStudioScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.pageView,
+        builder: (context, state) => PageViewerScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
+          find: state.uri.queryParameters[AppRoutes.findParameter],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.documentText,
+        builder: (context, state) => TextViewScreen(
+          documentId: state.pathParameters[AppRoutes.documentIdParameter]!,
+          pageId: state.uri.queryParameters[AppRoutes.pageIdParameter],
         ),
       ),
       GoRoute(
@@ -96,6 +129,13 @@ Future<void> pumpAt(
     ProviderScope(
       overrides: [
         documentRepositoryProvider.overrideWithValue(repository),
+        viewPreferencesProvider.overrideWithValue(
+          preferences ?? MemoryViewPreferences(columns: maxPageColumns),
+        ),
+        documentViewRepositoryProvider.overrideWithValue(
+          views ?? MemoryDocumentViewRepository(),
+        ),
+        textOutletProvider.overrideWithValue(outlet ?? MemoryTextOutlet()),
         textRepositoryProvider.overrideWithValue(
           texts ?? MemoryTextRepository(),
         ),
@@ -129,5 +169,23 @@ Future<void> pumpAt(
       ),
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+Future<void> holdPage(WidgetTester tester, int number) async {
+  final tile = find.byType(BrickMediaTile).at(number - 1);
+  await tester.longPressAt(tester.getTopLeft(tile) + const Offset(24, 24));
+  await tester.pumpAndSettle();
+}
+
+Future<void> openMore(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel(l10n.documentMore));
+  await tester.pumpAndSettle();
+}
+
+Future<void> chooseInMenu(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label).last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
 }

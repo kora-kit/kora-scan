@@ -8,6 +8,7 @@ mod codes;
 mod combine;
 mod compress;
 mod contacts;
+mod document_info;
 mod documents;
 mod export;
 mod finder;

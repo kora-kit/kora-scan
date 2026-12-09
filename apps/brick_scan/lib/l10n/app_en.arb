@@ -2044,5 +2044,274 @@
       }
     }
   },
-  "editingKeep": "Keep"
+  "editingKeep": "Keep",
+  "documentBack": "Back",
+  "documentMore": "More",
+  "documentFind": "Find in scan",
+  "documentShare": "Share",
+  "documentUndo": "Undo",
+  "documentToolsLabel": "Scan tools",
+  "documentPagesLabel": "Pages",
+  "documentTitleRename": "{title}. Rename",
+  "@documentTitleRename": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentToolBlocked": "{tool}, unavailable: {reason}",
+  "@documentToolBlocked": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "documentToolShare": "Share",
+  "documentToolSign": "Sign",
+  "documentToolAddPages": "Add pages",
+  "documentToolText": "Text",
+  "documentToolEditPages": "Edit pages",
+  "documentToolCopyText": "Copy text",
+  "documentToolFind": "Find",
+  "documentToolMerge": "Merge",
+  "documentToolSplit": "Split",
+  "documentToolRedact": "Black out",
+  "documentToolStamps": "Stamps",
+  "documentToolWatermark": "Watermark",
+  "documentToolPrint": "Print",
+  "documentToolRename": "Rename",
+  "documentToolMove": "Move",
+  "documentToolDelete": "Delete",
+  "documentToolInfo": "Details",
+  "documentToolRecognition": "Text reading",
+  "documentToolContact": "Make a contact",
+  "documentToolPageGrid": "Arrange pages",
+  "documentToolLargerPages": "Larger pages",
+  "documentToolSmallerPages": "Smaller pages",
+  "documentBlockOnePage": "This scan has only one page",
+  "documentBlockPageLimit": "This scan has reached 200 pages",
+  "documentBlockNotOnePage": "Works on one-page scans only",
+  "documentBlockNoText": "No text has been read yet",
+  "documentBlockLargest": "Pages are already at their largest",
+  "documentBlockSmallest": "Pages are already at their smallest",
+  "documentBlockNotBuilt": "Not available in this build yet",
+  "documentBlockNotInVersion": "Not available in this version yet",
+  "documentBlockNoImageClipboard": "Copying images is not supported on this device",
+  "documentGroupDocument": "Scan",
+  "documentGroupText": "Text",
+  "documentGroupPages": "Pages",
+  "documentGroupTools": "PDF tools",
+  "documentGroupRemove": "Remove",
+  "documentGroupPage": "This page",
+  "documentPageMenuTitle": "Page options",
+  "documentCopied": "Text copied.",
+  "documentCopiedLeftOut": "{count, plural, =1{1 unsure line left out.} other{{count} unsure lines left out.}}",
+  "@documentCopiedLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentCopiedUnfinished": "{count, plural, =1{1 page is not read yet.} other{{count} pages are not read yet.}}",
+  "@documentCopiedUnfinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentTextReading": "Reading text {done} of {total}",
+  "@documentTextReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "documentTextWaiting": "Waiting to read text",
+  "documentTextStopped": "Text reading paused",
+  "documentTextFailed": "{count, plural, =1{1 page could not be read} other{{count} pages could not be read}}",
+  "@documentTextFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentTextDone": "Text ready",
+  "documentTextNone": "No text read",
+  "documentSuggestionsTitle": "Title ideas from the text",
+  "documentSuggestionsHide": "Hide title ideas",
+  "documentPageTile": "Page {number} of {count}, {state}. Hold for page tools",
+  "@documentPageTile": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "documentPageTextReady": "text ready",
+  "documentPageTextWaiting": "text not read yet",
+  "documentPageTextFailed": "text could not be read",
+  "documentPageNoText": "No text on this page",
+  "documentRenamed": "Scan renamed",
+  "documentRenameSave": "Save",
+  "documentRenameCancel": "Cancel",
+  "documentTitleHint": "Name this scan",
+  "documentTitleClear": "Clear",
+  "documentTitleEmpty": "Enter a name",
+  "documentTitleTooLong": "Use 80 characters or fewer",
+  "documentMoveTitle": "Move to",
+  "documentNoFolder": "No folder",
+  "documentMoved": "Scan moved",
+  "documentInfoTitle": "Details",
+  "documentInfoClose": "Close",
+  "documentInfoPages": "Pages",
+  "documentInfoSize": "Stored size",
+  "documentInfoSizeNote": "On this device",
+  "documentInfoTitleRow": "Name",
+  "documentInfoFolder": "Folder",
+  "documentInfoKind": "Made from",
+  "documentInfoImported": "Imported PDF",
+  "documentInfoScanned": "Camera or photos",
+  "documentInfoCreated": "Created",
+  "documentInfoChanged": "Last changed",
+  "documentInfoPageSizes": "Page size",
+  "documentInfoMixed": "Mixed sizes",
+  "documentInfoLooks": "Looks",
+  "documentInfoText": "Text",
+  "documentInfoLanguages": "Text languages",
+  "documentInfoRecogniser": "Reader version",
+  "documentInfoMarkings": "Signatures and marks",
+  "documentInfoNone": "None",
+  "documentSizeKb": "{size} KB",
+  "@documentSizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "documentSizeMb": "{size} MB",
+  "@documentSizeMb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "documentRecognitionTitle": "Text reading",
+  "documentRecognitionReading": "Reading text",
+  "documentRecognitionIdle": "Text reading",
+  "documentRecognitionStop": "Pause",
+  "documentRecognitionResume": "Continue reading",
+  "documentRecognitionRetry": "{count, plural, =1{Try the failed page again} other{Try {count} failed pages again}}",
+  "@documentRecognitionRetry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentRecognitionAgain": "Read text again",
+  "documentRecognitionAgainTitle": "Read all pages again?",
+  "documentRecognitionAgainMessage": "The current text stays until the new reading of each page is ready.",
+  "documentRecognitionPages": "Pages",
+  "documentReadReady": "Ready",
+  "documentReadRunning": "Reading",
+  "documentReadWaiting": "Waiting",
+  "documentReadStopped": "Paused",
+  "documentReadFailed": "Failed",
+  "documentLanguagesTitle": "Text languages",
+  "documentLanguagesNote": "Choose none to let the reader try every language.",
+  "documentLanguagesUse": "Use these languages",
+  "documentLanguageEn": "English",
+  "documentLanguageFr": "French",
+  "documentLanguageDe": "German",
+  "documentLanguageEs": "Spanish",
+  "documentLanguageIt": "Italian",
+  "documentLanguagePt": "Portuguese",
+  "documentLanguageNl": "Dutch",
+  "documentLanguageSv": "Swedish",
+  "documentLanguageDa": "Danish",
+  "documentLanguageNb": "Norwegian",
+  "documentLanguageFi": "Finnish",
+  "documentLanguagePl": "Polish",
+  "documentLanguageTr": "Turkish",
+  "documentLanguageRo": "Romanian",
+  "documentLanguageHu": "Hungarian",
+  "documentTextTitle": "Text",
+  "documentTextShare": "Share text",
+  "documentTextEmptyTitle": "No text yet",
+  "documentTextEmptyMessage": "Text appears here once the pages have been read.",
+  "documentOpenPage": "Open page",
+  "documentPageOf": "Page {number} of {count}",
+  "@documentPageOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentUnsureLine": "Unsure: {text}",
+  "@documentUnsureLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "documentFindLabel": "Find",
+  "documentFindHint": "Word or phrase",
+  "documentFindNone": "No matches",
+  "documentFindCount": "{current} of {total}",
+  "@documentFindCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "documentFindPrevious": "Previous match",
+  "documentFindNext": "Next match",
+  "documentFindClose": "Close find",
+  "documentGoToPage": "Go to page",
+  "documentPreviousPage": "Previous page",
+  "documentNextPage": "Next page",
+  "documentPageEdit": "Edit",
+  "documentPageLook": "Look",
+  "documentPageCorners": "Corners",
+  "documentPageRotateLeft": "Rotate left",
+  "documentPageRotateRight": "Rotate right",
+  "documentPageAllTools": "Page tools",
+  "documentPageShare": "Share",
+  "documentPageText": "Text",
+  "documentPageSign": "Sign this page",
+  "documentPageCodes": "Codes on page",
+  "documentPageBrightness": "Brightness",
+  "documentPageTrim": "Trim edges",
+  "documentPageCopyImage": "Copy image",
+  "documentLookChanged": "Look changed",
+  "documentPageRotated": "Page rotated"
 }

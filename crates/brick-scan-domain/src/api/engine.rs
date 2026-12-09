@@ -5,6 +5,7 @@ use brick_engine::files::FileStore;
 use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
+use crate::api::document_info::ScanDocumentInfo;
 use crate::api::types::ScanFoundLine;
 use crate::api::types::ScanMovedDocument;
 use crate::api::types::{
@@ -36,6 +37,7 @@ use crate::commands::{CheckPhoto, ForgetPhotos, KnownPhotos, MarkPhotos, PhotoMa
 use crate::commands::{DeleteSignature, Drawing, ListSignatures, PlaceSignatures, RenderSignature, SaveSignature};
 use crate::commands::{ExportPlainText, ExportWord, SearchText};
 use crate::commands::{Flatten, FlattenTarget, GetErase, PreviewErase, PreviewFlatten, SetErase};
+use crate::commands::{GetDocumentInfo, RerecogniseText};
 use crate::commands::{ListDeleted, PurgeDeleted, PurgeExpired, RestoreDeleted, now};
 use crate::commands::{PreparePrint, RedactDocument, StampText, TakePrint};
 use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
@@ -669,6 +671,29 @@ impl ScanEngine {
             .into_iter()
             .map(Into::into)
             .collect())
+    }
+
+    pub fn document_info(&self, document_id: String) -> Result<ScanDocumentInfo, ScanFailure> {
+        Ok(self.outcome(GetDocumentInfo { document_id })?.into())
+    }
+
+    pub fn rerecognise_text(
+        &self,
+        ticket: u64,
+        document_id: String,
+        languages: Vec<String>,
+    ) -> Result<Vec<ScanPageTextState>, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            Ok(self
+                .outcome(RerecogniseText {
+                    document_id,
+                    languages,
+                    job,
+                })?
+                .into_iter()
+                .map(Into::into)
+                .collect())
+        })
     }
 
     pub fn add_stroke(
