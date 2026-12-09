@@ -1,6 +1,7 @@
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
+import 'package:brick_scan/features/documents/data/memory_picture_converter.dart';
 import 'package:brick_scan/features/sign/data/memory_screen_posture.dart';
 import 'package:brick_scan/features/sign/data/memory_sign_repository.dart';
 import 'package:brick_scan/features/sign/data/sign_providers.dart';
@@ -25,6 +26,7 @@ class SignatureWorld {
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
   final images = FakeImageSource();
+  final pictures = MemoryPictureConverter();
   final results = <PickedSignature?>[];
 
   List<Override> get overrides => [
@@ -33,6 +35,7 @@ class SignatureWorld {
     pageCameraProvider.overrideWithValue(camera),
     cameraIntroStoreProvider.overrideWithValue(intro),
     pageImageSourceProvider.overrideWithValue(images),
+    pictureConverterProvider.overrideWithValue(pictures),
   ];
 
   Future<void> open(

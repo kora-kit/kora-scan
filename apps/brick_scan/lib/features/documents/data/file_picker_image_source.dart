@@ -13,6 +13,8 @@ class FilePickerImageSource implements PageImageSource {
     'bmp',
     'tif',
     'tiff',
+    'heic',
+    'heif',
   ];
 
   @override

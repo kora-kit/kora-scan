@@ -10,13 +10,15 @@ import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
+import 'package:brick_scan/features/documents/domain/picture_converter.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
 class BridgeCaptureRepository implements CaptureRepository {
-  const new(this._engine);
+  const new(this._engine, {this._pictures = const KeepPictures()});
 
   final Future<rust.ScanEngine> Function() _engine;
+  final PictureConverter _pictures;
 
   @override
   Future<Result<CapturedPage, CaptureFailure>> store(
@@ -24,15 +26,20 @@ class BridgeCaptureRepository implements CaptureRepository {
     required String? folderId,
     String? replacing,
   }) {
-    return _guard(
-      () async => _page(
-        await (await _engine()).addCapture(
-          path: imagePath,
-          folderId: folderId,
-          replacing: replacing,
-        ),
-      ),
-    );
+    return _guard(() async {
+      final picture = await _pictures.readable(imagePath);
+      try {
+        return _page(
+          await (await _engine()).addCapture(
+            path: picture.path,
+            folderId: folderId,
+            replacing: replacing,
+          ),
+        );
+      } finally {
+        await _pictures.release(picture);
+      }
+    });
   }
 
   @override

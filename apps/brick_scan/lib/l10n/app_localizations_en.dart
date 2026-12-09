@@ -1034,7 +1034,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentFailureImageUnreadable =>
-      'One of the images could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.';
+      'One of the images could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work. If it is a HEIC photo this phone cannot open, save it as JPEG and bring it in again.';
 
   @override
   String get documentFailureImageTooLarge =>
@@ -1796,7 +1796,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signPhotoUnreadable =>
-      'This image could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.';
+      'This image could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work. If it is a HEIC photo this phone cannot open, save it as JPEG and choose it again.';
 
   @override
   String get signPhotoTooLarge => 'This image is too large to use.';

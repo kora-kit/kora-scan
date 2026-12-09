@@ -1591,7 +1591,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentFailureImageUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'One of the images could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.'**
+  /// **'One of the images could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work. If it is a HEIC photo this phone cannot open, save it as JPEG and bring it in again.'**
   String get documentFailureImageUnreadable;
 
   /// No description provided for @documentFailureImageTooLarge.
@@ -2935,7 +2935,7 @@ abstract class AppLocalizations {
   /// No description provided for @signPhotoUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'This image could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work.'**
+  /// **'This image could not be read. JPEG, PNG, WebP, GIF, BMP and TIFF pictures work. If it is a HEIC photo this phone cannot open, save it as JPEG and choose it again.'**
   String get signPhotoUnreadable;
 
   /// No description provided for @signPhotoTooLarge.

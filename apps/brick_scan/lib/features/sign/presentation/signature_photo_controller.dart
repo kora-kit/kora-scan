@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
+import 'package:brick_scan/features/documents/domain/picture_converter.dart';
 import 'package:brick_scan/features/sign/data/sign_providers.dart';
 import 'package:brick_scan/features/sign/domain/saved_signature.dart';
 import 'package:brick_scan/features/sign/domain/signature_photo.dart';
@@ -20,6 +21,8 @@ part 'signature_photo_controller.g.dart';
 class SignaturePhotoController extends _$SignaturePhotoController {
   late PageCamera _camera;
   late PageImageSource _images;
+  late PictureConverter _pictures;
+  ReadablePicture? _readable;
   String? _shot;
   bool _picked = false;
   bool _lifting = false;
@@ -28,6 +31,7 @@ class SignaturePhotoController extends _$SignaturePhotoController {
   SignaturePhotoState build(PhotoSource source) {
     _camera = ref.watch(pageCameraProvider);
     _images = ref.watch(pageImageSourceProvider);
+    _pictures = ref.watch(pictureConverterProvider);
     ref.onDispose(() => unawaited(_tidy()));
     unawaited(Future.microtask(_begin));
     return SignaturePhotoState(source: source);
@@ -97,7 +101,10 @@ class SignaturePhotoController extends _$SignaturePhotoController {
         if (shot != null) await _camera.forget(shot);
         _shot = null;
         _picked = true;
-        await _use(paths.first);
+        await _forgetReadable();
+        final readable = await _pictures.readable(paths.first);
+        _readable = readable;
+        await _use(readable.path);
       case ImagesChosen() || ImagesNotChosen():
         _show(
           before == PhotoPhase.review && state.lifted != null
@@ -211,9 +218,16 @@ class SignaturePhotoController extends _$SignaturePhotoController {
     final shot = _shot;
     _shot = null;
     if (shot != null) await _camera.forget(shot);
+    await _forgetReadable();
     if (_picked) {
       _picked = false;
       await _images.discardPicked();
     }
+  }
+
+  Future<void> _forgetReadable() async {
+    final readable = _readable;
+    _readable = null;
+    if (readable != null) await _pictures.release(readable);
   }
 }

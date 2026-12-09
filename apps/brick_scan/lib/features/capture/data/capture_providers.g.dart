@@ -54,7 +54,7 @@ final class CaptureRepositoryProvider
   }
 }
 
-String _$captureRepositoryHash() => r'706b79d3da98733aaeaa60969e0cc431b28b0491';
+String _$captureRepositoryHash() => r'46b8a77487b948f2d79e038f7e90a6f5aa70bd9a';
 
 @ProviderFor(pageCamera)
 final pageCameraProvider = PageCameraProvider._();

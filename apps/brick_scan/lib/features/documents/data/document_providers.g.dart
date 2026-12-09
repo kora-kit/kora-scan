@@ -55,7 +55,53 @@ final class DocumentRepositoryProvider
 }
 
 String _$documentRepositoryHash() =>
-    r'4660255310aae143349454e36f710e03286a2bfd';
+    r'26c9fc76b2a856775de34cce655894551660e8eb';
+
+@ProviderFor(pictureConverter)
+final pictureConverterProvider = PictureConverterProvider._();
+
+final class PictureConverterProvider
+    extends
+        $FunctionalProvider<
+          PictureConverter,
+          PictureConverter,
+          PictureConverter
+        >
+    with $Provider<PictureConverter> {
+  PictureConverterProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pictureConverterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pictureConverterHash();
+
+  @$internal
+  @override
+  $ProviderElement<PictureConverter> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PictureConverter create(Ref ref) {
+    return pictureConverter(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PictureConverter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PictureConverter>(value),
+    );
+  }
+}
+
+String _$pictureConverterHash() => r'1f4e079a10a30350b6b733743dbe60cad51cc1c4';
 
 @ProviderFor(pageImageSource)
 final pageImageSourceProvider = PageImageSourceProvider._();

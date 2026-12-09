@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/data/bridge_document_repository.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/data/memory_picture_converter.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
@@ -183,6 +184,44 @@ void main() {
     expect(_ok(await repository.readCodes(split.first.id)), isEmpty);
     expect(split.map((p) => p.id), isNot(contains(pages[1].id)));
     expect(_ok(await repository.listDocuments(null)).single.pageCount, 3);
+  });
+
+  test('a HEIC photo is imported through its converted picture', () async {
+    final heic = File('${directory.path}/photo.heic')
+      ..writeAsBytesSync([0, 0, 0, 24, ...'ftypheic'.codeUnits, 0, 0, 0, 0]);
+    final pictures = MemoryPictureConverter(
+      converts: {heic.path: image('converted')},
+    );
+    final converting = BridgeDocumentRepository(
+      () => opened,
+      pictures: pictures,
+    );
+    final scan = _ok<ScanDocument>(
+      await converting.createFromImages(
+        folderId: null,
+        title: 'Photo',
+        imagePaths: [image('a'), heic.path],
+      ),
+    );
+    expect(scan.pageCount, 2);
+    expect(pictures.asked, hasLength(2));
+    expect(pictures.released, hasLength(1));
+  });
+
+  test('a HEIC photo nothing could convert is refused as unreadable', () async {
+    final heic = File('${directory.path}/photo.heic')
+      ..writeAsBytesSync([0, 0, 0, 24, ...'ftypheic'.codeUnits, 0, 0, 0, 0]);
+    final pictures = MemoryPictureConverter();
+    final result = await BridgeDocumentRepository(
+      () => opened,
+      pictures: pictures,
+    ).createFromImages(folderId: null, title: 'Photo', imagePaths: [heic.path]);
+    expect(
+      (result as Err<ScanDocument, DocumentFailure>).failure,
+      isA<DocumentImageUnreadable>(),
+    );
+    expect(pictures.released, isEmpty);
+    expect(_ok(await repository.listDocuments(null)), isEmpty);
   });
 
   test('a file that is not an image is refused and nothing is kept', () async {
