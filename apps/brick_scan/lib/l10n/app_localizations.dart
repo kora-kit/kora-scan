@@ -778,18 +778,6 @@ abstract class AppLocalizations {
   /// **'Review'**
   String get captureReview;
 
-  /// No description provided for @exportPdfMenu.
-  ///
-  /// In en, this message translates to:
-  /// **'Export as PDF'**
-  String get exportPdfMenu;
-
-  /// No description provided for @exportPdfTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Export as PDF'**
-  String get exportPdfTitle;
-
   /// No description provided for @exportPaperA4.
   ///
   /// In en, this message translates to:
@@ -807,12 +795,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fit to page'**
   String get exportPaperFit;
-
-  /// No description provided for @exportPdfAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Export and share'**
-  String get exportPdfAction;
 
   /// No description provided for @exportPreparing.
   ///
@@ -867,6 +849,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong ({code}).'**
   String exportFailureUnexpected(String code);
+
+  /// No description provided for @exportMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportMenu;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTitle;
+
+  /// No description provided for @exportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and share'**
+  String get exportAction;
+
+  /// No description provided for @exportKindPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get exportKindPdf;
+
+  /// No description provided for @exportKindImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get exportKindImages;
+
+  /// No description provided for @exportFormatJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'JPEG'**
+  String get exportFormatJpeg;
+
+  /// No description provided for @exportFormatPng.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG'**
+  String get exportFormatPng;
 }
 
 class _AppLocalizationsDelegate

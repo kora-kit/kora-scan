@@ -11,9 +11,9 @@ use crate::api::types::{
 };
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
-    ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MoveDocument, NewPage, Outcome,
-    PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder, RenderOriginal, RenderPage, ReorderPages,
-    RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
+    ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MoveDocument,
+    NewPage, Outcome, PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder, RenderOriginal,
+    RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
 };
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
@@ -222,6 +222,32 @@ impl ScanEngine {
                 job: guard.context(),
             })
             .map(ScanExportedFile::from)
+        } else {
+            Err(Refusal::TicketUnknown.into())
+        };
+        self.tickets.close(ticket);
+        result
+    }
+
+    pub fn export_images(
+        &self,
+        ticket: u64,
+        document_id: String,
+        page_ids: Option<Vec<String>>,
+        format: String,
+        folder: String,
+        base_name: String,
+    ) -> Result<Vec<String>, ScanFailure> {
+        let guard = self.engine.begin_job(self.tickets.sink(ticket));
+        let result = if self.tickets.attach(ticket, &guard) {
+            self.outcome(ExportImages {
+                document_id,
+                page_ids,
+                format,
+                folder,
+                base_name,
+                job: guard.context(),
+            })
         } else {
             Err(Refusal::TicketUnknown.into())
         };

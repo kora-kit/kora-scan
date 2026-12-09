@@ -4,7 +4,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/export/data/export_providers.dart';
 import 'package:brick_scan/features/export/domain/export_failure.dart';
 import 'package:brick_scan/features/export/domain/export_file_name.dart';
-import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -32,9 +32,9 @@ class ExportController extends _$ExportController {
   @override
   ExportState build(String documentId) => const ExportState();
 
-  Future<void> exportPdf({
+  Future<void> export({
     required String title,
-    required ExportPaper paper,
+    required ExportRequest request,
   }) async {
     if (state.phase == ExportPhase.running ||
         state.phase == ExportPhase.sharing) {
@@ -44,28 +44,19 @@ class ExportController extends _$ExportController {
     final target = ref.read(exportTargetProvider);
     final ticket = await repository.newTicket();
     state = ExportState(phase: ExportPhase.running, ticket: ticket);
-    final path = await target.reserve(exportFileName(title, 'pdf'));
+    final folder = await target.reserveFolder();
     final watching = repository.watch(ticket).listen((step) {
       if (state.phase == ExportPhase.running) {
         state = state.copyWith(done: step.done, total: step.total);
       }
     });
     try {
-      final result = await repository.exportPdf(
-        ticket: ticket,
-        documentId: documentId,
-        paper: paper,
-        destination: path,
-      );
+      final result = await _run(ticket, title, request, folder);
       unawaited(watching.cancel());
       switch (result) {
-        case Ok(value: final pages):
-          state = state.copyWith(
-            phase: ExportPhase.sharing,
-            done: pages,
-            total: pages,
-          );
-          await target.share(path, mimeType: pdfMimeType);
+        case Ok(value: (final paths, final mimeType)):
+          state = state.copyWith(phase: ExportPhase.sharing);
+          await target.share(paths, mimeType: mimeType);
           state = state.copyWith(phase: ExportPhase.done);
         case Err(failure: ExportCancelled()):
           state = const ExportState();
@@ -74,7 +65,42 @@ class ExportController extends _$ExportController {
       }
     } finally {
       unawaited(watching.cancel());
-      await target.release(path);
+      await target.release(folder);
+    }
+  }
+
+  Future<Result<(List<String>, String), ExportFailure>> _run(
+    int ticket,
+    String title,
+    ExportRequest request,
+    String folder,
+  ) async {
+    final repository = ref.read(exportRepositoryProvider);
+    switch (request) {
+      case PdfExport(:final paper):
+        final path = '$folder/${exportFileName(title, 'pdf')}';
+        final result = await repository.exportPdf(
+          ticket: ticket,
+          documentId: documentId,
+          paper: paper,
+          destination: path,
+        );
+        return switch (result) {
+          Ok() => Ok(([path], pdfMimeType)),
+          Err(:final failure) => Err(failure),
+        };
+      case ImagesExport(:final format):
+        final result = await repository.exportImages(
+          ticket: ticket,
+          documentId: documentId,
+          format: format,
+          folder: folder,
+          baseName: exportBaseName(title),
+        );
+        return switch (result) {
+          Ok(value: final paths) => Ok((paths, format.mimeType)),
+          Err(:final failure) => Err(failure),
+        };
     }
   }
 

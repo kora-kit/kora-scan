@@ -220,12 +220,9 @@
     }
   },
   "captureReview": "Review",
-  "exportPdfMenu": "Export as PDF",
-  "exportPdfTitle": "Export as PDF",
   "exportPaperA4": "A4",
   "exportPaperLetter": "US Letter",
   "exportPaperFit": "Fit to page",
-  "exportPdfAction": "Export and share",
   "exportPreparing": "Preparing the PDF",
   "exportPagesDone": "{done} of {total} pages",
   "@exportPagesDone": {
@@ -251,5 +248,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exportMenu": "Export",
+  "exportTitle": "Export",
+  "exportAction": "Export and share",
+  "exportKindPdf": "PDF",
+  "exportKindImages": "Images",
+  "exportFormatJpeg": "JPEG",
+  "exportFormatPng": "PNG"
 }

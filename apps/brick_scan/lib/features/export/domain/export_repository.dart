@@ -1,6 +1,7 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/export/domain/export_failure.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
 
 typedef ExportProgress = ({int done, int total});
 
@@ -16,5 +17,13 @@ abstract interface class ExportRepository {
     required String documentId,
     required ExportPaper paper,
     required String destination,
+  });
+
+  Future<Result<List<String>, ExportFailure>> exportImages({
+    required int ticket,
+    required String documentId,
+    required ImageFileFormat format,
+    required String folder,
+    required String baseName,
   });
 }

@@ -8,6 +8,7 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/data/bridge_export_repository.dart';
 import 'package:brick_scan/features/export/domain/export_failure.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' show ScanEngine;
 import 'package:brick_scan/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -65,6 +66,23 @@ void main() {
     expect(result, isA<Ok<int, ExportFailure>>());
     expect((result as Ok<int, ExportFailure>).value, 2);
     expect(String.fromCharCodes(File(out).readAsBytesSync().take(5)), '%PDF-');
+  });
+
+  test('image export writes one file per page in the folder', () async {
+    final folder = Directory('${directory.path}/images')..createSync();
+    final result = await exports.exportImages(
+      ticket: await exports.newTicket(),
+      documentId: documentId,
+      format: ImageFileFormat.png,
+      folder: folder.path,
+      baseName: 'Lease',
+    );
+    final paths = switch (result) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw StateError('$failure'),
+    };
+    expect(paths.map((p) => p.split('/').last), ['Lease 1.png', 'Lease 2.png']);
+    expect(paths.every((p) => File(p).existsSync()), isTrue);
   });
 
   test('a stopped export reports cancelled and writes nothing', () async {

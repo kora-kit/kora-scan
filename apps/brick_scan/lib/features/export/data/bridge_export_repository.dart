@@ -2,6 +2,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/export/domain/export_failure.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
 import 'package:brick_scan/features/export/domain/export_repository.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/src/rust/api/engine.dart' as rust;
 import 'package:brick_scan/src/rust/api/types.dart' as rust;
 
@@ -36,15 +37,40 @@ class BridgeExportRepository implements ExportRepository {
     required String documentId,
     required ExportPaper paper,
     required String destination,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final file = await (await _engine()).exportPdf(
         ticket: BigInt.from(ticket),
         documentId: documentId,
         paper: paper.code,
         destination: destination,
       );
-      return Ok(file.pageCount);
+      return file.pageCount;
+    });
+  }
+
+  @override
+  Future<Result<List<String>, ExportFailure>> exportImages({
+    required int ticket,
+    required String documentId,
+    required ImageFileFormat format,
+    required String folder,
+    required String baseName,
+  }) {
+    return _guard(
+      () async => await (await _engine()).exportImages(
+        ticket: BigInt.from(ticket),
+        documentId: documentId,
+        format: format.code,
+        folder: folder,
+        baseName: baseName,
+      ),
+    );
+  }
+
+  Future<Result<T, ExportFailure>> _guard<T>(Future<T> Function() call) async {
+    try {
+      return Ok(await call());
     } on rust.ScanFailure catch (failure) {
       return Err(switch (failure.code) {
         'command.cancelled' => const ExportCancelled(),

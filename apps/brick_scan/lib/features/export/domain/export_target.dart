@@ -1,7 +1,7 @@
 abstract interface class ExportTarget {
-  Future<String> reserve(String fileName);
+  Future<String> reserveFolder();
 
-  Future<void> share(String path, {required String mimeType});
+  Future<void> share(List<String> paths, {required String mimeType});
 
-  Future<void> release(String path);
+  Future<void> release(String folder);
 }

@@ -10,26 +10,26 @@ class DeviceExportTarget implements ExportTarget {
   static const _folder = 'exports';
 
   @override
-  Future<String> reserve(String fileName) async {
+  Future<String> reserveFolder() async {
     final base = await getTemporaryDirectory();
     final folder = Directory('${base.path}/$_folder');
     if (folder.existsSync()) await folder.delete(recursive: true);
-    final unique = await Directory(
-      '${folder.path}/${DateTime.now().microsecondsSinceEpoch}',
-    ).create(recursive: true);
-    return '${unique.path}/$fileName';
+    final unique = await folder.createTemp();
+    return unique.path;
   }
 
   @override
-  Future<void> share(String path, {required String mimeType}) async {
+  Future<void> share(List<String> paths, {required String mimeType}) async {
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(path, mimeType: mimeType)]),
+      ShareParams(
+        files: [for (final path in paths) XFile(path, mimeType: mimeType)],
+      ),
     );
   }
 
   @override
-  Future<void> release(String path) async {
-    final folder = File(path).parent;
-    if (folder.existsSync()) await folder.delete(recursive: true);
+  Future<void> release(String folder) async {
+    final directory = Directory(folder);
+    if (directory.existsSync()) await directory.delete(recursive: true);
   }
 }

@@ -173,3 +173,107 @@ fn an_unknown_paper_or_document_is_refused() {
     );
     assert!(!out.exists());
 }
+
+fn export_images(
+    engine: &ScanEngine,
+    document: &str,
+    pages: Option<Vec<String>>,
+    format: &str,
+    folder: &Path,
+) -> Result<Vec<String>, String> {
+    engine
+        .export_images(
+            engine.new_ticket(),
+            document.into(),
+            pages,
+            format.into(),
+            folder.to_string_lossy().into_owned(),
+            "Lease".into(),
+        )
+        .map_err(|failure| failure.code)
+}
+
+fn names(folder: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn image_export_writes_one_readable_file_per_chosen_page_in_page_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let document = scan(&engine, dir.path(), 3);
+    let ids: Vec<String> = engine
+        .get_document(document.clone())
+        .unwrap()
+        .pages
+        .into_iter()
+        .map(|p| p.id)
+        .collect();
+    let all = tempfile::tempdir().unwrap();
+    let written = export_images(&engine, &document, None, "png", all.path()).unwrap();
+    assert_eq!(names(all.path()), ["Lease 1.png", "Lease 2.png", "Lease 3.png"]);
+    for path in &written {
+        assert_eq!(
+            image::ImageFormat::from_path(path).unwrap(),
+            image::guess_format(&std::fs::read(path).unwrap()).unwrap()
+        );
+    }
+    let some = tempfile::tempdir().unwrap();
+    let chosen = Some(vec![ids[2].clone(), ids[0].clone()]);
+    export_images(&engine, &document, chosen, "jpeg", some.path()).unwrap();
+    assert_eq!(names(some.path()), ["Lease 1.jpg", "Lease 2.jpg"]);
+    let first = image::open(some.path().join("Lease 1.jpg")).unwrap();
+    assert_eq!(
+        image::guess_format(&std::fs::read(some.path().join("Lease 1.jpg")).unwrap()).unwrap(),
+        image::ImageFormat::Jpeg
+    );
+    assert!(first.width() > 0);
+}
+
+#[test]
+fn a_refused_or_cancelled_image_export_leaves_the_folder_empty() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let document = scan(&engine, dir.path(), 2);
+    let out = tempfile::tempdir().unwrap();
+    let unknown = Some(vec!["nope".to_owned()]);
+    assert_eq!(
+        export_images(&engine, &document, unknown, "png", out.path()),
+        Err("scan.page.not_found".into())
+    );
+    assert_eq!(
+        export_images(&engine, &document, None, "gif", out.path()),
+        Err("scan.export.unknown_image_format".into())
+    );
+    let ticket = engine.new_ticket();
+    engine.cancel_ticket(ticket);
+    let cancelled = engine.export_images(
+        ticket,
+        document,
+        None,
+        "png".into(),
+        out.path().to_string_lossy().into_owned(),
+        "Lease".into(),
+    );
+    assert_eq!(failure_code(cancelled), "command.cancelled");
+    assert!(names(out.path()).is_empty());
+}
+
+#[test]
+fn image_export_refuses_a_folder_that_is_not_empty() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let document = scan(&engine, dir.path(), 1);
+    let out = tempfile::tempdir().unwrap();
+    std::fs::write(out.path().join("Lease 1.png"), b"keep me").unwrap();
+    assert_eq!(
+        export_images(&engine, &document, None, "png", out.path()),
+        Err("scan.export.write_failed".into())
+    );
+    assert_eq!(std::fs::read(out.path().join("Lease 1.png")).unwrap(), b"keep me");
+}

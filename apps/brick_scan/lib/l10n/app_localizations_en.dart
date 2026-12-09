@@ -420,12 +420,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureReview => 'Review';
 
   @override
-  String get exportPdfMenu => 'Export as PDF';
-
-  @override
-  String get exportPdfTitle => 'Export as PDF';
-
-  @override
   String get exportPaperA4 => 'A4';
 
   @override
@@ -433,9 +427,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportPaperFit => 'Fit to page';
-
-  @override
-  String get exportPdfAction => 'Export and share';
 
   @override
   String get exportPreparing => 'Preparing the PDF';
@@ -469,4 +460,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportFailureUnexpected(String code) {
     return 'Something went wrong ($code).';
   }
+
+  @override
+  String get exportMenu => 'Export';
+
+  @override
+  String get exportTitle => 'Export';
+
+  @override
+  String get exportAction => 'Export and share';
+
+  @override
+  String get exportKindPdf => 'PDF';
+
+  @override
+  String get exportKindImages => 'Images';
+
+  @override
+  String get exportFormatJpeg => 'JPEG';
+
+  @override
+  String get exportFormatPng => 'PNG';
 }

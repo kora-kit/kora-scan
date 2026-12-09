@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _DocumentAction { exportPdf, rename, delete }
+enum _DocumentAction { export, rename, delete }
 
 Future<void> showDocumentActions(
   BuildContext context,
@@ -21,9 +21,9 @@ Future<void> showDocumentActions(
     title: document.title,
     actions: [
       BrickSheetAction(
-        value: _DocumentAction.exportPdf,
-        label: l10n.exportPdfMenu,
-        icon: Icons.picture_as_pdf_outlined,
+        value: _DocumentAction.export,
+        label: l10n.exportMenu,
+        icon: Icons.ios_share,
       ),
       BrickSheetAction(
         value: _DocumentAction.rename,
@@ -40,7 +40,7 @@ Future<void> showDocumentActions(
   );
   if (action == null || !context.mounted) return;
   switch (action) {
-    case _DocumentAction.exportPdf:
+    case _DocumentAction.export:
       await ExportSheet.show(context, document);
     case _DocumentAction.rename:
       await DocumentTitleSheet.show(context, document);

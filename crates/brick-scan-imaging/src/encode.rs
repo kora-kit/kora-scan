@@ -1,6 +1,7 @@
 use image::codecs::jpeg::JpegEncoder;
+use image::codecs::png::PngEncoder;
 use image::imageops::{FilterType, resize};
-use image::{ExtendedColorType, RgbImage};
+use image::{ExtendedColorType, ImageEncoder, RgbImage};
 
 use crate::error::ImagingError;
 
@@ -19,6 +20,14 @@ pub fn encode_jpeg(image: &RgbImage, quality: u8) -> Result<Vec<u8>, ImagingErro
     let mut bytes = Vec::new();
     JpegEncoder::new_with_quality(&mut bytes, quality.clamp(1, 100))
         .encode(image.as_raw(), image.width(), image.height(), ExtendedColorType::Rgb8)
+        .map_err(|_| ImagingError::Encoding)?;
+    Ok(bytes)
+}
+
+pub fn encode_png(image: &RgbImage) -> Result<Vec<u8>, ImagingError> {
+    let mut bytes = Vec::new();
+    PngEncoder::new(&mut bytes)
+        .write_image(image.as_raw(), image.width(), image.height(), ExtendedColorType::Rgb8)
         .map_err(|_| ImagingError::Encoding)?;
     Ok(bytes)
 }

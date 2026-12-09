@@ -19,6 +19,7 @@ pub enum Refusal {
     UnknownPaper,
     ExportFailed,
     TicketUnknown,
+    UnknownImageFormat,
 }
 
 impl Refusal {
@@ -42,6 +43,7 @@ impl Refusal {
             Self::UnknownPaper => "scan.pdf.unknown_paper",
             Self::ExportFailed => "scan.export.write_failed",
             Self::TicketUnknown => "scan.job.unknown_ticket",
+            Self::UnknownImageFormat => "scan.export.unknown_image_format",
         }
     }
 }

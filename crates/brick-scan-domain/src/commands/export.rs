@@ -2,10 +2,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use brick_engine::{Command, CommandError, JobContext};
-use brick_scan_imaging::{encode_jpeg, fit_within, render_page};
+use brick_scan_imaging::{RgbImage, encode_jpeg, encode_png, fit_within, render_page};
 
 use super::context::ScanContext;
-use super::document::{read_document, read_pages};
+use super::document::{Page, read_document, read_pages};
 use super::page::load_original;
 use super::refusal::{Outcome, Refusal};
 use crate::pdf::{Paper, PdfBuilder};
@@ -95,4 +95,174 @@ fn write_whole(destination: &Path, bytes: &[u8]) -> std::io::Result<()> {
         let _ = fs::remove_file(&partial);
     }
     written
+}
+
+pub struct ExportImages {
+    pub document_id: String,
+    pub page_ids: Option<Vec<String>>,
+    pub format: String,
+    pub folder: String,
+    pub base_name: String,
+    pub job: JobContext,
+}
+
+impl Command for ExportImages {
+    const NAME: &'static str = "scan.page.export_images";
+    type Output = Outcome<Vec<String>>;
+}
+
+#[derive(Clone, Copy)]
+enum ImageFormat {
+    Jpeg,
+    Png,
+}
+
+impl ImageFormat {
+    fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "jpeg" => Some(Self::Jpeg),
+            "png" => Some(Self::Png),
+            _ => None,
+        }
+    }
+
+    fn extension(self) -> &'static str {
+        match self {
+            Self::Jpeg => "jpg",
+            Self::Png => "png",
+        }
+    }
+}
+
+pub(super) fn export_images(
+    context: &ScanContext,
+    command: ExportImages,
+) -> Result<Outcome<Vec<String>>, CommandError> {
+    let Some(format) = ImageFormat::from_name(&command.format) else {
+        return Ok(Err(Refusal::UnknownImageFormat));
+    };
+    let folder = PathBuf::from(&command.folder);
+    if !empty_folder(&folder) || !safe_base_name(&command.base_name) {
+        return Ok(Err(Refusal::ExportFailed));
+    }
+    let Some(_work) = context.begin_work::<ExportImages>(&command.document_id)? else {
+        return Ok(Err(Refusal::Busy));
+    };
+    let pages = context.store.command::<ExportImages, _>(|store| {
+        let connection = store.connection();
+        Ok(match read_document(connection, &command.document_id)? {
+            Some(_) => Some(read_pages(connection, &command.document_id)?),
+            None => None,
+        })
+    })?;
+    let Some(pages) = pages else {
+        return Ok(Err(Refusal::DocumentNotFound));
+    };
+    let chosen = match chosen_pages(pages, command.page_ids.as_deref()) {
+        Ok(chosen) => chosen,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let mut written = Vec::with_capacity(chosen.len());
+    let result = write_images(context, &command, format, &folder, &chosen, &mut written)
+        .map(|outcome| outcome.and_then(|()| publish(&written)));
+    if !matches!(result, Ok(Ok(_))) {
+        for (partial, target) in &written {
+            let _ = fs::remove_file(partial);
+            let _ = fs::remove_file(target);
+        }
+    }
+    result
+}
+
+fn chosen_pages(pages: Vec<Page>, ids: Option<&[String]>) -> Outcome<Vec<Page>> {
+    let Some(ids) = ids else {
+        return Ok(pages);
+    };
+    if ids.is_empty() {
+        return Err(Refusal::NoPages);
+    }
+    let mut chosen = Vec::with_capacity(ids.len());
+    for id in ids {
+        let Some(page) = pages.iter().find(|page| &page.id == id) else {
+            return Err(Refusal::PageNotFound);
+        };
+        if chosen.iter().any(|kept: &Page| &kept.id == id) {
+            return Err(Refusal::PageNotFound);
+        }
+        chosen.push(page.clone());
+    }
+    chosen.sort_by_key(|page| page.position);
+    Ok(chosen)
+}
+
+fn write_images(
+    context: &ScanContext,
+    command: &ExportImages,
+    format: ImageFormat,
+    folder: &Path,
+    pages: &[Page],
+    written: &mut Vec<(PathBuf, PathBuf)>,
+) -> Result<Outcome<()>, CommandError> {
+    let total = u64::try_from(pages.len()).unwrap_or(u64::MAX);
+    let width = pages.len().to_string().len();
+    for (done, (index, page)) in (0_u64..).zip(pages.iter().enumerate()) {
+        command.job.advance::<ExportImages>(done, Some(total))?;
+        let image = match rendered::<ExportImages>(context, page)? {
+            Ok(image) => image,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        let bytes = match format {
+            ImageFormat::Jpeg => encode_jpeg(&image, EXPORT_QUALITY),
+            ImageFormat::Png => encode_png(&image),
+        }
+        .map_err(|e| CommandError::failed::<ExportImages>(e.to_string()))?;
+        let name = format!("{} {:0width$}.{}", command.base_name, index + 1, format.extension());
+        let target = folder.join(name);
+        let mut partial = target.as_os_str().to_owned();
+        partial.push(".partial");
+        let partial = PathBuf::from(partial);
+        if fs::write(&partial, &bytes).is_err() {
+            let _ = fs::remove_file(&partial);
+            return Ok(Err(Refusal::ExportFailed));
+        }
+        written.push((partial, target));
+    }
+    command.job.advance::<ExportImages>(total, Some(total))?;
+    Ok(Ok(()))
+}
+
+fn rendered<C: Command>(context: &ScanContext, page: &Page) -> Result<Outcome<RgbImage>, CommandError> {
+    let original = match load_original::<C>(context, &page.id)? {
+        Ok((_, original)) => original,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let Ok(rendered) = render_page(&original, page.corners.as_ref(), page.look, page.quarter_turns) else {
+        return Ok(Err(Refusal::InvalidCorners));
+    };
+    Ok(Ok(fit_within(&rendered, EXPORT_MAX_SIDE)))
+}
+
+fn publish(written: &[(PathBuf, PathBuf)]) -> Outcome<Vec<String>> {
+    for (partial, target) in written {
+        if fs::rename(partial, target).is_err() {
+            return Err(Refusal::ExportFailed);
+        }
+    }
+    Ok(written
+        .iter()
+        .map(|(_, target)| target.to_string_lossy().into_owned())
+        .collect())
+}
+
+fn empty_folder(folder: &Path) -> bool {
+    folder.is_absolute() && fs::read_dir(folder).is_ok_and(|mut entries| entries.next().is_none())
+}
+
+fn safe_base_name(name: &str) -> bool {
+    !name.trim().is_empty()
+        && name.chars().count() <= 80
+        && !name.starts_with('.')
+        && !name
+            .chars()
+            .any(|c| matches!(c, '/' | '\\' | ':' | '\0') || c.is_control())
 }

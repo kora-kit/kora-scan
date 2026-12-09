@@ -5,6 +5,7 @@ import 'package:brick_scan/features/export/data/export_providers.dart';
 import 'package:brick_scan/features/export/data/memory_export_repository.dart';
 import 'package:brick_scan/features/export/domain/export_failure.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/features/export/domain/export_target.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -17,18 +18,18 @@ import 'package:material_ui/material_ui.dart';
 final _l10n = AppLocalizationsEn();
 
 class _Target implements ExportTarget {
-  final shared = <(String, String)>[];
+  final shared = <(List<String>, String)>[];
   final released = <String>[];
 
   @override
-  Future<String> reserve(String fileName) async => '/private/$fileName';
+  Future<String> reserveFolder() async => '/private';
 
   @override
-  Future<void> share(String path, {required String mimeType}) async =>
-      shared.add((path, mimeType));
+  Future<void> share(List<String> paths, {required String mimeType}) async =>
+      shared.add((paths, mimeType));
 
   @override
-  Future<void> release(String path) async => released.add(path);
+  Future<void> release(String folder) async => released.add(folder);
 }
 
 final _document = ScanDocument(
@@ -90,14 +91,35 @@ void main() {
       final target = _Target();
       await _open(tester, repository, target);
       await tester.tap(find.text(_l10n.exportPaperLetter));
-      await tester.tap(find.text(_l10n.exportPdfAction));
+      await tester.tap(find.text(_l10n.exportAction));
       await tester.pumpAndSettle();
       expect(repository.exports.single.paper, ExportPaper.letter);
-      expect(target.shared, [('/private/Lease 2026.pdf', 'application/pdf')]);
-      expect(target.released, ['/private/Lease 2026.pdf']);
-      expect(find.text(_l10n.exportPdfTitle), findsNothing);
+      expect(target.shared.single.$1, ['/private/Lease 2026.pdf']);
+      expect(target.shared.single.$2, 'application/pdf');
+      expect(target.released, ['/private']);
+      expect(find.text(_l10n.exportTitle), findsNothing);
     },
   );
+
+  testWidgets('images are shared as one file per page in the chosen format', (
+    tester,
+  ) async {
+    final repository = MemoryExportRepository(pageCount: 2);
+    final target = _Target();
+    await _open(tester, repository, target);
+    await tester.tap(find.text(_l10n.exportKindImages));
+    await tester.pump();
+    await tester.tap(find.text(_l10n.exportFormatPng));
+    await tester.tap(find.text(_l10n.exportAction));
+    await tester.pumpAndSettle();
+    expect(repository.imageExports.single.format, ImageFileFormat.png);
+    expect(target.shared.single.$1, [
+      '/private/Lease 2026 1.png',
+      '/private/Lease 2026 2.png',
+    ]);
+    expect(target.shared.single.$2, 'image/png');
+    expect(target.released, ['/private']);
+  });
 
   testWidgets('the paper defaults to the region of the device', (tester) async {
     final repository = MemoryExportRepository();
@@ -107,7 +129,7 @@ void main() {
       _Target(),
       locale: const Locale('en', 'US'),
     );
-    await tester.tap(find.text(_l10n.exportPdfAction));
+    await tester.tap(find.text(_l10n.exportAction));
     await tester.pumpAndSettle();
     expect(repository.exports.single.paper, ExportPaper.letter);
   });
@@ -117,7 +139,7 @@ void main() {
       ..gate = Completer<void>();
     final target = _Target();
     await _open(tester, repository, target);
-    await tester.tap(find.text(_l10n.exportPdfAction));
+    await tester.tap(find.text(_l10n.exportAction));
     await tester.pump();
     await tester.pump();
     repository.report(1);
@@ -127,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(target.shared, isEmpty);
     expect(target.released, hasLength(1));
-    expect(find.text(_l10n.exportPdfAction), findsOneWidget);
+    expect(find.text(_l10n.exportAction), findsOneWidget);
   });
 
   testWidgets('a failed export explains itself and shares nothing', (
@@ -138,7 +160,7 @@ void main() {
     );
     final target = _Target();
     await _open(tester, repository, target);
-    await tester.tap(find.text(_l10n.exportPdfAction));
+    await tester.tap(find.text(_l10n.exportAction));
     await tester.pumpAndSettle();
     expect(find.text(_l10n.exportFailureNotWritten), findsOneWidget);
     expect(target.shared, isEmpty);
@@ -149,7 +171,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, MemoryExportRepository(), _Target(), stressed: true);
-    expect(find.text(_l10n.exportPdfAction), findsOneWidget);
+    expect(find.text(_l10n.exportAction), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

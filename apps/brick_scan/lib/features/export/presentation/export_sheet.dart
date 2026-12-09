@@ -1,5 +1,7 @@
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
+import 'package:brick_scan/features/export/presentation/export_choices.dart';
 import 'package:brick_scan/features/export/presentation/export_controller.dart';
 import 'package:brick_scan/features/export/presentation/export_failure_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -15,7 +17,7 @@ class ExportSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, ScanDocument document) =>
       BrickBottomSheet.show<void>(
         context: context,
-        title: AppLocalizations.of(context).exportPdfTitle,
+        title: AppLocalizations.of(context).exportTitle,
         builder: (_) => ExportSheet(document: document),
       );
 
@@ -24,11 +26,18 @@ class ExportSheet extends ConsumerStatefulWidget {
 }
 
 class _ExportSheetState extends ConsumerState<ExportSheet> {
+  ExportKind _kind = ExportKind.pdf;
   ExportPaper? _paper;
+  ImageFileFormat _format = ImageFileFormat.jpeg;
 
-  ExportPaper get _chosen =>
+  ExportPaper get _chosenPaper =>
       _paper ??
       ExportPaper.defaultFor(Localizations.localeOf(context).countryCode);
+
+  ExportRequest get _request => switch (_kind) {
+    ExportKind.pdf => PdfExport(_chosenPaper),
+    ExportKind.images => ImagesExport(_format),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -57,46 +66,52 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
           SizedBox(height: spacing.md),
         ],
         if (working)
-          BrickProgress(
-            label: l10n.exportPreparing,
-            value: export.total == 0 ? null : export.done / export.total,
-            detail: export.total == 0
-                ? null
-                : l10n.exportPagesDone(export.done, export.total),
-            cancelLabel: export.phase == ExportPhase.running
-                ? l10n.exportCancel
-                : null,
-            onCancel: controller.cancel,
-            cancelling: export.cancelling,
-          )
+          _Working(export: export, onCancel: controller.cancel)
         else ...[
-          BrickSegmentedChoice<ExportPaper>(
-            segments: [
-              BrickSegment(value: ExportPaper.a4, label: l10n.exportPaperA4),
-              BrickSegment(
-                value: ExportPaper.letter,
-                label: l10n.exportPaperLetter,
-              ),
-              BrickSegment(
-                value: ExportPaper.fitImage,
-                label: l10n.exportPaperFit,
-              ),
-            ],
-            selected: _chosen,
-            onChanged: (paper) => setState(() => _paper = paper),
+          ExportChoices(
+            kind: _kind,
+            paper: _chosenPaper,
+            format: _format,
+            onKind: (kind) => setState(() => _kind = kind),
+            onPaper: (paper) => setState(() => _paper = paper),
+            onFormat: (format) => setState(() => _format = format),
           ),
           SizedBox(height: spacing.lg),
           BrickButton(
-            label: l10n.exportPdfAction,
+            label: l10n.exportAction,
             icon: Icons.ios_share,
             expand: true,
-            onPressed: () => controller.exportPdf(
+            onPressed: () => controller.export(
               title: widget.document.title,
-              paper: _chosen,
+              request: _request,
             ),
           ),
         ],
       ],
+    );
+  }
+}
+
+class _Working extends StatelessWidget {
+  const new({required this.export, required this.onCancel});
+
+  final ExportState export;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BrickProgress(
+      label: l10n.exportPreparing,
+      value: export.total == 0 ? null : export.done / export.total,
+      detail: export.total == 0
+          ? null
+          : l10n.exportPagesDone(export.done, export.total),
+      cancelLabel: export.phase == ExportPhase.running
+          ? l10n.exportCancel
+          : null,
+      onCancel: onCancel,
+      cancelling: export.cancelling,
     );
   }
 }

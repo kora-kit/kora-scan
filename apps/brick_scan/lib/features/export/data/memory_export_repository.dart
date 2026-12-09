@@ -4,6 +4,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/export/domain/export_failure.dart';
 import 'package:brick_scan/features/export/domain/export_paper.dart';
 import 'package:brick_scan/features/export/domain/export_repository.dart';
+import 'package:brick_scan/features/export/domain/export_request.dart';
 
 class MemoryExportRepository implements ExportRepository {
   new({this.pageCount = 1, this.failure});
@@ -12,6 +13,8 @@ class MemoryExportRepository implements ExportRepository {
   final ExportFailure? failure;
   final List<({String documentId, ExportPaper paper, String destination})>
   exports = [];
+  final List<({String documentId, ImageFileFormat format, String folder})>
+  imageExports = [];
   final Set<int> cancelled = {};
   Completer<void>? gate;
   final _progress = StreamController<ExportProgress>.broadcast();
@@ -49,5 +52,24 @@ class MemoryExportRepository implements ExportRepository {
       destination: destination,
     ));
     return Ok(pageCount);
+  }
+
+  @override
+  Future<Result<List<String>, ExportFailure>> exportImages({
+    required int ticket,
+    required String documentId,
+    required ImageFileFormat format,
+    required String folder,
+    required String baseName,
+  }) async {
+    await gate?.future;
+    if (cancelled.contains(ticket)) return const Err(ExportCancelled());
+    final refused = failure;
+    if (refused != null) return Err(refused);
+    imageExports.add((documentId: documentId, format: format, folder: folder));
+    return Ok([
+      for (var page = 1; page <= pageCount; page++)
+        '$folder/$baseName $page.${format.code}',
+    ]);
   }
 }
