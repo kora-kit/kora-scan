@@ -21,6 +21,7 @@ abstract class CaptureState with _$CaptureState {
     CaptureFailure? failure,
     String? folderId,
     String? madeCard,
+    @Default(false) bool autoCapture,
   }) = _CaptureState;
 
   const new _();

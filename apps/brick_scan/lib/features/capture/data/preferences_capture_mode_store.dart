@@ -29,3 +29,30 @@ class MemoryCaptureModeStore implements CaptureModeStore {
   @override
   Future<void> write(CaptureMode mode) async => this.mode = mode;
 }
+
+class PreferencesAutoCaptureStore implements AutoCaptureStore {
+  const new();
+
+  static const _key = 'scan.auto_capture';
+
+  @override
+  Future<bool> read() async =>
+      (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+
+  @override
+  Future<void> write({required bool on}) async {
+    await (await SharedPreferences.getInstance()).setBool(_key, on);
+  }
+}
+
+class MemoryAutoCaptureStore implements AutoCaptureStore {
+  new({this.on = false});
+
+  bool on;
+
+  @override
+  Future<bool> read() async => on;
+
+  @override
+  Future<void> write({required bool on}) async => this.on = on;
+}

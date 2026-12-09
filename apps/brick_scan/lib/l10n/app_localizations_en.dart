@@ -488,6 +488,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Place the card on a plain surface. The front and back go on one page at real size.';
 
   @override
+  String get autoCapture => 'Automatic capture';
+
+  @override
+  String get autoCaptureOff => 'Off';
+
+  @override
+  String get autoCaptureWaiting => 'On, waiting for a steady page';
+
+  @override
   String get outlineNone => 'No page in view';
 
   @override

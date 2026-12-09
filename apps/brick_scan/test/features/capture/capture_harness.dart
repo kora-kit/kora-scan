@@ -85,6 +85,7 @@ class CaptureWorld {
   final camera = FakeCamera();
   final intro = FakeIntroStore(explained: true);
   final modes = MemoryCaptureModeStore();
+  final auto = MemoryAutoCaptureStore();
   MemoryCaptureRepository captures = MemoryCaptureRepository(
     clock: () => firstShot,
   );
@@ -95,6 +96,7 @@ class CaptureWorld {
     pageCameraProvider.overrideWithValue(camera),
     cameraIntroStoreProvider.overrideWithValue(intro),
     captureModeStoreProvider.overrideWithValue(modes),
+    autoCaptureStoreProvider.overrideWithValue(auto),
     captureRepositoryProvider.overrideWithValue(captures),
     documentRepositoryProvider.overrideWithValue(documents),
     pageImageSourceProvider.overrideWithValue(source),

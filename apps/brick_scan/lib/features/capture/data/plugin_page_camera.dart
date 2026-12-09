@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/domain/preview_frame.dart';
 import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -121,7 +122,9 @@ class PluginPageCamera implements PageCamera {
     final streaming = _frames != null;
     if (streaming) await _pauseFrames(controller);
     try {
-      return ShotTaken((await controller.takePicture()).path);
+      final taken = await controller.takePicture();
+      unawaited(HapticFeedback.mediumImpact());
+      return ShotTaken(taken.path);
     } on CameraException {
       return const ShotFailed();
     } finally {

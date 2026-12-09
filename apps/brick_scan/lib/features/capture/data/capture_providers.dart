@@ -25,5 +25,9 @@ CaptureModeStore captureModeStore(Ref ref) =>
     const PreferencesCaptureModeStore();
 
 @Riverpod(keepAlive: true)
+AutoCaptureStore autoCaptureStore(Ref ref) =>
+    const PreferencesAutoCaptureStore();
+
+@Riverpod(keepAlive: true)
 CameraIntroStore cameraIntroStore(Ref ref) =>
     const PreferencesCameraIntroStore();

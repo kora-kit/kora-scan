@@ -5,3 +5,9 @@ abstract interface class CaptureModeStore {
 
   Future<void> write(CaptureMode mode);
 }
+
+abstract interface class AutoCaptureStore {
+  Future<bool> read();
+
+  Future<void> write({required bool on});
+}

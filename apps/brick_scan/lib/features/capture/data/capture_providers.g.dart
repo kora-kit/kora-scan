@@ -143,6 +143,52 @@ final class CaptureModeStoreProvider
 
 String _$captureModeStoreHash() => r'a10b723c79568a5b62f5f93eee4dadfed149946f';
 
+@ProviderFor(autoCaptureStore)
+final autoCaptureStoreProvider = AutoCaptureStoreProvider._();
+
+final class AutoCaptureStoreProvider
+    extends
+        $FunctionalProvider<
+          AutoCaptureStore,
+          AutoCaptureStore,
+          AutoCaptureStore
+        >
+    with $Provider<AutoCaptureStore> {
+  AutoCaptureStoreProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'autoCaptureStoreProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$autoCaptureStoreHash();
+
+  @$internal
+  @override
+  $ProviderElement<AutoCaptureStore> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AutoCaptureStore create(Ref ref) {
+    return autoCaptureStore(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AutoCaptureStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AutoCaptureStore>(value),
+    );
+  }
+}
+
+String _$autoCaptureStoreHash() => r'52c120e82f9ab40368b5481b944f0a7aabfb323e';
+
 @ProviderFor(cameraIntroStore)
 final cameraIntroStoreProvider = CameraIntroStoreProvider._();
 

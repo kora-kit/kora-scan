@@ -3,6 +3,7 @@ import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/domain/capture_failure.dart';
 import 'package:brick_scan/features/capture/domain/capture_mode.dart';
 import 'package:brick_scan/features/capture/domain/captured_page.dart';
+import 'package:brick_scan/features/capture/domain/outline_tracker.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/features/capture/presentation/capture_state.dart';
@@ -26,7 +27,12 @@ class CaptureController extends _$CaptureController with _MadeDocuments {
 
   PageCamera get _camera => ref.read(pageCameraProvider);
 
+  bool _armed = true;
+
   Future<void> start() async {
+    state = state.copyWith(
+      autoCapture: await ref.read(autoCaptureStoreProvider).read(),
+    );
     final pending = await ref.read(captureRepositoryProvider).pending();
     if (pending case Ok(value: final pages) when pages.isNotEmpty) {
       state = state.copyWith(pages: pages, folderId: pages.first.folderId);
@@ -77,6 +83,28 @@ class CaptureController extends _$CaptureController with _MadeDocuments {
     if (state.modeLocked || mode == state.mode) return;
     state = state.copyWith(mode: mode);
     await ref.read(captureModeStoreProvider).write(mode);
+  }
+
+  Future<void> setAutoCapture({required bool on}) async {
+    state = state.copyWith(autoCapture: on);
+    _armed = true;
+    await ref.read(autoCaptureStoreProvider).write(on: on);
+  }
+
+  Future<void> outlineChanged(
+    OutlineStatus status,
+    TitleFor titleFor, {
+    PageSize paper = PageSize.a4,
+  }) async {
+    if (status == OutlineStatus.none) _armed = true;
+    if (status != OutlineStatus.steady || !_armed || !state.autoCapture) {
+      return;
+    }
+    if (state.storing || state.full || state.phase != CapturePhase.live) {
+      return;
+    }
+    _armed = false;
+    await capture(titleFor, paper: paper);
   }
 
   Future<void> capture(

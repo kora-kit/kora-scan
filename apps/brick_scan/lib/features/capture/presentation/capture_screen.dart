@@ -2,13 +2,11 @@ import 'dart:async';
 
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
-import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/presentation/capture_actions.dart';
 import 'package:brick_scan/features/capture/presentation/capture_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_failure_text.dart';
-import 'package:brick_scan/features/capture/presentation/capture_mode_choice.dart';
-import 'package:brick_scan/features/capture/presentation/capture_tray.dart';
-import 'package:brick_scan/features/capture/presentation/live_outline_overlay.dart';
+import 'package:brick_scan/features/capture/presentation/capture_live.dart';
+import 'package:brick_scan/features/capture/presentation/live_outline.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
@@ -125,6 +123,16 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         if (made != null) context.pushReplacement(AppRoutes.documentPath(made));
       },
     );
+    ref.listen(
+      liveOutlineProvider.select((view) => view.status),
+      (_, status) => unawaited(
+        _controller.outlineChanged(
+          status,
+          l10n.defaultTitle,
+          paper: _cardPaper,
+        ),
+      ),
+    );
     final failure = capture.failure;
     return PopScope(
       canPop: capture.pages.isEmpty || capture.perCapture,
@@ -193,47 +201,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             message: l10n.captureUnavailableMessage,
             action: CaptureChoices(onImport: _importInstead),
           ),
-          CapturePhase.live => _Live(
+          CapturePhase.live => CaptureLive(
             folderId: widget.folderId,
             capture: capture,
           ),
         },
       ),
-    );
-  }
-}
-
-class _Live extends ConsumerWidget {
-  const new({required this.folderId, required this.capture});
-
-  final String? folderId;
-  final CaptureState capture;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.brick;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CaptureModeChoice(folderId: folderId, capture: capture),
-        SizedBox(height: tokens.spacing.sm),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: tokens.radius.card,
-            child: ref
-                .read(pageCameraProvider)
-                .preview(overlay: const LiveOutlineOverlay()),
-          ),
-        ),
-        if (capture.pages.isNotEmpty) ...[
-          SizedBox(height: tokens.spacing.sm),
-          CaptureTray(
-            folderId: folderId,
-            pages: capture.pages,
-            documentIds: capture.perCapture ? capture.documentIds : const [],
-          ),
-        ],
-      ],
     );
   }
 }

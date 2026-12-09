@@ -916,6 +916,24 @@ abstract class AppLocalizations {
   /// **'Place the card on a plain surface. The front and back go on one page at real size.'**
   String get captureCardHint;
 
+  /// No description provided for @autoCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic capture'**
+  String get autoCapture;
+
+  /// No description provided for @autoCaptureOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get autoCaptureOff;
+
+  /// No description provided for @autoCaptureWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'On, waiting for a steady page'**
+  String get autoCaptureWaiting;
+
   /// No description provided for @outlineNone.
   ///
   /// In en, this message translates to:
