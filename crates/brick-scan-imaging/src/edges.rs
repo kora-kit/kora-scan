@@ -1,5 +1,7 @@
 const EDGE_FLOOR: f32 = 6.0;
-const EDGE_OVER_MEAN: f32 = 1.5;
+const EDGE_OVER_TYPICAL: f32 = 1.5;
+const LEVELS_PER_UNIT: f32 = 4.0;
+const LEVELS: usize = 1024;
 
 pub(crate) struct Luma {
     pub width: usize,
@@ -70,8 +72,7 @@ impl Edges {
         };
         let soft = field.smoothed(true).smoothed(false).smoothed(true).smoothed(false);
         let (gx, gy, strength) = gradients(&soft);
-        let mean = strength.values.iter().sum::<f32>() / (w * h) as f32;
-        let floor = EDGE_FLOOR.max(EDGE_OVER_MEAN * mean);
+        let floor = EDGE_FLOOR.max(EDGE_OVER_TYPICAL * typical(&strength));
         for y in 1..h - 1 {
             for x in 1..w - 1 {
                 let s = strength.at(x, y);
@@ -144,4 +145,23 @@ fn gradients(soft: &Field) -> (Field, Field, Field) {
         }
     }
     (gx, gy, strength)
+}
+
+fn typical(strength: &Field) -> f32 {
+    let mut counts = vec![0_usize; LEVELS];
+    for &value in &strength.values {
+        let level = ((value * LEVELS_PER_UNIT) as usize).min(LEVELS - 1);
+        if let Some(count) = counts.get_mut(level) {
+            *count += 1;
+        }
+    }
+    let half = strength.values.len() / 2;
+    let mut seen = 0;
+    for (level, count) in counts.iter().enumerate() {
+        seen += count;
+        if seen > half {
+            return (level as f32 + 0.5) / LEVELS_PER_UNIT;
+        }
+    }
+    0.0
 }

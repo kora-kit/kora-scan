@@ -2,17 +2,22 @@ use crate::edges::Edges;
 use crate::geometry::Point;
 use crate::lines::Line;
 
-const OPPOSITE_TURN: f64 = -0.64;
+const OPPOSITE_TURN: f64 = 0.64;
 const ADJACENT_TURN: f64 = 0.82;
 const MIN_PAGE_FRACTION: f64 = 0.05;
 const MIN_SIDE_FRACTION: f64 = 0.08;
-const MIN_SIDE_SUPPORT: f64 = 0.55;
-const MIN_MEAN_SUPPORT: f64 = 0.7;
+const MIN_SIDE_SUPPORT: f64 = 0.5;
+const MIN_MEAN_SUPPORT: f64 = 0.65;
+const MAX_BEND: f64 = 0.12;
+const USUAL_BEND: f64 = 0.06;
 const OUTSIDE_SLACK: f64 = 2.0;
 const END_TRIM: f64 = 0.08;
 const FIT_BAND: i32 = 2;
 const MIN_FIT_TURN: f64 = 0.99;
 const MAX_PAIRS: usize = 600;
+const ROUNDING: f64 = 0.07;
+const OPEN_COST: f64 = 3.0;
+const CORNER_SLACK: f64 = 0.4;
 
 struct Found<'a> {
     sides: [&'a Line; 4],
@@ -49,16 +54,15 @@ fn weigh<'a>(sides: [&'a Line; 4], edges: &Edges) -> Option<Found<'a>> {
     if !corners.iter().all(inside) || !convex(&corners) {
         return None;
     }
-    let size = area(&corners);
-    if size < MIN_PAGE_FRACTION * w * h {
+    let meeting = [(a, c), (c, b), (b, d), (d, a)];
+    let met = |(corner, (one, other)): (&Point, &(&Line, &Line))| {
+        one.reaches(*corner, CORNER_SLACK) && other.reaches(*corner, CORNER_SLACK)
+    };
+    if !corners.iter().zip(&meeting).all(met) {
         return None;
     }
-    let centre = Point::new(
-        corners.iter().map(|p| p.x).sum::<f64>() / 4.0,
-        corners.iter().map(|p| p.y).sum::<f64>() / 4.0,
-    );
-    let inward = a.side_of(centre) > 0.0;
-    if sides.iter().any(|line| (line.side_of(centre) > 0.0) != inward) {
+    let size = area(&corners);
+    if size < MIN_PAGE_FRACTION * w * h {
         return None;
     }
     let ends = [
@@ -68,19 +72,32 @@ fn weigh<'a>(sides: [&'a Line; 4], edges: &Edges) -> Option<Found<'a>> {
         (corners[2], corners[3]),
     ];
     let min_side = MIN_SIDE_FRACTION * w.min(h);
-    let mut total = 0.0;
-    for (line, (from, to)) in sides.iter().zip(ends) {
-        let support = line.support(from, to);
-        if from.distance(to) < min_side || support < MIN_SIDE_SUPPORT {
+    let (mut total, mut closed, mut bends) = (0.0, [1.0_f64; 4], [0.0_f64; 4]);
+    for (index, (line, (from, to))) in sides.iter().zip(ends).enumerate() {
+        let support = line.support(from, to, ROUNDING, 1.0 - ROUNDING);
+        let bend = line.bend(from, to, ROUNDING, 1.0 - ROUNDING);
+        bends[index] = bend;
+        if from.distance(to) < min_side || support < MIN_SIDE_SUPPORT || bend > MAX_BEND {
             return None;
         }
         total += support;
+        let length = from.distance(to).max(1.0);
+        let opened = |corner: Point, far: Point| {
+            ((line.short_of(corner, far) / length - ROUNDING).max(0.0) * OPEN_COST + 1.0).recip()
+        };
+        closed[(index + 3) % 4] = closed[(index + 3) % 4].min(opened(from, to));
+        closed[index] = closed[index].min(opened(to, from));
     }
     let mean = total / 4.0;
+    bends.sort_by(f64::total_cmp);
+    if bends[2] > USUAL_BEND {
+        return None;
+    }
+    let closed: f64 = closed.iter().product();
     (mean >= MIN_MEAN_SUPPORT).then_some(Found {
         sides,
         corners,
-        score: size * mean * mean,
+        score: size * mean * closed,
     })
 }
 
@@ -101,17 +118,19 @@ fn sharpened(found: &Found<'_>, edges: &Edges) -> Option<[Point; 4]> {
     Some([a.crossing(&c)?, c.crossing(&b)?, b.crossing(&d)?, d.crossing(&a)?])
 }
 
-pub(crate) fn best_quad(lines: &[Line], edges: &Edges) -> Option<[Point; 4]> {
+fn best_found<'a>(lines: &'a [Line], edges: &Edges) -> Option<Found<'a>> {
     let mut pairs = Vec::new();
     for (i, a) in lines.iter().enumerate() {
         for b in lines.iter().skip(i + 1) {
-            if a.turn_to(b) <= OPPOSITE_TURN {
+            if a.turn_to(b).abs() >= OPPOSITE_TURN {
                 pairs.push((a, b));
             }
         }
     }
     let centre = Point::new(edges.width as f64 / 2.0, edges.height as f64 / 2.0);
-    let apart = |pair: &(&Line, &Line)| (pair.0.side_of(centre) + pair.1.side_of(centre)).abs();
+    let apart = |pair: &(&Line, &Line)| {
+        (pair.0.side_of(centre) - pair.0.turn_to(pair.1).signum() * pair.1.side_of(centre)).abs()
+    };
     pairs.sort_by(|p, q| apart(q).total_cmp(&apart(p)));
     pairs.truncate(MAX_PAIRS);
     let mut best: Option<Found<'_>> = None;
@@ -128,7 +147,11 @@ pub(crate) fn best_quad(lines: &[Line], edges: &Edges) -> Option<[Point; 4]> {
             }
         }
     }
-    let found = best?;
+    best
+}
+
+pub(crate) fn best_quad(lines: &[Line], edges: &Edges) -> Option<[Point; 4]> {
+    let found = best_found(lines, edges)?;
     let (w, h) = (edges.width as f64, edges.height as f64);
     let corners = sharpened(&found, edges).unwrap_or(found.corners);
     Some(corners.map(|p| Point::new(p.x.clamp(0.0, w), p.y.clamp(0.0, h))))

@@ -2,6 +2,7 @@
 
 mod adjusting;
 mod cards;
+mod clutter;
 mod codes;
 mod decoding;
 mod detection;
@@ -14,5 +15,6 @@ mod outlines;
 mod output;
 mod rectifying;
 mod scene;
+mod stability;
 mod text;
 mod trimming;
