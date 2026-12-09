@@ -39,6 +39,7 @@ pub use commands::{
     MAX_PAGES, MAX_TITLE_CHARS, MoveDocument, NewPage, Outcome, Page, Refusal, RenameDocument, RenameFolder,
     ScanContext, SweepFiles, register,
 };
+pub use commands::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
 pub use commands::{
     DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook, SetPageSize,
 };

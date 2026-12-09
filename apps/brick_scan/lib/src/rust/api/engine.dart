@@ -78,6 +78,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<void> deleteDocument({required String id});
 
+  Future<int> deleteDocuments({required List<String> ids});
+
   Future<void> deleteFolder({
     required String id,
     required bool deleteDocuments,
@@ -209,6 +211,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<ScanDocument> moveDocument({required String id, String? folderId});
 
+  Future<List<ScanMovedDocument>> moveDocuments({
+    required List<String> ids,
+    String? folderId,
+  });
+
   BigInt newTicket();
 
   static Future<ScanEngine> open({
@@ -319,6 +326,8 @@ abstract class ScanEngine implements RustOpaqueInterface {
   });
 
   Future<ScanRestored> restoreDeleted({required String id});
+
+  Future<List<ScanRestored>> restoreDocuments({required List<String> ids});
 
   Future<List<ScanPageTextState>> resumeText({
     required BigInt ticket,

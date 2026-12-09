@@ -6,6 +6,7 @@ use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::types::ScanFoundLine;
+use crate::api::types::ScanMovedDocument;
 use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanPdfOptions,
     ScanPrintFile, ScanRedactionBox, ScanRestored,
@@ -41,6 +42,7 @@ use crate::commands::{ProposeContact, SuggestTitles, WriteContact};
 use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
+use crate::{DeleteDocuments, MoveDocuments, RestoreDocuments};
 
 const FILES_FOLDER: &str = "scan-files";
 
@@ -880,6 +882,30 @@ impl ScanEngine {
 
     pub fn purge_deleted(&self, id: Option<String>) -> Result<u32, ScanFailure> {
         self.outcome(PurgeDeleted { id })
+    }
+
+    pub fn move_documents(
+        &self,
+        ids: Vec<String>,
+        folder_id: Option<String>,
+    ) -> Result<Vec<ScanMovedDocument>, ScanFailure> {
+        Ok(self
+            .outcome(MoveDocuments { ids, folder_id })?
+            .into_iter()
+            .map(ScanMovedDocument::from)
+            .collect())
+    }
+
+    pub fn delete_documents(&self, ids: Vec<String>) -> Result<u32, ScanFailure> {
+        self.outcome(DeleteDocuments { ids })
+    }
+
+    pub fn restore_documents(&self, ids: Vec<String>) -> Result<Vec<ScanRestored>, ScanFailure> {
+        Ok(self
+            .outcome(RestoreDocuments { ids })?
+            .into_iter()
+            .map(ScanRestored::from)
+            .collect())
     }
 
     fn with_ticket<T>(

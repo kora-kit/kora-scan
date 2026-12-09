@@ -3,6 +3,7 @@ use brick_scan_imaging::{EraseStroke, FoundCode, InkPoint, Look, PageSize, Point
 
 use crate::commands::FlattenReport;
 use crate::commands::FoundLine;
+use crate::commands::MovedDocument;
 use crate::commands::PhotoCheck;
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, CardSide, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk,
@@ -945,6 +946,21 @@ impl From<PhotoCheck> for ScanPhotoCheck {
             width: check.width,
             height: check.height,
             document: check.document,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanMovedDocument {
+    pub id: String,
+    pub previous_folder_id: Option<String>,
+}
+
+impl From<MovedDocument> for ScanMovedDocument {
+    fn from(moved: MovedDocument) -> Self {
+        Self {
+            id: moved.id,
+            previous_folder_id: moved.previous_folder_id,
         }
     }
 }

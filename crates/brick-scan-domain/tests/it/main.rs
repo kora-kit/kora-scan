@@ -12,6 +12,7 @@ mod documents;
 mod export;
 mod finder;
 mod flatten;
+mod library;
 mod markup;
 mod pages;
 mod pdf_import;

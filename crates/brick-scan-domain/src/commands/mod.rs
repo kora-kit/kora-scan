@@ -14,6 +14,7 @@ mod finder;
 mod flatten;
 mod folder;
 mod import;
+mod library;
 mod markup;
 mod page;
 mod pdf_import;
@@ -55,6 +56,7 @@ pub use folder::{
     CreateFolder, DeleteFolder, Folder, FolderDocuments, ListFolders, MAX_FOLDER_NAME_CHARS, RenameFolder,
 };
 pub use import::{ImportImage, ImportedImage};
+pub use library::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
 pub use markup::{
     AddMarking, DeleteMarking, HIGHLIGHT_COLOURS, ListMarkings, MAX_MARK_WIDTH, MAX_MARKINGS, MAX_NOTE_CHARS,
     MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking, marking_colours,
@@ -239,6 +241,12 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |_: ForgetPhotos| finder::forget(&c))?;
     let c = context.clone();
     bus.register(move |_: SweepFiles| files::sweep(&c))?;
+    let c = context.clone();
+    bus.register(move |command: MoveDocuments| library::move_documents(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: DeleteDocuments| library::delete_documents(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: RestoreDocuments| library::restore_documents(&c, command))?;
     Ok(())
 }
 
