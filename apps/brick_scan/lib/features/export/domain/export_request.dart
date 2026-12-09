@@ -1,4 +1,4 @@
-import 'package:brick_scan/features/export/domain/export_paper.dart';
+enum ExportFormat { pdf, images, text, word }
 
 enum ImageFileFormat {
   jpeg('jpeg', 'image/jpeg'),
@@ -23,38 +23,21 @@ enum TextFileKind {
   final String mimeType;
 }
 
-sealed class ExportRequest {
-  const new();
-}
+enum ExportDestination { share, save, print }
 
-final class PdfExport extends ExportRequest {
-  const new(
-    this.paper, {
-    this.targetBytes,
-    this.password,
-    this.watermark,
-    this.markings = true,
-  });
+const pdfMimeType = 'application/pdf';
 
-  static const maxWatermarkCharacters = 60;
+const maxWatermarkCharacters = 60;
 
-  final ExportPaper paper;
-  final int? targetBytes;
-  final String? password;
-  final String? watermark;
-  final bool markings;
-}
+const readySizeTargets = [2, 5, 10];
 
-final class ImagesExport extends ExportRequest {
-  const new(this.format);
+extension ExportFormatFiles on ExportFormat {
+  String get extension => switch (this) {
+    ExportFormat.pdf => 'pdf',
+    ExportFormat.images => '',
+    ExportFormat.text => TextFileKind.plain.extension,
+    ExportFormat.word => TextFileKind.word.extension,
+  };
 
-  final ImageFileFormat format;
-}
-
-final class TextExport extends ExportRequest {
-  const new(this.kind, {required this.pageMarker, this.withImages = false});
-
-  final TextFileKind kind;
-  final String pageMarker;
-  final bool withImages;
+  bool get needsText => this == ExportFormat.text || this == ExportFormat.word;
 }

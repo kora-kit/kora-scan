@@ -21,10 +21,18 @@ class MemoryExportRepository implements ExportRepository {
       bool protected,
       String? watermark,
       bool markings,
+      bool textLayer,
     })
   >
   exports = [];
-  final List<({String documentId, ImageFileFormat format, String folder})>
+  final List<
+    ({
+      String documentId,
+      ImageFileFormat format,
+      String folder,
+      List<String>? pageIds,
+    })
+  >
   imageExports = [];
   final List<
     ({TextFileKind kind, String destination, String marker, bool withImages})
@@ -60,6 +68,7 @@ class MemoryExportRepository implements ExportRepository {
     String? password,
     String? watermark,
     bool markings = true,
+    bool textLayer = true,
   }) async {
     await gate?.future;
     if (cancelled.contains(ticket)) return const Err(ExportCancelled());
@@ -73,6 +82,7 @@ class MemoryExportRepository implements ExportRepository {
       protected: password != null,
       watermark: watermark,
       markings: markings,
+      textLayer: textLayer,
     ));
     final over = targetBytes != null && targetBytes < smallestBytes;
     return Ok((
@@ -89,14 +99,21 @@ class MemoryExportRepository implements ExportRepository {
     required ImageFileFormat format,
     required String folder,
     required String baseName,
+    List<String>? pageIds,
   }) async {
     await gate?.future;
     if (cancelled.contains(ticket)) return const Err(ExportCancelled());
     final refused = failure;
     if (refused != null) return Err(refused);
-    imageExports.add((documentId: documentId, format: format, folder: folder));
+    imageExports.add((
+      documentId: documentId,
+      format: format,
+      folder: folder,
+      pageIds: pageIds,
+    ));
+    final count = pageIds?.length ?? pageCount;
     return Ok([
-      for (var page = 1; page <= pageCount; page++)
+      for (var page = 1; page <= count; page++)
         '$folder/$baseName $page.${format.code}',
     ]);
   }

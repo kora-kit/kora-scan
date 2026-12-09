@@ -7,16 +7,20 @@ final _leadingDots = RegExp(r'^\.+');
 String exportFileName(String title, String extension) =>
     '${exportBaseName(title)}.$extension';
 
-String exportBaseName(String title) {
-  final cleaned = title
+String exportBaseName(String title) => cleanFileName(title) ?? _fallbackName;
+
+String? cleanFileName(String typed) {
+  final cleaned = typed
       .replaceAll(_unsafe, ' ')
       .trim()
       .replaceAll(_leadingDots, '')
       .replaceAll(_spaces, ' ')
       .trim();
-  final name = cleaned.isEmpty ? _fallbackName : cleaned;
-  final short = name.length > _maxNameLength
-      ? name.substring(0, _maxNameLength).trimRight()
-      : name;
-  return short;
+  if (cleaned.isEmpty) return null;
+  return cleaned.length > _maxNameLength
+      ? cleaned.substring(0, _maxNameLength).trimRight()
+      : cleaned;
 }
+
+String chosenBaseName(String? typed, String title) =>
+    (typed == null ? null : cleanFileName(typed)) ?? exportBaseName(title);

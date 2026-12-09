@@ -95,3 +95,50 @@ final class ExportTargetProvider
 }
 
 String _$exportTargetHash() => r'3343b53e8554620b896b531544d7f4a1bdbabdbb';
+
+@ProviderFor(exportPreferences)
+final exportPreferencesProvider = ExportPreferencesProvider._();
+
+final class ExportPreferencesProvider
+    extends
+        $FunctionalProvider<
+          ExportPreferences,
+          ExportPreferences,
+          ExportPreferences
+        >
+    with $Provider<ExportPreferences> {
+  ExportPreferencesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'exportPreferencesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$exportPreferencesHash();
+
+  @$internal
+  @override
+  $ProviderElement<ExportPreferences> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ExportPreferences create(Ref ref) {
+    return exportPreferences(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ExportPreferences value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ExportPreferences>(value),
+    );
+  }
+}
+
+String _$exportPreferencesHash() => r'fa323f313e3354e57a2fbad777135ee901e173f7';

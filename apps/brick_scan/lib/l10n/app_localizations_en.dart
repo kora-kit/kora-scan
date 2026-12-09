@@ -1833,6 +1833,229 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pen and highlighter are drawn on the images. Notes are left out.';
 
   @override
+  String get exportClose => 'Close';
+
+  @override
+  String exportDocumentsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportFormatImages => 'Images';
+
+  @override
+  String get exportFormatWord => 'Word';
+
+  @override
+  String get exportFileName => 'File name';
+
+  @override
+  String exportFileNameHint(String extension) {
+    return 'The file ends in .$extension';
+  }
+
+  @override
+  String get exportFileNameStemHint => 'Page numbers are added after the name';
+
+  @override
+  String get exportFileNameEmpty =>
+      'The document title will be used as the name.';
+
+  @override
+  String get exportPageSize => 'Page size';
+
+  @override
+  String get exportFileSize => 'File size';
+
+  @override
+  String get exportFullQuality => 'Full quality';
+
+  @override
+  String exportUnderSize(double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 2,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return 'Under $sizeString MB';
+  }
+
+  @override
+  String get exportFitUnder => 'Fit under a size';
+
+  @override
+  String get exportFitUnderLabel => 'Largest file size in megabytes';
+
+  @override
+  String exportReadySize(int size) {
+    return '$size MB';
+  }
+
+  @override
+  String get exportDone => 'Done';
+
+  @override
+  String get exportTextLayer => 'Make text searchable in the PDF';
+
+  @override
+  String exportTextLayerReading(int done, int total) {
+    return 'Text is still being read, $done of $total pages';
+  }
+
+  @override
+  String get exportPages => 'Pages';
+
+  @override
+  String exportPagesAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String exportPagesSome(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String get exportPagesSelectAll => 'Select all';
+
+  @override
+  String get exportPagesSelectNone => 'Select none';
+
+  @override
+  String exportPageCheck(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get exportImageType => 'Image type';
+
+  @override
+  String get exportJpegNote => 'Smaller files, good for photos';
+
+  @override
+  String get exportPngNote => 'Exact pixels, larger files';
+
+  @override
+  String get exportPasswordRow => 'Password';
+
+  @override
+  String get exportPasswordSet => 'Password set';
+
+  @override
+  String get exportPasswordRemove => 'Remove password';
+
+  @override
+  String get exportPasswordShow => 'Show password';
+
+  @override
+  String get exportPasswordUse => 'Use this password';
+
+  @override
+  String get exportPasswordCancel => 'Cancel';
+
+  @override
+  String get exportWatermarkRow => 'Watermark';
+
+  @override
+  String get exportWatermarkNone => 'None';
+
+  @override
+  String get exportWatermarkRemove => 'Remove watermark';
+
+  @override
+  String exportWatermarkLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count characters left',
+      one: '1 character left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportWatermarkPreview(int page) {
+    return 'Preview of page $page with the watermark';
+  }
+
+  @override
+  String get exportTextNote => 'The file holds the words, not the page layout.';
+
+  @override
+  String get exportNoText => 'This document has no recognised text yet.';
+
+  @override
+  String get exportFinishReading => 'Finish reading first';
+
+  @override
+  String get exportFinishReadingNote =>
+      'Unread pages are read before the file is made';
+
+  @override
+  String get exportWhatIsReady => 'Export what is ready';
+
+  @override
+  String get exportWhatIsReadyNote => 'Unread pages are empty in the file';
+
+  @override
+  String get exportShare => 'Share';
+
+  @override
+  String get exportSave => 'Save to files';
+
+  @override
+  String get exportPrint => 'Print';
+
+  @override
+  String get exportPrintNote =>
+      'Printing leaves out the password and the size limit.';
+
+  @override
+  String exportStepPages(int done, int total) {
+    return 'Preparing page $done of $total';
+  }
+
+  @override
+  String exportStepReading(int done, int total) {
+    return 'Reading text, page $done of $total';
+  }
+
+  @override
+  String exportStepDocument(int number, int count) {
+    return 'Document $number of $count';
+  }
+
+  @override
+  String get exportCancelExport => 'Cancel export';
+
+  @override
+  String exportSaved(double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 2,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return 'Saved, $sizeString MB.';
+  }
+
+  @override
+  String get exportShared => 'Shared.';
+
+  @override
+  String get exportNoPrinter =>
+      'Printing is not available on this device. Share the PDF or save it instead.';
+
+  @override
   String get exportSplitTitle => 'Split into documents';
 
   @override

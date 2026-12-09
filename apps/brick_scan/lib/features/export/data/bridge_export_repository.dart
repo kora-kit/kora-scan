@@ -41,6 +41,7 @@ class BridgeExportRepository implements ExportRepository {
     String? password,
     String? watermark,
     bool markings = true,
+    bool textLayer = true,
   }) {
     return _guard(() async {
       final file = await (await _engine()).exportPdf(
@@ -52,7 +53,7 @@ class BridgeExportRepository implements ExportRepository {
           targetBytes: targetBytes == null ? null : BigInt.from(targetBytes),
           password: password,
           watermark: watermark,
-          textLayer: true,
+          textLayer: textLayer,
           markings: markings,
         ),
       );
@@ -71,6 +72,7 @@ class BridgeExportRepository implements ExportRepository {
     required ImageFileFormat format,
     required String folder,
     required String baseName,
+    List<String>? pageIds,
   }) {
     return _guard(
       () async => await (await _engine()).exportImages(
@@ -79,6 +81,7 @@ class BridgeExportRepository implements ExportRepository {
         format: format.code,
         folder: folder,
         baseName: baseName,
+        pageIds: pageIds,
       ),
     );
   }

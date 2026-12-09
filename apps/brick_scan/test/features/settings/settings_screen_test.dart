@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/features/archive/data/archive_providers.dart';
 import 'package:brick_scan/features/archive/data/memory_archive_repository.dart';
@@ -27,8 +29,22 @@ class _Target implements ExportTarget {
   Future<String> reserveFolder() async => '/tmp/out';
 
   @override
-  Future<void> share(List<String> paths, {required String mimeType}) async =>
-      shared.addAll(paths);
+  Future<ShareOutcome> share(
+    List<String> paths, {
+    required String mimeType,
+  }) async {
+    shared.addAll(paths);
+    return ShareOutcome.sent;
+  }
+
+  @override
+  Future<SaveOutcome> save(
+    List<String> paths, {
+    required String mimeType,
+  }) async => const SaveDismissed();
+
+  @override
+  Future<Uint8List> read(String path) async => Uint8List(0);
 
   @override
   Future<void> release(String folder) async => released.add(folder);

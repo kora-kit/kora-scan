@@ -25,6 +25,7 @@ abstract interface class ExportRepository {
     String? password,
     String? watermark,
     bool markings = true,
+    bool textLayer = true,
   });
 
   Future<Result<List<String>, ExportFailure>> exportImages({
@@ -33,6 +34,7 @@ abstract interface class ExportRepository {
     required ImageFileFormat format,
     required String folder,
     required String baseName,
+    List<String>? pageIds,
   });
 
   Future<Result<MadeText, ExportFailure>> exportText({

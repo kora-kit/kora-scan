@@ -1,19 +1,13 @@
 import 'package:brick_scan/features/export/data/memory_export_repository.dart';
 import 'package:brick_scan/features/export/domain/size_limit.dart';
-import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'export_harness.dart';
 
-Future<void> _limit(WidgetTester tester, String text) async {
-  await tester.enterText(
-    find.ancestor(
-      of: find.text(exportL10n.exportSizeLimit),
-      matching: find.byType(BrickInput),
-    ),
-    text,
-  );
-  await tester.pumpAndSettle();
+Future<void> _fitUnder(WidgetTester tester, String text) async {
+  await tapText(tester, exportL10n.exportFileSize);
+  await tapText(tester, exportL10n.exportFitUnder);
+  await typeInto(tester, exportL10n.exportFitUnderLabel, text);
 }
 
 void main() {
@@ -26,43 +20,45 @@ void main() {
     expect(SizeLimit.parse('0.01'), isA<TooSmallSizeLimit>());
   });
 
-  testWidgets('a typed limit goes with the export and a bad one blocks it', (
+  testWidgets('a ready size fills the limit and goes with the export', (
     tester,
   ) async {
-    final repository = MemoryExportRepository();
-    final target = ExportTargetSpy();
-    await openExportSheet(tester, repository, target);
-    await _limit(tester, 'lots');
+    final repository = MemoryExportRepository(smallestBytes: 1);
+    await openExportSheet(tester, repository, ExportTargetSpy());
+    await tapText(tester, exportL10n.exportFileSize);
+    await tapText(tester, exportL10n.exportFitUnder);
+    await tapText(tester, exportL10n.exportReadySize(5));
+    await tapText(tester, exportL10n.exportDone);
+    expect(find.text(exportL10n.exportUnderSize(5)), findsOneWidget);
+    await tapText(tester, exportL10n.exportShare);
+    expect(repository.exports.single.targetBytes, 5000000);
+  });
+
+  testWidgets('a limit that cannot be read keeps the size choice open', (
+    tester,
+  ) async {
+    await openExportSheet(tester, MemoryExportRepository(), ExportTargetSpy());
+    await _fitUnder(tester, 'two');
     expect(find.text(exportL10n.exportSizeLimitUnreadable), findsOneWidget);
-    await tester.tap(find.text(exportL10n.exportAction));
-    await tester.pumpAndSettle();
-    expect(repository.exports, isEmpty);
-    await _limit(tester, '2');
-    await tester.tap(find.text(exportL10n.exportAction));
-    await tester.pumpAndSettle();
-    expect(repository.exports.single.targetBytes, 2000000);
-    expect(target.shared, hasLength(1));
+    await tapText(tester, exportL10n.exportDone);
+    expect(find.text(exportL10n.exportFitUnderLabel), findsOneWidget);
   });
 
   testWidgets('a file over the limit is shared only if the person agrees', (
     tester,
   ) async {
-    final repository = MemoryExportRepository();
     final target = ExportTargetSpy();
-    await openExportSheet(tester, repository, target);
-    await _limit(tester, '0.5');
-    await tester.tap(find.text(exportL10n.exportAction));
-    await tester.pumpAndSettle();
+    await openExportSheet(tester, MemoryExportRepository(), target);
+    await _fitUnder(tester, '0.5');
+    await tapText(tester, exportL10n.exportDone);
+    await tapText(tester, exportL10n.exportShare);
     expect(find.text(exportL10n.exportOverTargetTitle), findsOneWidget);
     expect(target.shared, isEmpty);
-    await tester.tap(find.text(exportL10n.exportOverTargetCancel));
-    await tester.pumpAndSettle();
+    await tapText(tester, exportL10n.exportOverTargetCancel);
     expect(target.shared, isEmpty);
     expect(target.released, ['/private']);
-    await tester.tap(find.text(exportL10n.exportAction));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(exportL10n.exportOverTargetShare));
-    await tester.pumpAndSettle();
+    await tapText(tester, exportL10n.exportShare);
+    await tapText(tester, exportL10n.exportOverTargetShare);
     expect(target.shared, hasLength(1));
     expect(target.released, ['/private', '/private']);
   });

@@ -3052,6 +3052,336 @@ abstract class AppLocalizations {
   /// **'Pen and highlighter are drawn on the images. Notes are left out.'**
   String get exportImagesMarkingsNote;
 
+  /// No description provided for @exportClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get exportClose;
+
+  /// No description provided for @exportDocumentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String exportDocumentsTitle(int count);
+
+  /// No description provided for @exportFormatImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get exportFormatImages;
+
+  /// No description provided for @exportFormatWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word'**
+  String get exportFormatWord;
+
+  /// No description provided for @exportFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get exportFileName;
+
+  /// No description provided for @exportFileNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The file ends in .{extension}'**
+  String exportFileNameHint(String extension);
+
+  /// No description provided for @exportFileNameStemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Page numbers are added after the name'**
+  String get exportFileNameStemHint;
+
+  /// No description provided for @exportFileNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The document title will be used as the name.'**
+  String get exportFileNameEmpty;
+
+  /// No description provided for @exportPageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size'**
+  String get exportPageSize;
+
+  /// No description provided for @exportFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'File size'**
+  String get exportFileSize;
+
+  /// No description provided for @exportFullQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Full quality'**
+  String get exportFullQuality;
+
+  /// No description provided for @exportUnderSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {size} MB'**
+  String exportUnderSize(double size);
+
+  /// No description provided for @exportFitUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit under a size'**
+  String get exportFitUnder;
+
+  /// No description provided for @exportFitUnderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest file size in megabytes'**
+  String get exportFitUnderLabel;
+
+  /// No description provided for @exportReadySize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String exportReadySize(int size);
+
+  /// No description provided for @exportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get exportDone;
+
+  /// No description provided for @exportTextLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Make text searchable in the PDF'**
+  String get exportTextLayer;
+
+  /// No description provided for @exportTextLayerReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Text is still being read, {done} of {total} pages'**
+  String exportTextLayerReading(int done, int total);
+
+  /// No description provided for @exportPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get exportPages;
+
+  /// No description provided for @exportPagesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String exportPagesAll(int count);
+
+  /// No description provided for @exportPagesSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String exportPagesSome(int count, int total);
+
+  /// No description provided for @exportPagesSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get exportPagesSelectAll;
+
+  /// No description provided for @exportPagesSelectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get exportPagesSelectNone;
+
+  /// No description provided for @exportPageCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String exportPageCheck(int page);
+
+  /// No description provided for @exportImageType.
+  ///
+  /// In en, this message translates to:
+  /// **'Image type'**
+  String get exportImageType;
+
+  /// No description provided for @exportJpegNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller files, good for photos'**
+  String get exportJpegNote;
+
+  /// No description provided for @exportPngNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact pixels, larger files'**
+  String get exportPngNote;
+
+  /// No description provided for @exportPasswordRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get exportPasswordRow;
+
+  /// No description provided for @exportPasswordSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Password set'**
+  String get exportPasswordSet;
+
+  /// No description provided for @exportPasswordRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove password'**
+  String get exportPasswordRemove;
+
+  /// No description provided for @exportPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get exportPasswordShow;
+
+  /// No description provided for @exportPasswordUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this password'**
+  String get exportPasswordUse;
+
+  /// No description provided for @exportPasswordCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get exportPasswordCancel;
+
+  /// No description provided for @exportWatermarkRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark'**
+  String get exportWatermarkRow;
+
+  /// No description provided for @exportWatermarkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get exportWatermarkNone;
+
+  /// No description provided for @exportWatermarkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove watermark'**
+  String get exportWatermarkRemove;
+
+  /// No description provided for @exportWatermarkLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 character left} other{{count} characters left}}'**
+  String exportWatermarkLeft(int count);
+
+  /// No description provided for @exportWatermarkPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of page {page} with the watermark'**
+  String exportWatermarkPreview(int page);
+
+  /// No description provided for @exportTextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds the words, not the page layout.'**
+  String get exportTextNote;
+
+  /// No description provided for @exportNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'This document has no recognised text yet.'**
+  String get exportNoText;
+
+  /// No description provided for @exportFinishReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish reading first'**
+  String get exportFinishReading;
+
+  /// No description provided for @exportFinishReadingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread pages are read before the file is made'**
+  String get exportFinishReadingNote;
+
+  /// No description provided for @exportWhatIsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Export what is ready'**
+  String get exportWhatIsReady;
+
+  /// No description provided for @exportWhatIsReadyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread pages are empty in the file'**
+  String get exportWhatIsReadyNote;
+
+  /// No description provided for @exportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get exportShare;
+
+  /// No description provided for @exportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to files'**
+  String get exportSave;
+
+  /// No description provided for @exportPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get exportPrint;
+
+  /// No description provided for @exportPrintNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Printing leaves out the password and the size limit.'**
+  String get exportPrintNote;
+
+  /// No description provided for @exportStepPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing page {done} of {total}'**
+  String exportStepPages(int done, int total);
+
+  /// No description provided for @exportStepReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading text, page {done} of {total}'**
+  String exportStepReading(int done, int total);
+
+  /// No description provided for @exportStepDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document {number} of {count}'**
+  String exportStepDocument(int number, int count);
+
+  /// No description provided for @exportCancelExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel export'**
+  String get exportCancelExport;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, {size} MB.'**
+  String exportSaved(double size);
+
+  /// No description provided for @exportShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared.'**
+  String get exportShared;
+
+  /// No description provided for @exportNoPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Printing is not available on this device. Share the PDF or save it instead.'**
+  String get exportNoPrinter;
+
   /// No description provided for @exportSplitTitle.
   ///
   /// In en, this message translates to:

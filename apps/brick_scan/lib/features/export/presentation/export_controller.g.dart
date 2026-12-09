@@ -58,7 +58,7 @@ final class ExportControllerProvider
   }
 }
 
-String _$exportControllerHash() => r'7f917a0606cd1f1b321b471fb20e1f6c9f6f6d6c';
+String _$exportControllerHash() => r'207f4d0b55f05943c10a6d12c4b2afbf4d6d817c';
 
 final class ExportControllerFamily extends $Family
     with
@@ -78,8 +78,8 @@ final class ExportControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  ExportControllerProvider call(String documentId) =>
-      ExportControllerProvider._(argument: documentId, from: this);
+  ExportControllerProvider call(String seed) =>
+      ExportControllerProvider._(argument: seed, from: this);
 
   @override
   String toString() => r'exportControllerProvider';
@@ -87,9 +87,9 @@ final class ExportControllerFamily extends $Family
 
 abstract class _$ExportController extends $Notifier<ExportState> {
   late final _$args = ref.$arg as String;
-  String get documentId => _$args;
+  String get seed => _$args;
 
-  ExportState build(String documentId);
+  ExportState build(String seed);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {

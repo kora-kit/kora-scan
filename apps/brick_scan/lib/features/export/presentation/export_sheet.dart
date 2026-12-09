@@ -1,91 +1,79 @@
 import 'dart:async';
 
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
-import 'package:brick_scan/features/export/domain/export_paper.dart';
-import 'package:brick_scan/features/export/domain/export_password.dart';
+import 'package:brick_scan/features/export/data/export_providers.dart';
+import 'package:brick_scan/features/export/domain/export_job.dart';
+import 'package:brick_scan/features/export/domain/export_options.dart';
 import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/features/export/domain/size_limit.dart';
-import 'package:brick_scan/features/export/presentation/export_choices.dart';
+import 'package:brick_scan/features/export/presentation/export_bar.dart';
 import 'package:brick_scan/features/export/presentation/export_controller.dart';
 import 'package:brick_scan/features/export/presentation/export_failure_text.dart';
-import 'package:brick_scan/features/export/presentation/password_choice.dart';
-import 'package:brick_scan/features/export/presentation/text_export_choices.dart';
+import 'package:brick_scan/features/export/presentation/export_options_list.dart';
+import 'package:brick_scan/features/export/presentation/export_working.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ExportSheet extends ConsumerStatefulWidget {
-  const new({required this.document, super.key});
+class ExportSheet extends ConsumerWidget {
+  const new({required this.seed, required this.items, super.key});
 
-  final ScanDocument document;
+  final ExportSeed seed;
+  final List<ExportJobItem> items;
 
-  static Future<void> show(BuildContext context, ScanDocument document) =>
-      BrickBottomSheet.show<void>(
-        context: context,
-        title: AppLocalizations.of(context).exportTitle,
-        builder: (_) => ExportSheet(document: document),
-      );
+  static Future<void> show(
+    BuildContext context,
+    ScanDocument document, {
+    List<String>? pageIds,
+    ExportFormat? format,
+  }) => showMany(context, [document], pageIds: pageIds, format: format);
 
-  @override
-  ConsumerState<ExportSheet> createState() => _ExportSheetState();
-}
-
-class _ExportSheetState extends ConsumerState<ExportSheet> {
-  ExportKind _kind = ExportKind.pdf;
-  ExportPaper? _paper;
-  ImageFileFormat _format = ImageFileFormat.jpeg;
-  SizeLimit _limit = const NoSizeLimit();
-  String _watermark = '';
-  TextFileKind _textKind = TextFileKind.plain;
-  bool _withImages = false;
-  bool _protect = false;
-  bool _markings = true;
-  String _password = '';
-  String _repeat = '';
-  bool _repeatTouched = false;
-
-  PasswordProblem? get _passwordProblem =>
-      _protect ? passwordProblem(_password, _repeat) : null;
-
-  bool get _watermarkTooLong =>
-      _watermark.trim().characters.length > PdfExport.maxWatermarkCharacters;
-
-  bool get _blocked =>
-      _kind == ExportKind.pdf &&
-      (_limit is UnreadableSizeLimit ||
-          _limit is TooSmallSizeLimit ||
-          _watermarkTooLong ||
-          _passwordProblem != null);
-
-  ExportPaper get _chosenPaper =>
-      _paper ??
-      ExportPaper.defaultFor(Localizations.localeOf(context).countryCode);
-
-  ExportRequest get _request => switch (_kind) {
-    ExportKind.pdf => PdfExport(
-      _chosenPaper,
-      targetBytes: switch (_limit) {
-        SizeLimitBytes(:final bytes) => bytes,
-        _ => null,
-      },
-      password: _protect ? _password : null,
-      watermark: _watermark.trim().isEmpty ? null : _watermark.trim(),
-      markings: _markings,
-    ),
-    ExportKind.images => ImagesExport(_format),
-    ExportKind.text => TextExport(
-      _textKind,
-      pageMarker: AppLocalizations.of(context).exportTextPageMarker('{page}'),
-      withImages: _withImages,
-    ),
-  };
-
-  Future<void> _offerSmallest(ExportState export) async {
+  static Future<void> showMany(
+    BuildContext context,
+    List<ScanDocument> documents, {
+    List<String>? pageIds,
+    ExportFormat? format,
+  }) async {
+    if (documents.isEmpty) return;
     final l10n = AppLocalizations.of(context);
-    final controller = ref.read(
-      exportControllerProvider(widget.document.id).notifier,
+    final remembered = await ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(exportPreferencesProvider).read();
+    if (!context.mounted) return;
+    final seed = ExportSeed(
+      documentIds: [for (final document in documents) document.id],
+      format:
+          format ??
+          (pageIds == null
+              ? remembered?.format ?? ExportFormat.pdf
+              : ExportFormat.images),
+      paper: remembered?.paper,
+      pageIds: pageIds,
     );
+    await BrickBottomSheet.show<void>(
+      context: context,
+      title: documents.length == 1
+          ? documents.single.title
+          : l10n.exportDocumentsTitle(documents.length),
+      closeLabel: l10n.exportClose,
+      builder: (_) => ExportSheet(
+        seed: seed,
+        items: [
+          for (final document in documents)
+            (id: document.id, title: document.title),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _offerSmallest(
+    BuildContext context,
+    ExportState export,
+    ExportController controller,
+  ) async {
+    final l10n = AppLocalizations.of(context);
     final keep = await BrickConfirmSheet.show(
       context: context,
       title: l10n.exportOverTargetTitle,
@@ -97,27 +85,50 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       cancelLabel: l10n.exportOverTargetCancel,
       destructive: false,
     );
-    await (keep ? controller.shareSmallest() : controller.dropSmallest());
+    await (keep ? controller.useSmallest() : controller.dropSmallest());
+  }
+
+  void _finished(BuildContext context, ExportState export) {
+    final l10n = AppLocalizations.of(context);
+    final message = switch (export.result) {
+      ExportResult.saved => l10n.exportSaved(
+        (export.savedBytes ?? 0) / bytesPerMegabyte,
+      ),
+      ExportResult.shared => l10n.exportShared,
+      ExportResult.noPrinter => l10n.exportNoPrinter,
+      ExportResult.printed || ExportResult.dismissed || null => null,
+    };
+    if (message != null) {
+      BrickToast.show(
+        context,
+        message: message,
+        tone: export.result == ExportResult.noPrinter
+            ? BrickTone.warning
+            : BrickTone.success,
+        live: true,
+      );
+    }
+    Navigator.of(context).pop();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = exportControllerProvider(widget.document.id);
+    final provider = exportControllerProvider(seed.documentIds.join(','));
+    final controller = ref.read(provider.notifier);
     ref.listen(provider, (previous, next) {
-      if (next.phase == ExportPhase.done) Navigator.of(context).pop();
-      if (next.phase == ExportPhase.overTarget &&
-          previous?.phase != ExportPhase.overTarget) {
-        unawaited(_offerSmallest(next));
+      if (next.phase == previous?.phase) return;
+      if (next.phase == ExportPhase.done) _finished(context, next);
+      if (next.phase == ExportPhase.overTarget) {
+        unawaited(_offerSmallest(context, next, controller));
       }
     });
     final export = ref.watch(provider);
-    final controller = ref.read(provider.notifier);
     final failure = export.failure;
-    final spacing = context.brick.spacing;
-    final working =
-        export.phase == ExportPhase.running ||
-        export.phase == ExportPhase.sharing;
+    if (export.phase == ExportPhase.running ||
+        export.phase == ExportPhase.handing) {
+      return ExportWorking(export: export, onCancel: controller.cancel);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,102 +137,13 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
           BrickStatusBanner(
             message: l10n.exportFailure(failure),
             tone: BrickTone.danger,
-            icon: Icons.error_outline,
+            icon: Icons.error_outline_rounded,
           ),
-          SizedBox(height: spacing.md),
+          SizedBox(height: context.brick.spacing.md),
         ],
-        if (working)
-          _Working(export: export, onCancel: controller.cancel)
-        else ...[
-          ExportChoices(
-            kind: _kind,
-            paper: _chosenPaper,
-            format: _format,
-            onKind: (kind) => setState(() => _kind = kind),
-            onPaper: (paper) => setState(() => _paper = paper),
-            onFormat: (format) => setState(() => _format = format),
-            onLimit: (text) => setState(() => _limit = SizeLimit.parse(text)),
-            onWatermark: (text) => setState(() => _watermark = text),
-            textChoices: TextExportChoices(
-              documentId: widget.document.id,
-              kind: _textKind,
-              withImages: _withImages,
-              onKind: (kind) => setState(() => _textKind = kind),
-              onWithImages: (on) => setState(() => _withImages = on),
-            ),
-            watermarkError: _watermarkTooLong
-                ? l10n.exportWatermarkTooLong
-                : null,
-            limitError: switch (_limit) {
-              UnreadableSizeLimit() => l10n.exportSizeLimitUnreadable,
-              TooSmallSizeLimit() => l10n.exportSizeLimitTooSmall,
-              NoSizeLimit() || SizeLimitBytes() => null,
-            },
-          ),
-          if (_kind == ExportKind.images) ...[
-            SizedBox(height: spacing.sm),
-            Text(l10n.exportImagesMarkingsNote),
-          ],
-          if (_kind == ExportKind.pdf) ...[
-            SizedBox(height: spacing.md),
-            BrickSwitchItem(
-              title: l10n.exportMarkings,
-              subtitle: l10n.exportMarkingsHint,
-              icon: Icons.border_color_outlined,
-              value: _markings,
-              onChanged: (on) => setState(() => _markings = on),
-            ),
-            SizedBox(height: spacing.md),
-            PasswordChoice(
-              on: _protect,
-              problem: _passwordProblem,
-              touched: _repeatTouched,
-              onToggle: () => setState(() => _protect = !_protect),
-              onPassword: (text) => setState(() => _password = text),
-              onRepeat: (text) => setState(() {
-                _repeat = text;
-                _repeatTouched = true;
-              }),
-            ),
-          ],
-          SizedBox(height: spacing.lg),
-          BrickButton(
-            label: l10n.exportAction,
-            icon: Icons.ios_share,
-            expand: true,
-            onPressed: _blocked
-                ? null
-                : () => controller.export(
-                    title: widget.document.title,
-                    request: _request,
-                  ),
-          ),
-        ],
+        ExportOptionsList(seed: seed, items: items),
+        ExportBar(seed: seed, items: items),
       ],
-    );
-  }
-}
-
-class _Working extends StatelessWidget {
-  const new({required this.export, required this.onCancel});
-
-  final ExportState export;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return BrickProgress(
-      label: l10n.exportPreparing,
-      value: export.total == 0 ? null : export.done / export.total,
-      detail: export.total == 0
-          ? null
-          : l10n.exportPagesDone(export.done, export.total),
-      cancelLabel: export.phase == ExportPhase.running
-          ? l10n.exportCancel
-          : null,
-      onCancel: onCancel,
-      cancelling: export.cancelling,
     );
   }
 }
