@@ -45,6 +45,39 @@ List<double> previewMatrix(Adjustment shown, Adjustment wanted) {
   ];
 }
 
+const _inkSteepness = 20000.0;
+
+List<double> lookMatrix(Adjustment wanted, {int? inkThreshold}) {
+  final gain = _gain(wanted.contrast);
+  final shift = _middle * (1 - gain) + _offset(wanted.brightness);
+  final scale = inkThreshold == null ? gain : gain * _inkSteepness;
+  final move = inkThreshold == null
+      ? shift
+      : (shift - inkThreshold) * _inkSteepness;
+  return [
+    scale,
+    0,
+    0,
+    0,
+    move,
+    0,
+    scale,
+    0,
+    0,
+    move,
+    0,
+    0,
+    scale,
+    0,
+    move,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+}
+
 int steppedAdjustment(num value) =>
     (value / adjustmentStep).round().clamp(
       -adjustmentLimit ~/ adjustmentStep,

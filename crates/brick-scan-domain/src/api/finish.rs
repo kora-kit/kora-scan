@@ -1,7 +1,7 @@
 use brick_scan_imaging::{Adjustments, Trim, TrimProblem};
 
 use crate::api::types::ScanFailure;
-use crate::commands::Refusal;
+use crate::commands::{LookPreview, Refusal};
 
 #[derive(Debug, Clone, Copy)]
 pub struct ScanTrim {
@@ -29,6 +29,21 @@ impl From<ScanTrim> for Trim {
             y: trim.y,
             width: trim.width,
             height: trim.height,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanLookPreview {
+    pub image: Vec<u8>,
+    pub ink_threshold: Option<u8>,
+}
+
+impl From<LookPreview> for ScanLookPreview {
+    fn from(preview: LookPreview) -> Self {
+        Self {
+            image: preview.image,
+            ink_threshold: preview.ink_threshold,
         }
     }
 }

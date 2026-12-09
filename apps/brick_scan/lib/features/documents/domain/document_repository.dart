@@ -4,6 +4,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/look_preview.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
@@ -111,6 +112,13 @@ abstract interface class DocumentRepository {
     String documentId, {
     required int brightness,
     required int contrast,
+  });
+
+  Future<Result<LookPreview, DocumentFailure>> previewLook(
+    String pageId, {
+    required PageLook look,
+    required int maxSide,
+    LookAdjustment? adjustment,
   });
 
   Future<Result<ScanPage, DocumentFailure>> setTrim(

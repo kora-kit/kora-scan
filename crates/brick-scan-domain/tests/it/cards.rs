@@ -45,7 +45,7 @@ fn card_corners() -> ScanCorners {
     }
 }
 
-fn card(engine: &ScanEngine, dir: &Path, back: bool) -> (String, String) {
+pub fn card(engine: &ScanEngine, dir: &Path, back: bool) -> (String, String) {
     let front = side(engine, dir, "front", RED);
     let back = back.then(|| side(engine, dir, "back", BLUE));
     let document = engine

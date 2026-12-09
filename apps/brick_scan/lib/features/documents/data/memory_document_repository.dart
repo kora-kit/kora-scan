@@ -5,6 +5,7 @@ import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
+import 'package:brick_scan/features/documents/domain/look_preview.dart';
 
 import 'package:brick_scan/features/documents/domain/page_card.dart';
 import 'package:brick_scan/features/documents/domain/page_corners.dart';
@@ -94,6 +95,9 @@ class MemoryDocumentRepository implements DocumentRepository {
   ]);
 
   DocumentFailure? loadFailure;
+  DocumentFailure? previewFailure;
+  final List<LookPreview> previews = [];
+  static const memoryInkThreshold = 128;
   final Set<String> unreadablePaths;
   final PageCorners? detected;
   final Map<String, ScanDocument> _documents = {};
@@ -465,6 +469,33 @@ class MemoryDocumentRepository implements DocumentRepository {
       pages[index] = page.copyWith(brightness: brightness, contrast: contrast);
     }
     return Ok([...pages]);
+  }
+
+  @override
+  Future<Result<LookPreview, DocumentFailure>> previewLook(
+    String pageId, {
+    required PageLook look,
+    required int maxSide,
+    LookAdjustment? adjustment,
+  }) async {
+    final failure = previewFailure;
+    if (failure != null) return Err(failure);
+    final page = _find(pageId);
+    if (page == null) return const Err(DocumentPageNotFound());
+    if (page.fromPdf) return const Err(DocumentPdfPageFixed());
+    if (page.card != null && adjustment == null) {
+      return const Err(DocumentUnexpected('scan.page.card_sheet'));
+    }
+    final preview = LookPreview(
+      look: look,
+      image: blankPage,
+      adjustment: adjustment,
+      inkThreshold: adjustment == null && look == PageLook.blackWhite
+          ? memoryInkThreshold
+          : null,
+    );
+    previews.add(preview);
+    return Ok(preview);
   }
 
   @override

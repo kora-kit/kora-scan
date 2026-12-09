@@ -6,7 +6,7 @@ use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::document_info::ScanDocumentInfo;
-use crate::api::finish::{ScanTrim, adjustments_from, trim_problem_code};
+use crate::api::finish::{ScanLookPreview, ScanTrim, adjustments_from, trim_problem_code};
 use crate::api::types::ScanFoundLine;
 use crate::api::types::ScanMovedDocument;
 use crate::api::types::ScanMovedFolder;
@@ -37,7 +37,7 @@ use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, Upda
 use crate::commands::{
     AddToDocument, FinaliseRemovedCaptures, ReadCaptureCodes, RemoveCapture, ReorderCaptures, RestoreCapture,
 };
-use crate::commands::{AdjustTarget, SetAdjustments, SetTrim};
+use crate::commands::{AdjustTarget, PreviewLook, SetAdjustments, SetTrim};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -352,6 +352,38 @@ impl ScanEngine {
             markings: false,
             trimmed: false,
         })
+    }
+
+    pub fn preview_page_look(
+        &self,
+        page_id: String,
+        look: String,
+        brightness: i32,
+        contrast: i32,
+        max_side: u32,
+    ) -> Result<ScanLookPreview, ScanFailure> {
+        let preview = self.outcome(PreviewLook {
+            page_id,
+            look: look_from_code(&look)?,
+            adjustments: Some(adjustments_from(brightness, contrast)?),
+            max_side,
+        })?;
+        Ok(preview.into())
+    }
+
+    pub fn preview_page_look_base(
+        &self,
+        page_id: String,
+        look: String,
+        max_side: u32,
+    ) -> Result<ScanLookPreview, ScanFailure> {
+        let preview = self.outcome(PreviewLook {
+            page_id,
+            look: look_from_code(&look)?,
+            adjustments: None,
+            max_side,
+        })?;
+        Ok(preview.into())
     }
 
     pub fn set_page_adjustments(

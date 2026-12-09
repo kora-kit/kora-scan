@@ -3,9 +3,16 @@ use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
 use brick_engine::files::FileStore;
 use brick_engine::{Command, CommandError, SharedStore};
+use brick_scan_imaging::RgbImage;
 use brick_scan_ocr::{BundledRecogniser, Recogniser};
 
 const MAX_KEPT_PREVIEWS: usize = 48;
+
+struct LookSource {
+    page_id: String,
+    stamp: u64,
+    image: Arc<RgbImage>,
+}
 
 #[derive(Clone)]
 pub struct ScanContext {
@@ -17,6 +24,7 @@ pub struct ScanContext {
     capture_previews: Arc<Mutex<HashMap<String, Vec<u8>>>>,
     recogniser: Arc<OnceLock<Option<Arc<dyn Recogniser>>>>,
     page_words: Arc<RwLock<Vec<String>>>,
+    look_source: Arc<Mutex<Option<LookSource>>>,
 }
 
 impl ScanContext {
@@ -30,6 +38,7 @@ impl ScanContext {
             capture_previews: Arc::default(),
             recogniser: Arc::default(),
             page_words: Arc::default(),
+            look_source: Arc::default(),
         }
     }
 
@@ -106,6 +115,25 @@ impl ScanContext {
             for id in file_ids {
                 previews.remove(id);
             }
+        }
+    }
+
+    pub(super) fn look_source(&self, page_id: &str, stamp: u64) -> Option<Arc<RgbImage>> {
+        self.look_source
+            .lock()
+            .ok()?
+            .as_ref()
+            .filter(|kept| kept.page_id == page_id && kept.stamp == stamp)
+            .map(|kept| Arc::clone(&kept.image))
+    }
+
+    pub(super) fn keep_look_source(&self, page_id: &str, stamp: u64, image: Arc<RgbImage>) {
+        if let Ok(mut kept) = self.look_source.lock() {
+            *kept = Some(LookSource {
+                page_id: page_id.to_owned(),
+                stamp,
+                image,
+            });
         }
     }
 

@@ -17,6 +17,7 @@ mod flatten;
 mod folder;
 mod import;
 mod library;
+mod look_preview;
 mod markup;
 mod page;
 mod pdf_import;
@@ -69,6 +70,7 @@ pub use folder::{
 };
 pub use import::{ImportImage, ImportedImage};
 pub use library::{DeleteDocuments, MAX_BATCH_DOCUMENTS, MoveDocuments, MovedDocument, RestoreDocuments};
+pub use look_preview::{LookPreview, MAX_LOOK_PREVIEW_SIDE, PreviewLook};
 pub use markup::{
     AddMarking, DeleteMarking, HIGHLIGHT_COLOURS, ListMarkings, MAX_MARK_WIDTH, MAX_MARKINGS, MAX_NOTE_CHARS,
     MAX_STROKE_POINTS, Marking, MarkingKind, PEN_COLOURS, UpdateMarking, marking_colours,
@@ -161,6 +163,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderPage| page::render(&c, command))?;
     let c = context.clone();
     bus.register(move |command: RenderOriginal| page::render_original(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: PreviewLook| look_preview::preview_look(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DetectEdges| page::detect_edges(&c, command))?;
     let c = context.clone();
