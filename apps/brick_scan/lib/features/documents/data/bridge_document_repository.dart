@@ -58,8 +58,7 @@ class BridgeDocumentRepository implements DocumentRepository {
         pages.add(
           rust.ScanNewPage(
             fileId: image.fileId,
-            corners: image.detected,
-            look: _lookCode(PageLook.cleanColour),
+            look: _lookCode(PageLook.original),
             quarterTurns: 0,
           ),
         );

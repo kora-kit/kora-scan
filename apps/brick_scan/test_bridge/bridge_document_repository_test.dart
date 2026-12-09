@@ -151,7 +151,8 @@ void main() {
     );
     final pages = _ok<DocumentDetail>(await repository.getDocument(scan.id))
         .pages;
-    expect(pages.map((p) => p.look), everyElement(PageLook.cleanColour));
+    expect(pages.map((p) => p.look), everyElement(PageLook.original));
+    expect(pages.map((p) => p.corners), everyElement(isNull));
     final page = pages.first.id;
     for (final look in PageLook.values) {
       expect(_ok(await repository.setLook(page, look)).look, look);
