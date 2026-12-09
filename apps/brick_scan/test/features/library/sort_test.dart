@@ -32,10 +32,7 @@ void main() {
 
   testWidgets('a kept view is applied on the next launch', (tester) async {
     final world = LibraryWorld();
-    world.preferences.view = const LibraryView(
-      order: LibraryOrder.title,
-      ascending: false,
-    );
+    world.preferences.view = const LibraryView(order: LibraryOrder.title);
     await world.add('Attic plans');
     await world.add('Zoning letter');
     await pumpLibrary(tester, world);
