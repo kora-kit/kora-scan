@@ -208,3 +208,84 @@ fn the_shadow_free_look_keeps_tinted_paper_tinted() {
     let darkest = samples.iter().map(|p| lum(*p)).fold(f64::MAX, f64::min);
     assert!(lightest - darkest < 12.0, "shadow left: {samples:?}");
 }
+
+const BOARD: [u8; 3] = [208, 212, 206];
+const MARKERS: [[u8; 3]; 3] = [[196, 44, 52], [40, 72, 188], [34, 138, 76]];
+
+fn marker(x: u32, y: u32) -> Option<usize> {
+    let row = (y / 100) as usize;
+    let on_stroke = (60..W - 60).contains(&x) && y % 100 >= 46 && y % 100 < 54 && (1..H / 100).contains(&(y / 100));
+    on_stroke.then_some(row % MARKERS.len())
+}
+
+fn near_marker(x: u32, y: u32) -> bool {
+    (y.saturating_sub(4)..=y + 4).any(|ny| (x.saturating_sub(4)..=x + 4).any(|nx| marker(nx, ny).is_some()))
+}
+
+fn lit_board() -> RgbImage {
+    RgbImage::from_fn(W, H, |x, y| {
+        let (dx, dy) = (f64::from(x) - 420.0, f64::from(y) - 180.0);
+        let glare = 0.22 * (-(dx * dx + dy * dy) / 9000.0).exp();
+        let light = 0.5 + 0.45 * f64::from(x) / f64::from(W) - 0.12 * f64::from(y) / f64::from(H) + glare;
+        let surface = marker(x, y).map_or(BOARD, |index| MARKERS[index]);
+        Rgb(surface.map(|v| (f64::from(v) * light).round().min(255.0) as u8))
+    })
+}
+
+fn saturation(rgb: [u8; 3]) -> f64 {
+    let (max, min) = (rgb.iter().max().unwrap(), rgb.iter().min().unwrap());
+    f64::from(max - min) / f64::from((*max).max(1))
+}
+
+#[test]
+fn the_whiteboard_look_evens_the_board_to_near_white() {
+    let board = lit_board();
+    let background = |image: &RgbImage| {
+        let mut values: Vec<f64> = image
+            .enumerate_pixels()
+            .filter(|(x, y, _)| !near_marker(*x, *y))
+            .map(|(_, _, p)| lum(p.0))
+            .collect();
+        values.sort_by(f64::total_cmp);
+        let pick = |q: f64| values[((values.len() - 1) as f64 * q) as usize];
+        (pick(0.02), pick(0.98))
+    };
+    let (dark_before, light_before) = background(&board);
+    assert!(light_before - dark_before > 60.0);
+    let (dark, light) = background(&render_look(&board, Look::Whiteboard));
+    assert!(light - dark < 10.0, "background still runs from {dark} to {light}");
+    assert!(dark > 240.0, "background as dark as {dark}");
+}
+
+#[test]
+fn the_whiteboard_look_keeps_marker_hues_saturated_and_darker_than_the_board() {
+    let board = lit_board();
+    let shown = render_look(&board, Look::Whiteboard);
+    let plain = render_look(&board, Look::CleanColour);
+    for (x, y, p) in shown.enumerate_pixels().step_by(53) {
+        let Some(index) = marker(x, y) else { continue };
+        if marker(x, y.saturating_sub(2)).is_none() || marker(x, y + 2).is_none() {
+            continue;
+        }
+        let [r, g, b] = p.0.map(i32::from);
+        let kept = match index {
+            0 => r > g + 80 && r > b + 80,
+            1 => b > r + 80 && b > g + 50,
+            _ => g > r + 60 && g > b + 30,
+        };
+        assert!(kept, "marker {index} at {x},{y} became {:?}", p.0);
+        assert!(lum(p.0) < 190.0, "marker {index} at {x},{y} is as light as {:?}", p.0);
+        assert!(
+            saturation(p.0) >= saturation(plain.get_pixel(x, y).0),
+            "marker {index} at {x},{y} lost saturation"
+        );
+    }
+}
+
+#[test]
+fn the_whiteboard_look_handles_the_smallest_and_flat_pictures() {
+    for (width, height, value) in [(1, 1, 0), (1, 7, 255), (9, 1, 128), (40, 40, 0)] {
+        let flat = RgbImage::from_pixel(width, height, Rgb([value; 3]));
+        assert_eq!(render_look(&flat, Look::Whiteboard).dimensions(), (width, height));
+    }
+}

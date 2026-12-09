@@ -214,6 +214,7 @@ pub(crate) fn look_from_code(code: &str) -> Result<Look, ScanFailure> {
         "clean_colour" => Ok(Look::CleanColour),
         "greyscale" => Ok(Look::Greyscale),
         "black_white" => Ok(Look::BlackWhite),
+        "whiteboard" => Ok(Look::Whiteboard),
         _ => Err(ScanFailure {
             code: "scan.page.unknown_look".to_owned(),
             message: "this look does not exist".to_owned(),
@@ -251,6 +252,7 @@ pub(crate) fn look_code(look: Look) -> String {
         Look::CleanColour => "clean_colour",
         Look::Greyscale => "greyscale",
         Look::BlackWhite => "black_white",
+        Look::Whiteboard => "whiteboard",
     }
     .to_owned()
 }

@@ -568,6 +568,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     'clean_colour' => PageLook.cleanColour,
     'greyscale' => PageLook.greyscale,
     'black_white' => PageLook.blackWhite,
+    'whiteboard' => PageLook.whiteboard,
     _ => PageLook.original,
   };
 
@@ -577,6 +578,7 @@ class BridgeDocumentRepository implements DocumentRepository {
     PageLook.cleanColour => 'clean_colour',
     PageLook.greyscale => 'greyscale',
     PageLook.blackWhite => 'black_white',
+    PageLook.whiteboard => 'whiteboard',
   };
 
   static DocumentFailure _failure(String code) => switch (code) {

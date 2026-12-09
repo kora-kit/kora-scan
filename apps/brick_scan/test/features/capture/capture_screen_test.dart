@@ -2,11 +2,13 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/capture/data/memory_capture_repository.dart';
 import 'package:brick_scan/features/capture/domain/page_camera.dart';
 import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
+import 'package:brick_scan/features/capture/presentation/session_look.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/default_title.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../documents/harness.dart';
@@ -281,6 +283,21 @@ void main() {
     await tester.tap(control(l10n.captureDone(1)));
     await tester.pumpAndSettle();
     expect(world.captures.looks, [PageLook.greyscale]);
+  });
+
+  testWidgets('a session started for a board gives its pages the whiteboard '
+      'look and leaves the remembered look alone', (tester) async {
+    final world = CaptureWorld();
+    await pumpCapture(tester, world);
+    ProviderScope.containerOf(tester.element(find.byType(CaptureScreen)))
+            .read(sessionLookProvider.notifier)
+            .look =
+        PageLook.whiteboard;
+    await shoot(tester, 1);
+    await tester.tap(control(l10n.captureDone(1)));
+    await tester.pumpAndSettle();
+    expect(world.captures.looks, [PageLook.whiteboard]);
+    expect(world.settings.settings.look, PageLook.cleanColour);
   });
 
   testWidgets('pages taken for a document are added to it, then it closes', (

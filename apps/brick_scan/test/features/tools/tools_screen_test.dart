@@ -3,8 +3,10 @@ import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/capture/data/capture_providers.dart';
 import 'package:brick_scan/features/capture/data/preferences_capture_settings_store.dart';
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
+import 'package:brick_scan/features/capture/presentation/session_look.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
+import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/library/data/library_providers.dart';
 import 'package:brick_scan/features/library/data/memory_library_preferences.dart';
@@ -178,6 +180,22 @@ void main() {
     await openTile(tester, ScanTool.idCard);
     expect(find.text('capture-screen'), findsOneWidget);
     expect(world.settings.settings.guide, CaptureGuide.idCard);
+  });
+
+  testWidgets('the whiteboard tile opens the camera with the whiteboard look '
+      'for that session only', (tester) async {
+    final world = ToolsWorld();
+    await pumpTools(tester, world);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ToolsScreen)),
+    );
+    await openTile(tester, ScanTool.whiteboard);
+    expect(find.text('capture-screen'), findsOneWidget);
+    expect(container.read(sessionLookProvider), PageLook.whiteboard);
+    expect(world.settings.settings.guide, CaptureGuide.document);
+    expect(world.settings.settings.look, PageLook.cleanColour);
+    await goBack(tester);
+    expect(container.read(sessionLookProvider), isNull);
   });
 
   testWidgets('a tool that needs a document asks for one, then opens', (

@@ -11,7 +11,14 @@ use crate::documents::failure_code;
 use crate::open;
 use crate::pdf_import::{pdf_bytes, write};
 
-const LOOKS: [&str; 5] = ["original", "shadow_free", "clean_colour", "greyscale", "black_white"];
+const LOOKS: [&str; 6] = [
+    "original",
+    "shadow_free",
+    "clean_colour",
+    "greyscale",
+    "black_white",
+    "whiteboard",
+];
 const WIDTH: u32 = 240;
 const HEIGHT: u32 = 320;
 

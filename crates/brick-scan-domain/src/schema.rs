@@ -68,6 +68,11 @@ pub const SCAN_SCHEMA: SchemaSet = SchemaSet {
             name: "nesting_pins_and_adjustments",
             sql: include_str!("../migrations/scan/0013_nesting_pins_and_adjustments.sql"),
         },
+        Migration {
+            version: 14,
+            name: "whiteboard_look",
+            sql: include_str!("../migrations/scan/0014_whiteboard_look.sql"),
+        },
     ],
     lock: include_str!("../migrations/scan/schema.lock"),
 };

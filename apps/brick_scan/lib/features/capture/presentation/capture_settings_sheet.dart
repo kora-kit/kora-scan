@@ -1,6 +1,7 @@
 import 'package:brick_scan/features/capture/domain/capture_settings.dart';
 import 'package:brick_scan/features/capture/presentation/capture_settings_controller.dart';
 import 'package:brick_scan/features/capture/presentation/capture_text.dart';
+import 'package:brick_scan/features/capture/presentation/session_look.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -91,7 +92,7 @@ class CaptureSettingsList extends ConsumerWidget {
           ),
         BrickRadioGroup<PageLook>(
           header: l10n.captureLookHeader,
-          value: settings.look,
+          value: ref.watch(sessionLookProvider) ?? settings.look,
           onChanged: controller.setLook,
           options: [
             for (final look in PageLook.values)

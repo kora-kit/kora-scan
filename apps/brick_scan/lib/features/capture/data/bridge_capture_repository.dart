@@ -326,6 +326,7 @@ class BridgeCaptureRepository implements CaptureRepository {
           PageLook.cleanColour => 'clean_colour',
           PageLook.greyscale => 'greyscale',
           PageLook.blackWhite => 'black_white',
+          PageLook.whiteboard => 'whiteboard',
         },
         quarterTurns: 0,
       ),
