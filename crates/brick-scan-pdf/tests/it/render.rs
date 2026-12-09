@@ -19,3 +19,11 @@ fn a_page_past_the_end_is_refused() {
         Err(PdfError::PageMissing { index: 2 })
     );
 }
+
+#[test]
+fn text_in_a_standard_font_that_is_not_embedded_is_drawn() {
+    let image = render_page(&crate::fixtures::standard_font_text_pdf(), 0, 600).unwrap();
+    let dark = image.pixels().filter(|p| p.0.iter().all(|&v| v < 80)).count();
+    let share = dark as f64 / f64::from(image.width() * image.height());
+    assert!(share > 0.05, "{share}");
+}

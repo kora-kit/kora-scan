@@ -24,7 +24,7 @@ zip = { version = "9.9", default-features = false, features = ["deflate-flate2-z
 tempfile = "3"
 pdf-writer = "0.15"
 lopdf = { version = "0.48", default-features = false }
-hayro = { version = "0.10", default-features = false }
+hayro = { version = "0.10", default-features = false, features = ["embed-fonts"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
