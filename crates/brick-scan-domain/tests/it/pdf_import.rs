@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use brick_scan_domain::MAX_PDF_PAGES;
-use brick_scan_domain::api::types::ScanCorners;
+use brick_scan_domain::api::types::{ScanCorners, ScanSplitPart};
 use lopdf::encryption::{EncryptionState, EncryptionVersion};
 use lopdf::{Document, Object, Permissions, StringFormat};
 use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
@@ -177,4 +177,67 @@ fn exporting_an_imported_pdf_copies_its_pages_with_the_users_edits() {
                 .is_ok_and(|k| k.as_name().is_ok_and(|n| n == b"Image"))
         })
     }));
+}
+
+#[test]
+fn a_scan_merged_with_an_imported_pdf_keeps_every_page_and_both_sources() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let scanned = engine
+        .create_document(
+            None,
+            "Receipt".into(),
+            vec![crate::documents::import(&engine, dir.path(), "a")],
+        )
+        .unwrap();
+    let path = write(dir.path(), "in.pdf", &pdf_bytes(2));
+    let imported = engine.import_pdf(path, None, "Lease".into()).unwrap();
+    let merged = engine
+        .merge_documents(
+            engine.new_ticket(),
+            vec![scanned.id.clone(), imported.id.clone()],
+            None,
+            "Both".into(),
+        )
+        .unwrap();
+    assert!(merged.imported_pdf);
+    let pages = engine.get_document(merged.id).unwrap().pages;
+    assert_eq!(pages.len(), 3);
+    assert!(pages.iter().all(|page| page.from_pdf));
+    let last = engine.render_page(pages[2].id.clone(), 200).unwrap();
+    let image = image::load_from_memory(&last).unwrap().to_rgb8();
+    let left = image.get_pixel(20, image.height() / 2).0;
+    assert!(left[2] > 200 && left[0] < 60, "{left:?}");
+    assert_eq!(engine.get_document(scanned.id).unwrap().pages.len(), 1);
+    assert_eq!(engine.get_document(imported.id).unwrap().pages.len(), 2);
+}
+
+#[test]
+fn an_imported_pdf_splits_into_new_pdfs_by_range() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let path = write(dir.path(), "in.pdf", &pdf_bytes(3));
+    let imported = engine.import_pdf(path, None, "Lease".into()).unwrap();
+    let parts = engine
+        .split_document(
+            engine.new_ticket(),
+            imported.id.clone(),
+            vec![
+                ScanSplitPart {
+                    first: 1,
+                    last: 1,
+                    title: "Cover".into(),
+                },
+                ScanSplitPart {
+                    first: 2,
+                    last: 3,
+                    title: "Body".into(),
+                },
+            ],
+        )
+        .unwrap();
+    let counts: Vec<u32> = parts.iter().map(|part| part.page_count).collect();
+    assert_eq!(counts, [1, 2]);
+    assert!(parts.iter().all(|part| part.imported_pdf));
+    assert_eq!(engine.get_document(imported.id).unwrap().pages.len(), 3);
 }

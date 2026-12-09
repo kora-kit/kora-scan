@@ -1,7 +1,7 @@
 use std::fs::File;
 use std::io::Read;
 
-use brick_engine::files::FileKey;
+use brick_engine::files::{FileKey, FileSeal};
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_pdf::{PageSize, PdfError, inspect};
@@ -37,47 +37,74 @@ pub(super) fn import_pdf(context: &ScanContext, command: ImportPdf) -> Result<Ou
         Ok(bytes) => bytes,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let outline = match inspect(&bytes, MAX_PDF_PAGES) {
-        Ok(outline) => outline,
-        Err(error) => return Ok(Err(refusal_for(error))),
-    };
-    let time = now();
-    let document = Document {
-        id: Uuid::now_v7().to_string(),
-        folder_id: command.folder_id,
-        title,
-        kind: DocumentKind::ImportedPdf,
-        page_count: u32::try_from(outline.pages.len()).unwrap_or(u32::MAX),
-        created_at: time,
-        changed_at: time,
-    };
-    let file_id = Uuid::now_v7().to_string();
-    let seal = context
-        .files
-        .write_bytes(&file_id, &bytes)
-        .map_err(|error| CommandError::failed::<ImportPdf>(error.to_string()))?;
-    let stored = context.store.command::<ImportPdf, _>(|store| {
-        store.transaction(|tx| {
-            if let Some(folder_id) = &document.folder_id
-                && !folder_exists(tx, folder_id)?
-            {
-                return Ok(Err(Refusal::FolderNotFound));
+    Ok(store_pdfs::<ImportPdf>(context, vec![(command.folder_id, title, bytes)])?.map(|mut stored| stored.remove(0)))
+}
+
+pub(super) type NewPdf = (Option<String>, String, Vec<u8>);
+
+pub(super) fn store_pdfs<C: Command>(
+    context: &ScanContext,
+    items: Vec<NewPdf>,
+) -> Result<Outcome<Vec<Document>>, CommandError> {
+    let mut prepared = Vec::with_capacity(items.len());
+    for (folder_id, title, bytes) in items {
+        let outline = match inspect(&bytes, MAX_PDF_PAGES) {
+            Ok(outline) => outline,
+            Err(error) => return Ok(Err(refusal_for(error))),
+        };
+        let time = now();
+        let document = Document {
+            id: Uuid::now_v7().to_string(),
+            folder_id,
+            title,
+            kind: DocumentKind::ImportedPdf,
+            page_count: u32::try_from(outline.pages.len()).unwrap_or(u32::MAX),
+            created_at: time,
+            changed_at: time,
+        };
+        prepared.push((document, outline.pages, bytes));
+    }
+    let mut written: Vec<(String, FileSeal)> = Vec::with_capacity(prepared.len());
+    for (_, _, bytes) in &prepared {
+        let file_id = Uuid::now_v7().to_string();
+        match context.files.write_bytes(&file_id, bytes) {
+            Ok(seal) => written.push((file_id, seal)),
+            Err(error) => {
+                discard(context, &written);
+                return Err(CommandError::failed::<C>(error.to_string()));
             }
-            insert_file(tx, &file_id, PDF_FILE, &seal, "complete", time)?;
-            insert_imported(tx, &document, &file_id, &outline.pages)?;
+        }
+    }
+    let stored = context.store.command::<C, _>(|store| {
+        store.transaction(|tx| {
+            for ((document, pages, _), (file_id, seal)) in prepared.iter().zip(&written) {
+                if let Some(folder_id) = &document.folder_id
+                    && !folder_exists(tx, folder_id)?
+                {
+                    return Ok(Err(Refusal::FolderNotFound));
+                }
+                insert_file(tx, file_id, PDF_FILE, seal, "complete", document.created_at)?;
+                insert_imported(tx, document, file_id, pages)?;
+            }
             Ok(Ok(()))
         })
     });
     match stored {
-        Ok(Ok(())) => Ok(Ok(document)),
+        Ok(Ok(())) => Ok(Ok(prepared.into_iter().map(|(document, _, _)| document).collect())),
         Ok(Err(refusal)) => {
-            let _ = context.files.remove(&file_id);
+            discard(context, &written);
             Ok(Err(refusal))
         }
         Err(error) => {
-            let _ = context.files.remove(&file_id);
+            discard(context, &written);
             Err(error)
         }
+    }
+}
+
+fn discard(context: &ScanContext, written: &[(String, FileSeal)]) {
+    for (file_id, _) in written {
+        let _ = context.files.remove(file_id);
     }
 }
 

@@ -1,6 +1,7 @@
 use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, params};
 use brick_engine::{Command, CommandError, JobContext, StorageError};
+use brick_scan_pdf::{PickedPage, assemble};
 use uuid::Uuid;
 
 use super::context::ScanContext;
@@ -8,9 +9,12 @@ use super::document::{
     Document, DocumentKind, MAX_PAGES, NewPage, Page, document_title, folder_exists, insert_document, insert_page,
     read_document, read_pages,
 };
+use super::export::pdf_bytes;
 use super::files::{ORIGINAL_IMAGE, insert_unclaimed, remove_files};
 use super::now;
+use super::pdf_import::{MAX_PDF_PAGES, refusal_for, store_pdfs};
 use super::refusal::{Outcome, Refusal};
+use crate::pdf::Paper;
 use crate::ranges::PageRange;
 
 pub struct MergeDocuments {
@@ -70,19 +74,24 @@ pub(super) fn merge_documents(
         {
             return Ok(Err(Refusal::FolderNotFound));
         }
-        let mut pages = Vec::new();
+        let mut documents = Vec::new();
         for id in &command.document_ids {
-            if read_document(connection, id)?.is_none() {
+            let Some(document) = read_document(connection, id)? else {
                 return Ok(Err(Refusal::DocumentNotFound));
-            }
-            pages.extend(read_pages(connection, id)?);
+            };
+            let pages = read_pages(connection, id)?;
+            documents.push((document, pages));
         }
-        Ok(Ok(pages))
+        Ok(Ok(documents))
     })?;
-    let pages = match sources {
-        Ok(pages) => pages,
+    let documents = match sources {
+        Ok(documents) => documents,
         Err(refusal) => return Ok(Err(refusal)),
     };
+    if documents.iter().any(|(_, pages)| has_pdf_pages(pages)) {
+        return merge_as_pdf(context, &command.job, documents, command.folder_id, title);
+    }
+    let pages: Vec<Page> = documents.into_iter().flat_map(|(_, pages)| pages).collect();
     if pages.len() > MAX_PAGES {
         return Ok(Err(Refusal::TooManyPages));
     }
@@ -112,6 +121,9 @@ pub(super) fn split_document(
         return Ok(Err(Refusal::DocumentNotFound));
     };
     let count = u32::try_from(pages.len()).unwrap_or(u32::MAX);
+    if has_pdf_pages(&pages) {
+        return split_as_pdf(context, &command.job, &document, &pages, command.parts);
+    }
     let mut plan = Vec::with_capacity(command.parts.len());
     for part in command.parts {
         let PageRange { first, last } = part.range;
@@ -248,4 +260,96 @@ pub(super) fn store_all<C: Command>(context: &ScanContext, built: &[Built]) -> R
             Ok(Ok(()))
         })
     })
+}
+
+fn has_pdf_pages(pages: &[Page]) -> bool {
+    pages.iter().any(|page| page.source_page.is_some())
+}
+
+fn whole_pdf<C: Command>(
+    context: &ScanContext,
+    document: &Document,
+    pages: &[Page],
+) -> Result<Outcome<Vec<u8>>, CommandError> {
+    pdf_bytes::<C>(context, document, pages, Paper::FitImage, |_| Ok(()))
+}
+
+fn merge_as_pdf(
+    context: &ScanContext,
+    job: &JobContext,
+    documents: Vec<(Document, Vec<Page>)>,
+    folder_id: Option<String>,
+    title: String,
+) -> Result<Outcome<Document>, CommandError> {
+    let total = u64::try_from(documents.len()).unwrap_or(u64::MAX);
+    let mut sources = Vec::with_capacity(documents.len());
+    let mut picks = Vec::new();
+    for (done, (document, pages)) in (0_u64..).zip(&documents) {
+        job.advance::<MergeDocuments>(done, Some(total))?;
+        let bytes = match whole_pdf::<MergeDocuments>(context, document, pages)? {
+            Ok(bytes) => bytes,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        let source = sources.len();
+        picks.extend((0..pages.len()).map(|index| PickedPage {
+            source,
+            index,
+            quarter_turns: 0,
+        }));
+        sources.push(bytes);
+    }
+    if picks.len() > MAX_PDF_PAGES {
+        return Ok(Err(Refusal::PdfTooManyPages));
+    }
+    let borrowed: Vec<&[u8]> = sources.iter().map(Vec::as_slice).collect();
+    let merged = match assemble(&borrowed, &picks) {
+        Ok(merged) => merged,
+        Err(error) => return Ok(Err(refusal_for(error))),
+    };
+    job.advance::<MergeDocuments>(total, Some(total))?;
+    Ok(store_pdfs::<MergeDocuments>(context, vec![(folder_id, title, merged)])?.map(|mut stored| stored.remove(0)))
+}
+
+fn split_as_pdf(
+    context: &ScanContext,
+    job: &JobContext,
+    document: &Document,
+    pages: &[Page],
+    parts: Vec<SplitPart>,
+) -> Result<Outcome<Vec<Document>>, CommandError> {
+    let count = u32::try_from(pages.len()).unwrap_or(u32::MAX);
+    let mut wanted = Vec::with_capacity(parts.len());
+    for part in parts {
+        let PageRange { first, last } = part.range;
+        if first < 1 || first > last || last > count {
+            return Ok(Err(Refusal::InvalidRange));
+        }
+        let Some(title) = document_title(&part.title) else {
+            return Ok(Err(Refusal::InvalidTitle));
+        };
+        wanted.push((title, first, last));
+    }
+    let total = u64::try_from(wanted.len()).unwrap_or(u64::MAX);
+    job.advance::<SplitDocument>(0, Some(total))?;
+    let whole = match whole_pdf::<SplitDocument>(context, document, pages)? {
+        Ok(bytes) => bytes,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let mut items = Vec::with_capacity(wanted.len());
+    for (done, (title, first, last)) in (0_u64..).zip(wanted) {
+        job.advance::<SplitDocument>(done, Some(total))?;
+        let picks: Vec<PickedPage> = (first..=last)
+            .map(|number| PickedPage {
+                source: 0,
+                index: usize::try_from(number - 1).unwrap_or(usize::MAX),
+                quarter_turns: 0,
+            })
+            .collect();
+        match assemble(&[&whole], &picks) {
+            Ok(bytes) => items.push((document.folder_id.clone(), title, bytes)),
+            Err(error) => return Ok(Err(refusal_for(error))),
+        }
+    }
+    job.advance::<SplitDocument>(total, Some(total))?;
+    store_pdfs::<SplitDocument>(context, items)
 }
