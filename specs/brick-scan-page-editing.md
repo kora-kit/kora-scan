@@ -39,7 +39,7 @@ Out of scope: capture (`brick-scan-capture.md`), signatures, stamps and redactio
 1. The page view offers the looks of B4 and PB2.6 as a single choice: original, shadow-free, cleaned colour, greyscale, black and white. The current look is marked by more than colour alone.
 2. Choosing a look renders it and shows it when ready; until then the previous rendering stays visible with a progress indication.
 3. The user rotates by quarter turns left or right. Rotation is shown at once and applies to every look.
-4. The user can apply the chosen look to every page of the document in one step. Rotation always applies to one page.
+4. The user can apply the chosen look to every page of the document in one step. Rotation applies to one page, or in the page grid to several selected pages in one undoable step. Changed 2026-12-09 by owner decision (editing book EBB12).
 
 ### EW3. Organise pages in a document
 

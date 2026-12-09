@@ -2,7 +2,7 @@
 
 Status: draft for owner review. One chapter of the BrickScan spec book (areas L, C, E, D, X). Builds on `brick-scan-page-editing.md` (EW1 to EW4, PB1 to PB7) and `brick-scan-retouch.md` (XW1 to XW3, XB1 to XB5), and agrees with `brick-scan-mvp.md` and `brick-scan-capture.md`. Where this chapter and those specs overlap, they win on decisions, limits, milestones and command names; this chapter adds screens, controls, states and proposals marked "new in book". Written with the `brick-clean-room-spec` skill. Behaviour only: no code, no algorithm taken from another implementation, no wording, artwork, preset names or numbers from another product. No competitor app was operated, unpacked or inspected; public help pages, store listings and reviews were read as a user would read them.
 
-MUST, SHOULD and MAY are used as in RFC 2119. Behaviour ids in this chapter are EBB1 and onward. Screen ids are E1 to E10 from the book's screen map; references to other areas use their ids (C4 capture tray, D1 document view, X1 export sheet and so on).
+MUST, SHOULD and MAY are used as in RFC 2119. Behaviour ids in this chapter are EBB1 and onward. Screen ids are E1 to E11 from the book's screen map; references to other areas use their ids (C4 capture tray, D1 document view, X1 export sheet and so on).
 
 ## 1. Scope
 
@@ -114,7 +114,7 @@ Layout: top bar with close at the start edge, the page position in the middle, u
 | E2.6 | Thumbnail strip item | Below the page | long press then drag | More than one page | Lifts the thumbnail; others make room; dropping moves the page (PB4); light haptic on lift and drop; one undoable edit | — | Alternative: E4 move earlier/later; screen reader custom actions "move earlier", "move later" on each thumbnail |
 | E2.7 | Thumbnail strip | Below the page | swipe left / right | Many pages | Scrolls the strip | — | — |
 | E2.8 | Add page | End of strip | tap | Below the 200-page limit (B10.2) | Opens a small choice: camera (C3, session continues, new pages appended at the end) or import (C8). On return, E2 opens on the first new page | disabled at the limit with the reason shown | Button "add page" |
-| E2.9 | Crop | Toolbar | tap | Scanned page | Opens E1 for the current page | absent on imported PDF pages | Button "adjust corners" |
+| E2.9 | Crop | Toolbar | tap | Scanned page | Opens a choice of two crops: corners (E1, straightens the page) or trim (E11, a free rectangle on the straightened page). The last one used is offered first | absent on imported PDF pages | Button "crop", with the two choices also as screen-reader actions |
 | E2.10 | Looks | Toolbar | tap | Scanned page | Opens E3 as a sheet over the lower part, page stays visible | absent on imported PDF pages | Button "look", with the current look's name as its value |
 | E2.11 | Rotate | Toolbar | tap | — | Page turns a quarter turn clockwise at once (PB3); one undoable edit | enabled | Button "turn right" |
 | E2.12 | Rotate | Toolbar | long press | — | Offers turn left and turn right (new in book) | — | Both offered as screen reader custom actions on E2.11 |
@@ -155,7 +155,7 @@ Purpose: choose how a page looks (EW2, B4, PB2).
 
 Reached from: E2 looks control (sheet over E2); the D1 page menu and D2 look button, as a sheet over that screen (book index section 6). Left by: tapping outside, a close control, back, or swipe down; the choice is already applied.
 
-Layout: a sheet with a row of five previews of the current page, each labelled: original, shadow-free, cleaned colour, greyscale, black and white. The current one has a frame and a check mark. Below, a switch "use this look for every page" and, in session mode, a note that new pages in this session will use it too.
+Layout: a sheet with a row of five previews of the current page, each labelled: original, shadow-free, cleaned colour, greyscale, black and white. The current one has a frame and a check mark. Under the row, two sliders, brightness and contrast, each with a reset (owner decision 2026-12-09, EBB10). Below, a switch "use this look for every page" and, in session mode, a note that new pages in this session will use it too.
 
 | # | Element (our words) | Where | Touch | Precondition | Result the user sees | States | Accessibility |
 |---|---|---|---|---|---|---|---|
@@ -163,6 +163,10 @@ Layout: a sheet with a row of five previews of the current page, each labelled: 
 | E3.2 | Look row | Sheet | swipe left / right | Narrow screen | Scrolls the row | — | All previews reachable by focus |
 | E3.3 | Apply to every page | Sheet, below row | tap | More than one page | Applies the selected look to every page in order with progress and a cancel control (PB2.5); cancelled pages keep their look; one undoable edit for the whole run | disabled with one page; shows progress "4 of 12" while running | Button "use for every page"; progress announced at intervals, not every page |
 | E3.4 | Cancel apply-all | Sheet, in place of E3.3 while running | tap | Running | Stops after the current page; finished pages keep the new look (B12.3) | — | Button "stop" |
+| E3.10 | Brightness slider | Sheet, under the looks | drag | Scanned page | The page above lightens or darkens as the thumb moves, on top of the chosen look; releasing records one undoable edit (EBB10) | middle position means unchanged; disabled while apply-all runs | Adjustable "brightness", value in words (darker, unchanged, lighter) with steps; increase and decrease actions |
+| E3.11 | Contrast slider | Sheet, under brightness | drag | Scanned page | As E3.10 for contrast | as E3.10 | Adjustable "contrast" |
+| E3.12 | Slider | Sheet | double tap | — | Returns that slider to unchanged; one undoable edit | — | Button "reset brightness" / "reset contrast" beside each slider |
+| E3.13 | Apply to every page | Sheet | tap | More than one page | With the switch on, the look and both adjustments apply to every page as E3.3 | — | — |
 | E3.5 | Close | Sheet top | tap, swipe down, back | — | Sheet closes | — | Button "close" |
 | E3.6 | Previews | Sheet row | none | — | Previews are small renderings of the current page, made at screen size; they appear one by one | loading placeholder | Hidden images; the radio label carries meaning |
 | E3.7 | Keyboard | — | arrow keys, enter | — | Arrows move between looks; enter selects | — | — |
@@ -191,7 +195,8 @@ Layout: top bar with back, the page count, undo, redo and select. A grid of thum
 | E4.8 | Move earlier | Bottom bar | tap | Selection does not start at position 1 | Selected pages move one place towards the start | disabled at the start | Button |
 | E4.9 | Move later | Bottom bar | tap | Selection does not end at the last position | Selected pages move one place towards the end | disabled at the end | Button |
 | E4.10 | Move to position | Bottom bar | tap | — | A number field opens; the user types a position; enter or confirm moves the selection there | field rejects numbers outside 1 to page count with a reason | Text field "new position, 1 to N"; keyboard enter confirms |
-| E4.11 | Rotate selected | Bottom bar | tap | — | Every selected page turns a quarter turn clockwise; one undoable edit (new in book: a one-step multi-page rotate, see open question 5) | — | Button |
+| E4.11 | Rotate selected | Bottom bar | tap | — | Every selected page turns a quarter turn clockwise; one edit that undo reverses in one step (owner decision 2026-12-09) | — | Button |
+| E4.15 | Rotate selected | Bottom bar | long press | — | Offers turn left, turn right and half turn for every selected page | — | the same three as screen-reader actions |
 | E4.12 | Delete selected | Bottom bar | tap | At least one selected and not all pages | Confirmation saying how many pages will be removed (EW3.4); then removed and an undo bar appears | disabled with reason when every page is selected: "delete the document instead" in document mode; in session mode it opens E10 session variant | Button "delete N pages" |
 | E4.13 | Undo / redo | Top bar | tap | — | As E2.16 and E2.17 | — | — |
 | E4.14 | Back | Top bar and system | tap, hardware back, edge swipe | — | Leaves selection mode first if in it; otherwise returns to where it came from | — | — |
@@ -333,6 +338,33 @@ Layout: a sheet listing automatic (from corners), A4, US Letter, ID card, passpo
 
 States: first use none; loading per row not needed; failed rendering shows a retry on the page; offline identical; largest text wraps names and sizes to two lines; dark theme sketches keep contrast; right-to-left mirrors; imported PDF pages never reach E9; units follow the region (millimetres or inches).
 
+### E11. Trim (free rectangle crop)
+
+Purpose: cut away edges of a page after it has been straightened, as a plain rectangle (owner decision 2026-12-09, EBB11). Corners (E1) decide the page's shape; trim decides how much of it is kept.
+
+Reached from: E2 crop choice; the D1 page menu and D2 corners button offer "trim" beside "adjust corners". Left by: confirm, cancel or back (E10 if changed).
+
+Layout: top bar with cancel, page position and confirm. The straightened page in its current look fills the main surface, with a rectangle frame that has four corner handles and four edge handles; outside the frame the page is shaded. A bottom bar holds reset (whole page), a choice of shapes (free, the page's size preset, square) and rotate left and right.
+
+| # | Element (our words) | Where | Touch | Precondition | Result the user sees | States | Accessibility |
+|---|---|---|---|---|---|---|---|
+| E11.1 | Corner handle | Frame corners | drag | — | The frame resizes from that corner; with a fixed shape the other side follows to keep it; a magnifier shows the area under the finger as in E1 | — | Adjustable element per corner, with nudge actions |
+| E11.2 | Edge handle | Frame edges | drag | — | Moves that edge only; disabled with a fixed shape | — | Adjustable element per edge |
+| E11.3 | Frame | Inside the frame | drag | — | Moves the whole frame within the page | — | Actions move up, down, left, right |
+| E11.4 | Page | Surface | pinch | — | Zooms the page for precision; the frame stays attached to the page | — | zoom in and out actions |
+| E11.5 | Page | Surface | double tap | — | Fits the page again | — | — |
+| E11.6 | Reset | Bottom bar | tap | Frame changed | The frame covers the whole page again | disabled when already whole | Button "keep whole page" |
+| E11.7 | Shape choice | Bottom bar | tap | — | Free, the page's size preset proportion (E9), or square; the frame adjusts to the nearest fit inside the page | free by default | Radio group "trim shape" |
+| E11.8 | Rotate left, right | Bottom bar | tap | — | Turns the page a quarter turn; the frame turns with it | — | Buttons |
+| E11.9 | Confirm | Top bar | tap | Frame at least a minimum readable size | The page is trimmed; the trim is stored with the page and can be changed or removed later; one undoable edit; returns to where it was opened | disabled with the reason when too small | Button "apply trim" |
+| E11.10 | Cancel | Top bar | tap | — | Returns without change, through E10 if the frame moved | — | Button |
+| E11.11 | Back | System | hardware back, edge swipe | — | As cancel | — | — |
+| E11.12 | Keyboard | — | arrow keys, shift with arrows | — | Move the frame; with shift, resize from the focused handle | — | — |
+| E11.13 | Rotation, backgrounding | Device | — | — | Frame position kept relative to the page | — | — |
+| E11.14 | Low storage | — | confirm with storage full | — | Nothing changes; message says storage is full | error | announced |
+
+States: first use shows a one-line hint that trim keeps the straightened page and cuts its edges; one page and many pages behave the same; loading shows the page placeholder; failed render keeps the frame and shows retry; offline identical; largest text wraps the bottom bar into two rows; dark theme keeps the page's real colours and draws the frame in two tones; right-to-left mirrors the bar, never the page; imported PDF pages do not offer trim.
+
 ### E10. Discard changes confirmation
 
 Purpose: stop work being lost by accident (page-editing principle 3, capture CW2.7).
@@ -472,6 +504,27 @@ Branches: closing at any point (E2.20) shows E10 session variant. Storage full o
 3. The session variant always offers save as document, so pages are never lost by a mistaken tap (capture principle 3).
 4. Discard all pages states the count and that it cannot be undone.
 
+### EBB10. Brightness and contrast (owner decision 2026-12-09)
+
+1. Each scanned page MAY carry a brightness and a contrast adjustment, applied on top of its look. Unchanged is the default.
+2. Adjustments never change the original capture; they are re-rendered from it and can be reset at any time.
+3. Dragging shows the result live on a screen-size rendering; the full rendering is made when the finger lifts. Each release is one undoable edit.
+4. With "use for every page" on, the look and both adjustments apply to every page (as PB2.5).
+5. Black and white keeps its two-tone result: the adjustments move the threshold, never add greys.
+6. Exports and thumbnails use the adjusted rendering.
+
+### EBB11. Trim (owner decision 2026-12-09)
+
+1. A page MAY carry one trim rectangle, measured on the straightened page, so it survives looks, adjustments and re-rendering.
+2. Changing the corners (E1) keeps the trim in the same place on the page when it still fits and removes it with a notice when it no longer does.
+3. Rotation turns the trim with the page.
+4. A trim is never smaller than a readable minimum relative to the page; confirm says why when it is.
+5. Removing a trim (keep whole page) restores the full straightened page.
+
+### EBB12. Rotating several pages (owner decision 2026-12-09)
+
+1. In the page grid, rotating selected pages turns each one by the same quarter turns in one step, and one undo turns them all back. Page-editing EW2.4 changed to match.
+
 ### EBB9. Common to all E screens
 
 1. Every screen works the same with the network off and never shows a network message.
@@ -511,7 +564,9 @@ Proposed, marked new:
 | --- | --- | --- | --- | --- |
 | `scan.page.retake` | pending page, new captured image | page with the new original, corners detected again, look, rotation and preset kept, retouch edits cleared | not found, unsupported, damaged, too large, storage full, page belongs to a saved document | new |
 | `scan.capture.reorder` | pending pages in the new session order | pending pages in order | order is not a permutation | new |
-| `scan.page.rotate_many` | document or session, pages, quarter turns | pages | not found | new, only if the owner accepts open question 5 |
+| `scan.page.rotate_many` | document or session, pages, quarter turns | pages | not found | new |
+| `scan.page.set_adjustments` | page or all pages of a document or session, brightness, contrast | pages | not found, unsupported (imported PDF page), storage full | new |
+| `scan.page.set_trim` | page, rectangle on the straightened page, or none | page | not found, unsupported, too small, storage full | new |
 
 Extensions, marked new: `scan.page.restore` also accepts a pending session page deleted in this session; `scan.page.set_look_all` also accepts a capture session; `scan.page.delete` on a pending page holds it as deleted-undoable until the session ends.
 
@@ -521,6 +576,8 @@ Undo issues the inverse command (PB5.1); no undo command is added.
 
 Nothing new beyond the page-editing and retouch proposals, except:
 
+- Page: brightness and contrast adjustments, unchanged by default (EBB10). Owner decision 2026-12-09.
+- Page: trim rectangle on the straightened page, or none (EBB11). Owner decision 2026-12-09.
 - A pending page needs a "deleted, undoable" state like a document page (page-editing section 7), cleared when the session is saved or discarded.
 - First-use hint flags and the corner-editor-after-capture switch are UI preferences, not database data.
 - The undo history is held in memory only and is never stored (page-editing section 7).
@@ -553,7 +610,7 @@ Nothing new beyond the page-editing and retouch proposals, except:
 - Every drag has a button, screen reader and keyboard alternative, including corners, split line and reorder.
 - Undo covers deletes, moves and splits, not only drawing.
 - The eraser says plainly that erased content remains in the original and points to redaction for real removal.
-- No filter variety beyond the five looks; no brightness and contrast sliders in 1.0 (open question 8).
+- No filter variety beyond the five looks, plus brightness and contrast on any of them.
 - No automatic upload or file naming prompt on save; the title is the default (B14) and can be changed later in D3.
 
 ## 12. Open questions for the owner
@@ -562,11 +619,11 @@ Nothing new beyond the page-editing and retouch proposals, except:
 2. Which look is the default for new pages? Proposed: cleaned colour. Also listed in page-editing open question 1.
 3. Should add page insert after the current page instead of at the end? Proposed: end, with move available at once.
 4. Should retake be offered in document mode for scanned pages? Proposed: not in 1.0, since document pages may carry text, signatures and markings tied to the capture.
-5. Page-editing EW2.4 says rotation always applies to one page. Should the page grid allow rotating several selected pages in one step (E4.11)? Proposed: yes, as one undoable edit.
+5. Decided 2026-12-09: the page grid rotates several selected pages in one step, which one undo reverses (EBB12).
 6. Should split order default to right half first when the app language is right-to-left? BrickScan supports Latin scripts only, so this matters only for the interface language. Proposed: yes.
 7. Session-mode delete without confirmation but with undo, while document-mode delete confirms (EW3.4). Proposed: keep this split; or use undo without confirmation everywhere.
-8. Brightness and contrast adjustment per page: rivals commonly offer it. Proposed: not in 1.0; revisit after the looks are tuned.
-9. Should a free-form rectangle crop of the straightened page exist alongside corners? Proposed: no; corners cover it.
+8. Decided 2026-12-09: brightness and contrast sliders in 1.0 (EBB10).
+9. Decided 2026-12-09: a free rectangle trim beside the corners (E11, EBB11).
 10. Note pins and the 2,000-character limit come from the retouch spec; should a note's text be searchable with the page's recognised text? Proposed: yes, in a later version.
 
 ## 13. Sources

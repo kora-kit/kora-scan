@@ -12,7 +12,7 @@ The book describes every screen of Brick Scan, every control and touch on it, it
 | --- | --- | --- |
 | `brick-scan-book-library.md` | L1 to L16: first launch, home, search, folders, selection, sort, recently deleted, settings, app lock, privacy, data archive, delete confirmation, storage cannot open | `brick-scan-mvp.md` (B9, B13 to B16), `brick-scan-data-export.md` |
 | `brick-scan-book-capture.md` | C1 to C12: camera permission, viewfinder, capture tray, ID card and facing-page guides, QR result, import | `brick-scan-capture.md`, `brick-scan-photo-finder.md` |
-| `brick-scan-book-editing.md` | E1 to E10: corner editor, review studio, looks, page grid, eraser, pen and notes, flattening, facing-page split, page size, discard | `brick-scan-page-editing.md`, `brick-scan-retouch.md` |
+| `brick-scan-book-editing.md` | E1 to E11: corner editor, review studio, looks with brightness and contrast, page grid, eraser, pen and notes, flattening, facing-page split, page size, discard, trim | `brick-scan-page-editing.md`, `brick-scan-retouch.md` |
 | `brick-scan-book-document.md` | D1 to D9: document view, page viewer, rename, info, recognised text, find, recognition progress, business card, more menu | `brick-scan-text.md` |
 | `brick-scan-book-export.md` | X1 to X12: share and export, progress, password, merge, split, signatures, redaction, watermark, stamps, print, import refusals | `brick-scan-pdf-tools.md`, `brick-scan-text.md` RB8 |
 
@@ -69,7 +69,7 @@ Chapters add their own defaults tables. These hold everywhere.
 Owner feedback on 2026-12-09: tools must sit where the user already is, merge must show the pages being merged, and no tool may need a detour through the editing screen. Every chapter follows these rules.
 
 1. Every document tool (share or export, sign, merge, split, copy text, find, redact, stamps, watermark, print, add pages, rename, move, delete) MUST be one touch away from each place a document is shown: its card on L2, L3 and L4 (quick tools and the long-press menu, L2 and L5), and its own screen (the D1 action bar).
-2. Every page tool (rotate, change look, adjust corners, erase, mark up, share page, copy page image, delete page) MUST be one touch away from each place a page is shown: the page's long-press menu in D1 and the page viewer D2. Each opens its own focused screen or sheet (E1, E3, E5, E6, X1) and returns to where it was opened, with the change applied and undoable.
+2. Every page tool (rotate, change look, brightness and contrast, adjust corners, trim, erase, mark up, share page, copy page image, delete page) MUST be one touch away from each place a page is shown: the page's long-press menu in D1 and the page viewer D2. Each opens its own focused screen or sheet (E1, E3, E5, E6, X1) and returns to where it was opened, with the change applied and undoable.
 3. The review studio E2 is for checking a fresh capture and for working through many pages in a row. No tool is reachable only through it.
 4. Every picker that chooses documents for a tool (merge X4, and any later one) MUST show each document's pages as thumbnails and let the user open a full-size preview of any page before committing.
 5. The menus that hold these tools list items unavailable for a document with the reason, never hide them.
