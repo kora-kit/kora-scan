@@ -20,6 +20,9 @@ pub enum Refusal {
     ExportFailed,
     TicketUnknown,
     UnknownImageFormat,
+    NeedsUnlock,
+    TooFewDocuments,
+    InvalidRange,
 }
 
 impl Refusal {
@@ -44,6 +47,9 @@ impl Refusal {
             Self::ExportFailed => "scan.export.write_failed",
             Self::TicketUnknown => "scan.job.unknown_ticket",
             Self::UnknownImageFormat => "scan.export.unknown_image_format",
+            Self::NeedsUnlock => "scan.unlock.needed",
+            Self::TooFewDocuments => "scan.pdf.too_few_documents",
+            Self::InvalidRange => "scan.pdf.invalid_range",
         }
     }
 }

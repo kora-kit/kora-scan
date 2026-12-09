@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `look_code`, `look_from_code`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`
 
 class ScanCorners {
   final double topLeftX;
@@ -304,6 +304,24 @@ class ScanPage {
           quarterTurns == other.quarterTurns;
 }
 
+class ScanPageRange {
+  final int first;
+  final int last;
+
+  const ScanPageRange({required this.first, required this.last});
+
+  @override
+  int get hashCode => first.hashCode ^ last.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanPageRange &&
+          runtimeType == other.runtimeType &&
+          first == other.first &&
+          last == other.last;
+}
+
 class ScanPendingCapture {
   final String fileId;
   final String? folderId;
@@ -341,4 +359,28 @@ class ScanPendingCapture {
           height == other.height &&
           detected == other.detected &&
           capturedAt == other.capturedAt;
+}
+
+class ScanSplitPart {
+  final int first;
+  final int last;
+  final String title;
+
+  const ScanSplitPart({
+    required this.first,
+    required this.last,
+    required this.title,
+  });
+
+  @override
+  int get hashCode => first.hashCode ^ last.hashCode ^ title.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanSplitPart &&
+          runtimeType == other.runtimeType &&
+          first == other.first &&
+          last == other.last &&
+          title == other.title;
 }

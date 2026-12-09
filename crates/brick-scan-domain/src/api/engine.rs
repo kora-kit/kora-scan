@@ -2,19 +2,21 @@ use std::path::Path;
 
 use brick_engine::files::FileStore;
 
-use brick_engine::{Command, Engine, EngineError, StorageKey};
+use brick_engine::{Command, Engine, EngineError, JobContext, StorageKey};
 use flutter_rust_bridge::frb;
 
 use crate::api::types::{
     ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
-    ScanJobProgress, ScanNewPage, ScanPage, ScanPendingCapture, look_from_code,
+    ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanSplitPart, look_from_code,
 };
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
-    ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MoveDocument,
-    NewPage, Outcome, PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder, RenderOriginal,
-    RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SweepFiles, register,
+    ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
+    MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder,
+    RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetUnlock, SplitDocument,
+    SweepFiles, register,
 };
+use crate::ranges::parse_ranges;
 use crate::schema::SCAN_SCHEMA;
 use crate::tickets::Tickets;
 
@@ -248,6 +250,66 @@ impl ScanEngine {
                 base_name,
                 job: guard.context(),
             })
+        } else {
+            Err(Refusal::TicketUnknown.into())
+        };
+        self.tickets.close(ticket);
+        result
+    }
+
+    pub fn set_unlocked(&self, granted: bool) -> Result<(), ScanFailure> {
+        Ok(self.engine.dispatch(SetUnlock { granted })?)
+    }
+
+    #[frb(sync)]
+    pub fn parse_page_ranges(&self, text: String, page_count: u32) -> Result<Vec<ScanPageRange>, ScanFailure> {
+        parse_ranges(&text, page_count)
+            .map(|ranges| ranges.into_iter().map(ScanPageRange::from).collect())
+            .map_err(|_| Refusal::InvalidRange.into())
+    }
+
+    pub fn merge_documents(
+        &self,
+        ticket: u64,
+        document_ids: Vec<String>,
+        folder_id: Option<String>,
+        title: String,
+    ) -> Result<ScanDocument, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(MergeDocuments {
+                document_ids,
+                folder_id,
+                title,
+                job,
+            })
+            .map(ScanDocument::from)
+        })
+    }
+
+    pub fn split_document(
+        &self,
+        ticket: u64,
+        document_id: String,
+        parts: Vec<ScanSplitPart>,
+    ) -> Result<Vec<ScanDocument>, ScanFailure> {
+        self.with_ticket(ticket, |job| {
+            self.outcome(SplitDocument {
+                document_id,
+                parts: parts.into_iter().map(Into::into).collect(),
+                job,
+            })
+            .map(|documents| documents.into_iter().map(ScanDocument::from).collect())
+        })
+    }
+
+    fn with_ticket<T>(
+        &self,
+        ticket: u64,
+        run: impl FnOnce(JobContext) -> Result<T, ScanFailure>,
+    ) -> Result<T, ScanFailure> {
+        let guard = self.engine.begin_job(self.tickets.sink(ticket));
+        let result = if self.tickets.attach(ticket, &guard) {
+            run(guard.context())
         } else {
             Err(Refusal::TicketUnknown.into())
         };

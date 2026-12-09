@@ -2,8 +2,10 @@ use brick_engine::EngineError;
 use brick_scan_imaging::{Look, Point, Quad};
 
 use crate::commands::{
-    Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportedImage, NewPage, Page, PendingCapture, Refusal,
+    Document, DocumentDetail, DocumentKind, ExportedFile, Folder, ImportedImage, NewPage, Page, PendingCapture,
+    Refusal, SplitPart,
 };
+use crate::ranges::PageRange;
 
 #[derive(Debug, Clone)]
 pub struct ScanFailure {
@@ -256,4 +258,38 @@ impl From<ExportedFile> for ScanExportedFile {
 pub struct ScanJobProgress {
     pub done: u64,
     pub total: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ScanPageRange {
+    pub first: u32,
+    pub last: u32,
+}
+
+impl From<PageRange> for ScanPageRange {
+    fn from(range: PageRange) -> Self {
+        Self {
+            first: range.first,
+            last: range.last,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScanSplitPart {
+    pub first: u32,
+    pub last: u32,
+    pub title: String,
+}
+
+impl From<ScanSplitPart> for SplitPart {
+    fn from(part: ScanSplitPart) -> Self {
+        Self {
+            range: PageRange {
+                first: part.first,
+                last: part.last,
+            },
+            title: part.title,
+        }
+    }
 }

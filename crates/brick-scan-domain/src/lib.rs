@@ -12,6 +12,7 @@ mod commands;
 #[rustfmt::skip]
 mod frb_generated;
 pub mod pdf;
+pub mod ranges;
 mod schema;
 mod tickets;
 
@@ -23,4 +24,5 @@ pub use commands::{
     ScanContext, SweepFiles, register,
 };
 pub use commands::{DeletePage, MAX_PREVIEW_SIDE, RenderPage, ReorderPages, RotatePage, SetCorners, SetLook};
+pub use commands::{MergeDocuments, SetUnlock, SplitDocument, SplitPart};
 pub use schema::SCAN_SCHEMA;

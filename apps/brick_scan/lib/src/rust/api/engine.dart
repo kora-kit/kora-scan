@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'types.dart';
 
-// These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `outcome`
+// These functions are ignored because they are not marked as `pub`: `corner_problem_code`, `outcome`, `with_ticket`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScanEngine>>
 abstract class ScanEngine implements RustOpaqueInterface {
@@ -89,6 +89,13 @@ abstract class ScanEngine implements RustOpaqueInterface {
 
   Future<List<ScanFolder>> listFolders();
 
+  Future<ScanDocument> mergeDocuments({
+    required BigInt ticket,
+    required List<String> documentIds,
+    String? folderId,
+    required String title,
+  });
+
   Future<ScanDocument> moveDocument({required String id, String? folderId});
 
   BigInt newTicket();
@@ -100,6 +107,11 @@ abstract class ScanEngine implements RustOpaqueInterface {
     databasePath: databasePath,
     key: key,
   );
+
+  List<ScanPageRange> parsePageRanges({
+    required String text,
+    required int pageCount,
+  });
 
   Future<List<ScanPendingCapture>> pendingCaptures();
 
@@ -135,6 +147,14 @@ abstract class ScanEngine implements RustOpaqueInterface {
   Future<ScanPage> setCorners({required String pageId, ScanCorners? corners});
 
   Future<ScanPage> setLook({required String pageId, required String look});
+
+  Future<void> setUnlocked({required bool granted});
+
+  Future<List<ScanDocument>> splitDocument({
+    required BigInt ticket,
+    required String documentId,
+    required List<ScanSplitPart> parts,
+  });
 
   ScanJobProgress? ticketProgress({required BigInt ticket});
 }

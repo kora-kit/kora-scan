@@ -84,7 +84,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPage> dco_decode_list_scan_page(dynamic raw);
 
   @protected
+  List<ScanPageRange> dco_decode_list_scan_page_range(dynamic raw);
+
+  @protected
   List<ScanPendingCapture> dco_decode_list_scan_pending_capture(dynamic raw);
+
+  @protected
+  List<ScanSplitPart> dco_decode_list_scan_split_part(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -129,7 +135,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPage dco_decode_scan_page(dynamic raw);
 
   @protected
+  ScanPageRange dco_decode_scan_page_range(dynamic raw);
+
+  @protected
   ScanPendingCapture dco_decode_scan_pending_capture(dynamic raw);
+
+  @protected
+  ScanSplitPart dco_decode_scan_split_part(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -208,7 +220,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanPage> sse_decode_list_scan_page(SseDeserializer deserializer);
 
   @protected
+  List<ScanPageRange> sse_decode_list_scan_page_range(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScanPendingCapture> sse_decode_list_scan_pending_capture(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ScanSplitPart> sse_decode_list_scan_split_part(
     SseDeserializer deserializer,
   );
 
@@ -263,9 +285,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanPage sse_decode_scan_page(SseDeserializer deserializer);
 
   @protected
+  ScanPageRange sse_decode_scan_page_range(SseDeserializer deserializer);
+
+  @protected
   ScanPendingCapture sse_decode_scan_pending_capture(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanSplitPart sse_decode_scan_split_part(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -364,8 +392,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_scan_page(List<ScanPage> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_scan_page_range(
+    List<ScanPageRange> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_pending_capture(
     List<ScanPendingCapture> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_split_part(
+    List<ScanSplitPart> self,
     SseSerializer serializer,
   );
 
@@ -430,10 +470,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_page(ScanPage self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_page_range(ScanPageRange self, SseSerializer serializer);
+
+  @protected
   void sse_encode_scan_pending_capture(
     ScanPendingCapture self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_split_part(ScanSplitPart self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);

@@ -1,4 +1,5 @@
 mod capture;
+mod combine;
 mod context;
 mod document;
 mod export;
@@ -14,6 +15,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use brick_engine::{CommandBus, CommandError};
 
 pub use capture::{AddCapture, DiscardCaptures, PendingCapture, PendingCaptures, PreviewCapture};
+pub use combine::{MergeDocuments, SetUnlock, SplitDocument, SplitPart};
 pub use context::ScanContext;
 pub use document::{
     CreateDocument, DeleteDocument, Document, DocumentDetail, DocumentKind, GetDocument, ListDocuments, MAX_PAGES,
@@ -70,6 +72,12 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: RenderOriginal| page::render_original(&c, command))?;
     let c = context.clone();
     bus.register(move |command: DetectEdges| page::detect_edges(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SetUnlock| combine::set_unlock(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: MergeDocuments| combine::merge_documents(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: SplitDocument| combine::split_document(&c, command))?;
     let c = context.clone();
     bus.register(move |command: ExportPdf| export::export_pdf(&c, command))?;
     let c = context.clone();

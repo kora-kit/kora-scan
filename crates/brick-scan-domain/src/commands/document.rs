@@ -174,7 +174,7 @@ pub(super) fn read_pages(connection: &Connection, document_id: &str) -> Result<V
     Ok(pages)
 }
 
-fn document_title(raw: &str) -> Option<String> {
+pub(super) fn document_title(raw: &str) -> Option<String> {
     let title = raw.trim();
     (!title.is_empty() && title.chars().count() <= MAX_TITLE_CHARS).then(|| title.to_owned())
 }
@@ -229,17 +229,7 @@ pub(super) fn create_document(
             {
                 return Ok(Err(Refusal::FolderNotFound));
             }
-            tx.execute(
-                "INSERT INTO scan_documents (id, folder_id, title, kind, page_count, created_at, changed_at) \
-                 VALUES (?1, ?2, ?3, 'scanned', ?4, ?5, ?5);",
-                params![
-                    document.id,
-                    document.folder_id,
-                    document.title,
-                    document.page_count,
-                    time
-                ],
-            )?;
+            insert_document(tx, &document)?;
             for (position, (page, (width, height))) in command.pages.iter().zip(&sizes).enumerate() {
                 insert_page(tx, &document.id, position, page, (*width, *height))?;
                 claim_pending(tx, &page.file_id)?;
@@ -255,7 +245,23 @@ pub(super) fn create_document(
     Ok(Ok(document))
 }
 
-fn insert_page(
+pub(super) fn insert_document(connection: &Connection, document: &Document) -> Result<(), StorageError> {
+    connection.execute(
+        "INSERT INTO scan_documents (id, folder_id, title, kind, page_count, created_at, changed_at) \
+         VALUES (?1, ?2, ?3, 'scanned', ?4, ?5, ?6);",
+        params![
+            document.id,
+            document.folder_id,
+            document.title,
+            document.page_count,
+            document.created_at,
+            document.changed_at
+        ],
+    )?;
+    Ok(())
+}
+
+pub(super) fn insert_page(
     connection: &Connection,
     document_id: &str,
     position: usize,
