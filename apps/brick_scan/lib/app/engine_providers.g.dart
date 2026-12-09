@@ -55,6 +55,44 @@ final class DatabaseKeyStoreProvider
 
 String _$databaseKeyStoreHash() => r'7d62ddbdc115ff99c4bb2700acd9ef793b48ccea';
 
+@ProviderFor(databaseKey)
+final databaseKeyProvider = DatabaseKeyProvider._();
+
+final class DatabaseKeyProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<int>>,
+          List<int>,
+          FutureOr<List<int>>
+        >
+    with $FutureModifier<List<int>>, $FutureProvider<List<int>> {
+  DatabaseKeyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'databaseKeyProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$databaseKeyHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<int>> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<int>> create(Ref ref) {
+    return databaseKey(ref);
+  }
+}
+
+String _$databaseKeyHash() => r'4028acce10a93beaf74aa173eca24cb105f29a32';
+
 @ProviderFor(scanEngine)
 final scanEngineProvider = ScanEngineProvider._();
 
@@ -91,4 +129,4 @@ final class ScanEngineProvider
   }
 }
 
-String _$scanEngineHash() => r'cc25aa66a3ceb511020bfd61b12eb7d66c4b7b81';
+String _$scanEngineHash() => r'823d8c9debee5713c5e9df03f35b7dbae75a4587';

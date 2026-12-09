@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:brick_scan/app/accent.dart';
+import 'package:brick_scan/app/engine_providers.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/lock/presentation/lock_gate.dart';
 import 'package:brick_scan/features/text/presentation/text_queue.dart';
@@ -20,7 +21,19 @@ class _BrickScanAppState extends ConsumerState<BrickScanApp> {
   @override
   void initState() {
     super.initState();
-    unawaited(ref.read(textQueueProvider.notifier).resumePending());
+    unawaited(_resumeTextOnceShown());
+  }
+
+  Future<void> _resumeTextOnceShown() async {
+    try {
+      await ref.read(scanEngineProvider.future);
+    } on Exception {
+      return;
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await ref.read(textQueueProvider.notifier).resumePending();
   }
 
   @override

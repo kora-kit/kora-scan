@@ -13,9 +13,14 @@ DatabaseKeyStore databaseKeyStore(Ref ref) =>
     const SecureDatabaseKeyStore(FlutterSecureStorage());
 
 @Riverpod(keepAlive: true)
+Future<List<int>> databaseKey(Ref ref) =>
+    ref.watch(databaseKeyStoreProvider).loadOrCreate();
+
+@Riverpod(keepAlive: true)
 Future<ScanEngine> scanEngine(Ref ref) async {
+  final loadingKey = ref.watch(databaseKeyProvider.future);
   final directory = await getApplicationSupportDirectory();
-  final key = await ref.watch(databaseKeyStoreProvider).loadOrCreate();
+  final key = await loadingKey;
   return await ScanEngine.open(
     databasePath: '${directory.path}/$_databaseFileName',
     key: key,
