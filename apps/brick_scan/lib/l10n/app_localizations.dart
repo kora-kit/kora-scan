@@ -1407,6 +1407,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get trashRetry;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsOpen;
+
+  /// No description provided for @archiveExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get archiveExportTitle;
+
+  /// No description provided for @archiveExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every scan, saved signature and folder in one open ZIP file.'**
+  String get archiveExportHint;
+
+  /// No description provided for @archiveImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get archiveImportTitle;
+
+  /// No description provided for @archiveImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add scans from a Brick Scan archive. Nothing here is replaced.'**
+  String get archiveImportHint;
+
+  /// No description provided for @archiveNotEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is not encrypted. Anyone who has the file can open your scans.'**
+  String get archiveNotEncrypted;
+
+  /// No description provided for @archiveEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get archiveEverything;
+
+  /// No description provided for @archiveChooseFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folders'**
+  String get archiveChooseFolders;
+
+  /// No description provided for @archiveExportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get archiveExportAction;
+
+  /// No description provided for @archiveFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick Scan {date}'**
+  String archiveFileName(DateTime date);
+
+  /// No description provided for @archiveExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the archive'**
+  String get archiveExporting;
+
+  /// No description provided for @archiveImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding scans'**
+  String get archiveImporting;
+
+  /// No description provided for @archiveStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get archiveStop;
+
+  /// No description provided for @archiveReviewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{documents, plural, =1{1 scan} other{{documents} scans}} with {pages, plural, =1{1 page} other{{pages} pages}} in {folders, plural, =0{no folders} =1{1 folder} other{{folders} folders}}, made {created} by {writer}.'**
+  String archiveReviewMessage(
+    int documents,
+    int pages,
+    int folders,
+    DateTime created,
+    String writer,
+  );
+
+  /// No description provided for @archiveImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get archiveImportAction;
+
+  /// No description provided for @archiveNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get archiveNotNow;
+
+  /// No description provided for @archiveExported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{The archive is ready, with no scans in it.} =1{The archive with 1 scan is ready.} other{The archive with {count} scans is ready.}}'**
+  String archiveExported(int count);
+
+  /// No description provided for @archiveImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 scan was added.} other{{count} scans were added.}} {refused, plural, =0{} =1{1 item could not be read.} other{{refused} items could not be read.}}'**
+  String archiveImported(int count, int refused);
+
+  /// No description provided for @archiveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get archiveDone;
+
+  /// No description provided for @archiveCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped.'**
+  String get archiveCancelled;
+
+  /// No description provided for @archiveNotRecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Brick Scan archive.'**
+  String get archiveNotRecognised;
+
+  /// No description provided for @archiveNewerVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This archive was made by a newer version of Brick Scan. Update the app to import it.'**
+  String get archiveNewerVersion;
+
+  /// No description provided for @archiveDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This archive is damaged, so nothing was imported.'**
+  String get archiveDamaged;
+
+  /// No description provided for @archiveNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive could not be written. Check the free space and try again.'**
+  String get archiveNotWritten;
+
+  /// No description provided for @archiveFolderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the chosen folders no longer exists.'**
+  String get archiveFolderMissing;
+
+  /// No description provided for @archiveUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String archiveUnexpected(String code);
 }
 
 class _AppLocalizationsDelegate

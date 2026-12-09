@@ -792,4 +792,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trashRetry => 'Try again';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsOpen => 'Settings';
+
+  @override
+  String get archiveExportTitle => 'Export my data';
+
+  @override
+  String get archiveExportHint =>
+      'Every scan, saved signature and folder in one open ZIP file.';
+
+  @override
+  String get archiveImportTitle => 'Import data';
+
+  @override
+  String get archiveImportHint =>
+      'Add scans from a Brick Scan archive. Nothing here is replaced.';
+
+  @override
+  String get archiveNotEncrypted =>
+      'The archive is not encrypted. Anyone who has the file can open your scans.';
+
+  @override
+  String get archiveEverything => 'Everything';
+
+  @override
+  String get archiveChooseFolders => 'Choose folders';
+
+  @override
+  String get archiveExportAction => 'Export';
+
+  @override
+  String archiveFileName(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Brick Scan $dateString';
+  }
+
+  @override
+  String get archiveExporting => 'Writing the archive';
+
+  @override
+  String get archiveImporting => 'Adding scans';
+
+  @override
+  String get archiveStop => 'Stop';
+
+  @override
+  String archiveReviewMessage(
+    int documents,
+    int pages,
+    int folders,
+    DateTime created,
+    String writer,
+  ) {
+    final intl.DateFormat createdDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String createdString = createdDateFormat.format(created);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      documents,
+      locale: localeName,
+      other: '$documents scans',
+      one: '1 scan',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages pages',
+      one: '1 page',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$folders folders',
+      one: '1 folder',
+      zero: 'no folders',
+    );
+    return '$_temp0 with $_temp1 in $_temp2, made $createdString by $writer.';
+  }
+
+  @override
+  String get archiveImportAction => 'Import';
+
+  @override
+  String get archiveNotNow => 'Not now';
+
+  @override
+  String archiveExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The archive with $count scans is ready.',
+      one: 'The archive with 1 scan is ready.',
+      zero: 'The archive is ready, with no scans in it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String archiveImported(int count, int refused) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scans were added.',
+      one: '1 scan was added.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      refused,
+      locale: localeName,
+      other: '$refused items could not be read.',
+      one: '1 item could not be read.',
+      zero: '',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get archiveDone => 'Done';
+
+  @override
+  String get archiveCancelled => 'Stopped.';
+
+  @override
+  String get archiveNotRecognised => 'This file is not a Brick Scan archive.';
+
+  @override
+  String get archiveNewerVersion =>
+      'This archive was made by a newer version of Brick Scan. Update the app to import it.';
+
+  @override
+  String get archiveDamaged =>
+      'This archive is damaged, so nothing was imported.';
+
+  @override
+  String get archiveNotWritten =>
+      'The archive could not be written. Check the free space and try again.';
+
+  @override
+  String get archiveFolderMissing =>
+      'One of the chosen folders no longer exists.';
+
+  @override
+  String archiveUnexpected(String code) {
+    return 'Something went wrong ($code).';
+  }
 }

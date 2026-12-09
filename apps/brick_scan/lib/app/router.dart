@@ -2,6 +2,7 @@ import 'package:brick_scan/features/capture/presentation/capture_screen.dart';
 import 'package:brick_scan/features/documents/presentation/corner_editor_screen.dart';
 import 'package:brick_scan/features/documents/presentation/document_screen.dart';
 import 'package:brick_scan/features/documents/presentation/folder_screen.dart';
+import 'package:brick_scan/features/settings/presentation/settings_screen.dart';
 import 'package:brick_scan/features/sign/presentation/sign_screen.dart';
 import 'package:brick_scan/features/trash/presentation/trash_screen.dart';
 import 'package:brick_scan/features/vault/presentation/vault_screen.dart';
@@ -15,6 +16,7 @@ abstract final class AppRoutes {
   static const folder = '/folder';
   static const capture = '/capture';
   static const recentlyDeleted = '/deleted';
+  static const settings = '/settings';
   static const document = '/document/:$documentIdParameter';
   static const corners = '$document/page/:$pageIdParameter/corners';
   static const sign = '$document/sign';
@@ -56,6 +58,10 @@ GoRouter appRouter(Ref ref) => GoRouter(
         folderId: state.uri.queryParameters[AppRoutes.folderIdParameter],
         title: state.uri.queryParameters[AppRoutes.folderNameParameter] ?? '',
       ),
+    ),
+    GoRoute(
+      path: AppRoutes.settings,
+      builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
       path: AppRoutes.recentlyDeleted,

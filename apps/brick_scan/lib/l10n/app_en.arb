@@ -444,5 +444,84 @@
       }
     }
   },
-  "trashRetry": "Try again"
+  "trashRetry": "Try again",
+  "settingsTitle": "Settings",
+  "settingsOpen": "Settings",
+  "archiveExportTitle": "Export my data",
+  "archiveExportHint": "Every scan, saved signature and folder in one open ZIP file.",
+  "archiveImportTitle": "Import data",
+  "archiveImportHint": "Add scans from a Brick Scan archive. Nothing here is replaced.",
+  "archiveNotEncrypted": "The archive is not encrypted. Anyone who has the file can open your scans.",
+  "archiveEverything": "Everything",
+  "archiveChooseFolders": "Choose folders",
+  "archiveExportAction": "Export",
+  "archiveFileName": "Brick Scan {date}",
+  "@archiveFileName": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "archiveExporting": "Writing the archive",
+  "archiveImporting": "Adding scans",
+  "archiveStop": "Stop",
+  "archiveReviewMessage": "{documents, plural, =1{1 scan} other{{documents} scans}} with {pages, plural, =1{1 page} other{{pages} pages}} in {folders, plural, =0{no folders} =1{1 folder} other{{folders} folders}}, made {created} by {writer}.",
+  "@archiveReviewMessage": {
+    "placeholders": {
+      "documents": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      },
+      "folders": {
+        "type": "int"
+      },
+      "created": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "writer": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportAction": "Import",
+  "archiveNotNow": "Not now",
+  "archiveExported": "{count, plural, =0{The archive is ready, with no scans in it.} =1{The archive with 1 scan is ready.} other{The archive with {count} scans is ready.}}",
+  "@archiveExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImported": "{count, plural, =1{1 scan was added.} other{{count} scans were added.}} {refused, plural, =0{} =1{1 item could not be read.} other{{refused} items could not be read.}}",
+  "@archiveImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "refused": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveDone": "Done",
+  "archiveCancelled": "Stopped.",
+  "archiveNotRecognised": "This file is not a Brick Scan archive.",
+  "archiveNewerVersion": "This archive was made by a newer version of Brick Scan. Update the app to import it.",
+  "archiveDamaged": "This archive is damaged, so nothing was imported.",
+  "archiveNotWritten": "The archive could not be written. Check the free space and try again.",
+  "archiveFolderMissing": "One of the chosen folders no longer exists.",
+  "archiveUnexpected": "Something went wrong ({code}).",
+  "@archiveUnexpected": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }
