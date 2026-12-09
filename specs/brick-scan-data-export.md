@@ -12,7 +12,7 @@ Out of scope: cloud backup, automatic or scheduled export, syncing between devic
 
 ## 2. Principles
 
-1. The user owns their data. The archive is free, never behind the unlock (suite rule 38, MVP B11.1).
+1. The user owns their data. The archive is free and will stay free even if a paid tier comes later (suite rule 38, MVP B11.3).
 2. The format is open: a ZIP container of plain files that a person can read with ordinary tools, described fully in this spec.
 3. The archive is versioned. A reader refuses a newer version and names the writer (suite rule 28).
 4. The archive is plain, not encrypted, as the owner decided on 2026-12-09. The app says so clearly before export, because the archive leaves encrypted storage.

@@ -16,7 +16,7 @@ Out of scope: editing text or objects inside a PDF, form filling, highlighting a
 2. Inputs are never modified. Merge, split and signing produce new documents.
 3. An imported PDF is stored as received. What the user sees and edits is applied at export.
 4. A tool either produces a complete result or none (MVP B12.3).
-5. Every tool in this spec is free (MVP B11, revised by owner decision 2026-12-09). Merge, split and signatures no longer need the lifetime unlock. Only the text layer, which comes from recognition, depends on the unlock.
+5. Every tool in this spec is free, including the text layer (MVP B11, owner decision 2026-12-09).
 6. The app never adds a watermark, a footer or any mark of its own to a page. A watermark appears only when the user writes one (TB8).
 
 ## 3. Jobs
@@ -44,7 +44,7 @@ Out of scope: editing text or objects inside a PDF, form filling, highlighting a
 ### TW2. Export and share
 
 1. From a document, the user chooses export as PDF or as images, and then save to a chosen place or share.
-2. For PDF: the user chooses page size (fit to image, A4, US Letter; the default is A4 or US Letter by the device's region, as the owner decided on 2026-12-09) and, when recognition has finished and the unlock is granted, whether to include the invisible text layer (on by default).
+2. For PDF: the user chooses page size (fit to image, A4, US Letter; the default is A4 or US Letter by the device's region, as the owner decided on 2026-12-09) and, when recognition has finished, whether to include the invisible text layer (on by default).
 3. For images: the user chooses all pages or selected pages, and JPEG or PNG.
 4. The export runs with progress, then hands the file to the system save or share sheet.
 5. The exported file name is the document title with unsafe characters replaced; the user can change it in the system sheet.
@@ -200,7 +200,7 @@ Added on 2026-12-09:
 | `scan.document.stamp` | document, list of placements of signatures and text stamps | new document | not found, out of page bounds, text too long |
 | `scan.pdf.prepare_print` | document, paper size | encrypted print file reference for the platform | not found, storage full |
 
-`scan.signature.place` MAY be folded into `scan.document.stamp`; the implementer decides, as long as one confirm gives one new document. None of these commands fails with "needs unlock".
+`scan.signature.place` MAY be folded into `scan.document.stamp`; the implementer decides, as long as one confirm gives one new document. No command fails with "needs unlock" (MVP B11).
 
 ## 7. Data (proposal, human-locked)
 
@@ -217,7 +217,7 @@ Uses Document (0003), Page (0004), Signature (0006) and Stored file (0002). An i
 7. Exporting an imported PDF with no edits gives pages whose content streams render the same as the source pages.
 8. Split ranges "1-2, 2-3" on a 3-page document give a 2-page and a 2-page document, both containing page 2.
 9. A signature placed near a page edge is kept wholly inside the page.
-10. Merge, split and signature placement succeed without the unlock.
+10. Merge, split and signature placement succeed with no purchase made.
 11. An export with a target size gives a file at or under the target, or the "not reachable" failure with a smallest size that is above the target; in both cases the page count equals the document's.
 12. A password-protected export cannot be opened by an independent reader without the password, opens with it, and has the document's page count. The password appears nowhere in storage or logs (checked with a marker password).
 13. After redacting a box over a marker word, an independent text extractor and an image comparison find no trace of the word in the new document, on scanned and on imported pages; the source document is unchanged.

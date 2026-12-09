@@ -30,7 +30,7 @@ Also out, by owner decision on 2026-12-08: scripts other than Latin, and passwor
 4. Every operation is a command on the Command Bus, so each can be automated and tested without the UI.
 5. The original capture is kept. Every enhancement is reversible until the user deletes the page.
 6. Every screen is usable with a screen reader, at double text size, and in light and dark themes.
-7. One-time lifetime unlock. Viewing, exporting and deleting the user's own documents are never locked.
+7. Everything is free. By owner decision on 2026-12-09 there is no paid tier in 1.0; a one-time lifetime unlock may come much later (B11). Viewing, exporting and deleting the user's own documents will never be locked.
 8. No watermark is ever added unless the user asks for one, no advertising is shown, no account is needed, and there is no limit on the number of scans or exports beyond the size limits of B10.
 
 ## 3. Jobs
@@ -165,12 +165,9 @@ Failures: camera unavailable, storage full, or an image that cannot be decoded e
 
 ### B11. Free and paid features
 
-1. Free, with no purchase: capture (including automatic capture, batch mode, ID card mode and QR code reading), import, folders and documents, Recently deleted, corner adjustment, looks (including shadow-free), splitting facing pages, page-size presets, rotation and reordering, PDF and image export, merge, split, signatures, text and date stamps, compression to a size, password-protected export, redaction, watermark, printing, the app lock, the home-screen quick action, the data archive (export and import), and search by title. Owner decision 2026-12-09 moved merge, split and signatures from the unlock to free.
-2. Behind the one-time lifetime unlock: text recognition and everything built on it (search by recognised words, the invisible text layer, plain-text and Word export, business card to contact file, title suggestions from recognised text). In version 1.1, also the finger and object eraser, curved page flattening, highlighting and drawing on pages, and finding document photos in the photo library.
-3. A locked feature is visible, says that it needs the unlock, and offers the unlock and "restore purchase". It MUST NOT appear to run and then fail.
-4. Locked features fail closed: without a granted unlock, the command is refused with a "needs unlock" failure and changes nothing.
-5. The user's own data never fails closed. Text recognised while the unlock was granted stays stored, stays in exported PDFs, and stays in the data archive if the unlock later becomes unavailable, for example after reinstalling without restoring.
-6. Once granted, the unlock works offline indefinitely.
+1. Every feature in every spec is free, with no purchase, including text recognition and everything built on it and the version 1.1 features. Owner decision 2026-12-09: "now everything there exist is free"; a paid tier may come much later.
+2. The app MUST NOT show an unlock offer, a purchase screen, a "restore purchase" action or a locked state, and no command fails with "needs unlock".
+3. Deferred: if the owner later adds a one-time lifetime unlock, it is specified then. These rules stay: the user's own data never fails closed, viewing, exporting and deleting are never locked, and the unlock works offline once granted (suite rules 38 and 50).
 
 ### B12. Long operations
 
@@ -196,7 +193,7 @@ Failures: camera unavailable, storage full, or an image that cannot be decoded e
 1. A new scanned document gets a default title made of the date of its first capture in the user's locale and its page count, worded through the app's translations.
 2. Batch mode (capture spec CB7) gives each document the same kind of title; two documents made in the same minute are told apart by their time.
 3. An imported PDF keeps its file name without the extension as its title, within the B10.4 length limit.
-4. With the unlock granted and recognition finished, the app MAY suggest better titles from the recognised text (text spec RB7). A suggestion never renames a document by itself.
+4. With recognition finished, the app MAY suggest better titles from the recognised text (text spec RB7). A suggestion never renames a document by itself.
 
 ### B15. App lock (M6)
 
@@ -260,7 +257,7 @@ Names follow `scan.<noun>.<verb>`. Inputs and outputs are described, not typed.
 
 `scan.document.delete` and `scan.folder.delete` move documents to Recently deleted (B13). Companion specs add the commands for their features: capture spec section 6 (QR codes, ID card pages), page-editing spec section 6 (facing pages, page-size presets), pdf-tools spec section 6 (compression, password, watermark, redaction, stamps, printing), text spec section 6 (plain-text and Word export, business card, title suggestions).
 
-Commands marked as unlock features in B11 also fail with "needs unlock".
+No command fails with "needs unlock" (B11).
 
 Implemented so far: `scan.folder.create`, `scan.folder.list`.
 
@@ -323,12 +320,12 @@ Each is a relation, not a chosen constant.
 16. Cancelling recognition leaves finished pages' text intact; resuming recognises only the unfinished pages.
 17. Exporting the data archive and importing it into an empty app gives the same folders, documents, page order, looks and text.
 18. In a batch import with one refused file, every other file is imported.
-19. A locked feature run without the unlock fails with "needs unlock" and changes no stored data.
+19. Every command succeeds on a fresh install with no purchase made, and no screen offers a purchase.
 20. A file over a B10 limit is refused, and storage holds the same bytes before and after.
 21. A cancelled long operation leaves no new document, PDF or archive behind.
 22. A deleted document is absent from folders, search and the archive, and restoring it gives a document equal to the one before deletion.
 23. A document deleted more than 30 days ago by the device clock is gone from storage after the next launch, and a document deleted less than 30 days ago is not.
-24. Merge, split and signature placement succeed without the unlock.
+24. Recognition, search by recognised words and the text layer work on a fresh install with no purchase.
 25. With the app lock on, no document title or thumbnail is rendered before authentication succeeds.
 26. No exported PDF or image carries a watermark unless the user added one.
 
@@ -344,7 +341,7 @@ Recorded 2026-12-08, from the approved plan.
 | App lock | Not in the MVP. Superseded 2026-12-09: added in M6 (B15) |
 | Imported PDFs and search | Text already in an imported PDF is searchable at once. The user can also ask for recognition of its rendered pages, through the same pipeline as scans |
 | Deleting documents | Removed at once after confirmation (W3.3). There is no recently-deleted area. Recorded 2026-12-09. Superseded later on 2026-12-09: deleted documents go to Recently deleted for 30 days (B13), added in M1 |
-| Free and paid, revised | Merge, split, signatures, compression, password export and redaction are free; recognition, Word export and the eraser stay behind the unlock (B11). Recorded 2026-12-09 |
+| Free and paid, revised | Merge, split, signatures, compression, password export and redaction are free; recognition, Word export and the eraser stay behind the unlock (B11). Recorded 2026-12-09. Superseded later on 2026-12-09: everything is free; the unlock is deferred indefinitely (B11) |
 | Automatic capture and app lock | Automatic capture moves from version 1.1 into M3; the app lock comes in M6. Recorded 2026-12-09 |
 | Feature additions | Every feature in section 12 is added, in the milestone shown there. Recorded 2026-12-09 |
 | Migrations 0002 to 0007 | The entity list in section 7 is approved. The exact SQL is drafted from it and reviewed by the owner, who adds each migration file and its `schema.lock` line. Recorded 2026-12-09 |
@@ -383,8 +380,8 @@ The milestones of the owner-approved plan, with the features added on 2026-12-09
 | M3 | Camera capture with live outline, permission flows | Automatic capture with an off switch (capture CB6); batch mode, one document per capture (CB7); ID card mode with front and back on one page (CB8); QR code reading (CB9) |
 | M4 | PDF export, import, merge, split, signature | Compression to a target size (pdf-tools TB6); password-protected export (TB7); watermark (TB8); redaction (TB9); text and date stamps (TB11); printing (TB10); merge, split and signatures made free (B11) |
 | M5 | Recognition queue, search, text layer | Plain-text and Word export (text RB8); business card to contact file (RB9); title suggestions from recognised text (RB7) |
-| M6 | Unlock, data export, settings, accessibility sweep, release builds | App lock (B15); home-screen quick action (B16) |
-| 1.1 | — | Finger and object eraser; curved page flattening; highlighting and drawing on pages; finding document photos in the photo library. All behind the unlock; specified before they start |
+| M6 | Data export, settings, accessibility sweep, release builds (the unlock is deferred, B11) | App lock (B15); home-screen quick action (B16) |
+| 1.1 | — | Finger and object eraser; curved page flattening; highlighting and drawing on pages; finding document photos in the photo library. All free; specified before they start |
 
 ### M0 checks still open
 

@@ -15,7 +15,7 @@ Out of scope: handwriting, scripts other than Latin, translation, editing recogn
 1. Recognition runs only on the device, with no network request (MVP B5.1).
 2. Recognised text is personal data: it is stored encrypted, never logged, never written to a readable cache (MVP B9.2, suite rule 59).
 3. Recognition never blocks using a document.
-4. Recognition needs the lifetime unlock (MVP B11), and so do the features built on it: title suggestions, plain-text and Word export, and business card to contact file. Search by title does not.
+4. Recognition and every feature built on it are free (MVP B11, owner decision 2026-12-09).
 5. Recognition is resumable: work done is never redone unless the page changes.
 
 ## 3. Jobs
@@ -31,15 +31,15 @@ Out of scope: handwriting, scripts other than Latin, translation, editing recogn
 
 ### RW1. Automatic recognition
 
-1. With the unlock granted, a document is queued for recognition when it is saved after capture, and when a page's corners or original change.
+1. A document is queued for recognition when it is saved after capture, and when a page's corners or original change.
 2. The document list shows a small, labelled state for documents being recognised: queued, in progress with pages done out of total, done, or stopped.
 3. The user can open, edit and export a document while it is queued or in progress.
 4. When a page is edited while it is being recognised, its result is discarded and the page is queued again.
 
 ### RW2. Imported PDFs
 
-1. Text already in an imported PDF is indexed at import, without the unlock.
-2. The user can ask for recognition of an imported PDF's rendered pages (unlock needed). The result is stored alongside, and search uses both.
+1. Text already in an imported PDF is indexed at import.
+2. The user can ask for recognition of an imported PDF's rendered pages. The result is stored alongside, and search uses both.
 
 ### RW3. Cancel and resume
 
@@ -54,7 +54,7 @@ Out of scope: handwriting, scripts other than Latin, translation, editing recogn
 2. Results update as the user types, after a short pause.
 3. Each result shows the document title, its folder, and a short excerpt around the first match with the matched words marked by more than colour.
 4. Opening a result opens the first matching page with every match on it highlighted. The user can step to the next and previous match across pages.
-5. With no results, the screen says nothing was found and, when the unlock is not granted, that only titles are searched.
+5. With no results, the screen says nothing was found and, when recognition of some documents has not finished, that those are searched by title only so far.
 
 ## 5. Behaviours
 
@@ -134,12 +134,12 @@ From `brick-scan-mvp.md` section 6: `scan.text.recognise`, `scan.text.search`, `
 | --- | --- | --- | --- |
 | `scan.text.status` | document | state per page | not found |
 | `scan.text.page` | page | lines with boxes and confidence | not found, not recognised |
-| `scan.text.retry` | page | page queued | not found, needs unlock |
+| `scan.text.retry` | page | page queued | not found |
 | `scan.text.set_languages` | languages | languages | unsupported language |
 
 `scan.text.search` takes words and an optional folder scope, and returns documents with the matching pages and an excerpt.
 
-Added on 2026-12-09, all failing with "needs unlock" without the unlock:
+Added on 2026-12-09:
 
 | Command | Input | Output | Failures |
 | --- | --- | --- | --- |
@@ -162,12 +162,12 @@ Page text (migration 0005) holds per page: language, state, recogniser version, 
 5. A word hyphenated across two lines is found by the joined word.
 6. A rotated page's highlight boxes cover the same words as before rotation.
 7. Ending the app during recognition and relaunching completes only the pages left, and finished pages keep their stored text unchanged.
-8. Without the unlock, search finds by title and not by recognised text, and no recognition runs.
+8. A document whose recognition has not finished is found by title, and by recognised text of its finished pages.
 9. No file outside the encrypted database contains a marker word that was recognised (MVP acceptance 9).
 10. The plain-text export of a generated document contains its known words in page order.
 11. The Word export of the same document opens in an independent reader, and its extracted text contains the same words in the same order.
 12. A generated card with a known name, phone number and email address gives a vCard file that an independent parser reads with those values.
-13. Without the unlock, title suggestions, plain-text and Word export and make contact all fail with "needs unlock" and write nothing.
+13. Title suggestions, plain-text and Word export and make contact all work on a fresh install with no purchase.
 14. A document whose title the user changed is never renamed by a suggestion.
 
 ## 9. Open questions for the owner
