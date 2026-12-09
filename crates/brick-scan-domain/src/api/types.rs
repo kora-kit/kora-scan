@@ -1,5 +1,5 @@
 use brick_engine::EngineError;
-use brick_scan_imaging::{InkPoint, Look, PageSize, Point, Quad};
+use brick_scan_imaging::{FoundCode, InkPoint, Look, PageSize, Point, Quad};
 
 use crate::commands::{
     ArchiveInfo, ArchiveSummary, DeletedDocument, Document, DocumentDetail, DocumentKind, DrawnInk, ExportedFile,
@@ -513,4 +513,32 @@ impl From<DrawnInk> for ScanDrawnInk {
             height: ink.height,
         }
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct ScanCode {
+    pub text: Option<String>,
+    pub web_address: bool,
+}
+
+impl From<FoundCode> for ScanCode {
+    fn from(code: FoundCode) -> Self {
+        match code {
+            FoundCode::Text(text) => Self {
+                web_address: is_web_address(&text),
+                text: Some(text),
+            },
+            FoundCode::Unreadable => Self {
+                text: None,
+                web_address: false,
+            },
+        }
+    }
+}
+
+fn is_web_address(text: &str) -> bool {
+    let lower = text.trim().to_ascii_lowercase();
+    (lower.starts_with("https://") || lower.starts_with("http://"))
+        && !text.trim().chars().any(char::is_whitespace)
+        && lower.len() > "https://".len()
 }

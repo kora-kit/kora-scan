@@ -35,8 +35,8 @@ pub use folder::{
 };
 pub use import::{ImportImage, ImportedImage};
 pub use page::{
-    DeletePage, DetectEdges, MAX_PREVIEW_SIDE, RenderOriginal, RenderPage, ReorderPages, RotatePage, SetCorners,
-    SetLook, SetPageSize, SplitFacingPages,
+    DeletePage, DetectEdges, MAX_PREVIEW_SIDE, ReadCodes, RenderOriginal, RenderPage, ReorderPages, RotatePage,
+    SetCorners, SetLook, SetPageSize, SplitFacingPages,
 };
 pub use pdf_import::{ImportPdf, MAX_PDF_BYTES, MAX_PDF_PAGES, PDF_PAGE_SIDE};
 pub use refusal::{Outcome, Refusal};
@@ -77,6 +77,8 @@ pub fn register(bus: &mut CommandBus, context: &ScanContext) -> Result<(), Comma
     bus.register(move |command: SetCorners| page::set_corners(&c, command))?;
     let c = context.clone();
     bus.register(move |command: SetLook| page::set_look(&c, command))?;
+    let c = context.clone();
+    bus.register(move |command: ReadCodes| page::read_codes(&c, &command))?;
     let c = context.clone();
     bus.register(move |command: SetPageSize| page::set_page_size(&c, command))?;
     let c = context.clone();

@@ -1,4 +1,5 @@
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/codes/presentation/codes_sheet.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/domain/scan_page.dart';
@@ -10,7 +11,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _PageAction { corners, look, size, split, rotate, earlier, later, delete }
+enum _PageAction {
+  corners,
+  look,
+  size,
+  split,
+  codes,
+  rotate,
+  earlier,
+  later,
+  delete,
+}
 
 enum _SizeScope { page, everyPage }
 
@@ -55,6 +66,11 @@ Future<void> showPageActions(
           icon: Icons.vertical_split_outlined,
         ),
       ],
+      BrickSheetAction(
+        value: _PageAction.codes,
+        label: l10n.codesAction,
+        icon: Icons.qr_code_scanner,
+      ),
       BrickSheetAction(
         value: _PageAction.rotate,
         label: l10n.pageRotate,
@@ -102,6 +118,8 @@ Future<void> showPageActions(
       );
     case _PageAction.split:
       await context.push(AppRoutes.facingSplitPath(documentId, page.id));
+    case _PageAction.codes:
+      await showPageCodes(context, page.id);
     case _PageAction.rotate:
       await controller.rotate(page.id);
     case _PageAction.earlier:

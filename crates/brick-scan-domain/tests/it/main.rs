@@ -2,6 +2,7 @@
 
 mod archive;
 mod capture;
+mod codes;
 mod combine;
 mod documents;
 mod export;

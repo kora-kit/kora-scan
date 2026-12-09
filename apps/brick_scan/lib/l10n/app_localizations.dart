@@ -436,6 +436,72 @@ abstract class AppLocalizations {
   /// **'The page could not be shown'**
   String get facingSplitNoPreview;
 
+  /// No description provided for @codesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Find codes'**
+  String get codesAction;
+
+  /// No description provided for @codesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes on this page'**
+  String get codesTitle;
+
+  /// No description provided for @codesLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for codes'**
+  String get codesLooking;
+
+  /// No description provided for @codesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No codes found'**
+  String get codesNone;
+
+  /// No description provided for @codesNoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code could be found on this page.'**
+  String get codesNoneMessage;
+
+  /// No description provided for @codesUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A code was found but could not be read'**
+  String get codesUnreadable;
+
+  /// No description provided for @codesWebAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Web address'**
+  String get codesWebAddress;
+
+  /// No description provided for @codesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get codesText;
+
+  /// No description provided for @codesCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get codesCopy;
+
+  /// No description provided for @codesShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get codesShare;
+
+  /// No description provided for @codesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get codesOpen;
+
   /// No description provided for @pageLookTitle.
   ///
   /// In en, this message translates to:

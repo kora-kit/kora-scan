@@ -9,14 +9,14 @@ use crate::api::types::{
     ScanArchiveInfo, ScanArchiveSummary, ScanDeletedDocument, ScanDrawnInk, ScanImportReport, ScanRestored,
 };
 use crate::api::types::{
-    ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder, ScanImportedImage,
-    ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture, ScanPlacement,
-    ScanSignature, ScanSplitPart, look_from_code, size_from_code,
+    ScanCode, ScanCorners, ScanDocument, ScanDocumentDetail, ScanExportedFile, ScanFailure, ScanFolder,
+    ScanImportedImage, ScanInkPoint, ScanJobProgress, ScanNewPage, ScanPage, ScanPageRange, ScanPendingCapture,
+    ScanPlacement, ScanSignature, ScanSplitPart, look_from_code, size_from_code,
 };
 use crate::commands::{
     AddCapture, CreateDocument, CreateFolder, DeleteDocument, DeleteFolder, DeletePage, DetectEdges, DiscardCaptures,
     ExportImages, ExportPdf, FolderDocuments, GetDocument, ImportImage, ListDocuments, ListFolders, MergeDocuments,
-    MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, Refusal, RenameDocument, RenameFolder,
+    MoveDocument, NewPage, Outcome, PendingCaptures, PreviewCapture, ReadCodes, Refusal, RenameDocument, RenameFolder,
     RenderOriginal, RenderPage, ReorderPages, RotatePage, ScanContext, SetCorners, SetLook, SetPageSize, SplitDocument,
     SplitFacingPages, SweepFiles, register,
 };
@@ -166,6 +166,14 @@ impl ScanEngine {
             right_first,
         })?;
         Ok(pages.into_iter().map(ScanPage::from).collect())
+    }
+
+    pub fn read_codes(&self, page_id: String) -> Result<Vec<ScanCode>, ScanFailure> {
+        Ok(self
+            .outcome(ReadCodes { page_id })?
+            .into_iter()
+            .map(ScanCode::from)
+            .collect())
     }
 
     pub fn rotate_page(&self, page_id: String, quarter_turns: u8) -> Result<ScanPage, ScanFailure> {

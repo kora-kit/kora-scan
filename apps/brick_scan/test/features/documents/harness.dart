@@ -1,5 +1,7 @@
 import 'package:brick_scan/app/clock.dart';
 import 'package:brick_scan/app/router.dart';
+import 'package:brick_scan/features/codes/data/code_providers.dart';
+import 'package:brick_scan/features/codes/data/memory_code_actions.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/page_image_source.dart';
@@ -41,6 +43,7 @@ Future<void> pumpAt(
   MemoryPdfImportRepository? pdfs,
   MemoryPdfFileSource? pdfSource,
   bool stressed = false,
+  MemoryCodeActions? codeActions,
 }) async {
   final router = GoRouter(
     initialLocation: location,
@@ -82,6 +85,9 @@ Future<void> pumpAt(
     ProviderScope(
       overrides: [
         documentRepositoryProvider.overrideWithValue(repository),
+        codeActionsProvider.overrideWithValue(
+          codeActions ?? MemoryCodeActions(),
+        ),
         pageImageSourceProvider.overrideWithValue(source ?? FakeImageSource()),
         clockProvider.overrideWithValue(() => importedAt),
         pdfImportRepositoryProvider.overrideWithValue(

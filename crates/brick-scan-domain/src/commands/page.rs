@@ -4,7 +4,8 @@ use brick_engine::files::FileKey;
 use brick_engine::sql::{Connection, OptionalExtension, params};
 use brick_engine::{Command, CommandError, StorageError};
 use brick_scan_imaging::{
-    Look, PageSize, Point, Quad, RgbImage, decode, detect_page, encode_jpeg, fit_within, render_page,
+    FoundCode, Look, PageSize, Point, Quad, RgbImage, decode, detect_page, encode_jpeg, find_codes, fit_within,
+    render_page,
 };
 
 use super::context::ScanContext;
@@ -60,6 +61,15 @@ impl Command for SplitFacingPages {
 }
 
 pub const MIN_SPLIT_AT: f64 = 0.05;
+
+pub struct ReadCodes {
+    pub page_id: String,
+}
+
+impl Command for ReadCodes {
+    const NAME: &'static str = "scan.page.read_codes";
+    type Output = Outcome<Vec<FoundCode>>;
+}
 
 pub struct RotatePage {
     pub page_id: String,
@@ -514,4 +524,15 @@ fn facing_halves(quad: &Quad, quarter_turns: u8, split_at: f64) -> [Quad; 2] {
         unturn([top_left, top, bottom, bottom_left]),
         unturn([top, top_right, bottom_right, bottom]),
     ]
+}
+
+pub(super) fn read_codes(context: &ScanContext, command: &ReadCodes) -> Result<Outcome<Vec<FoundCode>>, CommandError> {
+    let (page, original) = match load_original::<ReadCodes>(context, &command.page_id)? {
+        Ok(loaded) => loaded,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let Ok(straight) = render_page(&original, page.corners.as_ref(), Look::Original, 0, None) else {
+        return Ok(Err(Refusal::InvalidCorners));
+    };
+    Ok(Ok(find_codes(&straight)))
 }

@@ -78,6 +78,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<ScanCode> dco_decode_list_scan_code(dynamic raw);
+
+  @protected
   List<ScanDeletedDocument> dco_decode_list_scan_deleted_document(dynamic raw);
 
   @protected
@@ -135,6 +138,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanArchiveSummary dco_decode_scan_archive_summary(dynamic raw);
+
+  @protected
+  ScanCode dco_decode_scan_code(dynamic raw);
 
   @protected
   ScanCorners dco_decode_scan_corners(dynamic raw);
@@ -270,6 +276,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<ScanCode> sse_decode_list_scan_code(SseDeserializer deserializer);
+
+  @protected
   List<ScanDeletedDocument> sse_decode_list_scan_deleted_document(
     SseDeserializer deserializer,
   );
@@ -351,6 +360,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanArchiveSummary sse_decode_scan_archive_summary(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScanCode sse_decode_scan_code(SseDeserializer deserializer);
 
   @protected
   ScanCorners sse_decode_scan_corners(SseDeserializer deserializer);
@@ -508,6 +520,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scan_code(List<ScanCode> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_scan_deleted_document(
     List<ScanDeletedDocument> self,
     SseSerializer serializer,
@@ -611,6 +626,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanArchiveSummary self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scan_code(ScanCode self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_corners(ScanCorners self, SseSerializer serializer);

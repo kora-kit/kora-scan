@@ -221,6 +221,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get facingSplitNoPreview => 'The page could not be shown';
 
   @override
+  String get codesAction => 'Find codes';
+
+  @override
+  String get codesTitle => 'Codes on this page';
+
+  @override
+  String get codesLooking => 'Looking for codes';
+
+  @override
+  String get codesNone => 'No codes found';
+
+  @override
+  String get codesNoneMessage => 'No QR code could be found on this page.';
+
+  @override
+  String get codesUnreadable => 'A code was found but could not be read';
+
+  @override
+  String get codesWebAddress => 'Web address';
+
+  @override
+  String get codesText => 'Text';
+
+  @override
+  String get codesCopy => 'Copy';
+
+  @override
+  String get codesShare => 'Share';
+
+  @override
+  String get codesOpen => 'Open in browser';
+
+  @override
   String get pageLookTitle => 'Choose a look';
 
   @override

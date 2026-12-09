@@ -86,6 +86,7 @@ void main() {
       ),
     );
     expect(split, hasLength(3));
+    expect(_ok(await repository.readCodes(split.first.id)), isEmpty);
     expect(split.map((p) => p.id), isNot(contains(pages[1].id)));
     expect(_ok(await repository.listDocuments(null)).single.pageCount, 3);
   });

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
@@ -132,6 +133,23 @@ class BridgeDocumentRepository implements DocumentRepository {
         rightFirst: rightFirst,
       );
       return pages.map(_page).toList();
+    });
+  }
+
+  @override
+  Future<Result<List<PageCode>, DocumentFailure>> readCodes(String pageId) {
+    return _guard(() async {
+      final codes = await (await _engine()).readCodes(pageId: pageId);
+      return [
+        for (final code in codes)
+          switch (code.text) {
+            final text? => ReadableCode(
+              text: text,
+              webAddress: code.webAddress,
+            ),
+            null => const UnreadableCode(),
+          },
+      ];
     });
   }
 

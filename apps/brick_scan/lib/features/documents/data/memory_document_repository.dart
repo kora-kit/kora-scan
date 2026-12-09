@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:brick_scan/app/result.dart';
+import 'package:brick_scan/features/codes/domain/page_code.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
 import 'package:brick_scan/features/documents/domain/document_repository.dart';
@@ -215,6 +216,18 @@ class MemoryDocumentRepository implements DocumentRepository {
       return Ok(List.of(pages));
     }
     return const Err(DocumentPageNotFound());
+  }
+
+  List<PageCode> codes = const [];
+
+  @override
+  Future<Result<List<PageCode>, DocumentFailure>> readCodes(
+    String pageId,
+  ) async {
+    final known = _pages.values.any(
+      (pages) => pages.any((page) => page.id == pageId),
+    );
+    return known ? Ok(codes) : const Err(DocumentPageNotFound());
   }
 
   @override
