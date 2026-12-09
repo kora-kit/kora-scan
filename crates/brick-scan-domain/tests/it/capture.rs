@@ -250,3 +250,124 @@ fn adding_to_a_missing_document_keeps_the_session() {
     assert_eq!(code, "scan.document.not_found");
     assert_eq!(ids(&engine.pending_captures().unwrap()), vec![taken.file_id]);
 }
+
+#[test]
+fn a_removed_capture_leaves_the_session_and_undo_returns_it_at_its_place() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken = ids(&["a", "b", "c"].map(|n| shoot(&engine, &dir, n, None)));
+    engine.remove_capture(taken[1].clone()).unwrap();
+    assert_eq!(
+        ids(&engine.pending_captures().unwrap()),
+        [taken[0].clone(), taken[2].clone()]
+    );
+    engine.restore_capture(taken[1].clone()).unwrap();
+    assert_eq!(ids(&engine.pending_captures().unwrap()), taken);
+}
+
+#[test]
+fn a_finalised_removal_leaves_storage_as_a_discard_would() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let kept = shoot(&engine, &dir, "a", None).file_id;
+    let before = stored_files(&dir);
+    let removed = shoot(&engine, &dir, "b", None).file_id;
+    engine.remove_capture(removed.clone()).unwrap();
+    engine.finalise_removed_captures().unwrap();
+    assert_eq!(stored_files(&dir), before);
+    assert_eq!(ids(&engine.pending_captures().unwrap()), std::slice::from_ref(&kept));
+    assert_eq!(failure_code(engine.restore_capture(removed)), "scan.image.not_found");
+}
+
+#[test]
+fn reopening_the_app_makes_an_undoable_removal_final() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let kept = shoot(&engine, &dir, "a", None).file_id;
+    let before = stored_files(&dir);
+    let removed = shoot(&engine, &dir, "b", None).file_id;
+    engine.remove_capture(removed.clone()).unwrap();
+    drop(engine);
+    let engine = open(&dir, 1).unwrap();
+    assert_eq!(ids(&engine.pending_captures().unwrap()), std::slice::from_ref(&kept));
+    assert_eq!(stored_files(&dir), before);
+    assert_eq!(failure_code(engine.restore_capture(removed)), "scan.image.not_found");
+}
+
+#[test]
+fn a_removed_capture_cannot_be_kept_shown_or_retaken() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let removed = shoot(&engine, &dir, "a", None);
+    engine.remove_capture(removed.file_id.clone()).unwrap();
+    assert_eq!(
+        failure_code(engine.create_document(None, "Lease".into(), as_pages(std::slice::from_ref(&removed)))),
+        "scan.image.not_found"
+    );
+    assert_eq!(
+        failure_code(engine.preview_capture(removed.file_id.clone(), 64)),
+        "scan.image.not_found"
+    );
+    let path = page_png(dir.path(), "b", 90).to_string_lossy().into_owned();
+    assert_eq!(
+        failure_code(engine.add_capture(path, None, Some(removed.file_id.clone()))),
+        "scan.image.not_found"
+    );
+    engine.restore_capture(removed.file_id.clone()).unwrap();
+    assert_eq!(ids(&engine.pending_captures().unwrap()), [removed.file_id]);
+}
+
+#[test]
+fn removing_another_capture_makes_the_earlier_removal_final() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken = ids(&["a", "b", "c"].map(|n| shoot(&engine, &dir, n, None)));
+    engine.remove_capture(taken[0].clone()).unwrap();
+    engine.remove_capture(taken[1].clone()).unwrap();
+    assert_eq!(
+        failure_code(engine.restore_capture(taken[0].clone())),
+        "scan.image.not_found"
+    );
+    engine.restore_capture(taken[1].clone()).unwrap();
+    assert_eq!(
+        ids(&engine.pending_captures().unwrap()),
+        [taken[1].clone(), taken[2].clone()]
+    );
+}
+
+#[test]
+fn removing_an_unknown_or_already_removed_capture_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken = ids(&["a", "b"].map(|n| shoot(&engine, &dir, n, None)));
+    assert_eq!(
+        failure_code(engine.remove_capture("nope".into())),
+        "scan.image.not_found"
+    );
+    assert_eq!(
+        failure_code(engine.restore_capture(taken[0].clone())),
+        "scan.image.not_found"
+    );
+    engine.remove_capture(taken[0].clone()).unwrap();
+    assert_eq!(
+        failure_code(engine.remove_capture(taken[0].clone())),
+        "scan.image.not_found"
+    );
+    engine.restore_capture(taken[0].clone()).unwrap();
+    assert_eq!(ids(&engine.pending_captures().unwrap()), taken);
+}
+
+#[test]
+fn reordering_a_session_leaves_out_an_undoable_removal() {
+    let dir = tempfile::tempdir().unwrap();
+    let engine = open(&dir, 1).unwrap();
+    let taken = ids(&["a", "b", "c"].map(|n| shoot(&engine, &dir, n, None)));
+    engine.remove_capture(taken[0].clone()).unwrap();
+    let wanted = vec![taken[2].clone(), taken[1].clone()];
+    assert_eq!(ids(&engine.reorder_captures(wanted.clone()).unwrap()), wanted);
+    let fourth = shoot(&engine, &dir, "d", None).file_id;
+    assert_eq!(
+        ids(&engine.pending_captures().unwrap()),
+        [taken[2].clone(), taken[1].clone(), fourth]
+    );
+}

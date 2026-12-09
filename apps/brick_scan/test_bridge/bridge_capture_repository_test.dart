@@ -73,6 +73,38 @@ void main() {
     expect(_ok<List<CapturedPage>>(await again.pending()), isEmpty);
   });
 
+  test('a removed capture can be undone until the app opens again', () async {
+    final first = reopen();
+    final taken = [
+      for (final name in ['a', 'b'])
+        _ok<CapturedPage>(await first.store(image(name), folderId: null)),
+    ];
+    _ok<void>(await first.remove(taken.first.fileId));
+    expect(
+      _ok<List<CapturedPage>>(await first.pending()).map((p) => p.fileId),
+      [taken.last.fileId],
+    );
+    _ok<void>(await first.restore(taken.first.fileId));
+    expect(
+      _ok<List<CapturedPage>>(await first.pending()).map((p) => p.fileId),
+      taken.map((p) => p.fileId),
+    );
+    _ok<void>(await first.remove(taken.first.fileId));
+    final again = reopen();
+    expect(
+      _ok<List<CapturedPage>>(await again.pending()).map((p) => p.fileId),
+      [taken.last.fileId],
+    );
+    expect(
+      await again.restore(taken.first.fileId),
+      isA<Err<void, CaptureFailure>>().having(
+        (e) => e.failure,
+        'failure',
+        isA<CaptureNotFound>(),
+      ),
+    );
+  });
+
   test('a preview of a discarded capture is not found', () async {
     final repository = reopen();
     final page = _ok<CapturedPage>(

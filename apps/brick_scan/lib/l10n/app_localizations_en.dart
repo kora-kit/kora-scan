@@ -4704,6 +4704,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureRemoved => 'Removed from the scan';
 
   @override
+  String get captureTrayNoPages =>
+      'No pages left in this scan. Undo is still offered';
+
+  @override
   String get captureTrayTitle => 'This scan';
 
   @override

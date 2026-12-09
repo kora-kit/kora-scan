@@ -20,6 +20,12 @@ abstract interface class CaptureRepository {
 
   Future<Result<void, CaptureFailure>> discard(List<String> fileIds);
 
+  Future<Result<void, CaptureFailure>> remove(String fileId);
+
+  Future<Result<void, CaptureFailure>> restore(String fileId);
+
+  Future<Result<void, CaptureFailure>> finaliseRemoved();
+
   Future<Result<Uint8List, CaptureFailure>> previewDocument(
     String documentId,
     int maxSide,

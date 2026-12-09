@@ -31,7 +31,7 @@ use crate::commands::{
     SetLook, SetPageSize, SplitDocument, SplitFacingPages, SweepFiles, register,
 };
 use crate::commands::{AddMarking, DeleteMarking, ListMarkings, MarkingKind, UpdateMarking, marking_colours};
-use crate::commands::{AddToDocument, ReorderCaptures};
+use crate::commands::{AddToDocument, FinaliseRemovedCaptures, RemoveCapture, ReorderCaptures, RestoreCapture};
 use crate::commands::{ArchiveScope, ExportArchive, ImportArchive, ImportPdf, InspectArchive};
 use crate::commands::{CancelText, PageText, PendingText, RecogniseText, ResumeText, RetryPageText, TextStatus};
 use crate::commands::{CardSide, CreateCardDocument, DetectBackEdges, FindOutline, RenderBackOriginal};
@@ -66,6 +66,7 @@ impl ScanEngine {
             .schema(SCAN_SCHEMA)
             .commands(move |bus, store| register(bus, &ScanContext::new(store.clone(), files)))
             .open(database, &key)?;
+        engine.dispatch(FinaliseRemovedCaptures)?;
         engine.dispatch(SweepFiles)?;
         engine.dispatch(PurgeExpired { now: now() })?;
         Ok(Self {
@@ -330,6 +331,18 @@ impl ScanEngine {
 
     pub fn discard_captures(&self, file_ids: Vec<String>) -> Result<(), ScanFailure> {
         self.outcome(DiscardCaptures { file_ids })
+    }
+
+    pub fn remove_capture(&self, file_id: String) -> Result<(), ScanFailure> {
+        self.outcome(RemoveCapture { file_id })
+    }
+
+    pub fn restore_capture(&self, file_id: String) -> Result<(), ScanFailure> {
+        self.outcome(RestoreCapture { file_id })
+    }
+
+    pub fn finalise_removed_captures(&self) -> Result<(), ScanFailure> {
+        Ok(self.engine.dispatch(FinaliseRemovedCaptures)?)
     }
 
     pub fn add_captures_to_document(

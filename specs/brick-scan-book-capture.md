@@ -490,12 +490,15 @@ Proposed, new in book:
 | `scan.capture.detect_preview` (extended) | reduced preview frame | four corners or none, and hints: too dark, glare, blurred, or none | damaged |
 | `scan.capture.reorder` (new) | pending pages of a session, in a new order | session order | order is not a permutation |
 | `scan.capture.replace` (new) | pending page, new captured image | pending page at the same position | not found, storage full, damaged |
+| `scan.capture.remove` (new) | live pending page | the page leaves the session and is held for undo; any earlier held page becomes final | not found |
+| `scan.capture.restore` (new) | pending page held for undo | the page is back in the session at its position | not found, too many pages |
+| `scan.capture.finalise_removed` (new) | none | every page held for undo is removed with its file, as `scan.capture.discard`; also run when the app opens | — |
 
 The hints extend the existing `scan.capture.detect_preview` rather than adding a command (decision 9). Steadiness across frames, focus, zoom, torch, volume keys and haptics are platform work in the app and need no command.
 
 ## 9. Data (proposal, human-locked)
 
-Nothing new in the database. Pending pages and their session order are as capture spec section 7. These are UI preferences: automatic capture on or off, session mode default, light state, last capture guide, framing grid, shutter sound, look for new pages, find edges of imported pictures, book page order. Preview frames, motion data, focus points and hints are never stored.
+Nothing new in the database. Pending pages and their session order are as capture spec section 7. A pending page held for undo after a tray delete is marked by the pending capture's state (`live` or `deleted_undoable`, migration 0013); every read of the session ignores held pages. These are UI preferences: automatic capture on or off, session mode default, light state, last capture guide, framing grid, shutter sound, look for new pages, find edges of imported pictures, book page order. Preview frames, motion data, focus points and hints are never stored.
 
 ## 10. Acceptance checks
 

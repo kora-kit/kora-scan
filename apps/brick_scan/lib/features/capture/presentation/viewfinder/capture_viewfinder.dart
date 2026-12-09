@@ -114,7 +114,7 @@ class CaptureViewfinder extends ConsumerWidget {
               onTray: () => unawaited(flows.openTray()),
               onImport: () => unawaited(flows.importIntoScan()),
               onDone: () => unawaited(flows.done()),
-              onUndo: controller.undoRemove,
+              onUndo: () => unawaited(controller.undoRemove()),
             ),
           ),
         ],

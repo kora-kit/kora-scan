@@ -25,7 +25,11 @@ class MemoryCaptureRepository implements CaptureRepository {
   finished = [];
   int _next = 0;
 
+  ({int index, CapturedPage page})? _removed;
+
   Set<String> get held => {for (final page in _pending) page.fileId};
+
+  Set<String> get stored => {...held, ?_removed?.page.fileId};
 
   @override
   Future<Result<CapturedPage, CaptureFailure>> store(
@@ -70,6 +74,31 @@ class MemoryCaptureRepository implements CaptureRepository {
   Future<Result<void, CaptureFailure>> discard(List<String> fileIds) async {
     if (!fileIds.every(held.contains)) return const Err(CaptureNotFound());
     _pending.removeWhere((page) => fileIds.contains(page.fileId));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> remove(String fileId) async {
+    final index = _pending.indexWhere((page) => page.fileId == fileId);
+    if (index < 0) return const Err(CaptureNotFound());
+    _removed = (index: index, page: _pending.removeAt(index));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> restore(String fileId) async {
+    final removed = _removed;
+    if (removed == null || removed.page.fileId != fileId) {
+      return const Err(CaptureNotFound());
+    }
+    _removed = null;
+    _pending.insert(removed.index.clamp(0, _pending.length), removed.page);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> finaliseRemoved() async {
+    _removed = null;
     return const Ok(null);
   }
 

@@ -5,6 +5,7 @@ import 'package:brick_scan/features/capture/presentation/capture_controller.dart
 import 'package:brick_scan/features/capture/presentation/capture_preview.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,7 +59,7 @@ class _TraySheet extends ConsumerWidget {
               icon: Icons.undo_rounded,
               variant: BrickButtonVariant.outline,
               size: BrickButtonSize.small,
-              onPressed: controller.undoRemove,
+              onPressed: () => unawaited(controller.undoRemove()),
             ),
           ),
         if (indexed.isEmpty)
@@ -122,18 +123,30 @@ class _TraySheet extends ConsumerWidget {
     );
     switch (action) {
       case _TrayAction.retake:
-        controller.retake(index);
+        await controller.retake(index);
         if (context.mounted) Navigator.of(context).pop();
       case _TrayAction.earlier:
         await controller.move(index, index - 1);
       case _TrayAction.later:
         await controller.move(index, index + 1);
       case _TrayAction.remove:
-        await controller.remove(index);
+        final emptied = await controller.remove(index);
+        if (emptied && context.mounted) _closeEmptied(context);
       case null:
         break;
     }
   }
+}
+
+void _closeEmptied(BuildContext context) {
+  unawaited(
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      AppLocalizations.of(context).captureTrayNoPages,
+      Directionality.of(context),
+    ),
+  );
+  Navigator.of(context).pop();
 }
 
 class _TrayTile extends ConsumerWidget {

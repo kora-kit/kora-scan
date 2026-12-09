@@ -82,6 +82,27 @@ class BridgeCaptureRepository implements CaptureRepository {
   }
 
   @override
+  Future<Result<void, CaptureFailure>> remove(String fileId) {
+    return _guard(
+      () async => await (await _engine()).removeCapture(fileId: fileId),
+    );
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> restore(String fileId) {
+    return _guard(
+      () async => await (await _engine()).restoreCapture(fileId: fileId),
+    );
+  }
+
+  @override
+  Future<Result<void, CaptureFailure>> finaliseRemoved() {
+    return _guard(
+      () async => await (await _engine()).finaliseRemovedCaptures(),
+    );
+  }
+
+  @override
   Future<Result<Uint8List, CaptureFailure>> previewDocument(
     String documentId,
     int maxSide,
