@@ -1,6 +1,8 @@
 import 'package:brick_scan/features/library/domain/library_entries.dart';
+import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/domain/library_view.dart';
 import 'package:brick_scan/features/library/presentation/document_card.dart';
+import 'package:brick_scan/features/library/presentation/library_gestures.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +15,7 @@ class LibraryEntriesView extends StatelessWidget {
     required this.layout,
     required this.folderNames,
     required this.showFolder,
+    required this.scope,
     this.leading,
     super.key,
   });
@@ -22,6 +25,7 @@ class LibraryEntriesView extends StatelessWidget {
   final LibraryLayout layout;
   final Map<String?, String> folderNames;
   final bool showFolder;
+  final LibraryScope scope;
 
   List<_Group> get _groups {
     final groups = <_Group>[];
@@ -42,43 +46,46 @@ class LibraryEntriesView extends StatelessWidget {
     final spacing = context.brick.spacing;
     final grid = layout == LibraryLayout.grid;
     final padding = EdgeInsets.symmetric(horizontal: spacing.md);
-    return CustomScrollView(
-      key: const PageStorageKey('library-documents'),
-      slivers: [
-        if (leading case final leading?) SliverToBoxAdapter(child: leading),
-        for (final group in _groups) ...[
-          if (group.header case final header?)
+    return LibraryGestures(
+      scope: scope,
+      child: CustomScrollView(
+        key: const PageStorageKey('library-documents'),
+        slivers: [
+          if (leading case final leading?) SliverToBoxAdapter(child: leading),
+          for (final group in _groups) ...[
+            if (group.header case final header?)
+              SliverPadding(
+                padding: padding,
+                sliver: SliverToBoxAdapter(child: _GroupHeader(entry: header)),
+              ),
             SliverPadding(
-              padding: padding,
-              sliver: SliverToBoxAdapter(child: _GroupHeader(entry: header)),
+              padding: padding.copyWith(top: spacing.xs, bottom: spacing.sm),
+              sliver: grid
+                  ? SliverGrid.builder(
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: spacing.gridTile * 2,
+                        mainAxisSpacing: spacing.sm,
+                        crossAxisSpacing: spacing.sm,
+                        childAspectRatio: 0.74,
+                      ),
+                      itemCount: group.documents.length,
+                      itemBuilder: (_, index) => _Card(
+                        entry: group.documents[index],
+                        view: this,
+                        grid: true,
+                      ),
+                    )
+                  : SliverList.separated(
+                      itemCount: group.documents.length,
+                      separatorBuilder: (_, _) => SizedBox(height: spacing.sm),
+                      itemBuilder: (_, index) =>
+                          _Card(entry: group.documents[index], view: this),
+                    ),
             ),
-          SliverPadding(
-            padding: padding.copyWith(top: spacing.xs, bottom: spacing.sm),
-            sliver: grid
-                ? SliverGrid.builder(
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: spacing.gridTile * 2,
-                      mainAxisSpacing: spacing.sm,
-                      crossAxisSpacing: spacing.sm,
-                      childAspectRatio: 0.74,
-                    ),
-                    itemCount: group.documents.length,
-                    itemBuilder: (_, index) => _Card(
-                      entry: group.documents[index],
-                      view: this,
-                      grid: true,
-                    ),
-                  )
-                : SliverList.separated(
-                    itemCount: group.documents.length,
-                    separatorBuilder: (_, _) => SizedBox(height: spacing.sm),
-                    itemBuilder: (_, index) =>
-                        _Card(entry: group.documents[index], view: this),
-                  ),
-          ),
+          ],
+          SliverToBoxAdapter(child: SizedBox(height: spacing.xxxl)),
         ],
-        SliverToBoxAdapter(child: SizedBox(height: spacing.xxxl)),
-      ],
+      ),
     );
   }
 }

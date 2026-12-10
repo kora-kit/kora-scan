@@ -3953,5 +3953,25 @@
         "type": "String"
       }
     }
+  },
+  "libraryDragCount": "{count}",
+  "@libraryDragCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDropNewFolder": "Into a new folder",
+  "libraryDropReleaseNewFolder": "Let go to name the new folder",
+  "libraryDropDelete": "Delete",
+  "libraryDropReleaseDelete": "Let go to delete",
+  "libraryDropReleaseFolder": "Let go to move into {name}",
+  "@libraryDropReleaseFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

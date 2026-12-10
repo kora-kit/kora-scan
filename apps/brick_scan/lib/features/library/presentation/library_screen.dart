@@ -1,9 +1,12 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
 import 'package:brick_scan/features/library/domain/library_scope.dart';
+import 'package:brick_scan/features/library/presentation/drag_host.dart';
+import 'package:brick_scan/features/library/presentation/drop_bar.dart';
 import 'package:brick_scan/features/library/presentation/library_banners.dart';
 import 'package:brick_scan/features/library/presentation/library_body.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
+import 'package:brick_scan/features/library/presentation/library_drag.dart';
 import 'package:brick_scan/features/library/presentation/library_home_parts.dart';
 import 'package:brick_scan/features/library/presentation/library_import.dart';
 import 'package:brick_scan/features/library/presentation/library_pills.dart';
@@ -56,6 +59,9 @@ class _Library extends ConsumerWidget {
         ? const LibraryScope.every()
         : chosen;
     final selection = ref.watch(librarySelectionProvider);
+    final dragging = ref.watch(
+      libraryDragProvider.select((drag) => drag != null),
+    );
     final folderId = scope.folderId;
     void scan() => context.push(AppRoutes.captureLocation(folderId));
     void import() => showLibraryImport(context, ref, folderId);
@@ -89,53 +95,57 @@ class _Library extends ConsumerWidget {
         },
         child: Focus(
           autofocus: true,
-          child: BrickScaffold(
-            title: selection == null
-                ? l10n.libraryTitle
-                : l10n.librarySelectedCount(selection.length),
-            largeTitle: selection == null,
-            padded: false,
-            actions: [
-              if (selection == null)
-                LibraryTopActions(scope: scope)
-              else
-                SelectionTopActions(scope: scope, selection: selection),
-            ],
-            banner: const LibraryBanners(),
-            primaryAction: selection == null
-                ? null
-                : SelectionBar(
-                    selection: selection,
-                    scope: scope,
-                    folderNames: names,
-                  ),
-            bottomNavigation: selection == null
-                ? HomeDock(folder: folder, onScan: scan, onImport: import)
-                : null,
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+          child: LibraryDragHost(
+            child: BrickScaffold(
+              title: selection == null
+                  ? l10n.libraryTitle
+                  : l10n.librarySelectedCount(selection.length),
+              largeTitle: selection == null,
+              padded: false,
+              actions: [
                 if (selection == null)
-                  LibrarySearch(folder: folder, folderId: folderId),
-                SizedBox(height: context.brick.spacing.sm),
-                LibraryPills(
-                  folders: tree.children(null),
-                  scope: top == null ? scope : LibraryScope.folder(top.id),
-                ),
-                if (folder != null) FolderHeader(folder: folder),
-                SizedBox(height: context.brick.spacing.xs),
-                Expanded(
-                  child: LibraryBody(
-                    scope: scope,
-                    leading: folder == null || selection != null
-                        ? null
-                        : SubfolderRows(folder: folder),
-                    folderNames: names,
-                    onScan: scan,
-                    onImport: import,
-                  ),
-                ),
+                  LibraryTopActions(scope: scope)
+                else
+                  SelectionTopActions(scope: scope, selection: selection),
               ],
+              banner: const LibraryBanners(),
+              primaryAction: selection == null
+                  ? null
+                  : dragging
+                  ? const LibraryDropBar()
+                  : SelectionBar(
+                      selection: selection,
+                      scope: scope,
+                      folderNames: names,
+                    ),
+              bottomNavigation: selection == null
+                  ? HomeDock(folder: folder, onScan: scan, onImport: import)
+                  : null,
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (selection == null)
+                    LibrarySearch(folder: folder, folderId: folderId),
+                  SizedBox(height: context.brick.spacing.sm),
+                  LibraryPills(
+                    folders: tree.children(null),
+                    scope: top == null ? scope : LibraryScope.folder(top.id),
+                  ),
+                  if (folder != null) FolderHeader(folder: folder),
+                  SizedBox(height: context.brick.spacing.xs),
+                  Expanded(
+                    child: LibraryBody(
+                      scope: scope,
+                      leading: folder == null
+                          ? null
+                          : SubfolderRows(folder: folder),
+                      folderNames: names,
+                      onScan: scan,
+                      onImport: import,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

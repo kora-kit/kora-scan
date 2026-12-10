@@ -6372,4 +6372,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String documentsToPhotosPartly(String problem, String saved) {
     return '$problem Before that: $saved.';
   }
+
+  @override
+  String libraryDragCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String get libraryDropNewFolder => 'Into a new folder';
+
+  @override
+  String get libraryDropReleaseNewFolder => 'Let go to name the new folder';
+
+  @override
+  String get libraryDropDelete => 'Delete';
+
+  @override
+  String get libraryDropReleaseDelete => 'Let go to delete';
+
+  @override
+  String libraryDropReleaseFolder(String name) {
+    return 'Let go to move into $name';
+  }
 }

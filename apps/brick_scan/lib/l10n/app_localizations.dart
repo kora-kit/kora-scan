@@ -9877,6 +9877,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{problem} Before that: {saved}.'**
   String documentsToPhotosPartly(String problem, String saved);
+
+  /// No description provided for @libraryDragCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String libraryDragCount(int count);
+
+  /// No description provided for @libraryDropNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Into a new folder'**
+  String get libraryDropNewFolder;
+
+  /// No description provided for @libraryDropReleaseNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to name the new folder'**
+  String get libraryDropReleaseNewFolder;
+
+  /// No description provided for @libraryDropDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get libraryDropDelete;
+
+  /// No description provided for @libraryDropReleaseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to delete'**
+  String get libraryDropReleaseDelete;
+
+  /// No description provided for @libraryDropReleaseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to move into {name}'**
+  String libraryDropReleaseFolder(String name);
 }
 
 class _AppLocalizationsDelegate

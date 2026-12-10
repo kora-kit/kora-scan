@@ -2,6 +2,8 @@ import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/library/presentation/document_menu.dart';
 import 'package:brick_scan/features/library/presentation/document_thumbnail.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
+import 'package:brick_scan/features/library/presentation/library_drag.dart';
+import 'package:brick_scan/features/library/presentation/library_items.dart';
 import 'package:brick_scan/features/library/presentation/library_tools.dart';
 import 'package:brick_scan/features/text/presentation/document_text_chip.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
@@ -60,33 +62,47 @@ class DocumentCard extends ConsumerWidget {
             selected: selected,
             onSelect: selecting ? null : start,
           );
-    return Semantics(
-      selected: selecting ? selected : null,
-      customSemanticsActions: selecting
-          ? null
-          : {
-              CustomSemanticsAction(
-                label: l10n.librarySelectTitle(document.title),
-              ): start,
-              CustomSemanticsAction(
-                label: l10n.libraryMoreFor(document.title),
-              ): () => showDocumentMenu(
-                context,
-                ref,
-                document,
-                folderName: folderName,
-              ),
-            },
-      child: BrickCard(
-        key: ValueKey(document.id),
-        tone: selected ? BrickCardTone.tinted : BrickCardTone.raised,
-        semanticLabel: described,
-        padding: EdgeInsets.all(context.brick.spacing.sm),
-        onTap: selecting
-            ? toggle
-            : () => runLibraryTool(context, ref, LibraryTool.open, document),
-        onLongPress: selecting ? toggle : start,
-        child: body,
+    final dragged = ref.watch(
+      libraryDragProvider.select(
+        (drag) => drag?.documents.any((moving) => moving.id == document.id),
+      ),
+    );
+    final motion = context.brick.motion;
+    return LibraryItemAnchor(
+      id: document.id,
+      child: AnimatedOpacity(
+        opacity: dragged ?? false ? motion.pressOpacity : 1,
+        duration: motion.fast,
+        curve: motion.curve,
+        child: Semantics(
+          selected: selecting ? selected : null,
+          customSemanticsActions: selecting
+              ? null
+              : {
+                  CustomSemanticsAction(
+                    label: l10n.librarySelectTitle(document.title),
+                  ): start,
+                  CustomSemanticsAction(
+                    label: l10n.libraryMoreFor(document.title),
+                  ): () => showDocumentMenu(
+                    context,
+                    ref,
+                    document,
+                    folderName: folderName,
+                  ),
+                },
+          child: BrickCard(
+            key: ValueKey(document.id),
+            tone: selected ? BrickCardTone.tinted : BrickCardTone.raised,
+            semanticLabel: described,
+            padding: EdgeInsets.all(context.brick.spacing.sm),
+            onTap: selecting
+                ? toggle
+                : () =>
+                      runLibraryTool(context, ref, LibraryTool.open, document),
+            child: body,
+          ),
+        ),
       ),
     );
   }

@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:brick_scan/features/library/domain/library_scope.dart';
+import 'package:brick_scan/features/library/presentation/drop_pills.dart';
 import 'package:brick_scan/features/library/presentation/folder_actions.dart';
 import 'package:brick_scan/features/library/presentation/folder_name_sheet.dart';
 import 'package:brick_scan/features/library/presentation/folder_path.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
+import 'package:brick_scan/features/library/presentation/library_drag.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -13,6 +15,26 @@ import 'package:material_ui/material_ui.dart';
 
 class LibraryPills extends ConsumerWidget {
   const new({required this.folders, required this.scope, super.key});
+
+  final List<ScanFolder> folders;
+  final LibraryScope scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dragging = ref.watch(
+      libraryDragProvider.select((drag) => drag != null),
+    );
+    return KeyedSubtree(
+      key: const PageStorageKey('library-pills'),
+      child: dragging
+          ? DropPills(folders: folders)
+          : _Pills(folders: folders, scope: scope),
+    );
+  }
+}
+
+class _Pills extends ConsumerWidget {
+  const new({required this.folders, required this.scope});
 
   final List<ScanFolder> folders;
   final LibraryScope scope;
