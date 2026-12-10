@@ -12,7 +12,7 @@ final class IncomingFiles: NSObject, FlutterSceneLifeCycleDelegate {
     case pdf
   }
 
-  private static let channelName = "app.korakit.scan/incoming"
+  private static let channelName = "app.kora.scan/incoming"
   private static let unreadable = "unreadable"
   private static let unsupported = "unsupported"
   private static let tooLarge = "too_large"
@@ -28,7 +28,7 @@ final class IncomingFiles: NSObject, FlutterSceneLifeCycleDelegate {
   private static let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
   private static let pdf = Data([0x25, 0x50, 0x44, 0x46, 0x2D])
 
-  private let worker = DispatchQueue(label: "app.korakit.scan.incoming")
+  private let worker = DispatchQueue(label: "app.kora.scan.incoming")
   private var waiting: [[String: Any]] = []
   private var channel: FlutterMethodChannel?
 

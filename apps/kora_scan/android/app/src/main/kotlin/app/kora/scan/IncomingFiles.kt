@@ -1,4 +1,4 @@
-package app.korakit.scan
+package app.kora.scan
 
 import android.content.ContentResolver
 import android.content.Context
@@ -206,7 +206,7 @@ class IncomingFiles(private val context: Context) {
     }
 
     private companion object {
-        const val CHANNEL = "app.korakit.scan/incoming"
+        const val CHANNEL = "app.kora.scan/incoming"
         const val DIRECTORY = "incoming"
         const val UNREADABLE = "unreadable"
         const val UNSUPPORTED = "unsupported"

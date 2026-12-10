@@ -17,7 +17,7 @@ val appId = providers.gradleProperty("kora.appId").get()
 val appName = providers.gradleProperty("kora.appName").get()
 
 android {
-    namespace = "app.korakit.scan"
+    namespace = "app.kora.scan"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

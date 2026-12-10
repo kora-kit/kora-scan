@@ -63,7 +63,7 @@ class PluginDeviceAuth implements DeviceAuth {
 class ChannelScreenShield implements ScreenShield {
   const new();
 
-  static const _channel = MethodChannel('app.korakit.scan/screen');
+  static const _channel = MethodChannel('app.kora.scan/screen');
 
   @override
   Future<void> setHidden({required bool hidden}) async {

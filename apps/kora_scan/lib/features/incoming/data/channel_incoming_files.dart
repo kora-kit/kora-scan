@@ -11,7 +11,7 @@ class ChannelIncomingFiles implements IncomingFiles {
     });
   }
 
-  static const _channel = MethodChannel('app.korakit.scan/incoming');
+  static const _channel = MethodChannel('app.kora.scan/incoming');
   static const _arrived = 'arrived';
   static const Map<String, IncomingRefusal> _refusals = {
     'unsupported': IncomingRefusal.unsupported,

@@ -1,4 +1,4 @@
-package app.korakit.scan
+package app.kora.scan
 
 import android.content.Intent
 import android.os.Bundle
@@ -27,7 +27,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         incoming.attach(flutterEngine.dartExecutor.binaryMessenger)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.korakit.scan/screen")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.kora.scan/screen")
             .setMethodCallHandler { call, result ->
                 if (call.method == "setHidden") {
                     if (call.arguments == true) {
