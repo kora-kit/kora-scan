@@ -48,6 +48,7 @@ class LibraryEntriesView extends StatelessWidget {
     final padding = EdgeInsets.symmetric(horizontal: spacing.md);
     return LibraryGestures(
       scope: scope,
+      grid: grid,
       child: CustomScrollView(
         key: const PageStorageKey('library-documents'),
         slivers: [

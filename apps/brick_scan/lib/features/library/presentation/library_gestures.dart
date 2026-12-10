@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:brick_scan/features/library/domain/library_scope.dart';
+import 'package:brick_scan/features/library/domain/selection_stroke.dart';
 import 'package:brick_scan/features/library/presentation/drop_actions.dart';
 import 'package:brick_scan/features/library/presentation/drop_zones.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/library_drag.dart';
 import 'package:brick_scan/features/library/presentation/library_items.dart';
+import 'package:brick_scan/features/library/presentation/library_recognizers.dart';
 import 'package:brick_scan/features/library/presentation/selection_documents.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter/gestures.dart';
@@ -15,9 +17,15 @@ import 'package:material_ui/material_ui.dart';
 const double _edgeScrollSpeed = 12;
 
 class LibraryGestures extends ConsumerStatefulWidget {
-  const new({required this.scope, required this.child, super.key});
+  const new({
+    required this.scope,
+    required this.grid,
+    required this.child,
+    super.key,
+  });
 
   final LibraryScope scope;
+  final bool grid;
   final Widget child;
 
   @override
@@ -28,6 +36,8 @@ class _LibraryGesturesState extends ConsumerState<LibraryGestures> {
   final _items = LibraryItems();
   EdgeDraggingAutoScroller? _scroller;
   EdgeDraggingAutoScroller? _stripScroller;
+  ({Set<String> base, String from, bool adding})? _stroke;
+  String? _reached;
   String? _held;
   bool _wasChosen = false;
   Offset _at = Offset.zero;
@@ -66,11 +76,56 @@ class _LibraryGesturesState extends ConsumerState<LibraryGestures> {
       );
       unawaited(BrickHaptics.impact());
     }
-    _hover();
+    _track();
+  }
+
+  void _strokeStart(Offset at) {
+    final id = _items.circleAt(at);
+    final card = id == null ? null : _items.card(id);
+    if (id == null || card == null || !card.mounted) return;
+    final base = ref.read(librarySelectionProvider) ?? const <String>{};
+    _stroke = (base: base, from: id, adding: !base.contains(id));
+    _scroller = _edgeScroller(Scrollable.of(card));
+    _strokeMove(at);
+  }
+
+  void _strokeMove(Offset at) {
+    _at = at;
+    _track();
+  }
+
+  void _sweep(({Set<String> base, String from, bool adding}) stroke) {
+    final under = widget.grid ? _items.cardAt(_at) : _items.rowAt(_at);
+    final reached = under ?? _reached ?? stroke.from;
+    if (reached == _reached) return;
+    _reached = reached;
+    unawaited(BrickHaptics.selection());
+    _selection.choose(
+      strokeSelection(
+        base: stroke.base,
+        order: visibleDocumentIds(ref, widget.scope),
+        from: stroke.from,
+        to: reached,
+        adding: stroke.adding,
+      ),
+    );
+  }
+
+  void _strokeEnd() {
+    _stroke = null;
+    _reached = null;
+    _release();
+  }
+
+  void _track() {
+    if (!mounted) return;
+    final stroke = _stroke;
+    if (stroke == null) return _hover();
+    _sweep(stroke);
+    _edgeScroll(_scroller);
   }
 
   void _hover() {
-    if (!mounted) return;
     final before = ref.read(libraryDragProvider)?.over;
     _drag.move(_at, DropZoneScope.maybeOf(context)?.at(_at));
     final over = ref.read(libraryDragProvider)?.over;
@@ -87,7 +142,7 @@ class _LibraryGesturesState extends ConsumerState<LibraryGestures> {
   EdgeDraggingAutoScroller _edgeScroller(ScrollableState scrollable) =>
       EdgeDraggingAutoScroller(
         scrollable,
-        onScrollViewScrolled: _hover,
+        onScrollViewScrolled: _track,
         velocityScalar: _edgeScrollSpeed,
       );
 
@@ -142,26 +197,28 @@ class _LibraryGesturesState extends ConsumerState<LibraryGestures> {
     child: RawGestureDetector(
       excludeFromSemantics: true,
       gestures: {
-        _CardHold: GestureRecognizerFactoryWithHandlers<_CardHold>(
-          () => _CardHold((at) => _items.cardAt(at) != null),
-          (hold) => hold
-            ..onLongPressStart = _holdStart
-            ..onLongPressMoveUpdate = _holdMove
-            ..onLongPressEnd = _holdEnd
-            ..onLongPressCancel = _holdCancel,
-        ),
+        CardHoldRecognizer:
+            GestureRecognizerFactoryWithHandlers<CardHoldRecognizer>(
+              () => CardHoldRecognizer(
+                (at) =>
+                    _items.cardAt(at) != null && _items.circleAt(at) == null,
+              ),
+              (hold) => hold
+                ..onLongPressStart = _holdStart
+                ..onLongPressMoveUpdate = _holdMove
+                ..onLongPressEnd = _holdEnd
+                ..onLongPressCancel = _holdCancel,
+            ),
+        StrokeRecognizer:
+            GestureRecognizerFactoryWithHandlers<StrokeRecognizer>(
+              () => StrokeRecognizer((at) => _items.circleAt(at) != null),
+              (stroke) => stroke
+                ..onStart = _strokeStart
+                ..onMove = _strokeMove
+                ..onEnd = _strokeEnd,
+            ),
       },
       child: widget.child,
     ),
   );
-}
-
-class _CardHold extends LongPressGestureRecognizer {
-  new(this._onCard);
-
-  final bool Function(Offset global) _onCard;
-
-  @override
-  bool isPointerAllowed(PointerDownEvent event) =>
-      _onCard(event.position) && super.isPointerAllowed(event);
 }

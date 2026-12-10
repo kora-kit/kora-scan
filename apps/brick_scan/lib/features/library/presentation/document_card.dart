@@ -140,7 +140,12 @@ class _Row extends StatelessWidget {
         ),
         if (selecting) ...[
           SizedBox(width: spacing.xs),
-          _Check(title: document.title, selected: selected, onSelect: onSelect),
+          _Check(
+            id: document.id,
+            title: document.title,
+            selected: selected,
+            onSelect: onSelect,
+          ),
         ],
       ],
     );
@@ -175,6 +180,7 @@ class _Tile extends StatelessWidget {
             badges: [
               if (selecting)
                 _Check(
+                  id: document.id,
                   title: document.title,
                   selected: selected,
                   onSelect: onSelect,
@@ -205,11 +211,13 @@ class _Tile extends StatelessWidget {
 
 class _Check extends StatelessWidget {
   const new({
+    required this.id,
     required this.title,
     required this.selected,
     required this.onSelect,
   });
 
+  final String id;
   final String title;
   final bool selected;
   final VoidCallback? onSelect;
@@ -217,13 +225,17 @@ class _Check extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onSelect = this.onSelect;
-    return ExcludeSemantics(
-      excluding: onSelect == null,
-      child: BrickCheckbox(
-        value: selected,
-        semanticLabel: AppLocalizations.of(context).librarySelectTitle(title),
-        onChanged: onSelect == null ? null : (_) => onSelect(),
-        shape: BrickCheckboxShape.circle,
+    return LibraryItemAnchor(
+      id: id,
+      circle: true,
+      child: ExcludeSemantics(
+        excluding: onSelect == null,
+        child: BrickCheckbox(
+          value: selected,
+          semanticLabel: AppLocalizations.of(context).librarySelectTitle(title),
+          onChanged: onSelect == null ? null : (_) => onSelect(),
+          shape: BrickCheckboxShape.circle,
+        ),
       ),
     );
   }
