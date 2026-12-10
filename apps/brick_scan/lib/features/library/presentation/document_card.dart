@@ -1,10 +1,12 @@
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/presentation/document_menu.dart';
 import 'package:brick_scan/features/library/presentation/document_thumbnail.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/library_drag.dart';
 import 'package:brick_scan/features/library/presentation/library_items.dart';
 import 'package:brick_scan/features/library/presentation/library_tools.dart';
+import 'package:brick_scan/features/library/presentation/selection_semantics.dart';
 import 'package:brick_scan/features/text/presentation/document_text_chip.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -17,6 +19,7 @@ class DocumentCard extends ConsumerWidget {
     required this.document,
     required this.folderName,
     required this.showFolder,
+    required this.scope,
     this.grid = false,
     super.key,
   });
@@ -24,6 +27,7 @@ class DocumentCard extends ConsumerWidget {
   final ScanDocument document;
   final String folderName;
   final bool showFolder;
+  final LibraryScope scope;
   final bool grid;
 
   @override
@@ -77,7 +81,13 @@ class DocumentCard extends ConsumerWidget {
         child: Semantics(
           selected: selecting ? selected : null,
           customSemanticsActions: selecting
-              ? null
+              ? selectionSemanticsActions(
+                  context,
+                  ref,
+                  document: document,
+                  selection: selection,
+                  scope: scope,
+                )
               : {
                   CustomSemanticsAction(
                     label: l10n.librarySelectTitle(document.title),

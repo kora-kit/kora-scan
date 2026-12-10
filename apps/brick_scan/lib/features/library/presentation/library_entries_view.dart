@@ -105,6 +105,7 @@ class _Card extends StatelessWidget {
       document: document,
       folderName: view.folderNames[document.folderId] ?? '',
       showFolder: view.showFolder && document.folderId != null,
+      scope: view.scope,
       grid: grid,
     );
   }

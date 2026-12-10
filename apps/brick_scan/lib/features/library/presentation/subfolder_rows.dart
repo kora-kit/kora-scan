@@ -4,8 +4,10 @@ import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/presentation/drop_zones.dart';
 import 'package:brick_scan/features/library/presentation/folder_actions.dart';
 import 'package:brick_scan/features/library/presentation/folder_name_sheet.dart';
+import 'package:brick_scan/features/library/presentation/library_actions.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/library_drag.dart';
+import 'package:brick_scan/features/library/presentation/selection_documents.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -61,6 +63,16 @@ class _SubfolderRow extends ConsumerWidget {
     void open() => ref.read(libraryScopeChoiceProvider.notifier).scope =
         LibraryScope.folder(folder.id);
     void actions() => unawaited(showFolderActions(context, ref, folder));
+    final chosen = ref.watch(librarySelectionProvider) ?? const <String>{};
+    void moveHere() => unawaited(
+      ref
+          .read(libraryActionsProvider.notifier)
+          .move(
+            selectedDocuments(ref, chosen),
+            folderId: folder.id,
+            folderName: folder.name,
+          ),
+    );
     return LibraryDropZone(
       target: DropTarget.folder(folder.id, folder.name),
       builder: (context, over) => Semantics(
@@ -69,6 +81,10 @@ class _SubfolderRow extends ConsumerWidget {
             : l10n.librarySubfolderLabel(folder.name, count),
         customSemanticsActions: {
           CustomSemanticsAction(label: l10n.libraryFolderOptions): actions,
+          if (chosen.isNotEmpty)
+            CustomSemanticsAction(
+              label: l10n.libraryMoveSelectedInto(chosen.length, folder.name),
+            ): moveHere,
         },
         child: GestureDetector(
           onLongPress: actions,

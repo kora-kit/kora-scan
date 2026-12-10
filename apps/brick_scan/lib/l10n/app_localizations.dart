@@ -9913,6 +9913,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let go to move into {name}'**
   String libraryDropReleaseFolder(String name);
+
+  /// No description provided for @librarySelectUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Select everything up to {title}'**
+  String librarySelectUpTo(String title);
+
+  /// No description provided for @libraryMoveSelectedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move the selected document into {name}} other{Move the {count} selected documents into {name}}}'**
+  String libraryMoveSelectedInto(int count, String name);
 }
 
 class _AppLocalizationsDelegate

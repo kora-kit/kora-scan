@@ -3973,5 +3973,24 @@
         "type": "String"
       }
     }
+  },
+  "librarySelectUpTo": "Select everything up to {title}",
+  "@librarySelectUpTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoveSelectedInto": "{count, plural, =1{Move the selected document into {name}} other{Move the {count} selected documents into {name}}}",
+  "@libraryMoveSelectedInto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }
