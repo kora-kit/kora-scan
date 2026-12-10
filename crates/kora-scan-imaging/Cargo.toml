@@ -1,0 +1,21 @@
+[package]
+name = "kora-scan-imaging"
+description = "Kora Scan page imaging: bounded decoding, page edge detection, perspective correction, looks and quarter turns"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+ab_glyph.workspace = true
+image.workspace = true
+rqrr.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+qrcode.workspace = true
+
+[lints]
+workspace = true

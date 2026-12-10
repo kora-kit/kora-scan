@@ -228,99 +228,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "brick-command"
-version = "0.1.0"
-dependencies = [
- "thiserror",
-]
-
-[[package]]
-name = "brick-engine"
-version = "0.1.0"
-dependencies = [
- "brick-command",
- "brick-storage",
- "flutter_rust_bridge",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "brick-scan-imaging"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "image",
- "qrcode",
- "rqrr",
- "thiserror",
-]
-
-[[package]]
-name = "brick-scan-ocr"
-version = "0.1.0"
-dependencies = [
- "brick-scan-imaging",
- "image",
- "thiserror",
- "tract-onnx",
-]
-
-[[package]]
-name = "brick-scan-pdf"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "hayro",
- "image",
- "lopdf",
- "miniz_oxide 0.8.9",
- "pdf-writer",
- "subsetter",
- "thiserror",
-]
-
-[[package]]
-name = "brick-storage"
-version = "0.1.0"
-dependencies = [
- "brick-command",
- "chacha20poly1305",
- "getrandom",
- "hex",
- "rusqlite",
- "sha2",
- "thiserror",
- "zeroize",
-]
-
-[[package]]
-name = "brick_scan_domain"
-version = "0.1.0"
-dependencies = [
- "brick-engine",
- "brick-scan-imaging",
- "brick-scan-ocr",
- "brick-scan-pdf",
- "flutter_rust_bridge",
- "getrandom",
- "image",
- "lopdf",
- "pdf-writer",
- "pulldown-cmark",
- "qrcode",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "time",
- "unicode-normalization",
- "uuid",
- "zip",
-]
-
-[[package]]
 name = "brotli-decompressor"
 version = "5.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1302,6 +1209,99 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "kora-command"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "kora-engine"
+version = "0.1.0"
+dependencies = [
+ "flutter_rust_bridge",
+ "kora-command",
+ "kora-storage",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "kora-scan-imaging"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "image",
+ "qrcode",
+ "rqrr",
+ "thiserror",
+]
+
+[[package]]
+name = "kora-scan-ocr"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "kora-scan-imaging",
+ "thiserror",
+ "tract-onnx",
+]
+
+[[package]]
+name = "kora-scan-pdf"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "hayro",
+ "image",
+ "lopdf",
+ "miniz_oxide 0.8.9",
+ "pdf-writer",
+ "subsetter",
+ "thiserror",
+]
+
+[[package]]
+name = "kora-storage"
+version = "0.1.0"
+dependencies = [
+ "chacha20poly1305",
+ "getrandom",
+ "hex",
+ "kora-command",
+ "rusqlite",
+ "sha2",
+ "thiserror",
+ "zeroize",
+]
+
+[[package]]
+name = "kora_scan_domain"
+version = "0.1.0"
+dependencies = [
+ "flutter_rust_bridge",
+ "getrandom",
+ "image",
+ "kora-engine",
+ "kora-scan-imaging",
+ "kora-scan-ocr",
+ "kora-scan-pdf",
+ "lopdf",
+ "pdf-writer",
+ "pulldown-cmark",
+ "qrcode",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "time",
+ "unicode-normalization",
+ "uuid",
+ "zip",
 ]
 
 [[package]]

@@ -1,0 +1,20 @@
+[package]
+name = "kora-scan-ocr"
+description = "Kora Scan text recognition: finds text lines on a page image and reads them with bundled models, entirely on the device"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+image.workspace = true
+thiserror.workspace = true
+tract-onnx.workspace = true
+
+[dev-dependencies]
+kora-scan-imaging.workspace = true
+
+[lints]
+workspace = true

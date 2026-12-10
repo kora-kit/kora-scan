@@ -1,0 +1,111 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kora_scan/app/router.dart';
+import 'package:kora_scan/features/codes/presentation/codes_sheet.dart';
+import 'package:kora_scan/features/document_view/domain/page_tool.dart';
+import 'package:kora_scan/features/document_view/presentation/document_undo.dart';
+import 'package:kora_scan/features/documents/domain/scan_document.dart';
+import 'package:kora_scan/features/documents/domain/scan_page.dart';
+import 'package:kora_scan/features/editing/presentation/crop_choice.dart';
+import 'package:kora_scan/features/editing/presentation/edit_history.dart';
+import 'package:kora_scan/features/editing/presentation/page_tools.dart';
+import 'package:kora_scan/features/editing/presentation/page_tools_menu.dart';
+import 'package:kora_scan/features/export/presentation/export_sheet.dart';
+import 'package:kora_scan/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> openPageTools(
+  BuildContext context,
+  WidgetRef ref, {
+  required String documentId,
+  required ScanPage page,
+  required int pageCount,
+}) => PageToolsMenu.show(
+  context,
+  ref,
+  documentId: documentId,
+  page: page,
+  pageCount: pageCount,
+);
+
+Future<void> rotatePage(
+  WidgetRef ref, {
+  required String documentId,
+  required String pageId,
+  required int quarterTurns,
+}) async {
+  await PageTools.rotate(
+    ref,
+    documentId: documentId,
+    pageIds: [pageId],
+    quarterTurns: quarterTurns % 4,
+  );
+}
+
+Future<void> openReview(
+  BuildContext context, {
+  required String documentId,
+  String? pageId,
+}) => context.push(AppRoutes.reviewLocation(documentId, pageId: pageId));
+
+Future<void> runPageTool(
+  BuildContext context,
+  WidgetRef ref,
+  PageTool tool, {
+  required ScanDocument document,
+  required ScanPage page,
+  required int pageCount,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final id = document.id;
+  final undo = ref.read(documentUndoProvider(id).notifier);
+  switch (tool) {
+    case PageTool.edit:
+      await openReview(context, documentId: id, pageId: page.id);
+    case PageTool.look || PageTool.brightness:
+      final saved = await context.push<bool>(AppRoutes.lookPath(id, page.id));
+      if (saved != true) return;
+      undo.offer(l10n.documentLookChanged, () async {
+        await ref.read(editHistoryProvider(id).notifier).undo();
+      });
+    case PageTool.corners:
+      await chooseCrop(context, ref, documentId: id, page: page);
+    case PageTool.trim:
+      await context.push(AppRoutes.trimPath(id, page.id));
+    case PageTool.rotateLeft || PageTool.rotateRight:
+      final turns = tool == PageTool.rotateRight ? 1 : 3;
+      await rotatePage(
+        ref,
+        documentId: id,
+        pageId: page.id,
+        quarterTurns: turns,
+      );
+      undo.offer(
+        l10n.documentPageRotated,
+        () => rotatePage(
+          ref,
+          documentId: id,
+          pageId: page.id,
+          quarterTurns: 4 - turns,
+        ),
+      );
+    case PageTool.allTools:
+      await openPageTools(
+        context,
+        ref,
+        documentId: id,
+        page: page,
+        pageCount: pageCount,
+      );
+    case PageTool.share:
+      await ExportSheet.show(context, document, pageIds: [page.id]);
+    case PageTool.text:
+      await context.push(AppRoutes.documentTextLocation(id, pageId: page.id));
+    case PageTool.sign:
+      await context.push('${AppRoutes.signPath(id)}?page=${page.id}');
+    case PageTool.codes:
+      await showPageCodes(context, page.id);
+    case PageTool.copyImage:
+      return;
+  }
+}

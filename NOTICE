@@ -1,5 +1,5 @@
-brick-scan
-Copyright (c) 2026 Puvistyne and the Brick contributors.
+kora-scan
+Copyright (c) 2026 Puvistyne and the Kora contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
@@ -39,9 +39,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 The Noto Sans font compiled in for text stamps is Copyright 2022 The Noto
 Project Authors (https://github.com/notofonts/latin-greek-cyrillic) and is
 licensed under the SIL Open Font License, Version 1.1. The licence text is in
-crates/brick-scan-imaging/assets/fonts/OFL.txt.
+crates/kora-scan-imaging/assets/fonts/OFL.txt.
 
-The text recognition models compiled in from crates/brick-scan-ocr/assets/models
+The text recognition models compiled in from crates/kora-scan-ocr/assets/models
 (PP-OCRv5_mobile_det and latin_PP-OCRv5_mobile_rec) are Copyright PaddlePaddle
 Authors (https://github.com/PaddlePaddle/PaddleOCR) and are licensed under the
 Apache License, Version 2.0. They are used unmodified.

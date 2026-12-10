@@ -1,0 +1,192 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kora_scan/app/result.dart';
+import 'package:kora_scan/app/router.dart';
+import 'package:kora_scan/features/library/domain/library_scope.dart';
+import 'package:kora_scan/features/library/domain/library_view.dart';
+import 'package:kora_scan/features/library/presentation/library_controllers.dart';
+import 'package:kora_scan/features/library/presentation/selection_documents.dart';
+import 'package:kora_scan/features/library/presentation/sort_sheet.dart';
+import 'package:kora_scan/features/trash/presentation/trash_controller.dart';
+import 'package:kora_scan/features/vault/domain/scan_folder.dart';
+import 'package:kora_scan/l10n/app_localizations.dart';
+import 'package:kora_ui/kora_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+enum _More { select, deleted, settings }
+
+class LibraryTopActions extends ConsumerWidget {
+  const new({required this.scope, super.key});
+
+  final LibraryScope scope;
+
+  Future<void> _more(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final deleted = switch (ref.read(trashControllerProvider)) {
+      AsyncData(value: Ok(:final value)) => value.length,
+      _ => 0,
+    };
+    final choice = await KoraActionSheet.show<_More>(
+      context: context,
+      title: l10n.libraryMoreOptions,
+      cancelLabel: l10n.libraryCancel,
+      actions: [
+        KoraSheetAction(
+          value: _More.select,
+          label: l10n.librarySelectDocuments,
+          icon: Icons.checklist_rounded,
+        ),
+        KoraSheetAction(
+          value: _More.deleted,
+          label: l10n.libraryRecentlyDeletedCount(deleted),
+          icon: Icons.delete_outline_rounded,
+        ),
+        KoraSheetAction(
+          value: _More.settings,
+          label: l10n.librarySettings,
+          icon: Icons.settings_outlined,
+        ),
+      ],
+    );
+    if (!context.mounted) return;
+    switch (choice) {
+      case null:
+        return;
+      case _More.select:
+        ref.read(librarySelectionProvider.notifier).start();
+      case _More.deleted:
+        await context.push(AppRoutes.recentlyDeleted);
+      case _More.settings:
+        await context.push(AppRoutes.settings);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final view = ref.watch(libraryViewControllerProvider).value;
+    ref.watch(trashControllerProvider);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        KoraIconButton(
+          icon: view?.layout == LibraryLayout.grid
+              ? Icons.grid_view_rounded
+              : Icons.sort_rounded,
+          label: l10n.librarySortButton(
+            l10n.libraryOrderName(view?.order ?? LibraryOrder.changed),
+          ),
+          onPressed: () => showSortSheet(context),
+        ),
+        KoraIconButton(
+          icon: Icons.checklist_rounded,
+          label: l10n.librarySelectDocuments,
+          onPressed: ref.read(librarySelectionProvider.notifier).start,
+        ),
+        KoraIconButton(
+          icon: Icons.more_horiz_rounded,
+          label: l10n.libraryMoreOptions,
+          onPressed: () => _more(context, ref),
+        ),
+      ],
+    );
+  }
+}
+
+class SelectionTopActions extends ConsumerWidget {
+  const new({required this.scope, required this.selection, super.key});
+
+  final LibraryScope scope;
+  final Set<String> selection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    ref.watch(libraryEntriesProvider(scope));
+    final visible = visibleDocumentIds(ref, scope);
+    final all = visible.isNotEmpty && visible.every(selection.contains);
+    final chooser = ref.read(librarySelectionProvider.notifier);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        KoraIconButton(
+          icon: all ? Icons.remove_done_rounded : Icons.done_all_rounded,
+          label: all ? l10n.librarySelectNone : l10n.librarySelectAll,
+          onPressed: () => chooser.choose(all ? const [] : visible),
+        ),
+        KoraIconButton(
+          icon: Icons.close_rounded,
+          label: l10n.libraryCancelSelection,
+          onPressed: chooser.end,
+        ),
+      ],
+    );
+  }
+}
+
+class HomeDock extends StatelessWidget {
+  const new({
+    required this.folder,
+    required this.onScan,
+    required this.onImport,
+    super.key,
+  });
+
+  final ScanFolder? folder;
+  final VoidCallback onScan;
+  final VoidCallback onImport;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final folder = this.folder;
+    return KoraTabBar(
+      selectedIndex: 0,
+      items: [
+        KoraTabItem(
+          icon: Icons.folder_copy_outlined,
+          selectedIcon: Icons.folder_copy_rounded,
+          label: l10n.libraryTitle,
+        ),
+        KoraTabItem(icon: Icons.file_open_outlined, label: l10n.libraryImport),
+        KoraTabItem(icon: Icons.apps_rounded, label: l10n.toolsTitle),
+        KoraTabItem(icon: Icons.settings_outlined, label: l10n.librarySettings),
+      ],
+      onSelected: (index) => switch (index) {
+        1 => onImport(),
+        2 => context.push(AppRoutes.tools),
+        3 => context.push(AppRoutes.settings),
+        _ => null,
+      },
+      centerAction: KoraTabAction(
+        icon: Icons.add_rounded,
+        label: folder == null
+            ? l10n.libraryScan
+            : l10n.libraryScanInto(folder.name),
+        onPressed: onScan,
+      ),
+    );
+  }
+}
+
+class LibrarySearch extends StatelessWidget {
+  const new({required this.folder, required this.folderId, super.key});
+
+  final ScanFolder? folder;
+  final String? folderId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final folder = this.folder;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: context.kora.spacing.md),
+      child: KoraSearchBar(
+        hint: folder == null
+            ? l10n.librarySearchHint
+            : l10n.librarySearchIn(folder.name),
+        onTap: () => context.push(AppRoutes.searchLocation(folderId)),
+      ),
+    );
+  }
+}
