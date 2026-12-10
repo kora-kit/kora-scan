@@ -1,4 +1,3 @@
-import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/combine/presentation/merge_sheet.dart';
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
 import 'package:brick_scan/features/documents/presentation/document_controller.dart';
@@ -10,33 +9,39 @@ import 'package:brick_scan/features/library/presentation/document_menu.dart';
 import 'package:brick_scan/features/library/presentation/library_actions.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
 import 'package:brick_scan/features/library/presentation/move_documents_sheet.dart';
+import 'package:brick_scan/features/library/presentation/selection_documents.dart';
+import 'package:brick_scan/features/library/presentation/selection_menu.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-List<ScanDocument> selectedDocuments(WidgetRef ref, Set<String> ids) {
-  final all = ref.read(libraryDocumentsProvider(const LibraryScope.every()));
-  return switch (all) {
-    AsyncData(value: Ok(:final value)) => [
-      for (final document in value)
-        if (ids.contains(document.id)) document,
-    ],
-    _ => const [],
-  };
-}
-
 class SelectionBar extends ConsumerWidget {
-  const new({required this.selection, required this.folderNames, super.key});
+  const new({
+    required this.selection,
+    required this.scope,
+    required this.folderNames,
+    super.key,
+  });
 
   final Set<String> selection;
+  final LibraryScope scope;
   final Map<String?, String> folderNames;
 
   Future<void> _more(
     BuildContext context,
     WidgetRef ref,
-    ScanDocument document,
+    List<ScanDocument> documents,
   ) async {
+    if (documents.length != 1) {
+      return await showSelectionMenu(
+        context,
+        ref,
+        documents,
+        visibleIds: visibleDocumentIds(ref, scope),
+      );
+    }
+    final document = documents.single;
     final selection = ref.read(librarySelectionProvider.notifier);
     await showDocumentMenu(
       context,
@@ -73,8 +78,11 @@ class SelectionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final count = selection.length;
-    ref.watch(libraryDocumentsProvider(const LibraryScope.every()));
-    List<ScanDocument> chosen() => selectedDocuments(ref, selection);
+    ref
+      ..watch(libraryDocumentsProvider(const LibraryScope.every()))
+      ..watch(libraryEntriesProvider(scope));
+    List<ScanDocument> chosen() =>
+        selectedDocuments(ref, selection, scope: scope);
     final unpin =
         count > 0 && chosen().every((document) => document.pinnedAt != null);
     return _OneRow(
@@ -134,12 +142,14 @@ class SelectionBar extends ConsumerWidget {
               ? null
               : () => confirmDeleteDocuments(context, ref, chosen()),
         ),
-        if (count == 1)
+        if (count > 0)
           _Action(
             icon: Icons.more_horiz_rounded,
             label: l10n.libraryActionMore,
-            semantic: l10n.libraryMoreFor(chosen().single.title),
-            onPressed: () => _more(context, ref, chosen().single),
+            semantic: count == 1 && chosen().length == 1
+                ? l10n.libraryMoreFor(chosen().single.title)
+                : l10n.libraryMoreForCount(count),
+            onPressed: () => _more(context, ref, chosen()),
           ),
       ],
     );

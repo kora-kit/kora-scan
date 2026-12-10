@@ -144,7 +144,7 @@ void main() {
     await world.add('Letter');
     await pumpLibrary(tester, world);
     await _select(tester, ['Lease']);
-    await tester.tap(find.text(l10n.librarySelectAll));
+    await tester.tap(find.bySemanticsLabel(l10n.librarySelectAll));
     await tester.pumpAndSettle();
     expect(find.text(l10n.librarySelectedCount(3)), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(l10n.libraryCancelSelection));

@@ -8,13 +8,21 @@ import 'package:material_ui/material_ui.dart';
 
 import 'library_harness.dart';
 
-Future<LibraryWorld> _three(WidgetTester tester, {LibraryView? view}) async {
+Set<int> _rowTops(WidgetTester tester, List<String> labels) => {
+  for (final label in labels) tester.getTopLeft(find.text(label)).dy.round(),
+};
+
+Future<LibraryWorld> _three(
+  WidgetTester tester, {
+  LibraryView? view,
+  bool stressed = false,
+}) async {
   final world = LibraryWorld(folders: [folder(homeId, 'Home')]);
   if (view != null) world.preferences.view = view;
   await world.add('Lease');
   await world.add('Receipt');
   await world.add('Letter');
-  await pumpLibrary(tester, world);
+  await pumpLibrary(tester, world, stressed: stressed);
   return world;
 }
 
@@ -42,27 +50,52 @@ List<String> _order(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the actions for one document share one row on a narrow phone', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(320, 640));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await _three(tester);
-    await _tick(tester, 'Lease');
-    final tops = {
-      for (final label in [
-        l10n.libraryActionMove,
-        l10n.documentToolRename,
-        l10n.libraryActionShare,
-        l10n.libraryPin,
-        l10n.libraryActionDelete,
-        l10n.libraryActionMore,
-      ])
-        tester.getTopLeft(find.text(label)).dy.round(),
-    };
-    expect(tops, hasLength(1));
-    expect(tester.takeException(), isNull);
-  });
+  for (final stressed in [false, true]) {
+    final where = stressed ? 'at double text, right to left' : 'as they come';
+    testWidgets('one document has six actions on one row at 320 wide, $where', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _three(tester, stressed: stressed);
+      await _tick(tester, 'Lease');
+      expect(
+        _rowTops(tester, [
+          l10n.libraryActionMove,
+          l10n.documentToolRename,
+          l10n.libraryActionShare,
+          l10n.libraryPin,
+          l10n.libraryActionDelete,
+          l10n.libraryActionMore,
+        ]),
+        hasLength(1),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'two documents have six actions on one row at 320 wide, $where',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 640));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await _three(tester, stressed: stressed);
+        await _tick(tester, 'Lease');
+        await _tick(tester, 'Receipt');
+        expect(
+          _rowTops(tester, [
+            l10n.libraryActionMove,
+            l10n.libraryActionMerge,
+            l10n.libraryActionShare,
+            l10n.libraryPin,
+            l10n.libraryActionDelete,
+            l10n.libraryActionMore,
+          ]),
+          hasLength(1),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('holding a row starts selection with that row ticked', (
     tester,
@@ -113,13 +146,13 @@ void main() {
   testWidgets('select all flips to select none and back', (tester) async {
     await _three(tester);
     await _tick(tester, 'Lease');
-    await tester.tap(find.text(l10n.librarySelectAll));
+    await tester.tap(find.bySemanticsLabel(l10n.librarySelectAll));
     await tester.pumpAndSettle();
     expect(find.text(l10n.librarySelectedCount(3)), findsOneWidget);
-    await tester.tap(find.text(l10n.librarySelectNone));
+    await tester.tap(find.bySemanticsLabel(l10n.librarySelectNone));
     await tester.pumpAndSettle();
     expect(find.text(l10n.librarySelectedCount(0)), findsOneWidget);
-    expect(find.text(l10n.librarySelectAll), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.librarySelectAll), findsOneWidget);
   });
 
   testWidgets('one selected document is renamed from the bar', (tester) async {

@@ -1,9 +1,9 @@
 import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/app/router.dart';
-import 'package:brick_scan/features/library/domain/library_entries.dart';
 import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/domain/library_view.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
+import 'package:brick_scan/features/library/presentation/selection_documents.dart';
 import 'package:brick_scan/features/library/presentation/sort_sheet.dart';
 import 'package:brick_scan/features/trash/presentation/trash_controller.dart';
 import 'package:brick_scan/features/vault/domain/scan_folder.dart';
@@ -102,22 +102,16 @@ class SelectionTopActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final visible = switch (ref.watch(libraryEntriesProvider(scope))) {
-      AsyncData(value: Ok(:final value)) => [
-        for (final entry in value)
-          if (entry is DocumentEntry) entry.document.id,
-      ],
-      _ => const <String>[],
-    };
+    ref.watch(libraryEntriesProvider(scope));
+    final visible = visibleDocumentIds(ref, scope);
     final all = visible.isNotEmpty && visible.every(selection.contains);
     final chooser = ref.read(librarySelectionProvider.notifier);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        BrickButton(
+        BrickIconButton(
+          icon: all ? Icons.remove_done_rounded : Icons.done_all_rounded,
           label: all ? l10n.librarySelectNone : l10n.librarySelectAll,
-          variant: BrickButtonVariant.quiet,
-          size: BrickButtonSize.small,
           onPressed: () => chooser.choose(all ? const [] : visible),
         ),
         BrickIconButton(
