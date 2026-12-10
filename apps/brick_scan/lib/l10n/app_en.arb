@@ -3852,5 +3852,7 @@
   "feedbackMarkMissing": "This picture is no longer attached.",
   "lookWhiteboard": "Whiteboard",
   "toolWhiteboard": "Whiteboard or slide",
-  "toolWhiteboardWords": "board marker lecture meeting presentation projector screen glare"
+  "toolWhiteboardWords": "board marker lecture meeting presentation projector screen glare",
+  "addPagesCamera": "Take pictures",
+  "addPagesPictures": "Choose pictures, added as they are"
 }

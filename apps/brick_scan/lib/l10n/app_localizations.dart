@@ -9775,6 +9775,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'board marker lecture meeting presentation projector screen glare'**
   String get toolWhiteboardWords;
+
+  /// No description provided for @addPagesCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take pictures'**
+  String get addPagesCamera;
+
+  /// No description provided for @addPagesPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose pictures, added as they are'**
+  String get addPagesPictures;
 }
 
 class _AppLocalizationsDelegate

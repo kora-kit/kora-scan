@@ -24,6 +24,11 @@ abstract interface class DocumentRepository {
     required List<String> imagePaths,
   });
 
+  Future<Result<ScanDocument, DocumentFailure>> addImages({
+    required String documentId,
+    required List<String> imagePaths,
+  });
+
   Future<Result<DocumentDetail, DocumentFailure>> getDocument(String id);
 
   Future<Result<ScanDocument, DocumentFailure>> renameDocument(

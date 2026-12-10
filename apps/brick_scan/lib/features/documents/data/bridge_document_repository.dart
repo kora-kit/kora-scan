@@ -46,31 +46,54 @@ class BridgeDocumentRepository implements DocumentRepository {
   }) {
     return _guard(() async {
       final engine = await _engine();
-      final pages = <rust.ScanNewPage>[];
-      for (final path in imagePaths) {
-        final picture = await _pictures.readable(path);
-        final rust.ScanImportedImage image;
-        try {
-          image = await engine.importImage(path: picture.path);
-        } finally {
-          await _pictures.release(picture);
-        }
-        pages.add(
-          rust.ScanNewPage(
-            fileId: image.fileId,
-            look: _lookCode(PageLook.original),
-            quarterTurns: 0,
-          ),
-        );
-      }
       return documentFromRust(
         await engine.createDocumentWithDefaultTitle(
           folderId: folderId,
           title: title,
-          pages: pages,
+          pages: await _wholePages(engine, imagePaths),
         ),
       );
     });
+  }
+
+  @override
+  Future<Result<ScanDocument, DocumentFailure>> addImages({
+    required String documentId,
+    required List<String> imagePaths,
+  }) {
+    return _guard(() async {
+      final engine = await _engine();
+      return documentFromRust(
+        await engine.addCapturesToDocument(
+          documentId: documentId,
+          pages: await _wholePages(engine, imagePaths),
+        ),
+      );
+    });
+  }
+
+  Future<List<rust.ScanNewPage>> _wholePages(
+    rust.ScanEngine engine,
+    List<String> imagePaths,
+  ) async {
+    final pages = <rust.ScanNewPage>[];
+    for (final path in imagePaths) {
+      final picture = await _pictures.readable(path);
+      final rust.ScanImportedImage image;
+      try {
+        image = await engine.importImage(path: picture.path);
+      } finally {
+        await _pictures.release(picture);
+      }
+      pages.add(
+        rust.ScanNewPage(
+          fileId: image.fileId,
+          look: _lookCode(PageLook.original),
+          quarterTurns: 0,
+        ),
+      );
+    }
+    return pages;
   }
 
   @override

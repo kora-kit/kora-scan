@@ -164,6 +164,35 @@ class MemoryDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<Result<ScanDocument, DocumentFailure>> addImages({
+    required String documentId,
+    required List<String> imagePaths,
+  }) async {
+    final document = _documents[documentId];
+    if (document == null) return const Err(DocumentNotFound());
+    if (imagePaths.any(unreadablePaths.contains)) {
+      return const Err(DocumentImageUnreadable());
+    }
+    final pages = _pages[documentId]!;
+    for (final _ in imagePaths) {
+      pages.add(
+        ScanPage(
+          id: _id(),
+          position: pages.length,
+          width: pageWidth,
+          height: pageHeight,
+          corners: null,
+          look: PageLook.original,
+          quarterTurns: 0,
+        ),
+      );
+    }
+    final grown = document.copyWith(pageCount: pages.length);
+    _documents[documentId] = grown;
+    return Ok(grown);
+  }
+
+  @override
   Future<Result<DocumentDetail, DocumentFailure>> getDocument(String id) async {
     final failure = loadFailure;
     if (failure != null) return Err(failure);

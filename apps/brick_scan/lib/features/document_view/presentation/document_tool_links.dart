@@ -78,10 +78,32 @@ Future<void> runDocumentTool(
     case DocumentTool.pageGrid:
       await context.push(AppRoutes.pagesPath(id));
     case DocumentTool.addPages:
-      await context.push(
-        AppRoutes.captureLocation(document.folderId, documentId: id),
+      final l10n = AppLocalizations.of(context);
+      final fromCamera = await BrickActionSheet.show<bool>(
+        context: context,
+        title: l10n.documentToolAddPages,
+        actions: [
+          BrickSheetAction(
+            value: true,
+            label: l10n.addPagesCamera,
+            icon: Icons.photo_camera_outlined,
+          ),
+          BrickSheetAction(
+            value: false,
+            label: l10n.addPagesPictures,
+            icon: Icons.add_photo_alternate_outlined,
+          ),
+        ],
       );
-      ref.invalidate(documentControllerProvider(id));
+      if (fromCamera == null || !context.mounted) return;
+      if (fromCamera) {
+        await context.push(
+          AppRoutes.captureLocation(document.folderId, documentId: id),
+        );
+        ref.invalidate(documentControllerProvider(id));
+      } else {
+        await ref.read(documentControllerProvider(id).notifier).addPictures();
+      }
   }
 }
 

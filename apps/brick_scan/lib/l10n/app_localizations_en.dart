@@ -6270,4 +6270,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get toolWhiteboardWords =>
       'board marker lecture meeting presentation projector screen glare';
+
+  @override
+  String get addPagesCamera => 'Take pictures';
+
+  @override
+  String get addPagesPictures => 'Choose pictures, added as they are';
 }

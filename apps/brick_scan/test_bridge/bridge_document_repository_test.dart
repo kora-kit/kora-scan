@@ -141,6 +141,31 @@ void main() {
     return file.path;
   }
 
+  test(
+    'pictures added to a scan follow its pages, whole and unchanged',
+    () async {
+      final scan = _ok<ScanDocument>(
+        await repository.createFromImages(
+          folderId: null,
+          title: 'Lease',
+          imagePaths: [image('a')],
+        ),
+      );
+      final grown = _ok<ScanDocument>(
+        await repository.addImages(
+          documentId: scan.id,
+          imagePaths: [image('b'), image('c')],
+        ),
+      );
+      expect(grown.pageCount, 3);
+      final pages = _ok<DocumentDetail>(await repository.getDocument(scan.id))
+          .pages;
+      expect(pages.map((p) => p.position), [0, 1, 2]);
+      expect(pages.map((p) => p.look), everyElement(PageLook.original));
+      expect(pages.map((p) => p.corners), everyElement(isNull));
+    },
+  );
+
   test('imported images become a scan whose pages can be edited', () async {
     final scan = _ok<ScanDocument>(
       await repository.createFromImages(

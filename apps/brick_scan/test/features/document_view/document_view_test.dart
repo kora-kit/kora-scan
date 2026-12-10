@@ -5,6 +5,7 @@ import 'package:brick_scan/features/document_view/data/system_text_outlet.dart';
 import 'package:brick_scan/features/document_view/domain/document_facts.dart';
 import 'package:brick_scan/features/documents/data/memory_document_repository.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
+import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/presentation/page_look_text.dart';
 import 'package:brick_scan/features/text/data/memory_text_repository.dart';
@@ -65,6 +66,36 @@ void main() {
     expect(find.text(l10n.documentBlockOnePage), findsOneWidget);
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('add pages offers the camera or pictures, and chosen pictures '
+      'join the document as they are', (tester) async {
+    final repository = MemoryDocumentRepository();
+    final scan = await _scan(repository, 1);
+    final source = FakeImageSource()
+      ..picks.add(const ImagesChosen(['/in/a.jpg', '/in/b.jpg']));
+    await pumpAt(
+      tester,
+      repository,
+      AppRoutes.documentPath(scan.document.id),
+      source: source,
+    );
+    await openMore(tester);
+    await chooseInMenu(tester, l10n.documentToolAddPages);
+    expect(find.text(l10n.addPagesCamera), findsOneWidget);
+    await tester.tap(find.text(l10n.addPagesPictures));
+    await tester.pumpAndSettle();
+    final grown = switch (await repository.getDocument(scan.document.id)) {
+      Ok(:final value) => value,
+      Err() => throw StateError('not found'),
+    };
+    expect(grown.pages, hasLength(3));
+    expect(grown.pages.skip(1).map((p) => p.look), [
+      PageLook.original,
+      PageLook.original,
+    ]);
+    expect(grown.pages.skip(1).map((p) => p.corners), everyElement(isNull));
+    expect(source.discarded, 1);
   });
 
   testWidgets('the more menu lists unavailable items with their reason', (

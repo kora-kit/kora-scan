@@ -4,6 +4,7 @@ import 'package:brick_scan/app/result.dart';
 import 'package:brick_scan/features/documents/data/document_providers.dart';
 import 'package:brick_scan/features/documents/domain/document_detail.dart';
 import 'package:brick_scan/features/documents/domain/document_failure.dart';
+import 'package:brick_scan/features/documents/domain/page_image_source.dart';
 import 'package:brick_scan/features/documents/domain/page_look.dart';
 import 'package:brick_scan/features/documents/domain/page_size.dart';
 import 'package:brick_scan/features/documents/presentation/folder_documents_controller.dart';
@@ -43,6 +44,21 @@ class DocumentController extends _$DocumentController {
       Ok() => null,
       Err(:final failure) => failure,
     };
+  }
+
+  Future<void> addPictures() async {
+    final source = ref.read(pageImageSourceProvider);
+    final picked = await source.pickImages();
+    if (picked is! ImagesChosen) return;
+    try {
+      await _apply(
+        ref
+            .read(documentRepositoryProvider)
+            .addImages(documentId: documentId, imagePaths: picked.paths),
+      );
+    } finally {
+      await source.discardPicked();
+    }
   }
 
   Future<void> setLook(String pageId, PageLook look) =>
