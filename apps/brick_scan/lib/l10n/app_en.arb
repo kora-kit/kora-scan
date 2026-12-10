@@ -3854,5 +3854,145 @@
   "toolWhiteboard": "Whiteboard or slide",
   "toolWhiteboardWords": "board marker lecture meeting presentation projector screen glare",
   "addPagesCamera": "Take pictures",
-  "addPagesPictures": "Choose pictures, added as they are"
+  "addPagesPictures": "Choose pictures, added as they are",
+  "libraryMoreForCount": "{count, plural, =1{More actions for 1 document} other{More actions for {count} documents}}",
+  "@libraryMoreForCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectionGroupSend": "Send out",
+  "selectionShareTogether": "Share or export together",
+  "selectionPrintAll": "Print them all",
+  "selectionPrintAllNote": "One print job for each document, in the order shown.",
+  "selectionPhotos": "Add their pages to Photos",
+  "selectionPhotosNote": "{pages}, each as its own picture.",
+  "@selectionPhotosNote": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "selectionGroupCombine": "Combine",
+  "selectionMergeInto": "Merge into one document",
+  "selectionMergeNote": "{count, plural, =1{1 document, {pages}} other{{count} documents, {pages}}}",
+  "@selectionMergeNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "selectionGroupOrganise": "Organise",
+  "printManyTitle": "{count, plural, =1{Print 1 document} other{Print {count} documents}}",
+  "@printManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "printManyStep": "Document {index} of {count}",
+  "@printManyStep": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "printManySent": "{count, plural, =1{{sent} of 1 document sent to the printer.} other{{sent} of {count} documents sent to the printer.}}",
+  "@printManySent": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "printManyStopped": "Stopped at {title}. {sent} of {count} sent to the printer before it.",
+  "@printManyStopped": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentsToPhotosMessage": "{count, plural, =1{Each page is added to Photos as its own picture, in page order. That is {pages}.} other{Each page of the {count} documents is added to Photos as its own picture, one document after another, in page order. That is {pages}.}}",
+  "@documentsToPhotosMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsToPhotosPartly": "{problem} Before that: {saved}.",
+  "@documentsToPhotosPartly": {
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDragCount": "{count}",
+  "@libraryDragCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDropNewFolder": "Into a new folder",
+  "libraryDropReleaseNewFolder": "Let go to name the new folder",
+  "libraryDropDelete": "Delete",
+  "libraryDropReleaseDelete": "Let go to delete",
+  "libraryDropReleaseFolder": "Let go to move into {name}",
+  "@libraryDropReleaseFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySelectUpTo": "Select everything up to {title}",
+  "@librarySelectUpTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoveSelectedInto": "{count, plural, =1{Move the selected document into {name}} other{Move the {count} selected documents into {name}}}",
+  "@libraryMoveSelectedInto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

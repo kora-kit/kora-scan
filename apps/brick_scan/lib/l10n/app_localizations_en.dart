@@ -6276,4 +6276,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPagesPictures => 'Choose pictures, added as they are';
+
+  @override
+  String libraryMoreForCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'More actions for $count documents',
+      one: 'More actions for 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectionGroupSend => 'Send out';
+
+  @override
+  String get selectionShareTogether => 'Share or export together';
+
+  @override
+  String get selectionPrintAll => 'Print them all';
+
+  @override
+  String get selectionPrintAllNote =>
+      'One print job for each document, in the order shown.';
+
+  @override
+  String get selectionPhotos => 'Add their pages to Photos';
+
+  @override
+  String selectionPhotosNote(String pages) {
+    return '$pages, each as its own picture.';
+  }
+
+  @override
+  String get selectionGroupCombine => 'Combine';
+
+  @override
+  String get selectionMergeInto => 'Merge into one document';
+
+  @override
+  String selectionMergeNote(int count, String pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents, $pages',
+      one: '1 document, $pages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectionGroupOrganise => 'Organise';
+
+  @override
+  String printManyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Print $count documents',
+      one: 'Print 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String printManyStep(int index, int count) {
+    return 'Document $index of $count';
+  }
+
+  @override
+  String printManySent(int sent, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$sent of $count documents sent to the printer.',
+      one: '$sent of 1 document sent to the printer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String printManyStopped(String title, int sent, int count) {
+    return 'Stopped at $title. $sent of $count sent to the printer before it.';
+  }
+
+  @override
+  String documentsToPhotosMessage(int count, String pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Each page of the $count documents is added to Photos as its own picture, one document after another, in page order. That is $pages.',
+      one:
+          'Each page is added to Photos as its own picture, in page order. That is $pages.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentsToPhotosPartly(String problem, String saved) {
+    return '$problem Before that: $saved.';
+  }
+
+  @override
+  String libraryDragCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String get libraryDropNewFolder => 'Into a new folder';
+
+  @override
+  String get libraryDropReleaseNewFolder => 'Let go to name the new folder';
+
+  @override
+  String get libraryDropDelete => 'Delete';
+
+  @override
+  String get libraryDropReleaseDelete => 'Let go to delete';
+
+  @override
+  String libraryDropReleaseFolder(String name) {
+    return 'Let go to move into $name';
+  }
+
+  @override
+  String librarySelectUpTo(String title) {
+    return 'Select everything up to $title';
+  }
+
+  @override
+  String libraryMoveSelectedInto(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move the $count selected documents into $name',
+      one: 'Move the selected document into $name',
+    );
+    return '$_temp0';
+  }
 }

@@ -9787,6 +9787,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose pictures, added as they are'**
   String get addPagesPictures;
+
+  /// No description provided for @libraryMoreForCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{More actions for 1 document} other{More actions for {count} documents}}'**
+  String libraryMoreForCount(int count);
+
+  /// No description provided for @selectionGroupSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send out'**
+  String get selectionGroupSend;
+
+  /// No description provided for @selectionShareTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Share or export together'**
+  String get selectionShareTogether;
+
+  /// No description provided for @selectionPrintAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Print them all'**
+  String get selectionPrintAll;
+
+  /// No description provided for @selectionPrintAllNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One print job for each document, in the order shown.'**
+  String get selectionPrintAllNote;
+
+  /// No description provided for @selectionPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add their pages to Photos'**
+  String get selectionPhotos;
+
+  /// No description provided for @selectionPhotosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages}, each as its own picture.'**
+  String selectionPhotosNote(String pages);
+
+  /// No description provided for @selectionGroupCombine.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine'**
+  String get selectionGroupCombine;
+
+  /// No description provided for @selectionMergeInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into one document'**
+  String get selectionMergeInto;
+
+  /// No description provided for @selectionMergeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document, {pages}} other{{count} documents, {pages}}}'**
+  String selectionMergeNote(int count, String pages);
+
+  /// No description provided for @selectionGroupOrganise.
+  ///
+  /// In en, this message translates to:
+  /// **'Organise'**
+  String get selectionGroupOrganise;
+
+  /// No description provided for @printManyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Print 1 document} other{Print {count} documents}}'**
+  String printManyTitle(int count);
+
+  /// No description provided for @printManyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Document {index} of {count}'**
+  String printManyStep(int index, int count);
+
+  /// No description provided for @printManySent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{sent} of 1 document sent to the printer.} other{{sent} of {count} documents sent to the printer.}}'**
+  String printManySent(int sent, int count);
+
+  /// No description provided for @printManyStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {title}. {sent} of {count} sent to the printer before it.'**
+  String printManyStopped(String title, int sent, int count);
+
+  /// No description provided for @documentsToPhotosMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Each page is added to Photos as its own picture, in page order. That is {pages}.} other{Each page of the {count} documents is added to Photos as its own picture, one document after another, in page order. That is {pages}.}}'**
+  String documentsToPhotosMessage(int count, String pages);
+
+  /// No description provided for @documentsToPhotosPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'{problem} Before that: {saved}.'**
+  String documentsToPhotosPartly(String problem, String saved);
+
+  /// No description provided for @libraryDragCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String libraryDragCount(int count);
+
+  /// No description provided for @libraryDropNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Into a new folder'**
+  String get libraryDropNewFolder;
+
+  /// No description provided for @libraryDropReleaseNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to name the new folder'**
+  String get libraryDropReleaseNewFolder;
+
+  /// No description provided for @libraryDropDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get libraryDropDelete;
+
+  /// No description provided for @libraryDropReleaseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to delete'**
+  String get libraryDropReleaseDelete;
+
+  /// No description provided for @libraryDropReleaseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to move into {name}'**
+  String libraryDropReleaseFolder(String name);
+
+  /// No description provided for @librarySelectUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Select everything up to {title}'**
+  String librarySelectUpTo(String title);
+
+  /// No description provided for @libraryMoveSelectedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move the selected document into {name}} other{Move the {count} selected documents into {name}}}'**
+  String libraryMoveSelectedInto(int count, String name);
 }
 
 class _AppLocalizationsDelegate

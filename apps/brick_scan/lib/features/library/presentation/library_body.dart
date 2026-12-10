@@ -44,6 +44,7 @@ class LibraryBody extends ConsumerWidget {
         layout: view?.layout ?? LibraryLayout.list,
         folderNames: folderNames,
         showFolder: scope is EveryDocument,
+        scope: scope,
       ),
       AsyncData(value: Err(:final failure)) => _Failed(
         scope: scope,

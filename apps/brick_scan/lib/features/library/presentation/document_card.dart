@@ -1,8 +1,12 @@
 import 'package:brick_scan/features/documents/domain/scan_document.dart';
+import 'package:brick_scan/features/library/domain/library_scope.dart';
 import 'package:brick_scan/features/library/presentation/document_menu.dart';
 import 'package:brick_scan/features/library/presentation/document_thumbnail.dart';
 import 'package:brick_scan/features/library/presentation/library_controllers.dart';
+import 'package:brick_scan/features/library/presentation/library_drag.dart';
+import 'package:brick_scan/features/library/presentation/library_items.dart';
 import 'package:brick_scan/features/library/presentation/library_tools.dart';
+import 'package:brick_scan/features/library/presentation/selection_semantics.dart';
 import 'package:brick_scan/features/text/presentation/document_text_chip.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
@@ -15,6 +19,7 @@ class DocumentCard extends ConsumerWidget {
     required this.document,
     required this.folderName,
     required this.showFolder,
+    required this.scope,
     this.grid = false,
     super.key,
   });
@@ -22,6 +27,7 @@ class DocumentCard extends ConsumerWidget {
   final ScanDocument document;
   final String folderName;
   final bool showFolder;
+  final LibraryScope scope;
   final bool grid;
 
   @override
@@ -60,33 +66,53 @@ class DocumentCard extends ConsumerWidget {
             selected: selected,
             onSelect: selecting ? null : start,
           );
-    return Semantics(
-      selected: selecting ? selected : null,
-      customSemanticsActions: selecting
-          ? null
-          : {
-              CustomSemanticsAction(
-                label: l10n.librarySelectTitle(document.title),
-              ): start,
-              CustomSemanticsAction(
-                label: l10n.libraryMoreFor(document.title),
-              ): () => showDocumentMenu(
-                context,
-                ref,
-                document,
-                folderName: folderName,
-              ),
-            },
-      child: BrickCard(
-        key: ValueKey(document.id),
-        tone: selected ? BrickCardTone.tinted : BrickCardTone.raised,
-        semanticLabel: described,
-        padding: EdgeInsets.all(context.brick.spacing.sm),
-        onTap: selecting
-            ? toggle
-            : () => runLibraryTool(context, ref, LibraryTool.open, document),
-        onLongPress: selecting ? toggle : start,
-        child: body,
+    final dragged = ref.watch(
+      libraryDragProvider.select(
+        (drag) => drag?.documents.any((moving) => moving.id == document.id),
+      ),
+    );
+    final motion = context.brick.motion;
+    return LibraryItemAnchor(
+      id: document.id,
+      child: AnimatedOpacity(
+        opacity: dragged ?? false ? motion.pressOpacity : 1,
+        duration: motion.fast,
+        curve: motion.curve,
+        child: Semantics(
+          selected: selecting ? selected : null,
+          customSemanticsActions: selecting
+              ? selectionSemanticsActions(
+                  context,
+                  ref,
+                  document: document,
+                  selection: selection,
+                  scope: scope,
+                )
+              : {
+                  CustomSemanticsAction(
+                    label: l10n.librarySelectTitle(document.title),
+                  ): start,
+                  CustomSemanticsAction(
+                    label: l10n.libraryMoreFor(document.title),
+                  ): () => showDocumentMenu(
+                    context,
+                    ref,
+                    document,
+                    folderName: folderName,
+                  ),
+                },
+          child: BrickCard(
+            key: ValueKey(document.id),
+            tone: selected ? BrickCardTone.tinted : BrickCardTone.raised,
+            semanticLabel: described,
+            padding: EdgeInsets.all(context.brick.spacing.sm),
+            onTap: selecting
+                ? toggle
+                : () =>
+                      runLibraryTool(context, ref, LibraryTool.open, document),
+            child: body,
+          ),
+        ),
       ),
     );
   }
@@ -124,7 +150,12 @@ class _Row extends StatelessWidget {
         ),
         if (selecting) ...[
           SizedBox(width: spacing.xs),
-          _Check(title: document.title, selected: selected, onSelect: onSelect),
+          _Check(
+            id: document.id,
+            title: document.title,
+            selected: selected,
+            onSelect: onSelect,
+          ),
         ],
       ],
     );
@@ -159,6 +190,7 @@ class _Tile extends StatelessWidget {
             badges: [
               if (selecting)
                 _Check(
+                  id: document.id,
                   title: document.title,
                   selected: selected,
                   onSelect: onSelect,
@@ -189,11 +221,13 @@ class _Tile extends StatelessWidget {
 
 class _Check extends StatelessWidget {
   const new({
+    required this.id,
     required this.title,
     required this.selected,
     required this.onSelect,
   });
 
+  final String id;
   final String title;
   final bool selected;
   final VoidCallback? onSelect;
@@ -201,13 +235,17 @@ class _Check extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onSelect = this.onSelect;
-    return ExcludeSemantics(
-      excluding: onSelect == null,
-      child: BrickCheckbox(
-        value: selected,
-        semanticLabel: AppLocalizations.of(context).librarySelectTitle(title),
-        onChanged: onSelect == null ? null : (_) => onSelect(),
-        shape: BrickCheckboxShape.circle,
+    return LibraryItemAnchor(
+      id: id,
+      circle: true,
+      child: ExcludeSemantics(
+        excluding: onSelect == null,
+        child: BrickCheckbox(
+          value: selected,
+          semanticLabel: AppLocalizations.of(context).librarySelectTitle(title),
+          onChanged: onSelect == null ? null : (_) => onSelect(),
+          shape: BrickCheckboxShape.circle,
+        ),
       ),
     );
   }

@@ -6,6 +6,7 @@ import 'package:brick_scan/features/export/domain/export_request.dart';
 import 'package:brick_scan/features/export/presentation/export_sheet.dart';
 import 'package:brick_scan/features/print/domain/print_failure.dart';
 import 'package:brick_scan/features/print/presentation/print_controller.dart';
+import 'package:brick_scan/features/print/presentation/print_failure_text.dart';
 import 'package:brick_scan/l10n/app_localizations.dart';
 import 'package:brick_ui/brick_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,16 +74,7 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BrickStatusBanner(
-            message: switch (failure) {
-              PrintCancelled() => l10n.exportFailureCancelled,
-              PrintDocumentMissing() => l10n.exportFailureMissing,
-              PrintPageUnreadable() => l10n.printPageUnreadable,
-              PrintNotPrepared() => l10n.printNotPrepared,
-              PrintUnavailable() => l10n.printUnavailable,
-              PrintUnexpected(:final code) => l10n.exportFailureUnexpected(
-                code,
-              ),
-            },
+            message: l10n.printFailure(failure),
             tone: BrickTone.danger,
             icon: Icons.error_outline,
           ),

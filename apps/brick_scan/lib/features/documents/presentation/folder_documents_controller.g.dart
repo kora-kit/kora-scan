@@ -56,7 +56,7 @@ final class FolderDocumentsControllerProvider
 }
 
 String _$folderDocumentsControllerHash() =>
-    r'b38c347f0525575e0d720466a2ef7c888a9a6824';
+    r'229970d2e36ade39bc01bc0cbca67a0b68094729';
 
 final class FolderDocumentsControllerFamily extends $Family
     with
