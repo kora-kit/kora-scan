@@ -283,7 +283,10 @@ class _Texts extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (document.pinnedAt != null) const _PinMark(),
-            Text(l10n.libraryChanged(document.changedAt), style: meta),
+            Text(
+              l10n.libraryChanged(document.changedAt.toLocal()),
+              style: meta,
+            ),
             BrickBadge(label: l10n.libraryPages(document.pageCount)),
             if (folder != null)
               BrickBadge(label: folder, icon: Icons.folder_outlined),
