@@ -36,7 +36,7 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>CFBundleDisplayName</key>
-	<string>Brick Scan</string>
+	<string>$(APP_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -96,12 +96,12 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Brick Scan uses Face ID to unlock the app when you turn on the app lock.</string>
+	<string>$(APP_DISPLAY_NAME) uses Face ID to unlock the app when you turn on the app lock.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Brick Scan looks through your photos on this device to find pictures of documents you may want to import. Nothing is uploaded, changed or deleted.</string>
+	<string>$(APP_DISPLAY_NAME) looks through your photos on this device to find pictures of documents you may want to import. Nothing is uploaded, changed or deleted.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Brick Scan adds the pictures you choose to your photo library. It adds nothing else and nothing is uploaded.</string>
+	<string>$(APP_DISPLAY_NAME) adds the pictures you choose to your photo library. It adds nothing else and nothing is uploaded.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Brick Scan uses the camera to photograph your pages. Pictures stay encrypted on this device and are never uploaded.</string>
+	<string>$(APP_DISPLAY_NAME) uses the camera to photograph your pages. Pictures stay encrypted on this device and are never uploaded.</string>
 </dict>
 </plist>

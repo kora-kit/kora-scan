@@ -13,6 +13,8 @@ val keyProperties = Properties().apply {
     }
 }
 val hasReleaseKey = keyProperties.getProperty("storeFile") != null
+val appId = providers.gradleProperty("brick.appId").get()
+val appName = providers.gradleProperty("brick.appName").get()
 
 android {
     namespace = "dev.brick.brick_scan"
@@ -25,8 +27,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "dev.brick.brick_scan"
+        applicationId = appId
+        manifestPlaceholders["appName"] = appName
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
