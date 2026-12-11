@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kora_scan/app/scan_emblem.dart';
 import 'package:kora_scan/features/library/presentation/library_controllers.dart';
 import 'package:kora_scan/l10n/app_localizations.dart';
 import 'package:kora_ui/kora_ui.dart';
@@ -35,12 +36,7 @@ class WelcomeView extends ConsumerWidget {
       body: ListView(
         children: [
           SizedBox(height: tokens.spacing.xl),
-          const Center(
-            child: KoraIllustration(
-              icon: Icons.document_scanner_rounded,
-              vivid: true,
-            ),
-          ),
+          const Center(child: ScanEmblem()),
           SizedBox(height: tokens.spacing.lg),
           Semantics(
             header: true,
