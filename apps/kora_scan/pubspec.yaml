@@ -1,7 +1,7 @@
 name: kora_scan
 description: Kora Scan. Offline document scanning with encrypted local folders.
 publish_to: none
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.14.0
